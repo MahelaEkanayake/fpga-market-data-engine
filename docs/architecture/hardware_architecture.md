@@ -133,6 +133,24 @@ Separate event decoding, order lookup, order-book updates, analytics, interfaces
 | WNS | Worst Negative Slack; worst setup slack reported for the analyzed paths |
 | TNS | Total Negative Slack; sum of negative setup slack across violating paths |
 
+## 1.6 Requirements Baseline and Initial System Limits
+
+This architecture is subordinate to `system_requirements.md` version 0.2. The following initial limits and scope items are therefore treated as the current requirements baseline, not optional architecture assumptions:
+
+- One financial instrument and one logical order book.
+- Individual-order-level representation with separate BUY and SELL sides.
+- Unique identifiers for active orders.
+- Price ordering and the feed-defined time ordering of orders at the same price level.
+- Initial capacity: at least **1,024 simultaneously outstanding orders**.
+- Stretch capacity for evaluation: **4,096 simultaneously outstanding orders**.
+- Initial internal event categories: `ADD`, `CANCEL`, `MODIFY`, `EXECUTE` and `TRADE`.
+- A normalized internal event format, initially independent of a specific exchange protocol.
+- Provisional sustained throughput goals: **1 million events/s initially** and **10 million events/s as a stretch goal**.
+- Provisional PL clock goals: **100 MHz initially** and **200 MHz as a stretch goal**, subject to timing closure.
+- Processing latency is to be measured and characterized; no numerical latency guarantee is currently specified.
+
+The prototype does not implement exchange-side order matching, customer order acceptance or automated trading. Feed-specific event semantics, sequence rules and recovery details remain open until a reference feed protocol is selected.
+
 ---
 
 # 2. Hardware Platform
@@ -257,6 +275,8 @@ For the later embedded-system stage, the proposed approach is to let the ARM PS 
 
 A nominal 1-Gbit/s Ethernet link has a raw line rate of 125 MB/s before Ethernet, IP, transport and application overhead. Therefore, the required market-data event rate and record size must be checked against the actual interface capacity; the nominal link rate does not guarantee a given application payload throughput.
 
+This is a specific feasibility item for the SRD's 10-million-events/s stretch goal. For illustration only, if each event required 16 bytes on the incoming application path, 10 million events/s would require 160 MB/s before packet overhead, which exceeds a 1-Gbit/s link's 125 MB/s raw line rate. The actual wire-format size has not been defined, so this is not yet a finding that the stretch goal is impossible; it is a reason to resolve the event encoding and the Phase 2 feed interface before claiming the goal can be met over the board's Ethernet link.
+
 Direct PL-side Ethernet reception is not part of the initial design. It would require a separately evaluated interface architecture and suitable connection to the board's Ethernet hardware.
 
 ### 2.5.5 USB, JTAG and UART
@@ -322,14 +342,18 @@ The Zynq-7020 combines both capabilities in one SoC. This enables the ARM proces
 
 ### Proposed responsibility split
 
+The boundary between network-feed normalization and the PL's event-ingress interface must be explicit:
+
 | Processing System (ARM) | Programmable Logic (FPGA) |
 |---|---|
-| System initialization and control | Hardware event-processing datapath |
-| Test-data and buffer management | Event decoding for the defined normalized format |
-| DMA configuration and transfer management | Order lookup and order-book update operations |
-| Interrupt and error handling | Price-level aggregation and selected analytics |
-| Later: network packet reception and feed normalization | FIFO buffering, pipeline control and hardware status generation |
-| Result reporting and application interface | Result generation and output streaming |
+| System initialization and software control | Accept normalized records at the defined hardware ingress interface |
+| PC/Python test-vector orchestration and input-buffer preparation | AXI4-Stream handshake, buffering and event framing |
+| DMA configuration, buffer ownership and transfer management | Decode and validate the normalized internal event format |
+| Interrupt/error handling and result retrieval | Order lookup, order-book update and price-level aggregation |
+| Result comparison, diagnostic reporting and test orchestration | Required analytics, counters and hardware status |
+| Later phase: Ethernet packet reception and feed-specific normalization | Preserve event order and expose input overflow/processing errors |
+
+In the initial prototype, the PL receives an internal normalized event format; the PS is not required to implement a complete exchange feed handler. In the later Ethernet stage, the PS may parse and normalize feed-specific packets before submitting the normalized records to the PL. The PL's event ingress refers to accepting and processing those normalized records, not necessarily terminating the Ethernet protocol. This interpretation reconciles the PS/PL responsibilities in this document with `system_requirements.md`.
 
 The exact division of work may be adjusted after profiling. The table is the current proposed allocation, not a measured partition.
 
@@ -349,16 +373,16 @@ Compare the software reference implementation and the FPGA-accelerated implement
 
 ### Rationale
 
-The board's DDR3 capacity is substantially larger than the Zynq-7020's BRAM capacity. The complete order-book dataset may therefore be too large to store entirely in BRAM, depending on the number of supported orders and the final record format.
+The board's DDR3 capacity is substantially larger than the Zynq-7020's BRAM capacity, but the initial SRD capacity is only 1,024 outstanding orders, with 4,096 as a stretch target. At these capacities, a BRAM-resident order-level table may be feasible depending on the final record width, lookup metadata, price-level structures, time-order links, memory-port requirements and implementation overhead. We must not assume that the complete initial order book has to reside in DDR3.
 
-BRAM provides local memory resources suitable for FIFOs, temporary buffers and selected small tables. DDR3 provides the capacity needed for larger datasets and transfer buffers.
+BRAM provides local PL memory suitable for FIFOs, temporary buffers and potentially the active order-book structures. DDR3 provides much greater capacity for event batches, DMA buffers, test data and any structures that exceed practical BRAM capacity. The order-book placement decision remains open until the internal record format and memory layout are sized.
 
 ### Current proposed organization
 
 | Memory | Proposed role | Status |
 |---|---|---|
-| DDR3 | Main runtime storage and large data buffers; possible backing store for larger order-book structures | Proposed; exact data placement to be designed |
-| BRAM | Stream FIFOs, temporary buffers, small control/lookup structures | Proposed |
+| DDR3 | Input/output event batches, DMA buffers, test data, and larger structures if required | Proposed; exact data placement to be designed |
+| BRAM | Stream FIFOs, temporary buffers, and candidate storage for the initial order-book tables if sizing permits | Proposed; capacity must be calculated from the defined structures |
 | QSPI flash | Boot and configuration storage | Board capability; boot layout not finalized |
 | microSD | Optional Linux boot and persistent test/log storage | Optional; not required for first bare-metal stage |
 | OCM | Small PS-side memory for suitable software/runtime uses | Available SoC resource; detailed use not assigned |
@@ -646,9 +670,9 @@ Two related levels of information are therefore required:
 - **Order-level records:** information about each individual active order, including its identifier and the fields required by the selected feed semantics.
 - **Price-level records:** aggregated information for a price level, such as total displayed quantity and the number of active orders, as required by the chosen output definition.
 
-The price-level representation supports best-bid/best-ask and market-depth calculations. Individual order records are required to apply updates to specific orders correctly.
+The price-level representation supports best-bid/best-ask and market-depth calculations. Individual order records are required to apply updates to specific orders correctly. The initial implementation must support at least 1,024 active orders for one instrument, with a separate BUY and SELL side. It must also preserve the applicable time ordering of orders within each price level, as required by the SRD and the selected event semantics. This is a market-data representation requirement; it does not imply that the FPGA performs order matching.
 
-The exact memory layout, price indexing scheme, order identifier lookup mechanism and maximum supported capacities are not yet finalized.
+The stretch capacity for evaluation is 4,096 active orders. The exact memory layout, price indexing scheme, order identifier lookup mechanism and representation of time priority are not yet finalized.
 
 ## 6.3 Initial Sequential Baseline
 
@@ -893,9 +917,9 @@ The conceptual order-book model contains both individual orders and aggregated p
 - The **order-level structure** retains the information required to locate and update an individual order by its identifier.
 - The **price-level structure** maintains aggregated quantities and other required information for each active price level on the buy or sell side.
 
-The order-level lookup may use linear search, direct indexing, a hash table or another suitable structure. A hash table is a candidate because it can provide efficient average lookup, but collision handling, load factor, capacity and worst-case latency must be considered.
+The order-level lookup may use linear search, direct indexing, a hash table or another suitable structure. A hash table is a candidate because it can provide efficient average lookup, but collision handling, load factor, capacity and worst-case latency must be considered. The price-level representation must also preserve the feed-defined ordering of orders at the same price level; aggregated quantity alone is not sufficient to support order-level cancellation, modification and execution.
 
-The location of each structure (BRAM, DDR3 or a hybrid) is not yet finalized. A hypothetical example of 100,000 entries at 128 bits per entry would require 1.6 MB of raw payload storage before metadata, alignment or table overhead. This is an illustrative sizing example, not the defined order-record format or a confirmed capacity target.
+The location of each structure (BRAM, DDR3 or a hybrid) is not yet finalized. For scale only, if an order record were 128 bits (16 bytes), 1,024 records would contain 16 KiB of raw record payload, and 4,096 records would contain 64 KiB. These figures exclude hash metadata, valid bits, free-list information, queue links, price-level records, alignment and memory-port overhead. The 128-bit record width is only an example and is not the defined internal event or order-record format. The actual structures must be sized before deciding whether the full order book can reside in BRAM.
 
 ## 9.5 BRAM Cache — Optional Optimization
 
@@ -949,7 +973,9 @@ Market-data loss must be surfaced as an error and handled through the defined co
 
 ## 10.4 Output Flow
 
-The PL may produce updated state summaries, best bid/ask values, spread, market depth or other results selected for the interface. The output format and whether the design transfers per-event results, periodic snapshots or both remain to be decided.
+The PL/host interface must make the outputs required by `system_requirements.md` available: order-book state, best bid, best ask, spread (when both sides are non-empty), market depth, trade information, order-book imbalance, VWAP, event status, feed/order-book validity and performance counters. The exact register map and bulk-data format remain open. VWAP must be based on the authoritative execution/trade mapping, not outstanding order quantities; the protocol mapping must prevent the same execution from being counted twice. The imbalance depth window, VWAP interval and reset policy, and invalid-value representation must be specified separately.
+
+The output format and whether the design transfers per-event results, periodic snapshots or both remain to be decided.
 
 ---
 
@@ -1010,7 +1036,10 @@ Interrupt priority assignments are not yet finalized. They should reflect the co
 
 The architecture should account for at least the following categories:
 
-- Invalid or unsupported event record.
+- ADD event using an order ID that is already active.
+- CANCEL, MODIFY or EXECUTE referencing an order that does not exist.
+- Zero, out-of-range or otherwise invalid quantities/fields under the selected event rules.
+- Unsupported, malformed or incomplete event record.
 - Input FIFO full or stream overflow.
 - Missing or unexpected feed sequence information, where sequence numbers are provided.
 - DMA transfer error or timeout.
@@ -1043,7 +1072,22 @@ The exact state machine and timeout rules must be designed and verified for the 
 
 # 14. Performance Architecture and Measurement
 
-## 14.1 Performance Metrics
+## 14.1 Provisional Performance Targets
+
+The current targets are taken from `system_requirements.md` version 0.2. They are **goals for evaluation, not achieved results or guaranteed capabilities**.
+
+| Parameter | Initial target | Stretch target |
+|---|---:|---:|
+| Sustained event throughput | 1 million events/s | 10 million events/s |
+| Simultaneously outstanding orders | 1,024 | 4,096 |
+| PL clock frequency | 100 MHz | 200 MHz, subject to timing closure |
+| Processing latency | Measure and characterize | Optimize and characterize; no numerical guarantee yet |
+
+Capacity means simultaneously active orders, not the total number of events processed over time. Throughput measurement must state the event mix, book occupancy, clock frequency, buffer/transfer conditions and measurement boundary.
+
+At 100 MHz, the idealized pipeline initiation interval corresponding to 1 million events/s is 100 cycles/event; 10 million events/s corresponds to 10 cycles/event, assuming no stalls and measuring at the same boundary. At 200 MHz, 10 million events/s corresponds to 20 cycles/event. These are rate conversions, not proposed microarchitectural II requirements: DMA, buffering, PS activity, memory and the exact throughput measurement boundary must also be considered.
+
+## 14.2 Performance Metrics
 
 The design will be evaluated using the following metrics:
 
@@ -1063,9 +1107,9 @@ The design will be evaluated using the following metrics:
 | FIFO occupancy / overflow | Buffer behaviour under realistic and burst traffic |
 | CPU utilization | ARM work required to control and feed the accelerator |
 
-The measurement boundary for latency must be defined. DMA setup time, queueing, DDR access, accelerator pipeline time and output transfer may all contribute to end-to-end latency.
+For accelerator processing latency, use the SRD's initial boundary: from event acceptance at the defined hardware ingress interface until the corresponding order-book update is committed and its completion status is available internally. Measure PS/PL transfer and full end-to-end latency separately. DMA setup time, queueing, DDR access, accelerator pipeline time and output transfer may contribute to end-to-end latency.
 
-## 14.2 Throughput and Initiation Interval
+## 14.3 Throughput and Initiation Interval
 
 For a pipeline that can accept one event every clock cycle, the theoretical peak acceptance rate is the clock frequency. If the initiation interval is greater than one cycle, the idealized rate is reduced accordingly:
 
@@ -1075,7 +1119,7 @@ For a pipeline that can accept one event every clock cycle, the theoretical peak
 
 This is an upper-bound calculation for the pipeline under the stated assumptions. Actual sustained throughput may be lower because of stalls, event dependencies, FIFO backpressure, memory access delays, DMA behaviour and output constraints.
 
-## 14.3 Bottleneck Analysis
+## 14.4 Bottleneck Analysis
 
 The complete system is limited by its slowest sustained stage. Potential bottlenecks include:
 
@@ -1089,7 +1133,7 @@ The complete system is limited by its slowest sustained stage. Potential bottlen
 
 Optimization should follow measurement. Increasing the accelerator clock does not solve a DDR bottleneck, and increasing FIFO depth does not solve a permanent input/processing rate mismatch.
 
-## 14.4 Optimization Sequence
+## 14.5 Optimization Sequence
 
 The current optimization sequence is:
 
@@ -1101,7 +1145,7 @@ The current optimization sequence is:
 6. Introduce parallel processing only where event dependencies and shared-resource conflicts can be handled correctly.
 7. Re-run functional verification and performance measurements after each significant change.
 
-No target throughput, maximum clock frequency or latency result is claimed in this draft. Those values must come from the requirements and the implemented design.
+The throughput and clock values above are provisional requirements from the SRD, not achieved results. No latency target or measured performance result is claimed in this draft. Actual throughput, timing closure and latency must be established by implementation and repeatable measurement.
 
 ---
 
@@ -1113,7 +1157,10 @@ The following items remain open and must be resolved before the architecture can
 |---|---|---|
 | Market-data feed protocol | Not selected | Choose a protocol and document its event semantics, sequencing and recovery rules |
 | Normalized event record format | Not finalized | Define fields, widths, signedness, byte order and validity rules |
-| Maximum active order capacity | Not specified | Derive from requirements and target workload |
+| Event semantics for EXECUTE/TRADE and MODIFY priority effects | Not finalized | Specify which event changes remaining order quantity and which event is authoritative for trade statistics; prevent double counting |
+| Initial/stretched order capacity | Requirements baseline is 1,024 / 4,096 | Size actual order, price-level and lookup structures against both capacities |
+| Price-level time ordering | Required by SRD; implementation open | Define the data structure that preserves time order at equal prices |
+| 10-million-events/s Ethernet feasibility | Not demonstrated | Calculate using final wire/event size and protocol overhead; consider a higher-bandwidth feed path if needed |
 | Order-level lookup structure | Candidate methods identified | Compare linear, direct-indexed, hash and CAM approaches as appropriate |
 | Price-level storage structure | Conceptual model identified | Choose data representation and update mechanism |
 | DDR3/BRAM data placement | Broad roles proposed | Design and measure memory map and access patterns |
@@ -1128,7 +1175,7 @@ The following items remain open and must be resolved before the architecture can
 | Reset sequencing | General approach documented | Define reset domains and coordinated DMA/accelerator recovery |
 | Phase 1 test-data transport | Not selected | Choose and document a practical PC-to-board test path |
 | Phase 2 software platform | Bare-metal vs Linux to evaluate | Compare networking, driver and operational needs |
-| Performance targets | Not specified here | Derive targets in `system_requirements.md` |
+| Performance targets | Provisional goals copied from SRD v0.2 | Define repeatable benchmark boundaries and report measured results against the goals |
 | Verification and benchmark procedure | Partially defined | Complete `verification_plan.md` and `performance_analysis.md` |
 
 ---
@@ -1143,4 +1190,4 @@ The following items remain open and must be resolved before the architecture can
 
 ---
 
-**Document note:** This is the consolidated working draft based on the design decisions and concepts covered so far. Update the status labels, block diagrams, memory map, interface widths, clock plan and performance figures as the Vivado design and verification results become available.
+**Document note:** This is the consolidated working draft aligned to `system_requirements.md` version 0.2. The SRD is the source of truth for project scope, initial/stretched capacities and provisional performance goals. Update the status labels, block diagrams, memory map, interface widths, clock plan and performance figures as the Vivado design and verification results become available. If either document changes, update the other where the change affects its scope or assumptions.
