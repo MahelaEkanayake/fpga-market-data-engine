@@ -1,730 +1,1420 @@
-
 # Order Book Design
 
-**Project:** FPGA-Accelerated Real-Time Financial Market Data Processing Engine  
+**Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `order_book_design.md`  
 **Version:** 0.1  
-**Status:** Initial design draft — data structures and implementation choices are not frozen  
-**Target hardware:** Digilent Arty Z7-20 / AMD-Xilinx Zynq-7020  
-**RTL language:** SystemVerilog
+**Status:** Initial Detailed Design — Architecture Decisions Selected; RTL Verification Pending  
+**Target Hardware:** Digilent Arty Z7-20, Zynq-7020 (`XC7Z020-1CLG400C`)  
+**RTL Language:** SystemVerilog  
+**Aligned documents:** `system_requirements.md` v0.3; `market_data_protocol.md` v0.6; `hardware_architecture.md` v0.3  
+**Date:** 4 December 2026
 
 ---
 
-## Document Control
+## Document Status and Conventions
 
-| Item | Description |
-|---|---|
-| Purpose | Define the logical order-book model, data structures, update operations, memory requirements and verification approach. |
-| Initial instrument count | One |
-| Initial active-order capacity | 1,024 orders |
-| Stretch active-order capacity | 4,096 orders |
-| Order representation | Individual-order level, with separate BUY and SELL sides |
-| Processing order | Apply accepted events in feed order |
-| Related documents | `system_requirements.md`, `market_data_protocol.md`, `hardware_architecture.md`, `arm_fpga_interface.md`, `verification_plan.md` |
+This document specifies the internal FPGA design of the displayed order-book engine. It records selected design directions and provisional implementation parameters. It does not claim that the RTL has already been implemented, synthesized, timing-closed or measured.
 
-### Status conventions
+The following labels are used:
 
-This document distinguishes the following:
+- **Agreed design decision** — selected project direction.
+- **Provisional parameter** — an initial value to be validated by simulation, synthesis or measurement.
+- **Implementation requirement** — behaviour the RTL must preserve.
+- **Open implementation item** — detail that still needs to be resolved before RTL integration is frozen.
 
-- **Requirement:** Behaviour required by the System Requirements Document (SRD).
-- **Protocol-defined behaviour:** Event semantics defined by `market_data_protocol.md` for Nasdaq TotalView-ITCH 5.0.
-- **Proposed design:** A candidate architecture to be evaluated and verified.
-- **Open decision:** A choice that must be resolved before RTL implementation is frozen.
-- **Measured result:** A value obtained from simulation, synthesis, implementation or board testing. No performance result in this initial draft is a measured result.
+The external market-data event semantics and normalized payload are owned by `market_data_protocol.md`. This document defines how the FPGA represents and applies those events.
 
-## 1. Purpose
+---
 
-The purpose of this document is to define how the FPGA represents and maintains the displayed order book for the selected financial instrument.
+# 1. Purpose and Scope
 
-The order book is reconstructed by applying normalized market-data events in the order supplied by the ARM Processing System (PS). It stores individual active orders, organizes them by BUY and SELL side and price, and maintains the information required to calculate best bid, best ask and market depth.
+## 1.1 Purpose
 
-This document focuses on order-book state. Trade statistics, including executed volume and VWAP, are related processing functions but are treated as separate state because the protocol assigns some trade events and broken-trade handling to a separate ARM–FPGA workflow.
+This document defines the internal design of the FPGA-based displayed order-book engine.
 
-The initial goal is a functionally correct design for 1,024 active orders. The architecture should be evaluated for extension to 4,096 active orders before committing to a final memory structure.
+It specifies:
 
-## 2. Requirements and Design Constraints
+- Individual order and price-level records.
+- Order-ID and price-level lookup structures.
+- FIFO time-priority queues and sorted price-level lists.
+- Record allocation and release.
+- DDR3 and BRAM placement.
+- Event processing and state transitions.
+- Multi-event pipeline ordering, publication and retirement.
+- Forwarding buffers and hazard handling.
+- AXI memory transaction rules.
+- Initialization, backpressure, failure handling and verification.
 
-The following requirements are derived from `system_requirements.md` v0.2 and `market_data_protocol.md` v0.5.
+## 1.2 Initial Scope
 
-| ID | Requirement or constraint | Source |
+The initial design supports one selected financial instrument and one logical displayed order book.
+
+The book maintains separate BUY and SELL sides. It stores individual active orders and preserves feed-defined time priority within each price level.
+
+Initial capacity:
+
+| Resource | Initial capacity | Status |
+|---|---:|---|
+| Active order records | 1,024 | Selected |
+| Active price-level records | 1,024 | Selected |
+| Order-ID hash buckets | 2,048 | Selected |
+| Price-level hash buckets | 2,048 | Selected |
+| Order-record forwarding entries | 16 | Provisional |
+| Price-level forwarding entries | 16 | Provisional |
+| Order-bucket forwarding entries | 16 | Provisional |
+| Price-bucket forwarding entries | 16 | Provisional |
+| In-flight event-tracking entries | 16 | Provisional |
+| Outstanding DDR reads | 4 | Provisional limit |
+| Outstanding DDR writes | 4 | Provisional limit |
+
+A 4,096-active-order stretch target is retained for later evaluation. It requires a capacity review of the record pools, pointer encoding, bucket counts, buffer sizing and BRAM usage. It is not achieved by changing only a configuration register.
+
+## 1.3 Design Boundary
+
+The FPGA receives normalized events from the ARM Processing System (PS). The ARM is responsible for:
+
+- UDP reception.
+- MoldUDP64 framing, session and feed-wide sequence processing.
+- ITCH parsing and message-length validation.
+- Instrument filtering and normalized-event construction.
+- Feed recovery coordination.
+- Match Number ledger management.
+
+The FPGA is responsible for:
+
+- Normalized-event acceptance and validation.
+- Displayed order-book reconstruction.
+- Best bid, best ask, spread and selected book analytics.
+- Book-validity reporting.
+- Ordered processing progress and event-error reporting.
+- Later-stage trade-statistics processing and contribution reports.
+
+The design is a **market-data consumer**. It does not accept customer orders, perform exchange-side matching or execute trades.
+
+## 1.4 Initial Event Scope
+
+The normalized interface defines eight event types. The first book-focused RTL milestone implements six:
+
+| Event | Displayed-book action | Initial book milestone |
 |---|---|---|
-| OB-R01 | Support one selected financial instrument in the initial implementation. | SRD §2.2 |
-| OB-R02 | Maintain individual active orders, not only aggregated price-level quantities. | SRD §2.2 |
-| OB-R03 | Maintain separate BUY and SELL collections. | SRD §2.2, FR-08 |
-| OB-R04 | Enforce unique active order reference numbers. | SRD §2.2, FR-05, data-integrity requirements |
-| OB-R05 | Preserve price ordering on each side. | SRD FR-15 |
-| OB-R06 | Preserve the applicable time ordering of orders at the same price. | SRD FR-16 |
-| OB-R07 | Support at least 1,024 active orders initially. | SRD §2.2 and §8 |
-| OB-R08 | Evaluate an extension to 4,096 active orders. | SRD §8 |
-| OB-R09 | Support ADD, EXECUTE, EXECUTE_WITH_PRICE, CANCEL, DELETE and REPLACE according to the normalized event contract. | Protocol §5, §6 and §9 |
-| OB-R10 | Update market depth from remaining order quantities at each price level. | SRD FR-20 |
-| OB-R11 | Derive best bid from the highest active BUY price and best ask from the lowest active SELL price. | SRD FR-17 and FR-18 |
-| OB-R12 | Use integer price representation in the processing path; do not use floating-point price comparisons. | Protocol §4.3 and §6.5 |
-| OB-R13 | Apply accepted normalized events in feed order. | Protocol §7 and §9 |
-| OB-R14 | Reject invalid events without partially modifying order-book state. | SRD FR-04 to FR-07 and data-integrity requirements |
-| OB-R15 | Expose order-book validity and relevant processing errors to the host. | SRD FR-25 to FR-35 |
+| `ADD` | Create an order | Included |
+| `CANCEL` | Reduce remaining quantity | Included |
+| `DELETE` | Remove all remaining quantity | Included |
+| `EXECUTE` | Reduce remaining quantity | Included |
+| `EXECUTE_WITH_PRICE` | Reduce remaining quantity | Included |
+| `REPLACE` | Replace old order ID with new order ID | Included |
+| `TRADE` | Trade statistics only; no book update | Later stage |
+| `TRADE_REVERSAL` | Reverse prior eligible trade contribution; no book update | Later stage |
 
-### 2.1 Scope boundary
+`EXECUTE_WITH_PRICE` changes the displayed book regardless of the Printable flag. The flag controls only whether its execution contribution is included in trade statistics.
 
-The FPGA order-book engine reconstructs displayed market state. It is not a matching engine and does not accept customer orders or execute trades between buyers and sellers.
+---
 
-### 2.2 Single-instrument assumption
+# 2. Design Constraints and Protocol Contract
 
-The initial event contract omits an instrument identifier because the ARM filters the feed to one selected instrument before forwarding normalized events to the FPGA. Supporting multiple instruments concurrently would require an event-interface and storage-architecture extension.
+## 2.1 Normalized Event Interface
 
-## 3. Order-Book Semantics
+The interface is defined by `market_data_protocol.md` v0.6:
 
-### 3.1 Two sides of the book
+- 465-bit logical event payload.
+- 59-byte canonical MSB-first serialized event image.
+- Seven zero padding bits after the 465 logical bits.
+- 256-bit AXI4-Stream `TDATA`.
+- Two beats per event.
+- Beat 0: 32 valid bytes, `TKEEP=0xFFFFFFFF`, `TLAST=0`.
+- Beat 1: 27 valid bytes, `TKEEP=0x07FFFFFF`, `TLAST=1`.
+- Byte lane 0 is `TDATA[7:0]`; the first serialized byte is placed in that lane.
+- AXI4-Stream transfer acceptance occurs only when `TVALID && TREADY`.
 
-The order book contains two logically separate sides:
+The FPGA must validate the complete event frame and its field-validity rules before allowing it to mutate the book.
 
-- **BUY side (bid side):** Orders are ranked by price from highest to lowest. The highest active BUY price is the best bid.
-- **SELL side (ask side):** Orders are ranked by price from lowest to highest. The lowest active SELL price is the best ask.
+## 2.2 Quantity Widths
 
-When both sides contain at least one active order:
+**Agreed design decision:** Use 64-bit unsigned internal quantities for:
+
+- `REMAINING_QTY` in each order record.
+- `TOTAL_QTY` in each price-level record.
+- Related aggregate arithmetic and overflow/underflow checks.
+
+The normalized event's `Quantity` field remains 32 bits as specified by protocol v0.6. The FPGA zero-extends that field to 64 bits before storing or using it in internal arithmetic.
+
+This does not change the ARM–FPGA event payload or serialized interface.
+
+All aggregate additions must detect 64-bit overflow. All subtractions must detect underflow. A detected arithmetic inconsistency is a book-state fault.
+
+## 2.3 Price and Identifier Representation
+
+- Order reference number: unsigned 64-bit.
+- Display price: unsigned 32-bit integer using the protocol-defined Price (4) scale.
+- Side: one bit; `0=BUY`, `1=SELL`.
+- Record indices and record pointers: 11 bits.
+- NULL pointer: value 1,024.
+- Valid record indices: 0 through 1,023.
+- Pointer values 1,025 through 2,047 are reserved/invalid and must not be dereferenced.
+
+## 2.4 Event Ordering Requirements
+
+The ARM supplies selected-instrument events in feed order. The FPGA may overlap internal lookup and preparation work for multiple events, but it must preserve ordered logical state.
+
+The required ordering properties are:
+
+1. Event acceptance follows the input stream order.
+2. A younger event cannot consume a partially published update from an older event.
+3. Complete logical event updates are published in acceptance order.
+4. Events retire in acceptance order.
+5. Independent DDR responses may arrive at different times, but memory visibility and event completion must remain correct.
+6. The FPGA must not use carried feed-sequence gaps between selected-instrument events as evidence of feed loss. Feed-wide sequencing belongs to the ARM.
+
+---
+
+# 3. High-Level Data Organization
+
+The order book uses two complementary lookup structures:
+
+1. An **order-ID hash table** maps a 64-bit order reference number to an order-record index.
+2. A **price-level hash table** maps `(SIDE, PRICE)` to a price-level-record index.
+
+Each active order also belongs to exactly one price-level FIFO queue. Each active price level belongs to exactly one sorted list for its side.
+
+```text
+                       NORMALIZED EVENT
+                              |
+                              v
+                      ORDER EVENT DISPATCH
+                              |
+              +---------------+----------------+
+              |                                |
+              v                                v
+       ORDER-ID HASH TABLE              PRICE-LEVEL HASH TABLE
+       (BRAM bucket heads)              (BRAM bucket heads)
+              |                                |
+              v                                v
+       ORDER RECORD POOL                PRICE-LEVEL RECORD POOL
+            (DDR3)                            (DDR3)
+              |                                |
+              v                                v
+       Per-price FIFO queue  <-------->  Aggregate quantity/count
+              |                                |
+              |                                v
+              |                       Sorted BUY / SELL lists
+              |                                |
+              +---------------+----------------+
+                              |
+                              v
+                 BEST BID / BEST ASK / DEPTH
+```
+
+The diagram is logical. The actual implementation uses forwarding buffers and event-level publication tracking around accesses to these structures.
+
+---
+
+# 4. Order Record Design
+
+## 4.1 Purpose
+
+An order record represents one active displayed order. It must contain the data required to locate, reduce, delete and replace that order without depending on a separate software data structure.
+
+Each order record contains:
+
+- 64-bit order reference number.
+- Display price and side.
+- 64-bit remaining quantity.
+- Price-level reference.
+- Doubly linked FIFO pointers.
+- Doubly linked order-hash chain pointers.
+- Free-list pointer.
+- Record state.
+
+`PRICE` and `SIDE` are intentionally retained in the order record even though the referenced price-level record also contains them. This lets an execution obtain the order's effective display price directly from the order record. The duplicated values also provide an invariant check against the referenced price level.
+
+## 4.2 Fixed Record Size
+
+**Agreed design direction:** 32 bytes (256 bits) per order record.
+
+The logical packed-record bit layout below uses bit zero as the least-significant bit of the 256-bit record.
+
+| Field | Width | Bit range | Meaning |
+|---|---:|---:|---|
+| `ORDER_ID` | 64 | `[63:0]` | ITCH Order Reference Number |
+| `PRICE` | 32 | `[95:64]` | Display price integer |
+| `REMAINING_QTY` | 64 | `[159:96]` | Remaining displayed quantity |
+| `SIDE` | 1 | `[160]` | 0=BUY, 1=SELL |
+| `PRICE_LEVEL_REF` | 11 | `[171:161]` | Referenced price-level record |
+| `QUEUE_PREV` | 11 | `[182:172]` | Previous order in price-level FIFO |
+| `QUEUE_NEXT` | 11 | `[193:183]` | Next order in price-level FIFO |
+| `HASH_PREV` | 11 | `[204:194]` | Previous order in order-ID hash chain |
+| `HASH_NEXT` | 11 | `[215:205]` | Next order in order-ID hash chain |
+| `FREE_NEXT` | 11 | `[226:216]` | Next order in free list |
+| `STATE` | 2 | `[228:227]` | Record state |
+| `RESERVED` | 27 | `[255:229]` | Reserved; write as zero in v0.1 |
+
+The defined fields use 229 bits. Twenty-seven bits remain reserved within the fixed 256-bit record.
+
+### Record state encoding
+
+| Encoding | State | Meaning |
+|---|---|---|
+| `2'b00` | `FREE` | Record belongs to the order free list |
+| `2'b01` | `RESERVED` | Record reserved by an in-flight event but not yet published active |
+| `2'b10` | `ACTIVE` | Record represents an active displayed order |
+| `2'b11` | Invalid | Reserved; detection should raise an internal state error |
+
+`FREE_NEXT` is meaningful only while the record is `FREE`. Queue and hash pointers are meaningful only for the corresponding active structure.
+
+## 4.3 Record Address Calculation
+
+The order-record pool is a contiguous DDR3 region with a 32-byte-aligned base address.
 
 \[
-\text{Spread} = \text{Best Ask} - \text{Best Bid}
+A_{order}(i)=ORDER\_POOL\_BASE + (i \times 32)
 \]
 
-If either side is empty, its best price and the spread must be reported as unavailable using the validity/status mechanism defined by the interface.
+The record index `i` must be in the range 0–1,023.
 
-### 3.2 Individual orders and price levels
+The record layout is transferred through the 64-bit AXI memory interface as four 64-bit beats. The precise AXI lane mapping and SystemVerilog packed-vector slicing must be implemented consistently and verified with memory test patterns.
 
-An individual order is identified by its 64-bit Order Reference Number. It has a side, display price and remaining displayed quantity.
+---
 
-A price level groups all active orders with the same side and price. Its aggregate quantity is the sum of the remaining quantities of the orders at that level.
+# 5. Price-Level Record Design
 
-The design must retain individual order records even when it maintains aggregated price-level quantities. A cancellation or execution identifies a particular order, so an aggregate-only book is insufficient.
+## 5.1 Purpose
+
+A price-level record represents one active `(SIDE, PRICE)` combination. It aggregates all active orders at that side and price and anchors the time-priority FIFO.
+
+Each active level contains:
+
+- Side and price.
+- Aggregate remaining quantity.
+- Number of active orders.
+- FIFO head and tail.
+- Price-level hash-chain links.
+- Sorted-list previous and next links.
+- Free-list pointer.
+- Record state.
+
+## 5.2 Fixed Record Size
+
+**Agreed design direction:** 32 bytes (256 bits) per price-level record.
+
+| Field | Width | Bit range | Meaning |
+|---|---:|---:|---|
+| `PRICE` | 32 | `[31:0]` | Price represented by level |
+| `SIDE` | 1 | `[32]` | 0=BUY, 1=SELL |
+| `TOTAL_QTY` | 64 | `[96:33]` | Aggregate remaining quantity |
+| `ORDER_COUNT` | 11 | `[107:97]` | Number of orders at level |
+| `QUEUE_HEAD` | 11 | `[118:108]` | Oldest order |
+| `QUEUE_TAIL` | 11 | `[129:119]` | Newest order |
+| `HASH_PREV` | 11 | `[140:130]` | Previous level in price hash chain |
+| `HASH_NEXT` | 11 | `[151:141]` | Next level in price hash chain |
+| `PRICE_PREV` | 11 | `[162:152]` | Previous level in sorted side list |
+| `PRICE_NEXT` | 11 | `[173:163]` | Next level in sorted side list |
+| `FREE_NEXT` | 11 | `[184:174]` | Next price level in free list |
+| `STATE` | 2 | `[186:185]` | Record state |
+| `RESERVED` | 69 | `[255:187]` | Reserved; write as zero in v0.1 |
+
+The defined fields use 187 bits. Sixty-nine bits remain reserved.
+
+The same state encodings apply as for order records: `FREE`, `RESERVED`, `ACTIVE`, with the fourth encoding invalid/reserved.
+
+`ORDER_COUNT` is 11 bits so it can represent 0 through 1,024. A valid active price level must have at least one order; therefore, its count must be in the range 1 through 1,024.
+
+## 5.3 Price-Level Address Calculation
+
+The price-level pool is a contiguous DDR3 region with a 32-byte-aligned base address.
+
+\[
+A_{level}(i)=PRICE\_POOL\_BASE + (i \times 32)
+\]
+
+The valid record index is 0–1,023. One record is 32 bytes and uses four 64-bit AXI beats.
+
+---
+
+# 6. Memory Architecture
+
+## 6.1 Selected Memory Placement
+
+| Structure | Location | Capacity / size | Reason |
+|---|---|---:|---|
+| Order records | DDR3 | 1,024 × 32 bytes = 32 KiB | Full record pool placed in external memory from the first implementation |
+| Price-level records | DDR3 | 1,024 × 32 bytes = 32 KiB | Same placement strategy as order records |
+| Order-ID bucket table | BRAM | 2,048 × 11 bits | Small, local bucket-head lookup |
+| Price-level bucket table | BRAM | 2,048 × 11 bits | Small, local bucket-head lookup |
+| Global book metadata | PL registers/flip-flops | Small fixed set | Immediate control and list/free-list metadata |
+| Event and forwarding buffers | BRAM/registers | Provisional depths | Local pipeline state and pending versions |
+| ARM Match Number ledger | PS DDR3 | ARM-managed | Separate from the PL displayed-order data structures |
+
+The two DDR record pools consume 64 KiB in total:
+
+\[
+1024 \times 32 + 1024 \times 32 = 65536\text{ bytes}
+\]
+
+Each bucket table contains 2,048 11-bit pointers:
+
+\[
+2 \times 2048 \times 11 = 45056\text{ bits}
+\]
+
+That is 5.5 KiB of logical bucket data, excluding BRAM primitive granularity and any implementation-specific banking/port overhead.
+
+The chosen placement is intentional: both record pools use DDR3 from the beginning so the project does not need to migrate the record structures from BRAM to DDR when capacity or access patterns grow. This increases memory-access latency and makes forwarding, transaction tracking and access locality important.
+
+## 6.2 DDR Access Path
+
+The PL uses a dedicated AXI memory master through a Zynq PS High-Performance (HP) interface to access the order and price-level record pools.
+
+**Selected direction:**
+
+- AXI memory data width: 64 bits.
+- Record stride: 32 bytes.
+- One complete record: four 64-bit data beats.
+- Record base addresses: aligned to 32 bytes.
+- Burst-capable AXI master from the initial implementation.
+- Maximum four outstanding reads.
+- Maximum four outstanding writes.
+- Read and write issuance may proceed independently.
+- Read and write request arbitration is round-robin between order-record and price-level request sources.
+- The actual HP port configuration, AXI address width, clocking and Vivado interconnect must be verified against the implemented block design.
+
+No physical DDR address is hardcoded in this document. Base addresses are assigned by the system memory map and provided through configuration.
+
+## 6.3 AXI Transaction Tracking
+
+The AXI master must track every outstanding transaction. Each transaction context includes at least:
+
+- AXI transaction ID.
+- Event tag.
+- Record type (order or price level).
+- Record index.
+- Read/write purpose.
+- Beat progress.
+- Completion and error status.
+
+The read side and write side have independent outstanding-transaction limits of four. A request is not considered complete until its associated response has been received and checked.
+
+The use of multiple AXI IDs means response arrival may not match request issue order. Responses must be routed to the correct event and record context.
+
+## 6.4 Same-Record Ordering
+
+Different records may be written concurrently. Writes to the same record must preserve event order.
 
 Example:
 
-| Order ID | Side | Price | Remaining quantity |
-|---:|---|---:|---:|
-| 1001 | BUY | 100.0000 | 500 |
-| 1002 | BUY | 101.0000 | 200 |
-| 1003 | BUY | 100.0000 | 300 |
-
-The BUY-side price levels are:
-
-| Price | Aggregate quantity | Orders at level |
-|---:|---:|---:|
-| 101.0000 | 200 | 1002 |
-| 100.0000 | 800 | 1001, 1003 |
-
-Orders at the same price must remain in the applicable feed/time order. The example order list is illustrative; the actual order queue is determined by the order in which valid events are applied and the selected feed's priority rules.
-
-### 3.3 Price representation
-
-ITCH `Price (4)` is an unsigned 32-bit integer with four implied decimal places. The FPGA stores and compares the integer representation. For example, raw value `1005000` represents `100.5000`.
-
-The RTL must not convert prices to binary floating point. Decimal formatting is a host/display responsibility.
-
-### 3.4 Quantity representation
-
-The normalized event quantity is an unsigned 32-bit value. It represents the event quantity, such as added shares, executed shares or cancelled shares, depending on event type.
-
-Price-level aggregate quantities may need more than 32 bits because they sum quantities from multiple active orders. The provisional aggregate width is calculated in Section 8.
-
-## 4. Normalized Events and Order-Book Effects
-
-The ARM parses MoldUDP64 and ITCH, filters the selected instrument, and sends normalized events to the FPGA. The FPGA does not parse raw UDP, MoldUDP64 or raw ITCH messages in the initial architecture.
-
-The event names below follow the project-defined event codes in `market_data_protocol.md` §9.4. They are not necessarily the original ITCH message-type characters.
-
-| Normalized event | ITCH source | Order-book effect | Trade-statistics effect |
-|---|---|---|---|
-| `ADD` | `A` / `F` | Create a displayed order. | No contribution by itself. |
-| `EXECUTE` | `E` | Reduce the referenced order's remaining quantity. | FPGA resolves effective price from the resting order and reports the contribution to ARM. |
-| `EXECUTE_WITH_PRICE` | `C` | Reduce the referenced order's remaining quantity. | Include or exclude according to the Printable flag and protocol policy. |
-| `CANCEL` | `X` | Reduce remaining quantity by the cancelled amount. | No trade contribution. |
-| `DELETE` | `D` | Remove all remaining quantity for the referenced order. | No trade contribution. |
-| `REPLACE` | `U` | Remove the old order reference and create the replacement using the new reference, price and quantity; side is inherited. | No trade contribution by itself. |
-| `TRADE` | `P` | No displayed-order update. | Update trade statistics according to the protocol policy. |
-| `TRADE_REVERSAL` | `B` | No displayed-order update. | Reverse a previously included trade contribution through the ARM-coordinated workflow. |
-
-`Q` Cross Trade is recognized and sequenced by the ARM but is not forwarded as a normal order-book update or included in the initial trade analytics. ITCH `S`, `R` and `H` messages are handled by the ARM control/state path rather than the ordinary FPGA order-book event path.
-
-### 4.1 Important distinction: CANCEL, DELETE and REPLACE
-
-The initial ITCH mapping does not use one generic `MODIFY` operation for all changes:
-
-- `CANCEL` (`X`) reduces the remaining displayed quantity by the specified cancelled quantity.
-- `DELETE` (`D`) removes the entire remaining order quantity.
-- `REPLACE` (`U`) removes the old order reference and creates a replacement under a new reference number.
-
-This distinction must be preserved in the RTL and testbench.
-
-### 4.2 Trade state is separate from displayed order state
-
-`TRADE` and `TRADE_REVERSAL` do not update the displayed order book. They affect trade-statistics state. The FPGA must report the required execution contribution for `EXECUTE` to the ARM, and the ARM maintains the Match Number ledger used for later broken-trade handling.
-
-`BOOK_VALID` and `TRADE_STATS_VALID` should be treated as distinct status concepts. A trade-statistics ledger error does not automatically imply that the displayed order book is wrong; the exact status transition must follow the protocol and interface specifications.
-
-## 5. Logical Data Model
-
-This section defines the information the design must represent. The physical memory organization remains a proposed design until verified in RTL and Vivado.
-
-### 5.1 Order record
-
-Each active order requires, at minimum:
-
-| Field | Provisional width | Purpose |
-|---|---:|---|
-| Order Reference Number | 64 bits | Unique identifier of the active order. |
-| Price | 32 bits | Integer Price (4) display price. |
-| Remaining quantity | 32 bits | Current displayed quantity remaining. |
-| Side | 1 bit | BUY or SELL. |
-| Active/valid state | 1 bit | Indicates whether the slot contains an active order. |
-| Price-level slot | Index width | Identifies the price level containing this order. |
-| Previous order slot | Index width | Previous order in the same price-level queue. |
-| Next order slot | Index width | Next order in the same price-level queue. |
-
-The three slot pointers support removal and insertion within a price-level queue without searching the entire queue. A null/sentinel index is required for missing links. The exact index encoding is provisional.
-
-### 5.2 Price-level record
-
-Each active price level requires, at minimum:
-
-| Field | Provisional width | Purpose |
-|---|---:|---|
-| Price | 32 bits | Price identifying this level. |
-| Side | 1 bit | BUY or SELL. |
-| Aggregate remaining quantity | 42 bits initially; 44 bits for stretch capacity | Sum of all active order quantities at this side and price. |
-| Head order slot | Index width | Oldest order in the level's queue. |
-| Tail order slot | Index width | Newest order in the level's queue. |
-| Previous price-level slot | Index width | Adjacent level in the side's sorted price list. |
-| Next price-level slot | Index width | Adjacent level in the side's sorted price list. |
-| Active/valid state | 1 bit | Indicates whether the price-level slot is active. |
-
-There can be no more distinct active price levels than active orders. Therefore, a fixed table with a maximum of `ORDER_CAPACITY` price-level slots is sufficient for this single-instrument model, subject to the selected implementation.
-
-### 5.3 Order-ID lookup index
-
-The FPGA needs to locate an order using its 64-bit Order Reference Number. A candidate lookup index maps:
-
-`Order Reference Number -> Order table slot`
-
-A BRAM-based hash table is a candidate because the feed order reference is 64 bits and a direct dense array indexed by the raw identifier is not justified by the current requirements.
-
-The hash function, table size, collision resolution, deletion/tombstone handling and maximum probe count are open implementation decisions.
-
-### 5.4 Price-level lookup index
-
-The FPGA also needs to find a price level using `(side, price)`. A candidate index maps:
-
-`(side, price) -> Price-level table slot`
-
-This lookup allows an ADD or REPLACE to find an existing price level or determine that a new level must be allocated. A separate sorted structure is still required to maintain price priority and identify the best price.
-
-The price lookup mechanism and its consistency with the sorted price-level structure are open decisions.
-
-### 5.5 Free-slot management
-
-The order table and price-level table need a way to allocate unused slots and return slots after deletion. A free-list or free-bitmap implementation is a candidate. The allocator must detect full conditions and must never allocate a slot that is still referenced by an active order, price level or lookup entry.
-
-## 6. Proposed Physical Organization
-
-The following is a candidate organization for evaluation, not a frozen implementation decision.
-
 ```text
-                       Normalized Event Stream
-                                |
-                                v
-                       Event Validation
-                                |
-                                v
-                     Ordered Event Controller
-                                |
-              +-----------------+-----------------+
-              |                                   |
-              v                                   v
-       Order-ID Lookup                     Price-Level Lookup
-       Order ID -> Slot                    (Side, Price) -> Slot
-              |                                   |
-              v                                   v
-        Order Table                         Price-Level Table
-        (BRAM candidate)                    (BRAM candidate)
-              |                                   |
-              +-----------------+-----------------+
-                                |
-                                v
-                       Book State Update
-                                |
-                                v
-                 Best Bid / Best Ask / Depth
+E1 updates Order 1001: Qty = 500
+E2 updates Order 1001: Qty = 400
 ```
 
-### 6.1 Order table
+The older E1 write must not be allowed to overwrite the newer E2 state after E2 has become the current DDR version.
 
-A fixed-capacity array of order slots is proposed. The order-ID index finds the slot; the order table stores the current order attributes and its links in the per-price-level queue.
+Implementation requirements:
 
-### 6.2 Price-level table
+1. A newer write to a record must not become effective in DDR before an older write to that same record.
+2. A later write to the same record waits until older writes to that record have completed successfully, unless the memory scheduler can prove an equivalent ordering guarantee.
+3. Writes to unrelated record indices may proceed concurrently.
+4. Forwarding entries are retained until their write succeeds and no unresolved younger dependency still requires that version.
+5. Any unsuccessful write response affecting book state is a fatal memory error under the initial recovery policy.
 
-A fixed-capacity array of price-level slots is proposed. Each level stores its side, price, aggregate quantity and the head/tail order pointers for that price.
+## 6.5 BRAM Bucket Tables
 
-### 6.3 Separate sorted price lists
+The order-ID and price-level bucket tables contain 2,048 entries each. Every bucket entry stores an 11-bit record pointer.
 
-The candidate model maintains one sorted list of active price levels for BUY and another for SELL:
+- Bucket indices range from 0 through 2,047.
+- Bucket pointer values 0 through 1,023 identify records.
+- Pointer value 1,024 means NULL.
+- Pointer values 1,025 through 2,047 are invalid when used as record pointers.
 
-- BUY levels: descending price order, highest price at the head.
-- SELL levels: ascending price order, lowest price at the head.
+The bucket tables are initialized to NULL. Bucket-head changes are covered by dedicated forwarding buffers so a younger event cannot read a stale BRAM bucket head while an older event has a published pending update.
 
-With the list kept sorted, the best bid and best ask are available from the corresponding head entries. Insertion of a newly created price level must place it at the correct position. The mechanism for finding that position is not yet selected.
+The physical BRAM port arrangement and banking must be selected in RTL/Vivado. The logical capacity is fixed at 2,048 entries per table.
 
-### 6.4 FIFO order queue at each price level
+## 6.6 BRAM Cache
 
-Each price level has a queue of individual orders. The head is the oldest order at that level and the tail is the newest, according to the order in which the protocol-defined priority events are applied.
+A BRAM cache for order or price-level records is **not part of the initial baseline**. It may be evaluated later if measured DDR access behaviour demonstrates useful locality and a meaningful performance benefit.
 
-A newly accepted ADD is appended at the tail. Partial execution and partial cancellation reduce quantity without changing the order's relative position unless the feed's rules specify otherwise. Removal unlinks the order from the queue.
-
-The exact priority treatment of `REPLACE` must be confirmed against the selected protocol semantics. The implementation must not assume that a replacement retains the original queue position unless the protocol explicitly says so.
-
-## 7. Order-Book Operations
-
-All operations below are applied in feed order. The controller must validate the operation before modifying state so that a rejected event cannot leave a partially updated book.
-
-### 7.1 ADD
-
-Input: order ID, side, price and quantity.
-
-Proposed processing sequence:
-
-1. Validate event type, side, price and non-zero quantity according to the event contract.
-2. Confirm that the order ID is not already active.
-3. Confirm that an order slot is available.
-4. Find the `(side, price)` level or allocate a new level.
-5. Allocate an order slot and initialize its fields.
-6. Insert the order into the tail of the level's FIFO queue, subject to the applicable priority rule.
-7. Add the order to the order-ID lookup index.
-8. Increase the price-level aggregate quantity.
-9. Update active-order count and relevant status/counters.
-10. If a new price level was created, insert it into the correct sorted side structure and update best-price state.
-
-If any required validation or allocation fails, reject the event without partially changing the book.
-
-### 7.2 EXECUTE
-
-Input: order ID and executed quantity. The inbound normalized execution-price field is zero for `EXECUTE`; the FPGA obtains the effective price from the stored resting order.
-
-Proposed processing sequence:
-
-1. Find the order using the order-ID index.
-2. Reject the event if the order does not exist.
-3. Check that executed quantity does not exceed remaining quantity.
-4. Capture the resting order's price for the trade-contribution report.
-5. Subtract executed quantity from the order's remaining quantity and the level's aggregate quantity.
-6. If remaining quantity becomes zero, unlink and remove the order and its lookup entry.
-7. If the level becomes empty, remove the price level from its lookup and sorted side structure.
-8. Report the accepted execution contribution to the ARM using the interface contract.
-9. Update best bid/ask and related status if a price level was removed.
-
-The trade-contribution report and its completion/ordering semantics are specified in `market_data_protocol.md` and `arm_fpga_interface.md`.
-
-### 7.3 EXECUTE_WITH_PRICE
-
-This event has the same displayed-book quantity effect as `EXECUTE`: reduce the referenced resting order by the executed quantity and remove it if the remaining quantity becomes zero.
-
-The explicit execution price in the normalized event is used for trade statistics only when the Printable flag and protocol policy require inclusion. A non-printable execution still changes the displayed order quantity but must not contribute to ordinary volume/VWAP statistics.
-
-### 7.4 CANCEL
-
-Input: order ID and cancelled quantity.
-
-Proposed processing sequence:
-
-1. Find the active order.
-2. Reject if the order does not exist.
-3. Reject if the cancelled quantity is invalid or exceeds the remaining quantity.
-4. Subtract the cancelled quantity from the order and its price-level aggregate quantity.
-5. If the remaining quantity becomes zero, unlink and remove the order and its lookup entry.
-6. If the price level becomes empty, remove it from the side structure and price lookup.
-7. Update active-order count and best-price state as needed.
-
-Cancellation is not a trade and must not increase executed volume or VWAP accumulators.
-
-### 7.5 DELETE
-
-Input: order ID.
-
-Proposed processing sequence:
-
-1. Find the active order.
-2. Reject if it does not exist.
-3. Subtract the order's entire remaining quantity from its price-level aggregate.
-4. Unlink the order from its price-level queue.
-5. Remove its order-ID lookup entry and release the order slot.
-6. If the level becomes empty, remove and release the price-level slot.
-7. Update active-order count and best-price state as needed.
-
-DELETE is not a trade execution.
-
-### 7.6 REPLACE
-
-Input: old order ID, new order ID, new price and new quantity. The side is inherited from the old order according to the normalized event contract.
-
-The operation must be treated as replacement of the old reference, not as a generic in-place quantity modification.
-
-Proposed safe sequence:
-
-1. Find and validate the old active order.
-2. Confirm that the new order ID is not already active.
-3. Validate new price and quantity.
-4. Determine whether the target price level exists or whether a new level slot is required.
-5. Reserve all required resources before committing changes.
-6. Remove the old order from its old price level and order-ID index.
-7. Create the replacement order under the new ID using the inherited side and new price/quantity.
-8. Insert the new order according to the protocol-defined priority treatment.
-9. Update affected aggregate quantities, level structures and best-price state.
-
-The implementation should make the replacement atomic from the point of view of externally visible book state. If validation or resource reservation fails, it must not leave only half of the replacement applied.
-
-**Open priority question:** Confirm the exact time-priority treatment of ITCH `U` replacement against the selected official feed specification before finalizing queue placement.
-
-### 7.7 TRADE and TRADE_REVERSAL
-
-These events do not modify the displayed order book. They update separate trade-statistics state according to the trade contribution and Match Number ledger workflow defined in `market_data_protocol.md`.
-
-The order-book controller must not accidentally treat them as ADD, CANCEL, EXECUTE or DELETE operations.
-
-## 8. Capacity and Memory Estimates
-
-This section provides a first-order storage estimate to assess whether BRAM-resident order-book state is plausible. These calculations are not Vivado implementation results.
-
-### 8.1 Order-table minimum storage
-
-The protocol requires the following core order fields:
-
-| Field | Width |
-|---|---:|
-| Order Reference Number | 64 bits |
-| Price | 32 bits |
-| Remaining quantity | 32 bits |
-| Side | 1 bit |
-| **Core total** | **129 bits** |
-
-Adding one active/valid bit gives 130 bits per order before queue links, level pointers, lookup metadata, alignment or memory banking.
-
-| Capacity | 130-bit record storage |
-|---:|---:|
-| 1,024 orders | 133,120 bits = 16.25 KiB |
-| 4,096 orders | 532,480 bits = 65 KiB |
-
-These are only the base order records. They are not the total order-book memory requirement.
-
-### 8.2 Aggregate quantity width
-
-A price level sums the remaining quantities of all orders at that side and price. Each order quantity is 32-bit unsigned.
-
-For a capacity of \(N\) orders, a safe upper-bound width for the sum is:
-
-\[
-W_{aggregate} = 32 + \lceil \log_2(N) \rceil
-\]
-
-For the project's power-of-two capacities:
-
-| Capacity | Aggregate quantity width |
-|---:|---:|
-| 1,024 | 42 bits |
-| 4,096 | 44 bits |
-
-This bound assumes every active order could have the maximum 32-bit unsigned quantity. The implementation may use a narrower field only if the requirements explicitly establish a tighter maximum and verification enforces it.
-
-### 8.3 Index width
-
-For a table with `N` usable entries and one reserved null/sentinel index, use the provisional width:
-
-\[
-W_{index} = \lceil \log_2(N+1) \rceil
-\]
-
-| Capacity | Index width |
-|---:|---:|
-| 1,024 | 11 bits |
-| 4,096 | 13 bits |
-
-The exact sentinel encoding must be consistent across order records, price-level records, queues and free-slot management.
-
-### 8.4 Illustrative candidate-structure estimate
-
-For an initial feasibility estimate only, assume:
-
-- One fixed order table with `N` entries.
-- One fixed price-level table with `N` entries.
-- One order-ID open-addressing index with `2N` entries.
-- One `(side, price)` open-addressing index with `2N` entries.
-- Two state bits per hash entry to distinguish empty, occupied and deleted/tombstone states.
-- Index widths and aggregate quantity widths as defined above.
-
-The resulting packed-bit estimates are:
-
-| Structure | 1,024-order baseline | 4,096-order stretch |
-|---|---:|---:|
-| Order table | 20.375 KiB | 84.5 KiB |
-| Price-level table | 15 KiB | 65 KiB |
-| Order-ID index | 19.25 KiB | 79 KiB |
-| Price-level index | 11.5 KiB | 48 KiB |
-| **Illustrative total** | **66.125 KiB** | **276.5 KiB** |
-
-The estimate includes the proposed link/index fields described in Sections 5.1–5.4, but excludes input/output FIFOs, DMA staging, trade statistics, control registers, recovery buffers, memory-port replication, ECC, physical BRAM width/depth packing overhead and other implementation-specific storage.
-
-This estimate suggests that a BRAM-resident order book is worth investigating for both the baseline and stretch capacities. It does **not** prove that the design will fit or meet timing. Vivado synthesis and implementation reports must establish actual BRAM primitive usage and other resource costs.
-
-### 8.5 Proposed memory placement
-
-| Data | Initial placement candidate | Reason |
-|---|---|---|
-| Active order records | PL BRAM | Bounded initial capacity and frequent FPGA access. |
-| Price-level records | PL BRAM | Local access for aggregation and best-price maintenance. |
-| Order-ID lookup index | PL BRAM | Avoid repeated external-memory searches. |
-| Price-level lookup index | PL BRAM | Locate existing price levels. |
-| Event FIFOs | PL BRAM or suitable FPGA FIFO resources | Absorb burst and rate differences. |
-| ARM Match Number ledger | DDR3 in PS memory space | Required by the protocol's ARM-owned ledger design. |
-| DMA input/output staging buffers | DDR3 | Bulk PS–PL data movement. |
-| Test datasets and persistent logs | microSD/host storage as appropriate | Persistent development data, not active order-book memory. |
-
-**Current recommendation:** Investigate BRAM as the primary storage for the initial active order book. Do not add a BRAM cache in front of a DDR3-resident book by default. First measure whether the complete bounded book and indexes fit efficiently in BRAM. DDR3 remains important for ARM memory, the Match Number ledger, DMA buffers and larger future workloads.
-
-## 9. Lookup and Price-Ordering Alternatives
-
-### 9.1 Order-ID lookup alternatives
-
-| Approach | Advantages | Disadvantages / questions |
-|---|---|---|
-| Linear scan | Simple data model and control logic. | Up to `N` comparisons; serialized scan may not meet throughput targets. |
-| Direct indexing | Potentially very fast. | Raw order IDs are 64-bit; a bounded dense ID mapping has not been established. |
-| Hash table | Average lookup can be efficient with a controlled load factor. | Collision handling, tombstones, probe limits and worst-case latency must be designed. |
-| CAM / parallel comparison | Can compare many entries concurrently. | Potentially high LUT/register cost and placement/routing pressure. |
-
-A purely sequential linear search through 1,024 records at 100 MHz could require up to 1,024 cycles, or 10.24 microseconds, for one worst-case lookup. That corresponds to about 97,656 such lookups per second if one lookup monopolizes the datapath. This is below the SRD's 1-million-events/s initial target if every event requires one such serialized lookup. A parallel search or indexed structure should therefore be evaluated.
-
-### 9.2 Hash-table candidate
-
-An open-addressing hash table is a candidate for mapping the 64-bit Order Reference Number to an order slot. A table with `2N` entries gives a maximum active load factor of 0.5 when all `N` order slots are occupied, before accounting for tombstone accumulation.
-
-The implementation must define:
-
-- Hash function and key mixing.
-- Probe sequence.
-- Maximum probes allowed per operation.
-- Empty, occupied and tombstone states.
-- Deletion behaviour.
-- How tombstones are reclaimed or the table is rebuilt.
-- Behaviour when no valid slot is found within the probe limit.
-- Timing and throughput under adversarial/collision-heavy test patterns.
-
-The 2N sizing is an estimate for exploration, not a final selection. Average-case performance alone is insufficient; bounded and measured worst-case behaviour is required.
-
-### 9.3 Price-level lookup and ordering alternatives
-
-Finding a price level and maintaining price priority are separate operations. A `(side, price)` index can find an existing level, but a newly created level must still be inserted into the correct sorted position.
-
-| Approach | Potential benefit | Main trade-off |
-|---|---|---|
-| Sorted linked list | Simple representation; best level at head. | Finding insertion position may require scanning levels. |
-| Sorted array | Binary-search lookup is possible. | Insertions/deletions may require shifting entries. |
-| Balanced tree | Maintains sorted order with bounded tree depth when correctly balanced. | More complex rotations, pointer updates and verification. |
-| Price-indexed buckets | Potentially direct lookup for a bounded price grid. | Requires known price range and tick-size mapping; not yet specified. |
-
-**Open decision:** Select the price-level lookup and sorted-order mechanism after evaluating the expected number of distinct price levels, event mix, update rate, timing budget and implementation complexity.
-
-## 10. Event Ordering and Processing Architecture
-
-### 10.1 Initial sequential baseline
-
-The first functional implementation should apply one normalized event at a time in feed order. The controller may use multiple internal clock cycles to complete an event, but it must not commit a later event before an earlier event whose state it depends on.
-
-A conceptual controller sequence is:
-
-```text
-IDLE
-  |
-  v
-ACCEPT_EVENT
-  |
-  v
-VALIDATE_EVENT
-  |
-  v
-LOOKUP_REQUIRED_RECORDS
-  |
-  v
-CHECK_CAPACITY_AND_PRECONDITIONS
-  |
-  v
-APPLY_STATE_UPDATE
-  |
-  v
-UPDATE_AGGREGATES_AND_INDEXES
-  |
-  v
-UPDATE_STATUS / REPORT COMPLETION
-  |
-  v
-IDLE / ACCEPT NEXT EVENT
-```
-
-This is a conceptual flow, not a finalized FSM encoding.
-
-### 10.2 Throughput budget
-
-The SRD specifies an initial throughput target of 1 million events/s and a stretch target of 10 million events/s. At 100 MHz, the nominal clock-cycle budget per event is:
-
-| Event rate | Clock | Nominal cycles per event |
-|---:|---:|---:|
-| 1 million events/s | 100 MHz | 100 cycles |
-| 10 million events/s | 100 MHz | 10 cycles |
-| 10 million events/s | 200 MHz | 20 cycles |
-
-This is a system-level average budget, not proof that every event operation must have exactly that latency. The implementation must account for event mix, hash probes, price-level insertion, BRAM port conflicts, buffering and stalls. The actual sustainable rate must be measured.
-
-### 10.3 Future pipelining and parallelism
-
-Pipelining and parallel processing are future optimization opportunities, not initial correctness assumptions. Events that touch the same order or price level can have dependencies. Any later parallel architecture must preserve the required state-update order and ensure that later events observe earlier committed or correctly forwarded updates.
-
-## 11. Error Handling and Validity
-
-The order-book engine must not silently ignore an event that would change displayed book state.
-
-| Condition | Required handling |
-|---|---|
-| ADD uses an already active order ID | Reject; preserve existing book state; record error. |
-| CANCEL, DELETE or EXECUTE references unknown order | Reject; record error; do not partially update state. |
-| Quantity exceeds remaining order quantity | Reject according to the event validation policy; preserve state. |
-| New order arrives when order capacity is full | Reject or enter the defined capacity/recovery error state; do not overwrite an active order. |
-| No price-level slot is available | Reject or enter the defined capacity/recovery error state; do not corrupt existing levels. |
-| Hash lookup exceeds configured probe limit | Report lookup failure; do not guess an order or overwrite an entry. |
-| Index or linked-list consistency check fails | Set order-book validity false and expose an internal consistency error. |
-| Input FIFO cannot accept an event | Apply backpressure where supported; detect/report overflow if upstream cannot be stopped. |
-| Feed sequence gap | ARM stops ordered forwarding/recovery; FPGA must not be presented with later events as if the stream were contiguous. |
-| Reset during processing | Coordinate with DMA and event source; initialize state and mark book invalid until reloaded/replayed. |
-
-The precise policy for continuing after an invalid but correctly sequenced event must be defined by the system recovery policy. The design must never report the book as valid if a state-changing event may have been lost or partially applied.
-
-### 11.1 Suggested order-book status
-
-The host-visible interface should provide at least:
-
-- `BOOK_VALID`: displayed order-book state is trusted.
-- `BOOK_READY`: order-book initialization has completed and the engine can accept events.
-- `BOOK_ERROR`: an order-book processing or internal consistency error is present.
-- `CAPACITY_ERROR`: the configured order or price-level capacity was exhausted.
-- `ACTIVE_ORDER_COUNT`: current active order count.
-
-Exact register addresses, bit positions, sticky/clear behaviour and interrupt behaviour belong in `arm_fpga_interface.md` and the hardware architecture document.
-
-## 12. Verification Plan for the Order-Book Engine
-
-The Python reference model and RTL must use the same explicitly documented event semantics. The FPGA results should be compared against the reference model after deterministic and randomized event sequences.
-
-### 12.1 Functional tests
-
-- ADD one BUY order.
-- ADD one SELL order.
-- ADD multiple orders at the same price.
-- ADD orders at different prices and verify price ordering.
-- Reject duplicate active order ID.
-- Reject zero or invalid quantity where prohibited.
-- Partial CANCEL and full-quantity CANCEL.
-- EXECUTE partial quantity and execute the remaining quantity.
-- EXECUTE_WITH_PRICE with Printable=`Y` and `N`, checking that book effects are identical while trade-statistics treatment differs.
-- DELETE an order with a non-zero remaining quantity.
-- REPLACE an order with the same price and with a different price.
-- Verify inherited side and new order reference on REPLACE.
-- Verify that TRADE and TRADE_REVERSAL do not change displayed order state.
-- Remove the final order at a price level and verify that the level is removed.
-- Empty the BUY side and SELL side independently and verify best-price validity.
-
-### 12.2 Data-structure tests
-
-- Hash collision between different order IDs.
-- Hash collision between different `(side, price)` keys.
-- Tombstone handling after repeated add/delete operations.
-- Hash table at maximum supported load.
-- Maximum active order capacity.
-- Maximum number of distinct price levels.
-- Free-slot allocation and release.
-- Head, tail and middle removal from an order queue.
-- Head, tail and middle insertion/removal in a sorted price-level structure.
-- Linked-list consistency after long randomized sequences.
-- Aggregate quantity underflow/overflow protection.
-
-### 12.3 Invariant checks
-
-Whenever `BOOK_VALID` is asserted, verification should check:
-
-1. Every active order ID is unique.
-2. Every active order has a non-zero remaining quantity.
-3. Every active order belongs to exactly one active price level.
-4. The order's stored side and price agree with its price-level record.
-5. The sum of order remaining quantities at a price level equals that level's aggregate quantity.
-6. The head and tail pointers correctly delimit each per-price-level order queue.
-7. Each order queue preserves the required time priority.
-8. BUY price levels are ordered from highest to lowest.
-9. SELL price levels are ordered from lowest to highest.
-10. Best bid and best ask correspond to the first active level on their respective sides.
-11. Active-order count equals the number of active order slots.
-12. No freed slot remains reachable from a lookup index or active list.
-13. A rejected event leaves the prior book state unchanged.
-
-### 12.4 Performance and implementation tests
-
-- Measure event-processing cycles by event type.
-- Measure average and worst observed lookup probes.
-- Measure price-level insertion/removal cycles.
-- Measure sustained event throughput under realistic event mixes.
-- Test at 1,024 and 4,096 active-order capacities where supported.
-- Record BRAM, LUT, FF and DSP utilization.
-- Verify timing closure at the target clock.
-- Measure FIFO occupancy and backpressure under burst traffic.
-
-## 13. Open Design Decisions
-
-| ID | Decision | Why it matters | Proposed resolution |
-|---|---|---|---|
-| OBD-01 | Final order-record bit layout | Determines storage width and BRAM packing | Finalize after reviewing required fields and link metadata. |
-| OBD-02 | Order-ID lookup structure | Determines update latency and resource use | Benchmark linear, hash-based and parallel-compare candidates. |
-| OBD-03 | Hash function and collision policy | Determines worst-case lookup behaviour | Define bounded probing, tombstone handling and stress tests. |
-| OBD-04 | Price-level lookup structure | Determines price-level access latency | Compare hash indexing and alternative structures. |
-| OBD-05 | Sorted price-level organization | Determines best-price access and insertion cost | Compare linked list, sorted array and balanced structure. |
-| OBD-06 | Per-price time-priority structure | Determines ordering and order-removal complexity | Evaluate linked FIFO queues and exact ITCH priority rules. |
-| OBD-07 | REPLACE priority treatment | Determines queue placement of replacement orders | Confirm against the official selected-feed specification. |
-| OBD-08 | BRAM mapping and port organization | Logical bit count does not equal physical BRAM use | Synthesize candidate memories and inspect RAM inference. |
-| OBD-09 | Aggregate quantity overflow policy | Determines field widths and error handling | Use derived safe width or a justified tighter maximum. |
-| OBD-10 | Capacity-exhaustion behaviour | Prevents silent event loss and book corruption | Define host status and recovery procedure. |
-| OBD-11 | Pipeline acceptance/commit protocol | Maintains event order and completion visibility | Specify with the ARM–FPGA interface. |
-| OBD-12 | Depth window and analytics coupling | Defines market-depth output | Resolve in analytics/interface design. |
-
-## 14. Initial Design Recommendation
-
-For the first implementation, investigate the following architecture:
-
-1. Fixed-capacity order slots stored in BRAM.
-2. Fixed-capacity price-level slots stored in BRAM.
-3. An order-ID lookup index mapping 64-bit order references to order slots.
-4. A price-level lookup index mapping `(side, price)` to price-level slots.
-5. Separate sorted BUY and SELL price-level structures.
-6. FIFO order queues within each price level to preserve time priority.
-7. A sequential event controller that applies normalized events in feed order.
-8. Separate trade-statistics state and ARM Match Number ledger handling.
-
-This is a **candidate baseline**, not a finalized design. The order lookup, price lookup, sorted price-level mechanism and BRAM mapping must be verified through RTL simulation, synthesis, timing analysis and performance measurement.
-
-Do not add a DDR3-backed order book with a BRAM cache by default. The initial order capacity is bounded, so first evaluate whether the complete order-book state and lookup structures can reside efficiently in BRAM. DDR3 remains relevant to ARM-side feed state, the Match Number ledger, DMA buffers, snapshot/recovery data and future larger workloads.
-
-## 15. Related Documents
-
-| Document | Relationship |
-|---|---|
-| `system_requirements.md` | Defines initial and stretch order capacity, order-book behaviour, analytics and integrity requirements. |
-| `market_data_protocol.md` | Defines ITCH message semantics and normalized event fields/mapping. |
-| `hardware_architecture.md` | Defines PS/PL partition, memory and AXI architecture. |
-| `arm_fpga_interface.md` | Will define event transfer, status, completion and trade-contribution reporting. |
-| `data_flow.md` | Will describe event and result movement through the system. |
-| `verification_plan.md` | Will define system-level and module-level verification. |
+A cache would require a separate tag, replacement, write policy and consistency design. It must not be added merely because DDR has higher latency.
 
 ---
 
-**Document status:** Version 0.1 — Initial order-book design draft.  
-**Next recommended activity:** Finalize the logical order record and price-level record fields, then compare order-ID lookup alternatives before implementing the RTL.
+# 7. Order-ID Hash Table
+
+## 7.1 Organization
+
+The order-ID hash table maps a 64-bit `ORDER_ID` to an order-record index.
+
+- Bucket count: 2,048.
+- Bucket pointer width: 11 bits.
+- Collision resolution: separate chaining.
+- Chain traversal: sequential.
+- Order-record chain links: `HASH_PREV` and `HASH_NEXT`.
+- Provisional maximum load factor at 1,024 active orders: 0.5.
+
+A load factor of 0.5 does not guarantee a maximum chain length. The selected hash function must be measured with realistic and adversarial identifiers.
+
+## 7.2 Hash Function
+
+The selected initial hash is XOR folding of the 64-bit order identifier into 11 bits:
+
+```text
+H_order(ID) =
+    ID[10:0]
+  XOR ID[21:11]
+  XOR ID[32:22]
+  XOR ID[43:33]
+  XOR ID[54:44]
+  XOR {2'b00, ID[63:55]}
+```
+
+The final term `{2'b00, ID[63:55]}` is zero-extended to 11 bits. The result is an 11-bit bucket index in the range 0–2,047.
+
+This is a simple hardware-friendly starting point. It is not assumed to be uniformly distributed. Chain lengths and lookup latency must be measured with captured or generated order IDs, including collision-heavy tests.
+
+## 7.3 Lookup Behaviour
+
+The lookup engine traverses a bucket's separate chain sequentially:
+
+1. Compute the bucket index from the requested order ID.
+2. Check the order-bucket forwarding buffer for the newest applicable published bucket-head version.
+3. If no applicable pending bucket update exists, use the BRAM bucket head.
+4. Read the pointed-to order record, using the order-record forwarding buffer before issuing a DDR read.
+5. Compare `ORDER_ID`.
+6. If it does not match, follow `HASH_NEXT`, again checking forwarding before DDR.
+7. Stop on a match or NULL.
+8. Range-check every pointer before dereference.
+
+A hash lookup has average-case benefits only when the hash distribution is suitable. Separate chaining and sequential traversal have worst-case latency proportional to chain length.
+
+**Selected concurrency rule:** one outstanding order-ID lookup per order lookup engine. This does not mean only one event may be in the entire pipeline; multiple events may occupy different stages, but order lookup requests are serialized through this lookup engine in the initial implementation.
+
+---
+
+# 8. Price-Level Hash Table
+
+## 8.1 Organization
+
+The price-level hash table maps the combined key `(SIDE, PRICE)` to a price-level-record index.
+
+- Bucket count: 2,048.
+- Bucket pointer width: 11 bits.
+- Collision resolution: separate chaining.
+- Chain traversal: sequential.
+- Price-level chain links: `HASH_PREV` and `HASH_NEXT`.
+- Provisional maximum load factor at 1,024 active levels: 0.5.
+
+## 8.2 Key and Hash Function
+
+Construct a 33-bit key:
+
+```text
+K[32]    = SIDE
+K[31:0]  = PRICE
+```
+
+The selected initial hash combines three 11-bit chunks:
+
+\[
+H_{level}(K)=K[10:0]\oplus K[21:11]\oplus K[32:22]
+\]
+
+The result is a bucket index from 0 through 2,047.
+
+As with the order-ID hash, the XOR function is a hardware-friendly starting point, not a claim of uniform distribution. Test it with realistic instrument price patterns and adversarial inputs.
+
+## 8.3 Lookup Behaviour
+
+The price-level lookup follows the same high-level rules as order lookup:
+
+1. Construct the key from side and price.
+2. Search the price-bucket forwarding buffer for the newest applicable published bucket-head version.
+3. If no applicable version exists, use the BRAM bucket head.
+4. Read each candidate price-level record through the price-level forwarding buffer before DDR.
+5. Compare both `SIDE` and `PRICE`.
+6. Follow `HASH_NEXT` until a match or NULL is found.
+7. Range-check each pointer.
+
+**Selected concurrency rule:** one outstanding price-level lookup per price-level lookup engine. This can operate independently of the one outstanding order-ID lookup, subject to shared DDR arbitration and event dependencies.
+
+---
+
+# 9. Price-Level Ordering
+
+## 9.1 Selected Representation
+
+Maintain two sorted doubly linked lists of active price-level records:
+
+- BUY list: descending price order.
+- SELL list: ascending price order.
+
+Global metadata stores:
+
+- `BUY_HEAD`
+- `BUY_TAIL`
+- `SELL_HEAD`
+- `SELL_TAIL`
+
+The head is always the best price on that side:
+
+- `BUY_HEAD` is the highest active BUY price (best bid).
+- `SELL_HEAD` is the lowest active SELL price (best ask).
+
+Both head and tail pointers are maintained.
+
+## 9.2 New Price-Level Insertion
+
+A new price level is inserted by scanning from the appropriate list head.
+
+For BUY:
+- Traverse while the current price is greater than the new price.
+- Insert before the first lower-priced level.
+- If no such level is found, insert at the tail.
+
+For SELL:
+- Traverse while the current price is lower than the new price.
+- Insert before the first higher-priced level.
+- If no such level is found, insert at the tail.
+
+The insertion must update both neighbour links and the appropriate list head/tail metadata.
+
+The operation is O(n) in the number of active price levels in the worst case. It is not treated as constant-time merely because link updates are constant-time after the insertion point has been found.
+
+## 9.3 Removal
+
+When a price level becomes empty:
+
+1. Unlink it from its sorted side list.
+2. Update its previous and next neighbour records.
+3. Update the appropriate side head/tail if necessary.
+4. Remove it from the price-level hash chain.
+5. Mark it free and return it to the price-level free list when reuse is safe.
+
+---
+
+# 10. Per-Price Time-Priority FIFO
+
+## 10.1 Selected Representation
+
+Each price level maintains a doubly linked FIFO queue of order-record indices.
+
+The price-level record contains:
+- `QUEUE_HEAD`: oldest active order at this price.
+- `QUEUE_TAIL`: newest active order at this price.
+
+Each order record contains:
+- `QUEUE_PREV`.
+- `QUEUE_NEXT`.
+
+## 10.2 ADD
+
+A valid new order is appended to the queue tail. This preserves the feed-defined time order for orders at the same price.
+
+## 10.3 Removal
+
+For a full execution, full cancellation or delete:
+
+- Update the previous order's `QUEUE_NEXT`.
+- Update the next order's `QUEUE_PREV`.
+- Update the price-level head/tail if the removed order was an endpoint.
+- Decrement `ORDER_COUNT`.
+- Subtract the removed remaining quantity from `TOTAL_QTY`.
+
+Partial cancellation or execution changes the remaining quantity and aggregate but does not change queue position.
+
+## 10.4 Invariants
+
+- `QUEUE_HEAD` is NULL if and only if the queue is empty.
+- `QUEUE_TAIL` is NULL if and only if the queue is empty.
+- An active level has a non-empty queue.
+- Head has `QUEUE_PREV=NULL`.
+- Tail has `QUEUE_NEXT=NULL`.
+- Every queued order points back to the containing price level.
+- Previous/next links are mutually consistent.
+- `ORDER_COUNT` equals the number of records in the queue.
+- `TOTAL_QTY` equals the sum of `REMAINING_QTY` for the queue.
+
+---
+
+# 11. Record Allocation and Global Metadata
+
+## 11.1 Separate Free Lists
+
+Use independent free lists for order records and price-level records.
+
+- Order records use `FREE_NEXT`; global register `ORDER_FREE_HEAD`.
+- Price-level records use `FREE_NEXT`; global register `PRICE_LEVEL_FREE_HEAD`.
+
+Initial construction:
+
+```text
+0 -> 1 -> 2 -> 3 -> ... -> 1023 -> NULL
+```
+
+The free-list head is NULL when no free records remain.
+
+## 11.2 Allocation
+
+An event must reserve the necessary record and forwarding resources before it starts state mutation.
+
+The reservation controller operates in event acceptance order. It prevents two in-flight events from claiming the same record or buffer slot.
+
+For an allocation:
+1. Check that a free record is available.
+2. Reserve the current free-list head.
+3. Advance the reservation-side free-list pointer.
+4. Mark the record `RESERVED`.
+5. Associate the reservation with the event tag.
+6. Publish the record as `ACTIVE` only when the complete event update is published.
+
+The exact register/journal implementation for reservation-side allocator metadata must be made explicit in RTL. Reservation state is not yet published book state.
+
+## 11.3 Release
+
+A record is not reusable while an older DDR write to its slot remains outstanding or while a required dependency still needs its current version.
+
+Once the record has been removed from the logical book, outstanding writes have been resolved successfully and reuse is safe:
+1. Mark the record `FREE`.
+2. Set its `FREE_NEXT` to the current free-list head.
+3. Update the free-list head to this record index.
+
+## 11.4 Global Metadata
+
+The following state is maintained in PL registers/flip-flops:
+
+- Order free-list head.
+- Price-level free-list head.
+- BUY head and tail.
+- SELL head and tail.
+- Active order count.
+- Active price-level count.
+- Book validity and initialization status.
+- Event progress watermarks and error context.
+
+Global metadata updates are part of the event's logical state transition. They must not become visible to a younger dependent event before the event-level publication point.
+
+The RTL must provide an event-tagged pending metadata mechanism or an equivalent ordered reservation/publication implementation. A younger event must use the newest applicable published metadata version. The chosen implementation must be verified with consecutive events changing the same list endpoint, allocator head or active count.
+
+---
+
+# 12. Event State-Transition Procedures
+
+All event procedures use the common framework:
+
+1. Accept and assign an event tag.
+2. Validate the normalized frame and event-specific fields.
+3. Perform required read-only lookups.
+4. Resolve dependencies against older in-flight events.
+5. Reserve all required record, forwarding and metadata resources.
+6. Prepare complete updated record images and bucket/metadata changes.
+7. Publish the complete logical event update.
+8. Write updates to DDR/BRAM as scheduled.
+9. Retire in event acceptance order after required completion conditions.
+
+No event may mutate published book state before all resources required for that event have been reserved.
+
+## 12.1 ADD
+
+Input fields:
+- Order ID.
+- Side.
+- Display price.
+- Added quantity.
+
+Procedure:
+1. Validate side, price and positive quantity according to the project event-validity rules.
+2. Look up the order ID; reject a duplicate active ID.
+3. Look up `(SIDE, PRICE)` in the price-level hash table.
+4. Reserve one order record.
+5. If the price level does not exist, reserve one price-level record and the required sorted-list/hash metadata resources.
+6. Reserve all required order/price forwarding entries and bucket-head forwarding entries.
+7. Prepare the new order record.
+8. Append it to the target level's FIFO tail.
+9. Increase the level's aggregate quantity and order count.
+10. If the level is new, insert it into the price-level hash chain and sorted side list.
+11. Insert the order into the order-ID hash chain.
+12. Publish the complete logical update.
+
+If the record pools are temporarily busy because of outstanding reservations or forwarding pressure, apply backpressure. If the configured active capacity is genuinely exhausted and the event cannot be represented, report a capacity fault and invalidate the book rather than silently dropping the event.
+
+## 12.2 CANCEL
+
+Input fields:
+- Existing Order ID.
+- Cancellation quantity.
+
+Procedure:
+1. Look up the order.
+2. Validate that the cancellation quantity is non-zero and no greater than remaining quantity.
+3. Resolve the referenced price level.
+4. Reserve the required forwarding and metadata resources.
+5. Subtract the cancellation quantity from `REMAINING_QTY` and `TOTAL_QTY`.
+6. If remaining quantity is non-zero, preserve the order's FIFO position.
+7. If remaining quantity becomes zero, unlink the order from its FIFO and order-ID hash chain and mark it for safe release.
+8. If the price level becomes empty, remove it from its hash chain and sorted list and mark it for safe release.
+9. Publish the complete logical update.
+
+A cancellation is not a trade and does not change trade statistics.
+
+## 12.3 EXECUTE
+
+Input fields:
+- Existing Order ID.
+- Executed quantity.
+- Match Number and source metadata.
+
+Procedure:
+1. Look up the order.
+2. Capture its stored display price as the effective execution price.
+3. Validate that executed quantity is non-zero and no greater than remaining quantity.
+4. Apply the same displayed-book quantity reduction and removal procedure as `CANCEL`.
+5. Publish the book update.
+6. In the later trade-statistics stage, emit the eligible trade-contribution report using the captured effective price and executed quantity.
+
+`EXECUTE` does not carry an execution price in the normalized ingress contract. The FPGA obtains it from the resting order record.
+
+## 12.4 EXECUTE_WITH_PRICE
+
+Input fields:
+- Existing Order ID.
+- Executed quantity.
+- Explicit execution price.
+- Match Number.
+- Printable / statistics flags.
+
+Procedure:
+1. Look up the order and its price level.
+2. Validate executed quantity.
+3. Apply the same displayed-book reduction as `EXECUTE`.
+4. Publish the book update.
+5. In the later trade-statistics stage, include a trade contribution only when the normalized flags indicate that it is eligible.
+
+The `PRINTABLE` flag does not control whether the displayed resting order is reduced. It only controls trade-statistics eligibility.
+
+## 12.5 DELETE
+
+Input fields:
+- Existing Order ID.
+- Quantity field must be zero in the normalized contract.
+
+Procedure:
+1. Look up the order and its price level.
+2. Read the complete remaining quantity from the order record.
+3. Remove that quantity from the price-level aggregate.
+4. Unlink the order from the FIFO and order-ID hash chain.
+5. If the level becomes empty, remove it from the price-level hash chain and sorted list.
+6. Publish the complete logical update.
+7. Release the records only when DDR and dependency rules make reuse safe.
+
+## 12.6 REPLACE
+
+Input fields:
+- Original Order ID.
+- New Order ID.
+- New price.
+- New quantity.
+
+The replacement inherits the original order's side. It receives a new order reference and new time priority.
+
+Procedure:
+1. Look up the original order.
+2. Validate the new ID, price and quantity.
+3. Check that the new ID is not already active.
+4. Look up the new `(SIDE, PRICE)` level.
+5. Determine whether the old level will become empty after removing the original order.
+6. Reserve the necessary order/price forwarding entries, bucket updates and any new price-level resource.
+7. Reuse the original order-record slot for the replacement where possible. This avoids requiring a second order slot when the active-order count is already at capacity.
+8. Remove the old order ID from its original hash chain.
+9. Remove the old order from its original FIFO and aggregate.
+10. Remove the old price level if it becomes empty.
+11. Create or locate the new price level.
+12. Insert the replacement order at the tail of the new level's FIFO, including when the price is unchanged.
+13. Insert the new order ID into its hash chain.
+14. Publish all old-ID removal and new-ID insertion effects as one logical event.
+
+If the old price level becomes empty and a new level must be created while the price-level pool is otherwise full, the allocator may reuse the old level record within the same event, but only if the complete transition is reserved and safely prepared before publication. This reuse path must be explicitly tested.
+
+---
+
+## 12.7 TRADE and TRADE_REVERSAL — Later Trade-Statistics Stage
+
+These normalized event types do not modify the displayed order book.
+
+In the first book-focused RTL milestone:
+- Recognize the event codes as stats-only events if they are included in
+  the test stream.
+- Do not modify order records, price levels, hash tables, FIFO queues or
+  sorted price lists.
+- Do not claim that trade statistics are valid or complete while the
+  trade-statistics stage is disabled.
+- Preserve event acceptance, publication/progress and retirement
+  ordering so these events do not cause later book events to be
+  reordered.
+
+In the later trade-statistics stage:
+- `TRADE` adds its eligible price/quantity contribution.
+- `TRADE_REVERSAL` subtracts the original included contribution supplied
+  by the ARM ledger.
+- The ARM Match Number ledger and the report/barrier rules in
+  `market_data_protocol.md` must be implemented.
+- A trade-statistics error may clear `TRADE_STATS_VALID` without
+  necessarily clearing `BOOK_VALID` when the displayed book itself is
+  unaffected.
+
+The first book-focused implementation must not silently drop these
+event frames or present disabled trade statistics as valid.
+
+# 13. Multi-Event Pipeline and Event Tracking
+
+## 13.1 Multiple Events in Flight
+
+**Agreed design decision:** Multiple events may be in flight at different pipeline stages.
+
+This does not mean every structure accepts multiple concurrent lookup requests. The initial design has:
+- One outstanding order-ID lookup per order lookup engine.
+- One outstanding price-level lookup per price-level lookup engine.
+- Up to four outstanding DDR reads overall, subject to those lookup-engine limits and other reads.
+- Up to four outstanding DDR writes.
+
+Events can overlap in validation, dependency waiting, resource reservation, update preparation, writeback and retirement where resources and dependencies permit.
+
+## 13.2 Event-Tracking Queue
+
+Use a central in-order event-tracking queue.
+
+- Depth: 16 entries initially (provisional).
+- Each accepted event receives a 32-bit internal event tag.
+- The event tag is separate from the 64-bit feed sequence number.
+- The 32-bit internal stream-session ID from the normalized event identifies the current ARM–FPGA stream epoch.
+- A tag must not be reused while an older event with that tag remains in flight. Wrap handling must be defined so age comparisons remain unambiguous.
+
+Each tracking entry holds at least:
+- Internal event tag.
+- Stream-session ID.
+- Feed sequence number.
+- Event type.
+- Processing state.
+- Publication state.
+- Outstanding read count.
+- Outstanding write count.
+- Resource reservation state.
+- Error status.
+- Whether a trade-contribution report is required.
+- Whether required reports have been delivered/acknowledged.
+
+## 13.3 Progress Watermarks
+
+Expose three ordered progress watermarks:
+
+| Watermark | Meaning |
+|---|---|
+| `LAST_ACCEPTED` | Latest event accepted from the normalized stream |
+| `LAST_PUBLISHED` | Latest contiguous event whose complete logical state update is visible to younger dependent events |
+| `LAST_RETIRED` | Latest contiguous event whose required memory writes and completion/report conditions have succeeded |
+
+Each watermark must be associated with the current stream-session ID and the corresponding event tag/feed sequence context. The precise software-visible register and report encoding is defined in `fpga_arm_interface.md` or the hardware register specification.
+
+A younger event may execute independent preparatory work while an older event is active, but must not use an inconsistent state view. Publication and retirement move forward in acceptance order.
+
+## 13.4 Publication and Retirement
+
+Publication and retirement are distinct:
+
+- **Publication** means every update belonging to an event is prepared and made visible as one logical state transition.
+- **Retirement** means all required completion conditions for that event are satisfied, including successful write responses and required report delivery/acknowledgement.
+
+DDR writes may remain outstanding after publication. The event must not retire merely because its input AXI-Stream frame was accepted or because its changes became visible through forwarding.
+
+## 13.5 Broken-Trade Barrier
+
+The later trade-statistics stage uses the ARM-owned Match Number ledger.
+
+When the ARM receives a selected-instrument ITCH `B`:
+1. It holds the correction.
+2. It waits for the FPGA's ordered retired watermark to confirm that preceding selected-instrument events and required trade-contribution reports have completed.
+3. It resolves the Match Number and validates the original instrument context.
+4. It sends `TRADE_REVERSAL` only if the original contribution was included.
+5. It waits for the reversal's processing result before resuming later selected-instrument events.
+
+This procedure is defined in greater detail by `market_data_protocol.md`.
+
+---
+
+# 14. Forwarding Buffers and Hazard Detection
+
+## 14.1 Selected Forwarding Structures
+
+Four forwarding buffers are used:
+
+| Buffer | Entry capacity | Contents |
+|---|---:|---|
+| Order-record forwarding buffer | 16 | Full 256-bit order-record version |
+| Price-level forwarding buffer | 16 | Full 256-bit price-level-record version |
+| Order-bucket forwarding buffer | 16 | Order hash bucket index and 11-bit new head |
+| Price-bucket forwarding buffer | 16 | Price-level hash bucket index and 11-bit new head |
+
+All four depths are provisional. Buffer-full conditions cause backpressure; a pending entry must never be overwritten.
+
+The two record buffers store complete record images. Partial-field write merging is not used in the initial design.
+
+## 14.2 Separate Version Entries
+
+Each event update to a record receives a separate forwarding-buffer entry, even when several pending events update the same record.
+
+Example:
+
+```text
+E1: Order 1001 -> Qty 500
+E2: Order 1001 -> Qty 400
+E3: Order 1001 -> Qty 350
+```
+
+The buffer may contain:
+
+| Entry | Record | Event tag | Remaining quantity |
+|---|---|---|---:|
+| 0 | Order 1001 | E1 | 500 |
+| 1 | Order 1001 | E2 | 400 |
+| 2 | Order 1001 | E3 | 350 |
+
+The design does not coalesce these versions in the initial implementation.
+
+Every entry contains:
+- Record/bucket index.
+- Event tag.
+- Stream-session context or epoch association.
+- Complete record image or bucket-head update.
+- Valid/prepared state.
+- Publication eligibility state.
+- Writeback state and transaction context where required.
+
+## 14.3 Associative Search and Version Selection
+
+The forwarding buffers use parallel associative (CAM-style) lookup.
+
+For a record read requested by event `E_req`:
+
+1. Compare the requested record index against all valid entries.
+2. Ignore entries from an unrelated stream epoch.
+3. Ignore versions belonging to younger events.
+4. Ignore un-published versions.
+5. Among matching published versions older than `E_req`, choose the version with the greatest applicable event age.
+6. Forward that complete version.
+7. If no applicable version exists, issue a DDR read.
+
+The bucket forwarding buffers use the same rule for bucket index and bucket-head versions.
+
+The search must not simply choose the most recently allocated entry. Event age and publication eligibility determine which version a request is allowed to observe.
+
+## 14.4 Read-After-Write Handling
+
+Before issuing a DDR read, the relevant forwarding buffer is searched.
+
+- If a matching newest applicable published version exists, forward it and avoid a stale DDR read.
+- If no matching version exists and no older in-flight event can still modify the lookup target or its chain, issue the DDR read.
+- If an older event may still change the target key, bucket head or linked record, stall the dependent request until the older event publishes or the dependency is otherwise resolved.
+
+A DDR read already in flight must not be consumed as authoritative if a conflicting older event publishes a newer version before the read is used. Hazard logic must stall, forward or reissue so stale data cannot overwrite the dependency view.
+
+## 14.5 Buffer Entry Retention and Release
+
+A forwarding entry must not be released merely because a write has been issued.
+
+At minimum, release requires:
+1. The corresponding DDR write has received a successful AXI write response.
+2. Any older write-ordering hazard for that record/bucket has been resolved.
+3. No unresolved younger event still requires the version as its dependency source.
+4. The entry is no longer needed for publication or error accounting.
+
+The first implementation should favour conservative retention over early reuse. If a forwarding buffer becomes full, apply backpressure rather than overwrite an entry.
+
+## 14.6 Per-Buffer Writeback Ordering
+
+Within each buffer, pending versions are committed in event order.
+
+The order-record and price-level-record writeback sources can progress independently, but event retirement waits for every update required by that event.
+
+Bucket-head updates are written to their corresponding BRAM bucket entry in event order for a given bucket index.
+
+A common event tag and publication watermark coordinate the four structures. Independent buffer writeback does not imply independent event publication.
+
+## 14.7 Round-Robin Arbitration
+
+Read request arbitration:
+- Order-record read source.
+- Price-level-record read source.
+- Round-robin selection when both are requesting and resources are available.
+
+Write request arbitration:
+- Order-record write source.
+- Price-level-record write source.
+- Round-robin selection, while preserving each buffer's eligible event order and same-record write ordering.
+
+Read and write issuance are independent because AXI read and write address/data/response channels are separate. This does not guarantee that the DDR controller physically services them concurrently; they still share system memory resources.
+
+## 14.8 Cross-Structure Publication
+
+An event can affect order records, price-level records, hash bucket heads and global metadata.
+
+The event tracker must know the complete set/count of updates required by that event. The event may be published only when:
+- All required record versions have been prepared.
+- All required bucket-head versions have been prepared.
+- All required global metadata changes have been prepared.
+- All event-specific validation and resource reservation steps have succeeded.
+
+Global metadata changes are carried by an event-tagged pending metadata mechanism or an equivalent ordered register-update scheme. A younger event must see a coherent published state across record images, bucket heads and global metadata. No partial set of an event's updates may be exposed as a completed logical transition.
+
+---
+
+# 15. Resource Reservation and Backpressure
+
+## 15.1 Reservation Before Mutation
+
+The design uses read-only lookup and validation before state mutation.
+
+After the actual event impact is known, a centralized reservation stage grants resources in event acceptance order. It reserves all required:
+- Event-tracking entry.
+- Order record, if required.
+- Price-level record, if required.
+- Order-record forwarding entries.
+- Price-level-record forwarding entries.
+- Order-bucket forwarding entries.
+- Price-bucket forwarding entries.
+- Global metadata journal/update capacity.
+
+Only after every required resource is secured may the event prepare its state changes.
+
+The reservation stage must include the effects of in-flight reservations when deciding whether a resource is available.
+
+## 15.2 Resource Exhaustion
+
+Distinguish temporary resource pressure from capacity exhaustion:
+
+- Temporary forwarding-buffer, transaction or reservation pressure: stall and apply backpressure.
+- Event-tracking queue full: deassert `TREADY`.
+- Configured active order/price-level capacity reached with no legal resource reuse: report a capacity fault, invalidate `BOOK_VALID` if the event cannot be applied, and initiate recovery.
+- A producer that violates AXI4-Stream stability while stalled: interface fault.
+
+Do not wait indefinitely for a resource that cannot become available without first removing an active order or changing configured capacity.
+
+## 15.3 AXI4-Stream Backpressure
+
+The FPGA deasserts `TREADY` when it cannot safely accept another event frame.
+
+While `TVALID=1` and `TREADY=0`, the upstream producer must keep `TVALID`, `TDATA`, `TKEEP` and `TLAST` stable.
+
+No accepted event is silently dropped, overwritten or reordered.
+
+The ARM may continue receiving the network feed while it buffers events in software. If its bounded queue overflows because the PL cannot accept events, the feed/book continuity is no longer guaranteed and recovery is required.
+
+---
+
+# 16. Initialization, Reset and Error Handling
+
+## 16.1 Initialization Prerequisite
+
+The PS DDR controller must be initialized and report ready before the PL initializes the record pools.
+
+## 16.2 Initialization Sequence
+
+1. Keep event acceptance disabled.
+2. Keep `BOOK_VALID=0`.
+3. Wait for DDR ready.
+4. Initialize the 1,024 order records and construct the order free list.
+5. Initialize the 1,024 price-level records and construct the price-level free list.
+6. Clear all 2,048 order-ID bucket heads to NULL.
+7. Clear all 2,048 price-level bucket heads to NULL.
+8. Initialize BUY/SELL list heads and tails to NULL.
+9. Initialize active counts to zero.
+10. Clear event trackers, forwarding buffers, transaction trackers and pending metadata.
+11. Wait for all DDR initialization write responses.
+12. Report initialization complete and ready.
+13. Keep `BOOK_VALID=0` until a trusted initial state/replay has been applied and the system's validity policy permits the book to be declared current.
+
+Initialization completion is not identical to book validity.
+
+## 16.3 Graceful Reset
+
+1. ARM requests reset through the control interface.
+2. FPGA stops accepting new events.
+3. Accepted work is allowed to complete where safe.
+4. Outstanding AXI reads and writes are drained/accounted for.
+5. `BOOK_VALID` is cleared.
+6. Event tracking, forwarding and transaction state are cleared.
+7. Record pools, bucket tables and metadata are reinitialized.
+8. FPGA reports ready.
+
+## 16.4 Fatal-Error Recovery
+
+Fatal errors include:
+- Failed DDR read/write response affecting book state.
+- Out-of-range pointer or invalid record state.
+- Broken hash/FIFO/sorted-list invariants.
+- Quantity or aggregate underflow/overflow.
+- Event update that cannot be safely completed.
+- Unrecoverable event pipeline/transaction tracking inconsistency.
+
+Recovery policy:
+
+1. Deassert `TREADY` and stop accepting new events.
+2. Stop publishing further events.
+3. Clear `BOOK_VALID`.
+4. Capture the failing event tag, feed sequence and error code.
+5. Discard unpublished younger work.
+6. Drain/account for outstanding AXI transactions; do not abandon responses and reuse their IDs/buffers.
+7. Reinitialize the record pools, bucket tables and global state.
+8. Rebuild from a trusted replay/snapshot/recovery point.
+9. Assert validity only after synchronization and ordered application are complete.
+
+The initial design does not implement rollback of partially issued DDR updates. It invalidates and rebuilds instead.
+
+## 16.5 Validity Ownership
+
+- `FEED_VALID`: ARM-owned; indicates feed/session sequence continuity.
+- `BOOK_VALID`: FPGA-owned; indicates that the displayed book is a trustworthy reconstruction.
+- `TRADE_STATS_VALID`: tracked separately; trade-ledger or reversal faults may invalidate it without invalidating the displayed book.
+
+The FPGA must not set `FEED_VALID`. The ARM must not infer `BOOK_VALID` from DMA completion or stream acceptance.
+
+---
+
+# 17. Structural Invariants
+
+The following properties must hold whenever `BOOK_VALID=1`.
+
+## 17.1 Order Records
+
+1. Every active order ID is unique.
+2. Every active order appears exactly once in the order-ID hash table.
+3. Every active order appears exactly once in one price-level FIFO.
+4. Every active order points to one valid active price-level record.
+5. Order `SIDE` and `PRICE` match its referenced price-level record.
+6. Active order quantity is greater than zero.
+7. A record is not simultaneously ACTIVE and on the free list.
+
+## 17.2 Price Levels
+
+1. Every active price level appears exactly once in the price-level hash table.
+2. Every active price level appears exactly once in the appropriate sorted side list.
+3. Every active price level has at least one order.
+4. `TOTAL_QTY` equals the sum of all queued order remaining quantities.
+5. `ORDER_COUNT` equals the number of orders in its FIFO.
+6. `QUEUE_HEAD` and `QUEUE_TAIL` are mutually consistent.
+7. BUY price list is strictly descending.
+8. SELL price list is strictly ascending.
+9. A price level with zero active orders is removed.
+
+## 17.3 Global State
+
+\[
+N_{free\_orders}+N_{active\_orders}=1024
+\]
+
+\[
+N_{free\_levels}+N_{active\_levels}=1024
+\]
+
+Also:
+- `BUY_HEAD` identifies the best bid when the BUY side is non-empty.
+- `SELL_HEAD` identifies the best ask when the SELL side is non-empty.
+- Every pointer is validated before dereference.
+- NULL is 1,024 and is never a record index.
+- Published and retired watermarks are monotonic within a stream epoch.
+- Event publication and retirement preserve acceptance order.
+- A younger event never observes a partially published older event.
+
+---
+
+# 18. Verification Strategy
+
+Verification should progress from individual structures to event operations, pipeline behaviour and hardware integration.
+
+## 18.1 Unit-Level Verification
+
+Test independently:
+- Pointer encoding and range validation.
+- Order free list.
+- Price-level free list.
+- Order-ID hash function and collision chains.
+- Price-level hash function and collision chains.
+- Order bucket forwarding.
+- Price bucket forwarding.
+- Per-price FIFO insertion/removal.
+- BUY and SELL sorted-list insertion/removal.
+- Aggregate quantity and order-count arithmetic.
+- Record-address calculation and four-beat transfer assembly.
+
+## 18.2 Event-Level Verification
+
+Directed tests must include:
+- ADD first order on a side.
+- ADD to an existing price level.
+- ADD creating a new price level at head, middle and tail.
+- Duplicate order ID.
+- Partial and full CANCEL.
+- Partial and full EXECUTE.
+- EXECUTE using stored order price.
+- EXECUTE_WITH_PRICE with Printable `Y` and `N`.
+- DELETE after partial quantity changes.
+- REPLACE to same price and to a different price.
+- REPLACE when old level becomes empty.
+- REPLACE when the price-level pool is at capacity.
+- Unknown order ID.
+- Zero/overlarge quantities.
+- Empty BUY/SELL side and best-price validity.
+
+## 18.3 Pipeline and Forwarding Verification
+
+Test:
+1. Multiple events updating the same order before DDR writeback completes.
+2. Multiple events updating the same price level.
+3. Multiple versions of one record in a forwarding buffer.
+4. Newest-applicable-version selection by event age.
+5. Forwarding-buffer full backpressure.
+6. Same bucket updated by several events.
+7. Bucket-head forwarding and chain-link forwarding together.
+8. Global metadata changes on consecutive events.
+9. Event publication only after all required structures are prepared.
+10. In-order retirement despite out-of-order DDR response arrival.
+11. A delayed older event preventing an unsafe younger publication.
+12. Error while younger events are in flight.
+
+## 18.4 AXI Memory Verification
+
+Use a memory model with configurable/random wait states.
+
+Test:
+- Four outstanding reads and four outstanding writes.
+- Independent read and write issuance.
+- Round-robin arbitration fairness.
+- Four-beat full-record reads/writes.
+- Record-base alignment and address calculation.
+- AXI ID/context response routing.
+- Different response arrival orders.
+- Same-record write-after-write ordering.
+- Read-after-write forwarding.
+- No stale DDR read consumed after a conflicting update publishes.
+- Failed read and write responses.
+- Initialization completion waits for all write responses.
+- Reset/fault drain while multiple transactions are outstanding.
+
+## 18.5 Reference-Model Comparison
+
+Build an independent Python order-book model. It should use simple software structures and should not duplicate the RTL's hash-table or linked-list implementation.
+
+Feed identical ordered normalized events to the Python model and RTL. Compare after each retired event or selected checkpoint:
+
+- Active order IDs.
+- Order side, price and remaining quantity.
+- Price-level set.
+- Aggregate quantities and order counts.
+- FIFO order at each price.
+- Sorted BUY/SELL price lists.
+- Best bid, best ask and spread.
+- Active/free record counts.
+- Validity and error status.
+
+Randomized tests should include reproducible seeds and be supplemented with directed edge cases.
+
+## 18.6 Assertions
+
+At minimum, SystemVerilog assertions/checkers should cover:
+- Valid pointer before every dereference.
+- No duplicate active order ID.
+- No record simultaneously active and free.
+- FIFO link symmetry.
+- Sorted price-list ordering.
+- Aggregate/count consistency.
+- Free plus active count equals capacity.
+- Stable AXI stream payload while stalled.
+- No overwrite of valid forwarding-buffer entries.
+- Event publication follows acceptance order.
+- Event retirement follows acceptance order.
+- No younger event uses an unpublished older version.
+- Every outstanding AXI ID has exactly one live transaction context.
+
+---
+
+# 19. Performance Measurement
+
+The following targets are inherited from the SRD and remain provisional:
+
+| Metric | Initial target | Stretch target |
+|---|---:|---:|
+| PL clock | 100 MHz | 200 MHz |
+| Sustained event throughput | 1 million events/s | 10 million events/s |
+| Active orders | 1,024 | 4,096 after capacity redesign |
+| Processing latency | Measure and characterize | Optimize and characterize |
+
+Measure:
+- Events accepted, published and retired per second.
+- Event initiation interval.
+- Acceptance-to-retirement latency distribution.
+- Order and price hash-chain maximum/average length.
+- Sorted-list traversal length.
+- DDR reads/writes per event.
+- Read/write burst efficiency and observed bandwidth.
+- Event queue occupancy.
+- Occupancy of each forwarding buffer.
+- `TREADY` stall cycles.
+- Number of in-flight reads and writes.
+- LUT, FF, BRAM and DSP utilization.
+- Setup/hold timing, WNS and TNS.
+
+Separate the functional event-engine rate from PS/DMA transfer overhead and full end-to-end throughput.
+
+The design must not claim the initial or stretch target until repeatable simulation/hardware measurements demonstrate it with a documented event mix and book occupancy.
+
+---
+
+# 20. Implementation Sequence
+
+The recommended implementation sequence is:
+
+1. Freeze record field slices, pointer constants and address calculations.
+2. Build the DDR AXI master and a memory testbench with four-beat records.
+3. Implement and verify the two free lists.
+4. Implement the two hash tables and collision chains.
+5. Implement price-level sorted lists and per-level FIFO queues.
+6. Implement the six book operations in a single-event functional baseline.
+7. Build the independent Python reference model and compare every event.
+8. Add the event-tracking queue and progress watermarks.
+9. Add in-order resource reservation and event publication.
+10. Add record and bucket forwarding buffers.
+11. Add hazard detection and multiple events in flight.
+12. Enable the four-outstanding-read/four-outstanding-write transaction scheme.
+13. Integrate the normalized ARM–FPGA event interface and control/status registers.
+14. Validate on the Arty Z7-20 and measure performance.
+
+The single-event baseline is a verification milestone. The selected final design direction still includes multiple events in flight with dependency-correct publication and retirement.
+
+---
+
+# 21. Open Implementation Items
+
+| ID | Item | Required action |
+|---|---|---|
+| OI-OB-01 | Exact BRAM primitive/banking and port configuration for bucket tables | Select and verify in Vivado |
+| OI-OB-02 | Exact base addresses and AXI address width | Assign from implemented PS/PL memory map |
+| OI-OB-03 | Detailed global metadata journal and reservation-state RTL | Define fields, update rules and hazards |
+| OI-OB-04 | Event-tag wrap/age comparison | Define wrap-safe comparison and reset/epoch rules |
+| OI-OB-05 | Forwarding-buffer exact entry format and release logic | Specify valid/published/writeback/dependency states |
+| OI-OB-06 | Maximum updates per event and preflight reservation counts | Derive for every event, including REPLACE |
+| OI-OB-07 | Read-after-write handling for a DDR request already in flight | Specify stall/forward/reissue state machine |
+| OI-OB-08 | AXI burst limits, IDs, response ordering and timeout policy | Freeze with the selected AXI master implementation |
+| OI-OB-09 | Report transport and acknowledgement details | Define with `fpga_arm_interface.md` |
+| OI-OB-10 | 4,096-order stretch architecture | Revisit record count, pointer width, buckets and storage |
+| OI-OB-11 | Trade-statistics implementation | Add `TRADE` and `TRADE_REVERSAL` after the book-focused milestone |
+| OI-OB-12 | Snapshot loader | Define only after provider recovery semantics are confirmed |
+
+---
+
+# References
+
+1. Project `system_requirements.md` v0.3 — capacity, functional requirements, data-integrity, backpressure, recovery and performance goals.
+2. Project `market_data_protocol.md` v0.6 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 mapping, normalized event contract, field widths, serialization and processing-report requirements.
+3. Project `hardware_architecture.md` v0.3 — Zynq PS/PL partition, AXI interfaces, DDR3/BRAM placement, DMA and system recovery.
+4. AMD, Zynq-7000 SoC Technical Reference Manual (UG585) — PS DDR and PS–PL HP interfaces.
+5. AMD, AXI Interconnect and AXI protocol documentation — memory-mapped transaction and data-width implementation details.
+
+---
+
+**End of document — Version 0.1**
