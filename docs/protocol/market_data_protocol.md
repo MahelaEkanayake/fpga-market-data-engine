@@ -3,9 +3,9 @@
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing
 Engine\
 **Document:** `market_data_protocol.md`\
-**Version:** 0.5 (Protocol Edge-Case and Serialization Clarification)  
-**Status:** Field-level protocol, event mapping, historical P-message compatibility, broken-trade routing, and canonical event-byte serialization specified; provider-specific recovery and implementation verification remain open  
-**Date:** 24 November 2026
+**Version:** 0.6 (Processing-Order and Internal-Quantity Alignment)  
+**Status:** External feed semantics, normalized event contract and serialization specified; FPGA publication/retirement semantics aligned with the order-book architecture; provider-specific recovery and implementation verification remain open  
+**Date:** 4 December 2026
 
 ------------------------------------------------------------------------
 
@@ -18,7 +18,7 @@ Engine\
 | Transport / delivery | UDP multicast with MoldUDP64 framing and sequencing |
 | Initial instrument scope | One selected instrument |
 | Primary implementation split | ARM handles network/feed protocol processing; FPGA handles order-book reconstruction and analytics |
-| Related documents | `system_requirements.md`, `hardware_architecture.md`, `order_book_design.md`, `verification_plan.md` |
+| Related documents | `system_requirements.md`, `hardware_architecture.md`, `order_book_design.md`, `fpga_arm_interface.md`, `software_architecture.md`, `verification_plan.md` |
 
 ### Revision 0.5 changes
 
@@ -27,6 +27,14 @@ Engine\
 - Defined the canonical 59-byte MSB-first logical event serialization and its mapping to ascending 256-bit AXI4-Stream byte lanes.
 - Retained the 465-bit logical payload and two-beat 256-bit transfer; deferred width compression until measured resource/performance results justify a versioned interface change.
 - Updated parser and ARM–FPGA verification requirements and refined OI-04 as an implementation-conformance task.
+
+### Revision 0.6 changes
+
+- Clarified that the 32-bit normalized `Quantity` field is unchanged; the FPGA extends accepted quantity values into 64-bit internal order remaining-quantity and price-level aggregate fields.
+- Clarified the distinction between overlapping internal event work and ordered logical publication and retirement.
+- Defined the conceptual meanings of `LAST_ACCEPTED`, `LAST_PUBLISHED` and `LAST_RETIRED` for the ARM–FPGA progress contract.
+- Aligned the processing model with `order_book_design.md` v0.1: multi-event tracking, event-level publication barriers, dependency-correct forwarding and backpressure.
+- Kept detailed record layouts, memory structures and forwarding implementation in the order-book and hardware architecture documents.
 
 ### Status conventions
 
@@ -1139,13 +1147,29 @@ The ARM parses raw ITCH messages and produces a project-defined logical event. T
 | Quantity | 32 bits | `[295:264]` | Event quantity according to the validity table below. |
 | Execution Price | 32 bits | `[263:232]` | Explicit match price for `EXECUTE_WITH_PRICE` and `TRADE`; original match price for `TRADE_REVERSAL`; zero for `EXECUTE` input. |
 | Match Number | 64 bits | `[231:168]` | Match correlation for execution/trade events and reversal. Zero otherwise. |
-| Event Flags | 8 bits | `[167:160]` | Bit definitions in Section 9.3.1. |
+| Event Flags | 8 bits | `[167:160]` | Bit definitions in Section 9.3.2. |
 | Feed Sequence Number | 64 bits | `[159:96]` | MoldUDP64 message sequence assigned to the source ITCH message. |
 | Exchange Timestamp | 64 bits | `[95:32]` | Original 48-bit ITCH timestamp zero-extended to 64 bits; nanoseconds since midnight. |
 | Internal Stream Session ID | 32 bits | `[31:0]` | ARM-owned identifier for the current ARM-to-FPGA stream epoch; distinct from the 10-byte MoldUDP64 session. |
 | **Total** | **465 bits** | **`[464:0]`** | **Logical payload before byte padding.** |
 
-### 9.3.1 Event flag definitions
+### 9.3.1 Internal quantity representation
+
+The normalized `Quantity` field in this interface remains 32 bits. This
+is the width of the project-defined ARM--FPGA event contract and is not
+changed by the wider internal FPGA record representation.
+
+The FPGA zero-extends normalized event quantities into 64-bit unsigned
+internal fields for per-order remaining quantity and price-level
+aggregate quantity. Aggregate addition must detect 64-bit overflow and
+subtraction must detect underflow. This internal representation does
+not alter the 465-bit logical payload, 59-byte serialization or
+protocol-facing field validity rules.
+
+The detailed record bit layout and memory organization are defined in
+`order_book_design.md`.
+
+### 9.3.2 Event flag definitions
 
 | Bit | Name | Meaning |
 |---:|---|---|
@@ -1153,7 +1177,7 @@ The ARM parses raw ITCH messages and produces a project-defined logical event. T
 | 1 | `TRADE_STATS_UPDATE` | `1` means this event changes trade-statistics accumulators. It is set for `EXECUTE`, printable `EXECUTE_WITH_PRICE`, `TRADE`, and `TRADE_REVERSAL`. It is zero for non-printable `EXECUTE_WITH_PRICE` and all book-only events. The event type determines whether the arithmetic adds or subtracts. |
 | 7:2 | Reserved | Must be transmitted as zero; receivers must reject non-zero reserved bits until a versioned interface extension defines them. |
 
-### 9.3.2 Event field-validity rules
+### 9.3.3 Event field-validity rules
 
 Fields marked unused must be set to zero by the ARM. The FPGA must not infer meaning from a non-zero value in an unused field.
 
@@ -1230,6 +1254,14 @@ mean that the FPGA has completed the order-book state update. Processing
 completion and errors are reported through the separate interface
 described in Section 9.7.
 
+When the FPGA deasserts `TREADY`, the producer must hold `TVALID`,
+`TDATA`, `TKEEP` and `TLAST` stable until the transfer is accepted.
+Neither the ARM producer nor the PL may silently drop, overwrite or
+reorder a frame that has been accepted. The ARM must use bounded
+software buffering if the live feed continues while the PL applies
+backpressure; overflow of that bounded buffer requires feed/book
+recovery.
+
 ### 9.5.1 Canonical serialized event image
 
 The 465-bit logical event payload is serialized as a 59-byte,
@@ -1304,16 +1336,61 @@ AXI4-Lite is used for configuration and status, including `FEED_VALID`, `BOOK_VA
 
 ## 9.7 Event ordering and processing reports
 
-The ARM preserves the order of selected-instrument events. The FPGA applies them in that same order; no later event may overtake an earlier event.
+The ARM forwards selected-instrument normalized events in feed order.
+The FPGA may overlap internal lookup and preparation work for multiple
+events, but it must preserve the logical application order.
 
-The AXI-Stream handshake confirms transfer acceptance only. The FPGA therefore provides a separate ordered processing-progress indication and a trade-contribution report path to the ARM. A trade-contribution report includes at least feed sequence, Match Number, effective price, quantity, and processing result. For an `E` event, the FPGA obtains the effective price from the order entry before applying the execution.
+The processing model distinguishes:
 
-The ARM may stream ordinary events continuously. When it receives a `B` message, it must hold the correction and stop forwarding later selected-instrument events until the processing-progress indication confirms that all preceding selected-instrument events have completed and all corresponding trade-contribution reports have been delivered. The ARM may continue receiving feed datagrams, but must buffer subsequent events within a bounded queue. It then resolves the Match Number in its DDR ledger and sends a `TRADE_REVERSAL` event only when the original contribution was included. Later selected-instrument events resume only after the reversal has been accepted and its processing result is known. This barrier prevents an asynchronous FPGA report from arriving after the ARM has already tried to reverse the trade.
+- **Acceptance:** an event frame is accepted at the AXI4-Stream ingress
+  on a `TVALID && TREADY` handshake.
+- **Publication:** all record, bucket-head and global-metadata updates
+  belonging to that event are prepared and become visible as one
+  logical transition to eligible younger events.
+- **Retirement:** the event has satisfied its required completion
+  conditions, including successful required memory writes and delivery
+  of any required processing/trade-contribution reports.
 
-The precise report-channel encoding, queue depth, progress-watermark semantics, timeout behaviour, and backpressure handling are interface-design items for `hardware_architecture.md`.
+A younger event must not consume a partially published update from an
+older event. Publication and retirement advance in acceptance order.
+Independent lookups, preparation work and DDR transactions may overlap
+only where dependency tracking guarantees that the younger event sees
+the newest applicable published version or waits for the older
+dependency.
 
-------------------------------------------------------------------------
+The FPGA exposes three ordered progress watermarks:
 
+| Watermark | Meaning |
+|---|---|
+| `LAST_ACCEPTED` | Latest event accepted from the normalized stream |
+| `LAST_PUBLISHED` | Latest contiguous event whose complete logical update is visible |
+| `LAST_RETIRED` | Latest contiguous event whose required write and report/completion conditions have succeeded |
+
+Each watermark is associated with the current 32-bit internal stream
+session ID and event-tag/feed-sequence context. The detailed AXI4-Lite
+register encoding, report framing and event-tag tracking are owned by
+`hardware_architecture.md` and `order_book_design.md`.
+
+AXI4-Stream acceptance and MM2S DMA completion are not proof that an
+event has been applied or retired. The ARM must use the FPGA progress
+and report interface for completion.
+
+A trade-contribution report includes at least feed sequence, Match
+Number, effective price, quantity and processing result. For an `E`
+event, the FPGA obtains the effective price from the resting order
+before applying the execution.
+
+When the ARM receives an ITCH `B` for the selected instrument, it holds
+the correction and stops forwarding later selected-instrument events
+until `LAST_RETIRED` and the associated report-delivery state prove that
+all preceding events and their required trade reports are complete. It
+then resolves the Match Number and sends `TRADE_REVERSAL` only when the
+original contribution was included. Later selected-instrument events
+resume only after the reversal's processing result is known.
+
+The exact report transport, report acknowledgement mechanism, queue
+depth and timeout policy remain implementation details; they must
+preserve the watermark semantics above.
 # 10. Error Handling
 
 ## 10.1 Error categories
@@ -1467,25 +1544,22 @@ source of truth.
 
 # 13. Open Items and Assumptions
 
-The following items remain open after consolidation. They are not silently assumed to be solved by the protocol standards.
+The external protocol mapping and logical normalized-event
+serialization are specified in this document. The remaining items are
+implementation or feed-provider verification tasks.
 
 | ID | Open item | Required follow-up |
 |---|---|---|
-| OI-01 | Exact feed product and service configuration | Confirm multicast groups, ports, re-request servers, entitlement, maximum packet size, request limits, and retention window with the actual provider. |
-| OI-02 | Snapshot/recovery service | Confirm whether GLIMPSE or another service is available, its snapshot format, synchronization marker semantics, and cutover procedure. |
-| OI-03 | Recovery buffering and timeout parameters | Select buffer capacity, reorder window, timeout, retry policy, and snapshot escalation behaviour from measured traffic and service limits. |
-| OI-04 | AXI4-Stream packing conformance | Implement the canonical MSB-first serialized-byte mapping from Section 9.5 in `hardware_architecture.md`; verify `TDATA` lanes, `TKEEP`, `TLAST`, padding, and ARM/RTL golden vectors. The logical byte order and lane convention are specified here. |
-| OI-05 | Processing-report interface | Define report queue depth, report encoding, sequence-progress watermark, timeout, and the precise `B` barrier protocol. |
-| OI-06 | Match Number ledger identity and persistence | Confirm provider-specific Match Number namespace behaviour (especially `P` session-unique versus `E`/`C` day-unique); size the DDR hash table; define collision handling, retention, archival, restart persistence, and daily rollover. |
-| OI-07 | Snapshot transfer interface | Define snapshot entry layout, loading protocol, checksum algorithm/coverage, completion signalling, and interaction with normal event ingress. |
-| OI-08 | Trade-statistics scope | Confirm whether additional analytics beyond cumulative volume and VWAP are required, including rolling windows and any separate cross-volume metric. |
-| OI-09 | Timestamp and latency measurement | Define ARM monotonic clock source, timestamp capture point, clock synchronization assumptions, and how exchange/local timestamps are compared. |
-| OI-10 | Isolated FPGA state-error policy | Finalize which detected order-book errors always invalidate the book and which can be safely rejected without further state loss. |
-| OI-11 | Runtime switch behaviour | Verify that the selected feed's snapshot/recovery service can support synchronized instrument switching; otherwise require a full controlled restart. |
-| OI-12 | Unknown message policy | Maintain an explicit versioned list of recognized-but-skipped message types and update it when the selected feed specification changes. |
-
-------------------------------------------------------------------------
-
+| OI-01 | Exact feed product and service configuration | Confirm multicast groups, ports, re-request servers, entitlement, maximum packet size, request limits and retention window with the actual provider. |
+| OI-02 | Snapshot/recovery service | Confirm whether GLIMPSE or another service is available, its snapshot format, synchronization marker semantics and cutover procedure. |
+| OI-03 | Recovery buffering and timeout parameters | Select bounded buffer capacity, reorder window, timeout, retry policy and snapshot escalation behaviour from measured traffic and service limits. |
+| OI-04 | AXI4-Stream packing conformance | Implement and verify the canonical MSB-first serialized-byte mapping, `TDATA` lanes, `TKEEP`, `TLAST`, padding and shared ARM/RTL golden vectors. |
+| OI-05 | Progress/report transport | Watermark semantics are defined in Section 9.7; implement report encoding, queue depth, acknowledgement, timeout and delivery verification in the hardware/interface design. |
+| OI-06 | Match Number ledger identity and persistence | Confirm provider-specific Match Number namespace behaviour (especially `P` session-unique versus `E`/`C` day-unique); define ledger identity, ambiguity detection, retention, archival, restart persistence and daily rollover. |
+| OI-07 | Snapshot transfer interface | Define snapshot entry layout, loading protocol, checksum algorithm/coverage, completion signalling and interaction with normal event ingress. |
+| OI-08 | Trade-statistics scope | Confirm whether additional analytics beyond cumulative volume and VWAP are required, including rolling windows and separate cross-volume metrics. |
+| OI-09 | Timestamp and latency measurement | Define ARM monotonic clock source, timestamp capture point, clock synchronization assumptions and how exchange/local timestamps are compared. |
+| OI-10 | Unknown message policy | Maintain an explicit versioned list of recognized-but-skipped message types and update it when the selected feed specification changes. |
 # 14. References
 
 The official specifications take precedence over this project's summaries if a discrepancy is found.
@@ -1677,4 +1751,4 @@ The FPGA subtracts `250` from the trade volume accumulator and `1,000,000 × 250
 
 ------------------------------------------------------------------------
 
-**End of document --- Version 0.5**
+**End of document --- Version 0.6**
