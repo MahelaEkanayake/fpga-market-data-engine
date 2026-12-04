@@ -3,8 +3,8 @@
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing
 Engine\
 **Document:** `system_requirements.md`\
-**Version:** 0.2\
-**Status:** Revised Draft --- Requirements Refinement\
+**Version:** 0.3\
+**Status:** Architecture-Aligned Requirements Baseline --- Implementation Pending\
 **Target Hardware:** Digilent Arty Z7-20 (Xilinx Zynq-7020)\
 **RTL Language:** SystemVerilog
 
@@ -19,7 +19,11 @@ Engine\
 | Processing partition | FPGA Programmable Logic (PL) with ARM Cortex-A9 Processing System (PS) |
 | Initial instrument count | One |
 | Initial order capacity | 1,024 outstanding orders |
-| Requirements status | Provisional; protocol and architecture decisions remain open |
+| Initial price-level capacity | 1,024 active price levels |
+| Requirements status | Protocol and major architecture decisions aligned; implementation and verification remain pending |
+| Protocol baseline | `market_data_protocol.md` v0.6 |
+| Hardware architecture baseline | `hardware_architecture.md` v0.3 |
+| Detailed order-book design | `order_book_design.md` v0.1 |
 
 ### Revision History
 
@@ -27,6 +31,7 @@ Engine\
 | --- | --- |
 | 0.1 | Initial engineering requirements |
 | 0.2 | Clarified project boundaries, event semantics, analytics, data integrity, recovery, host interface, observability, and verification requirements |
+| 0.3 | Aligned requirements with ITCH 5.0/MoldUDP64 protocol v0.6 and selected order-book architecture: six book operations, separate price levels, backpressure, validity, and staged verification |
 
 ------------------------------------------------------------------------
 
@@ -89,42 +94,58 @@ hardware implementation with a software reference implementation.
 
 ## 2.1 Primary Objective
 
-Develop an FPGA accelerator that:
+Develop an FPGA-accelerated market-data consumer that reconstructs the
+displayed order book for one selected financial instrument from an
+ordered stream of normalized market-data events.
 
-1.  Accepts a stream of market-data events for one financial instrument.
-2.  Buffers incoming events and applies backpressure when required.
-3.  Decodes and validates event messages.
-4.  Detects invalid events and sequence discontinuities.
-5.  Reconstructs and maintains an order-level order book.
-6.  Processes order additions, cancellations, modifications, and
-    executions according to the selected event semantics.
-7.  Calculates selected real-time market analytics.
-8.  Exposes results, status, configuration, and performance counters to
-    a host processor.
-9.  Supports simulation-based verification and deployment on the target
-    FPGA board.
+The system shall:
 
+1. Accept normalized events produced by an ARM Processing System (PS)
+   or a protocol-conformant test harness.
+2. Maintain individual displayed orders on separate BUY and SELL sides.
+3. Maintain price levels with aggregate quantities and feed-defined
+   time ordering within each price level.
+4. Calculate best bid, best ask, spread and selected depth values.
+5. Keep trade-statistics processing separate from displayed-book
+   updates, following the selected protocol's inclusion rules.
+6. Expose status, validity, errors and performance counters to the ARM.
+7. Support simulation, reference-model comparison and deployment on the
+   Digilent Arty Z7-20.
+
+The FPGA is a market-data consumer. It does not accept customer orders,
+match incoming customer orders or execute trades.
 ## 2.2 Initial Scope
 
-The initial implementation is limited to:
+The initial system supports:
 
--   One financial instrument.
--   One logical order book.
--   An individual-order-level representation.
--   Separate buy and sell sides.
--   Unique order identifiers for active orders.
--   Price ordering and time ordering within each price level.
--   A provisional capacity of at least 1,024 outstanding orders.
--   A defined internal event format, initially independent of any
-    particular exchange protocol.
--   A host interface between the FPGA Programmable Logic (PL) and the
-    ARM Processing System (PS).
--   Basic order-book analytics and performance monitoring.
+- One selected financial instrument and one logical displayed book.
+- Individual-order-level storage with separate BUY and SELL sides.
+- 64-bit ITCH Order Reference Numbers.
+- Price ordering across active price levels.
+- Doubly linked FIFO ordering of orders within each price level.
+- Initial capacity of 1,024 simultaneously active orders.
+- Initial capacity of 1,024 simultaneously active price levels.
+- A normalized event contract defined by
+  `market_data_protocol.md` v0.6: eight event types, a 465-bit logical
+  payload and a 59-byte canonical serialized image.
+- Six initial displayed-book operations: `ADD`, `CANCEL`, `DELETE`,
+  `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE`.
+- Separate later-stage trade-statistics operations: `TRADE` and
+  `TRADE_REVERSAL`.
+- ARM/PL control through AXI4-Lite and normalized-event transport through
+  the protocol-defined 256-bit AXI4-Stream interface.
+- DDR3 storage for fixed-size order and price-level record pools;
+  BRAM storage for hash bucket tables and stream/local buffers.
+- A correctness-first implementation followed by pipelining, forwarding
+  and concurrent DDR transactions.
 
-The internal event format will be designed first. A real market-data
-protocol may be investigated and mapped to this internal format in a
-later phase.
+The ARM owns network reception, MoldUDP64 sequencing, ITCH parsing,
+instrument filtering, event normalization and the Match Number ledger.
+The FPGA owns displayed-book reconstruction and the book-validity state.
 
+The initial 1,024-record pools are fixed design capacities for the first
+implementation. The 4,096-order stretch target requires a capacity and
+resource review; it is not enabled merely by changing one register.
 ## 2.3 Out of Scope
 
 The initial implementation will not:
@@ -159,76 +180,69 @@ functionality is outside this project's scope.
 
 # 3. System Inputs and Event Model
 
-## 3.1 Input Events
+## 3.1 Normalized Event Types
 
-The internal event model will initially include the following event
-categories:
+The ARM converts supported Nasdaq TotalView-ITCH 5.0 messages into the
+project-defined normalized event contract. The FPGA does not parse raw
+ITCH messages.
 
-| Event | Purpose | Required effect on the order book |
-| --- | --- | --- |
-| `ADD` | Introduces a new order | Create an active order with an ID, side, price, and quantity |
-| `CANCEL` | Cancels all or part of an existing order | Reduce remaining quantity or remove the order |
-| `MODIFY` | Changes attributes of an existing order | Apply the protocol-defined modification rules |
-| `EXECUTE` | Reports execution against an existing order | Reduce the order's remaining quantity |
-| `TRADE` | Reports trade information | Update trade statistics when the event is authoritative and applicable |
+| Event | Source | Displayed-book effect | Initial book milestone |
+|---|---|---|---|
+| `ADD` | ITCH `A` / `F` | Create an order at a side and price | Included |
+| `CANCEL` | ITCH `X` | Reduce remaining displayed quantity | Included |
+| `DELETE` | ITCH `D` | Remove the order's entire remaining quantity | Included |
+| `EXECUTE` | ITCH `E` | Reduce remaining quantity | Included |
+| `EXECUTE_WITH_PRICE` | ITCH `C` | Reduce remaining quantity | Included |
+| `REPLACE` | ITCH `U` | Replace old order reference with a new one | Included |
+| `TRADE` | ITCH `P` | No displayed-book change; updates eligible trade statistics | Later trade-statistics stage |
+| `TRADE_REVERSAL` | ARM-normalized ITCH `B` | No displayed-book change; reverses an eligible prior trade contribution | Later trade-statistics stage |
 
-The exact meaning of each event must be defined by the selected
-market-data protocol. In particular, `EXECUTE` and `TRADE` must not
-cause the same execution to be counted twice.
+`MODIFY` is not a normalized event in the selected protocol contract.
+ITCH `U` is represented as `REPLACE`; the replacement receives a new
+order reference number and new price/quantity while inheriting the
+original order's side.
 
-For the initial internal model, an execution event that references an
-existing order is expected to update that order's remaining quantity.
-Trade statistics must be updated only from the event or event
-combination designated as authoritative by the chosen feed mapping. This
-mapping is a protocol-specification decision and must be completed
-before RTL implementation.
+The FPGA's first book-focused RTL milestone implements the six
+displayed-book operations. The event interface remains aligned with the
+eight-event protocol contract so trade-statistics processing can be
+added without redefining the book-event wire format.
 
-## 3.2 Provisional Event Fields
+## 3.2 Normalized Event Fields
 
-The internal event format is expected to contain some or all of the
-following fields:
+The logical payload and its field widths are defined by
+`market_data_protocol.md` v0.6. The 465-bit logical payload includes
+event type, 64-bit old/new order identifiers, side, 32-bit price,
+32-bit quantity, execution price, Match Number, flags, 64-bit feed
+sequence, 64-bit exchange timestamp and 32-bit internal stream-session
+identifier.
 
-| Field | Purpose |
-| --- | --- |
-| Event type | Identifies ADD, CANCEL, MODIFY, EXECUTE, or TRADE |
-| Instrument identifier | Identifies the instrument; may be implicit in the single-instrument prototype |
-| Order ID | Identifies an individual order |
-| Side | BUY or SELL, where applicable |
-| Price | Order or trade price, where applicable |
-| Quantity | Event quantity |
-| Sequence number | Identifies the event's position in the feed, if provided |
-| Timestamp | Source or local timestamp, if required for measurement |
+The protocol's normalized `Quantity` field remains **32 bits**. The
+FPGA zero-extends it into its **64-bit internal remaining-quantity and
+price-level aggregate fields**. This is an internal storage/arithmetic
+choice and does not change the 465-bit payload or 59-byte serialization.
 
-Field widths, signedness, price representation, quantity units, optional
-fields, and invalid encodings will be defined in
-`market_data_protocol.md`.
+The ARM decodes the original ITCH fields and validates each message
+before constructing a normalized event. Unused fields are zero, as
+required by the protocol field-validity table.
 
-## 3.3 Example Events
+## 3.3 Event Ordering
 
-Example `ADD` event:
+The ARM forwards selected-instrument events in feed order. The FPGA
+may overlap internal lookup and preparation work for multiple events,
+but must preserve logical state ordering:
 
-``` text
-Event Type : ADD
-Order ID   : 1001
-Side       : BUY
-Price      : 100.00
-Quantity   : 500
-```
+- Event acceptance follows input order.
+- Publication of complete logical event updates follows acceptance
+  order.
+- Retirement follows acceptance order.
+- A younger event must not observe a partially published older event.
+- A younger event must receive the newest applicable published version
+  of a record or bucket entry, or wait for the older dependency.
 
-Example partial `CANCEL` event:
-
-``` text
-Event Type : CANCEL
-Order ID   : 1001
-Quantity   : 200
-```
-
-After the partial cancellation, the order's remaining quantity is
-expected to be 300, assuming the event is valid and the selected
-protocol defines cancellation in this manner.
-
-These examples describe the conceptual event model, not the final binary
-encoding.
+The FPGA carries the feed sequence number as source metadata. It must
+not treat a numerical gap between selected-instrument feed sequence
+values as a feed gap, because the ARM filters other instruments and
+recognized non-book messages after feed-wide sequence processing.
 
 ------------------------------------------------------------------------
 
@@ -266,152 +280,186 @@ confirmation in the Market Data Protocol Specification.
 
 | ID | Requirement |
 | --- | --- |
-| FR-01 | The system shall accept market-data events through the defined input interface. |
-| FR-02 | The system shall buffer incoming events before processing where required by the architecture. |
-| FR-03 | The system shall decode and classify each received event. |
-| FR-04 | The system shall validate event type, required fields, and field ranges before applying an event. |
-| FR-05 | The system shall detect duplicate active order IDs on an ADD event. |
-| FR-06 | The system shall detect CANCEL, MODIFY, or EXECUTE events that reference nonexistent orders. |
-| FR-07 | The system shall reject invalid events without corrupting the existing order-book state. |
-
+| FR-01 | The system shall accept normalized market-data events through the defined AXI4-Stream ingress. |
+| FR-02 | The system shall buffer accepted event frames and apply backpressure when it cannot safely accept more work. |
+| FR-03 | The system shall validate event type, required fields, field ranges, reserved bits and frame structure before applying an event. |
+| FR-04 | The system shall preserve the ARM-provided selected-instrument event order. |
+| FR-05 | The system shall detect duplicate active order identifiers on `ADD`. |
+| FR-06 | The system shall detect book-changing events that reference an unknown order when an existing order is required. |
+| FR-07 | The system shall detect quantity underflow, invalid side/price encodings and invalid record pointers. |
+| FR-08 | The system shall reserve the resources required for an event before mutating displayed-book state. |
+| FR-09 | The system shall not silently drop, overwrite or reorder an accepted event. |
 ## 5.2 Order-Book Management
 
 | ID | Requirement |
 | --- | --- |
-| FR-08 | The system shall maintain separate BUY and SELL order collections. |
-| FR-09 | The system shall add valid orders to the order book. |
-| FR-10 | The system shall locate active orders using their order IDs. |
-| FR-11 | The system shall support full and partial cancellation, subject to the selected event semantics. |
-| FR-12 | The system shall apply valid order modifications according to the selected feed rules. |
-| FR-13 | The system shall reduce remaining order quantity when a valid execution is applied. |
-| FR-14 | The system shall remove an order from the active book when its remaining quantity reaches zero. |
-| FR-15 | The system shall maintain price ordering on each side of the book. |
-| FR-16 | The system shall preserve the applicable time ordering of orders at the same price level. |
+| FR-10 | The system shall maintain separate BUY and SELL sides. |
+| FR-11 | The system shall maintain individual active orders identified by 64-bit order reference numbers. |
+| FR-12 | The system shall support `ADD`, `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE` according to protocol v0.6. |
+| FR-13 | The system shall locate active orders using an order-ID hash table. |
+| FR-14 | The system shall maintain a separate price-level lookup structure keyed by side and price. |
+| FR-15 | The system shall maintain each price level's aggregate quantity, active-order count and FIFO head/tail. |
+| FR-16 | The system shall preserve order time priority using a doubly linked FIFO queue at each price level. |
+| FR-17 | The system shall maintain BUY price levels in descending order and SELL price levels in ascending order. |
+| FR-18 | The system shall calculate the best bid from the BUY-list head and the best ask from the SELL-list head. |
+| FR-19 | The system shall remove an order when its remaining quantity reaches zero. |
+| FR-20 | The system shall remove a price level when its final order is removed. |
+| FR-21 | The system shall preserve book validity only while all published state transitions satisfy the defined invariants. |
 
-Price-time priority in this document describes how orders are
-represented and ordered in the reconstructed book. It does not imply
-that the prototype performs trade matching.
-
+The first implementation uses 1,024 order records and 1,024 price-level
+records. Data-structure details and record layouts are defined in
+`order_book_design.md`.
 ## 5.3 Market Analytics
 
 | ID | Requirement |
 | --- | --- |
-| FR-17 | The system shall calculate the best bid from active BUY orders. |
-| FR-18 | The system shall calculate the best ask from active SELL orders. |
-| FR-19 | The system shall calculate the bid-ask spread when both sides contain at least one active order. |
-| FR-20 | The system shall calculate market depth by aggregating remaining quantity at price levels. |
-| FR-21 | The system shall maintain executed-volume statistics using the authoritative execution/trade event mapping. |
-| FR-22 | The system shall calculate VWAP over a defined measurement interval using executed trades, not outstanding order quantities. |
-| FR-23 | The system shall calculate order-book imbalance using a defined set of bid and ask depth levels. |
-| FR-24 | The system shall make the selected analytics available to the host processor. |
+| FR-22 | The system shall calculate the best bid from the BUY-list head when the BUY side is non-empty. |
+| FR-23 | The system shall calculate the best ask from the SELL-list head when the SELL side is non-empty. |
+| FR-24 | The system shall calculate the bid-ask spread when both sides contain at least one active order. |
+| FR-25 | The system shall calculate market depth by aggregating remaining quantity at price levels. |
+| FR-26 | The later trade-statistics stage shall maintain eligible executed-volume statistics under the authoritative feed mapping. |
+| FR-27 | The later trade-statistics stage shall calculate VWAP over a defined interval using eligible trade contributions, not outstanding order quantities. |
+| FR-28 | The system shall calculate order-book imbalance using a defined set of bid and ask depth levels. |
+| FR-29 | The system shall make selected book analytics and, when enabled, trade analytics available to the host processor. |
 
-The formulas, depth window, reset behaviour, numeric precision, and
-measurement interval for FR-20 to FR-23 must be finalized in the
-architecture or analytics specification. For example, a possible
-imbalance definition is
-`(bid_quantity - ask_quantity) / (bid_quantity + ask_quantity)`, but the
-depth levels included in each quantity must be explicitly defined.
-Division-by-zero behaviour must also be specified.
-
+The formulas, depth window, reset behaviour, numeric precision and
+measurement interval for FR-25 to FR-28 must be finalized in the
+analytics/interface implementation. Division-by-zero behaviour must
+be specified. Trade-statistics functionality is a later milestone and
+does not delay verification of the six book operations.
 ## 5.4 Host Interface and Control
 
 | ID | Requirement |
 | --- | --- |
-| FR-25 | The host processor shall be able to read system status and order-book validity. |
-| FR-26 | The host processor shall be able to read the supported analytics and performance counters. |
-| FR-27 | The host processor shall be able to configure supported operating parameters. |
-| FR-28 | The system shall provide a defined reset and initialization sequence. |
-| FR-29 | The system shall expose error and feed-discontinuity status to the host processor. |
-
+| FR-30 | The host processor shall be able to read system status and order-book validity. |
+| FR-31 | The host processor shall be able to read supported analytics and performance counters. |
+| FR-32 | The host processor shall be able to configure supported operating parameters. |
+| FR-33 | The system shall provide a defined reset and initialization sequence. |
+| FR-34 | The system shall expose error, recovery and feed-discontinuity status to the host processor. |
 ## 5.5 Event Sequencing and Recovery
 
 | ID | Requirement |
 | --- | --- |
-| FR-30 | Where sequence numbers are supplied, the system shall check incoming event sequence continuity. |
-| FR-31 | The system shall detect a missing, duplicate, or unexpected sequence number according to the configured sequence rules. |
-| FR-32 | When a sequence discontinuity makes the reconstructed state unreliable, the system shall mark the order book invalid. |
-| FR-33 | The system shall not silently continue to report an incomplete order book as valid. |
-| FR-34 | The system shall expose the recovery-required condition to the host processor. |
-| FR-35 | The system shall support a defined recovery procedure, initially based on reset and replay or snapshot-based reinitialization. |
+| FR-35 | The ARM shall validate feed-wide MoldUDP64 sequence continuity before instrument filtering. |
+| FR-36 | The ARM shall detect missing, duplicate and unexpected feed messages according to the selected protocol. |
+| FR-37 | The FPGA shall preserve the order of selected-instrument normalized events. |
+| FR-38 | The FPGA may overlap internal work for multiple events only while preserving dependency-correct state, in-order publication and in-order retirement. |
+| FR-39 | The FPGA shall expose accepted, published and retired progress watermarks. |
+| FR-40 | The system shall distinguish feed validity, displayed-book validity and trade-statistics validity. |
+| FR-41 | The system shall stop accepting new state-changing work and invalidate the book after a fatal consistency or memory error. |
+| FR-42 | The system shall support reinitialization and reconstruction from a trusted replay or feed-supported snapshot/recovery point. |
 
-The exact sequence-number width, wraparound behaviour, duplicate
-handling, snapshot format, and replay procedure depend on the selected
-feed and will be specified later.
-
-------------------------------------------------------------------------
-
+The ARM owns `FEED_VALID`. The FPGA owns `BOOK_VALID`. Trade-statistics
+validity is separate because a trade-ledger/report/reversal fault can
+invalidate statistics without invalidating the displayed book.
 # 6. Data Integrity Requirements
 
-The following invariants shall hold whenever the order book is reported
-as valid:
+The following invariants shall hold whenever `BOOK_VALID=1`:
 
-1.  Every active order ID shall be unique.
-2.  Every active order shall have a remaining quantity greater than
-    zero.
-3.  An order whose remaining quantity reaches zero shall not remain
-    active.
-4.  A successfully applied event shall leave the order book in a valid
-    state.
-5.  The best bid shall equal the highest active BUY price.
-6.  The best ask shall equal the lowest active SELL price.
-7.  Orders at the same price level shall preserve the time-ordering
-    rules defined for the selected feed.
-8.  A rejected event shall not partially modify the order book.
-9.  The system shall not report the order book as valid after an
-    unrecovered sequence discontinuity.
-10. Trade statistics shall not count the same execution more than once.
+1. Every active order ID is unique and appears exactly once in the
+   order-ID hash table.
+2. Every active order appears exactly once in one price-level FIFO
+   queue and points to a valid active price-level record.
+3. Every active order has a remaining quantity greater than zero.
+4. Every active price level has at least one active order.
+5. Every price level's aggregate quantity equals the sum of the
+   remaining quantities of its FIFO orders.
+6. Every price level's order count equals the number of orders in its
+   FIFO queue.
+7. FIFO previous/next links are mutually consistent and preserve time
+   priority.
+8. The BUY price list is strictly descending; the SELL price list is
+   strictly ascending.
+9. Every active price level appears exactly once in its price-level
+   hash table and exactly once in its sorted side list.
+10. The best bid equals the highest active BUY price; the best ask equals
+    the lowest active SELL price.
+11. Free and active record counts sum to their configured capacities.
+12. A record cannot be active and simultaneously belong to its free
+    list.
+13. Every pointer is range-checked before dereference; pointer value
+    1,024 is NULL, not a valid record index.
+14. A younger event cannot observe a partially published older event.
+15. A rejected event must not intentionally publish a partial logical
+    update.
+16. The system must not report the book valid after an unrecovered feed
+    discontinuity or a fatal state/memory error.
 
-If one side of the book is empty, the corresponding best price shall be
-reported as unavailable using a defined status or validity bit. The
-spread shall be marked unavailable unless both best bid and best ask are
-valid.
+For the initial capacities:
 
-------------------------------------------------------------------------
+\[
+N_{free\_orders}+N_{active\_orders}=1024
+\]
 
+\[
+N_{free\_levels}+N_{active\_levels}=1024
+\]
+
+If one side is empty, its best price is unavailable. The spread is
+unavailable unless both best bid and best ask are valid.
+
+Trade-statistics validity is evaluated separately from displayed-book
+validity.
 # 7. Error Handling and Fault Management
 
 ## 7.1 Invalid Events
 
-Examples of invalid events include:
+Examples include:
 
--   ADD with an order ID that is already active.
--   CANCEL for a nonexistent order.
--   MODIFY for a nonexistent order.
--   EXECUTE for a nonexistent order.
--   Zero or out-of-range quantities where not permitted.
--   Invalid side or event type.
--   Malformed or incomplete messages.
--   An event whose fields violate the selected protocol rules.
+- `ADD` with an already active order ID.
+- `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE` or `REPLACE`
+  referencing an unknown order where an existing order is required.
+- A zero or out-of-range quantity where the protocol disallows it.
+- A cancellation or execution quantity larger than the order's
+  remaining quantity.
+- Invalid event code, side, reserved bits or normalized field
+  combination.
+- An out-of-range record pointer, broken list link or detected
+  aggregate inconsistency.
 
-Expected behaviour:
+The FPGA shall validate an event and reserve its required resources
+before state mutation. A transient lack of buffer/transaction capacity
+causes backpressure; it is not by itself an invalid event.
 
-1.  Detect the invalid event.
-2.  Reject it without corrupting the order book.
-3.  Record an error code or status.
-4.  Increment the appropriate error counter.
-5.  Make the error status available to the host.
-6.  Continue processing later events only when doing so is safe for the
-    integrity of the reconstructed state.
+If an event is semantically invalid or a fatal internal consistency
+error occurs, the FPGA shall:
+1. Prevent the event from being published as a valid state transition.
+2. Preserve the last safely available state for diagnostics where
+   possible.
+3. Capture the event tag, feed sequence and error code.
+4. Clear `BOOK_VALID` when the reconstructed state can no longer be
+   trusted.
+5. Stop accepting new events and coordinate recovery under the
+   fail-stop policy.
 
+The initial implementation does not attempt rollback of partially
+issued DDR writes. Once a fatal state/memory failure is detected, the
+book is invalidated, outstanding transactions are drained/accounted
+for, and the state is rebuilt.
 ## 7.2 FIFO and Backpressure
 
-The input path shall include buffering appropriate to the selected
-architecture.
+The normalized-event ingress shall use AXI4-Stream valid/ready
+handshaking as defined in `market_data_protocol.md` v0.6.
 
 The design shall:
 
--   Expose FIFO full and empty status internally.
--   Apply backpressure when the downstream processing path cannot accept
-    an event.
--   Detect and count overflow conditions.
--   Avoid silently discarding events.
--   Define what happens if the upstream source cannot be stalled and the
-    buffer becomes full.
--   Expose relevant FIFO status and overflow information to the host.
+- Deassert `TREADY` when the ingress queue, event-tracking queue,
+  forwarding resources or downstream processing stages cannot safely
+  accept more work.
+- Require the producer to hold `TVALID`, `TDATA`, `TKEEP` and `TLAST`
+  stable while `TVALID=1` and `TREADY=0`.
+- Never silently drop, overwrite or reorder an accepted event.
+- Track queue and forwarding-buffer occupancy and stall cycles.
+- Distinguish temporary resource pressure from permanent capacity
+  exhaustion.
+- Report overflow or an upstream source that violates the handshake
+  contract as an error.
 
-If an event is lost, the system shall not continue to present the
-resulting order book as valid.
-
+If an upstream live feed cannot be paused, the ARM must buffer the
+selected-instrument events within a bounded queue. If that queue
+overflows, feed/book continuity cannot be assumed; the system shall
+invalidate the affected state and recover rather than silently losing
+events.
 ## 7.3 Sequence Discontinuity and Recovery
 
 For a feed that uses monotonically increasing sequence numbers, a gap
@@ -438,17 +486,30 @@ requirement.
 
 ## 7.4 Reset and Initialization
 
-The design shall define:
+The design shall define reset behaviour for the event pipeline, event
+tracker, forwarding buffers, AXI transaction trackers, BRAM bucket
+tables, DDR record pools, global metadata and status registers.
 
--   Reset behaviour for all stateful modules.
--   Initialization of order-book storage and valid bits.
--   Reset values for status and performance counters.
--   The condition under which the system asserts that it is ready to
-    accept events.
--   The condition under which the order book becomes valid.
+The FPGA initialization sequence shall:
+1. Wait for the PS DDR controller to be ready.
+2. Disable event acceptance and keep `BOOK_VALID=0`.
+3. Initialize the order-record and price-level record pools.
+4. Clear both BRAM hash bucket tables.
+5. Construct order and price-level free lists.
+6. Initialize sorted-list heads/tails, active counts and validity state.
+7. Wait for all initialization DDR write responses.
+8. Assert `INIT_DONE`/ready only after successful completion.
 
-------------------------------------------------------------------------
+A graceful reset stops new acceptance, completes or safely terminates
+current work, drains outstanding AXI transactions, clears book validity
+and reinitializes the state. A fatal-error recovery stops acceptance,
+prevents further publication, discards unpublished younger work, drains
+and accounts for outstanding transactions, then rebuilds from a trusted
+recovery point.
 
+The FPGA must not abandon outstanding AXI transactions while the DDR
+system remains active and then reuse their transaction identifiers or
+buffers without resolving them.
 # 8. Performance Requirements
 
 All performance targets in this section are provisional engineering
@@ -458,14 +519,13 @@ host-interface overhead.
 
 | Parameter | Initial Target | Stretch Target |
 | --- | --- | --- |
-| Sustained event | 1 million events/s | 10 million events/s |
-| throughput |  |  |
-| Outstanding orders | 1,024 | 4,096 |
-| FPGA clock | 100 MHz | 200 MHz, subject to |
-| frequency |  | timing closure |
+| Sustained event throughput | 1 million events/s | 10 million events/s |
+| Simultaneously active orders | 1,024 | 4,096, subject to capacity redesign |
+| Simultaneously active price levels | 1,024 | Re-evaluate for 4,096-order stretch |
+| PL clock frequency | 100 MHz | 200 MHz, subject to timing closure |
 | Processing latency | Measure and characterize | Optimize and characterize |
-| Processing | Functionally correct | Pipelined where |
-| architecture |  | beneficial |
+| Processing architecture | Correct sequential baseline, then pipelined multi-event processing | Higher concurrency only where verified |
+
 
 ## 8.1 Throughput
 
@@ -515,60 +575,61 @@ event-processing cycles must also be considered.
 
 # 9. Observability and Diagnostics
 
-The system shall provide sufficient diagnostic information to support
-verification and performance analysis.
-
-The initial set of counters and status signals should include:
+The system shall expose sufficient status and counters to support
+functional verification, fault diagnosis and performance analysis.
 
 | Diagnostic | Purpose |
-| --- | --- |
-| Accepted event count | Number of events accepted for processing |
-| Processed event count | Number of events successfully applied |
-| Rejected event count | Number of invalid or unsupported events |
-| Event counts by type | ADD, CANCEL, MODIFY, EXECUTE, and TRADE counts |
-| FIFO occupancy | Current or maximum observed input-buffer occupancy |
-| FIFO overflow count | Number of overflow events |
-| Sequence error count | Number of detected sequence discontinuities |
-| Active order count | Number of currently active orders |
-| Processing latency | Measured event-processing latency |
-| Order-book valid flag | Indicates whether the reconstructed state is trusted |
-| System ready flag | Indicates that initialization has completed |
+|---|---|
+| Accepted / published / retired event counts | Distinguish transfer, logical visibility and completion |
+| Event counts by type | `ADD`, `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `REPLACE` and later trade events |
+| Event-tracking queue occupancy | Current and maximum in-flight events |
+| Forwarding-buffer occupancy | Current and maximum occupancy for order, price-level and bucket buffers |
+| Outstanding AXI reads/writes | Current transaction concurrency |
+| DDR read/write error count | Memory fault diagnosis |
+| Order/price hash-chain maximum length | Hash distribution and lookup behaviour |
+| Price-list traversal maximum | Sorted-list insertion cost |
+| Active order/price-level counts | Current book utilization |
+| Free order/price-level counts | Remaining record capacity |
+| Input backpressure cycles | Time producer is stalled by the FPGA |
+| Sequence and invalid-event counters | Feed and state-transition faults |
+| `FEED_VALID` / `BOOK_VALID` / `TRADE_STATS_VALID` | Separate validity domains |
+| `INIT_DONE`, `BUSY`, `ERROR` | Initialization and operating state |
+| Processing latency / throughput | Measured accelerator behaviour |
 
-The final counter widths, clear-on-read or explicit-clear behaviour, and
-host register mapping will be defined in the hardware interface
+Counter widths, clear semantics, event sequence/tag reporting and
+AXI4-Lite register addresses will be defined in the hardware/interface
 specification.
-
-------------------------------------------------------------------------
-
 # 10. Target Hardware and Development Environment
 
 | Component | Selection |
 | --- | --- |
 | FPGA board | Digilent Arty Z7-20 |
-| FPGA device | Xilinx Zynq-7020 |
+| FPGA device | Xilinx Zynq-7020 (`XC7Z020-1CLG400C`) |
 | RTL language | SystemVerilog |
 | RTL simulation | Verilator |
 | Waveform analysis | GTKWave |
 | Synthesis and implementation | Xilinx Vivado |
 | Host processor | ARM Cortex-A9 Processing System |
-| On-chip memory | Block RAM, subject to architecture |
-| Host communication | AXI interfaces |
-| Event ingress for initial prototype | AXI-Stream, subject to interface design |
-| Host control/status interface | AXI4-Lite or another suitable AXI interface |
+| On-chip memory | BRAM for hash bucket tables, stream buffers and local state |
+| Record memory | DDR3 order/price-level pools through a dedicated 64-bit PL AXI master via a PS HP interface |
+| Event ingress | Protocol-defined 256-bit AXI4-Stream, two beats per event |
+| Control/status | AXI4-Lite |
+| Bulk event/report movement | AXI DMA proposed for normalized-event batches and PL reports |
 
-The FPGA Programmable Logic is expected to perform event ingress,
-decoding, order-book updates, analytics, and performance monitoring. The
-ARM Processing System is expected to handle configuration, software
-control, result access, test orchestration, and reporting.
+The ARM PS handles feed reception, MoldUDP64 sequencing, ITCH parsing,
+selected-instrument filtering, event normalization, Match Number ledger
+management and system control. In the first functional milestone, a
+software test harness supplies protocol-conformant normalized events;
+live feed reception is a later integration stage.
 
-The exact division of responsibilities and memory architecture will be
-finalized in the Hardware Architecture Document.
+The FPGA PL validates normalized event frames, maintains the displayed
+order book, calculates selected book analytics, manages book validity
+and reports ordered processing progress and errors. The order and
+price-level record pools reside in DDR3; the hash bucket tables reside
+in BRAM; global book metadata resides in PL registers.
 
-Development shall begin with simulation and proceed to synthesis,
-implementation, and physical-board testing.
-
-------------------------------------------------------------------------
-
+Development begins with simulation and reference-model comparison,
+then proceeds to synthesis, implementation and physical-board testing.
 # 11. Verification Requirements
 
 The system shall be verified at module and system level before being
@@ -578,38 +639,44 @@ considered complete.
 
 Verification shall include:
 
-1.  ADD event processing.
-2.  Full and partial CANCEL processing.
-3.  MODIFY processing for each supported modification case.
-4.  EXECUTE processing and remaining-quantity updates.
-5.  TRADE processing and trade-statistics updates.
-6.  Duplicate order-ID detection.
-7.  Unknown order-ID handling.
-8.  BUY and SELL book separation.
-9.  Price ordering and time ordering at equal price levels.
-10. Best bid and best ask calculations.
-11. Spread calculation, including empty-side conditions.
-12. Market-depth aggregation.
-13. VWAP calculation and interval behaviour.
-14. Order-imbalance calculation and zero-denominator behaviour.
-15. Rejection of malformed or invalid events.
-16. Confirmation that rejected events do not corrupt state.
-
+1. `ADD` buy and sell orders, including existing and new price levels.
+2. Partial and full `CANCEL`.
+3. Full `DELETE`.
+4. Partial and full `EXECUTE`.
+5. `EXECUTE_WITH_PRICE` with both printable and non-printable flags.
+6. `REPLACE` with same-price and different-price cases, including a
+   replacement that creates or removes a price level.
+7. Duplicate order IDs and unknown order references.
+8. BUY/SELL separation, sorted price lists and best bid/ask.
+9. FIFO order preservation at each price level.
+10. Price-level aggregate quantity and order-count consistency.
+11. Hash collisions, chain insertion/deletion and bucket-head updates.
+12. Free-list allocation/release and capacity boundaries.
+13. Reference-model comparison after each retired event.
+14. Trade-statistics events and broken-trade handling when that later
+    stage is enabled.
 ## 11.2 Interface and Fault Verification
 
 Verification shall include:
 
-1.  FIFO full and empty conditions.
-2.  Backpressure behaviour.
-3.  FIFO overflow handling.
-4.  Reset and initialization.
-5.  Sequence continuity.
-6.  Missing, duplicate, and unexpected sequence numbers.
-7.  Order-book invalidation after an unrecovered feed gap.
-8.  Recovery and replay behaviour supported by the prototype.
-9.  Host register or interface access.
-10. Status and diagnostic counter behaviour.
-
+1. Canonical 59-byte normalized event serialization and two-beat
+   256-bit AXI4-Stream framing.
+2. `TVALID`/`TREADY` backpressure and stable payload while stalled.
+3. No event drop, overwrite or reordering.
+4. Event-tracking queue and each forwarding buffer reaching full
+   occupancy and recovering.
+5. Read forwarding from pending DDR write versions.
+6. Multiple versions of the same record and newest-applicable-version
+   selection.
+7. Four outstanding read and four outstanding write transactions,
+   including delayed and reordered responses where permitted.
+8. Same-record read-after-write and write-after-write hazards.
+9. Initialization, graceful reset and fatal-error recovery while
+   transactions are outstanding.
+10. Invalid operation, pointer-range, invariant and capacity errors.
+11. Independent `FEED_VALID`, `BOOK_VALID` and
+    `TRADE_STATS_VALID` transitions.
+12. Ordered accepted/published/retired watermarks and report delivery.
 ## 11.3 Performance Verification
 
 The design shall be tested for:
@@ -696,39 +763,21 @@ formally added through a requirements revision.
 
 # 15. Open Decisions and Items to Resolve
 
-The following items must be resolved before the corresponding
-implementation work is finalized.
+The major protocol and order-book architecture choices are recorded in
+protocol v0.6, hardware architecture v0.3 and order-book design v0.1.
+The remaining items are implementation or measurement tasks.
 
-| ID | Open decision | Why it matters | Planned resolution |
-| --- | --- | --- | --- |
-| OD-01 | Which market-data protocol will be used as the reference? | Determines event semantics, sequencing, and field mapping | Protocol investigation |
-| OD-02 | What is the authoritative relationship between EXECUTE and TRADE messages? | Prevents incorrect remaining quantities and double-counted trades | Protocol specification |
-| OD-03 | What are the exact MODIFY rules? | Some feeds may treat price or quantity changes as priority-changing events | Protocol specification |
-| OD-04 | What price and quantity representations will be used internally? | Determines field widths, precision, and arithmetic | Internal event specification |
-| OD-05 | What data structure will support order-ID lookup and price-time ordering? | Dominates memory architecture and update latency | Data-structure design |
-| OD-06 | How will best bid and best ask be maintained? | Affects update complexity and latency | Architecture design |
-| OD-07 | What depth window will be used for market imbalance? | Defines the analytics calculation | Analytics specification |
-| OD-08 | What interval and reset policy will be used for VWAP? | Defines trade-statistics state | Analytics specification |
-| OD-09 | What is the exact AXI ingress and host-control interface? | Determines integration and backpressure behaviour | Interface specification |
-| OD-10 | What recovery mechanism will be implemented in the first prototype? | Determines behaviour after a feed gap | Recovery design |
-| OD-11 | How will latency be measured in simulation and hardware? | Ensures meaningful and reproducible performance claims | Verification plan |
-
-------------------------------------------------------------------------
-
-## 16. Related Project Documents
-
-The following documents will define details that are intentionally not
-fixed in this SRD:
-
-| Document | Responsibility |
-| --- | --- |
-| `market_data_protocol.md` | Internal event format, message fields, event semantics, sequencing, and protocol mapping |
-| `hardware_architecture.md` | PL/PS partition, processing pipeline, memories, modules, and AXI interfaces |
-| `order_book_design.md` | Order storage, ID lookup, price levels, and time priority |
-| `verification_plan.md` | Test strategy, test cases, reference-model comparison, and coverage |
-| `performance_report.md` | Benchmark methodology and measured results |
-
-------------------------------------------------------------------------
-
-**Document Status:** Version 0.2 --- Revised Requirements Draft\
-**Next Recommended Document:** `market_data_protocol.md`
+| ID | Open item | Required follow-up |
+|---|---|---|
+| OD-01 | Exact feed provider/service configuration | Confirm multicast groups, re-request service, entitlement, retention and snapshot/recovery details with the selected provider. |
+| OD-02 | DMA batch framing and width topology | Verify event `TLAST` generation, any 64-byte staging adapter, DMA-side width conversion and HP connection in Vivado. |
+| OD-03 | Processing-report transport | Define report encoding, queue depth, overflow handling, acknowledgement and progress-watermark transport. |
+| OD-04 | AXI4-Lite register map | Freeze addresses, field widths, access semantics and validity ownership. |
+| OD-05 | Clock and CDC plan | Select actual clock sources/frequencies and verify asynchronous crossings/reset release. |
+| OD-06 | Hash distribution and worst-case chain length | Measure selected XOR-fold hash functions over representative and adversarial data. |
+| OD-07 | Forwarding/event queue sizing | Validate the provisional 16-entry depths under realistic event mixes and dependency stress. |
+| OD-08 | Record allocation and metadata journaling | Verify all event resource requirements, especially `REPLACE` and new/empty price-level transitions. |
+| OD-09 | 4,096-order stretch design | Re-evaluate record-pool capacities, pointer encodings, bucket counts and BRAM usage. |
+| OD-10 | Snapshot/replay implementation | Confirm provider cutover semantics and design the separate snapshot transfer/checksum interface. |
+| OD-11 | Trade-statistics phase | Implement Match Number report/ledger/reversal processing after the book-only milestone. |
+| OD-12 | Performance | Measure throughput, initiation interval, latency, DDR traffic, buffer occupancy, timing slack and FPGA resources. |
