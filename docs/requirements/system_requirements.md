@@ -34,7 +34,11 @@ Engine\
 | 0.3 | Aligned requirements with ITCH 5.0/MoldUDP64 protocol v0.6 and selected order-book architecture: six book operations, separate price levels, backpressure, validity, and staged verification |
 | 0.4 | Added the Ethernet-TCP functional test-vector path, explicit test/live operating modes, coordinated reset/shutdown requirements, stream-epoch protection, and expanded monitoring/status requirements; aligned document references with protocol v0.7, hardware architecture v0.4, order-book design v0.2 and data-flow design v0.1 |
 
-------------------------------------------------------------------------
+---------------------------------------------------------------------## Diagram reference
+
+The project boundary and the two operating modes are illustrated in the [System Context and Processing Modes](../architecture/diagrams/01_system_context.svg) diagram. Requirement statements in this document remain authoritative.
+
+---
 
 # 1. Project Overview
 
@@ -425,17 +429,13 @@ The following invariants shall hold whenever `BOOK_VALID=1`:
 
 For the initial capacities:
 
-$$
 \[
 N_{free\_orders}+N_{active\_orders}=1024
 \]
-$$
 
-$$
 \[
 N_{free\_levels}+N_{active\_levels}=1024
 \]
-$$
 
 If one side is empty, its best price is unavailable. The spread is
 unavailable unless both best bid and best ask are valid.

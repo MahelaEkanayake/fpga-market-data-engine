@@ -1,0 +1,7 @@
+digraph G { graph [fontname="DejaVu Sans", fontsize=11, labelloc="t", labeljust="c", bgcolor="white", pad="0.25", nodesep="0.38", ranksep="0.55", splines=ortho]; node [shape=box, style="rounded,filled", fillcolor="#F4F6F8", color="#526170", fontname="DejaVu Sans", fontsize=10, margin="0.13,0.09"]; edge [color="#526170", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+rankdir=LR; label="Multi-Event Pipeline — Work May Overlap, Publication and Retirement Stay Ordered";
+acc [label="1. Accept complete event\nallocate tracker entry"]; val [label="2. Validate frame + semantics"]; lookup [label="3. Read-only lookups\nforwarding-first"]; reserve [label="4. Reserve all resources\nin acceptance order"]; prep [label="5. Prepare full-record updates\nno visible partial mutation"]; pub [label="6. Publish complete event\nin acceptance order"]; wb [label="7. DDR writeback\ntracked AXI responses"]; ret [label="8. Retire oldest completed event"];
+acc -> val -> lookup -> reserve -> prep -> pub -> wb -> ret;
+fwd [label="Four forwarding structures\norder / level / order-bucket / price-bucket"]; tracker [label="16-entry event tracker\nLAST_ACCEPTED / PUBLISHED / RETIRED"];
+lookup -> fwd [dir=both,style=dashed]; prep -> fwd [dir=both,style=dashed]; acc -> tracker [style=dashed]; pub -> tracker [style=dashed]; ret -> tracker [style=dashed];
+}

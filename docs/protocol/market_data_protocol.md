@@ -1,11 +1,15 @@
+## Diagram reference
+
+The normalized-event serialization and AXI4-Stream beat mapping are summarized in [Normalized Event Serialization and AXI4-Stream Framing](../architecture/diagrams/04_event_frame.svg). The protocol tables in this document remain authoritative for exact field widths, byte order, `TKEEP` and `TLAST`.
+
 # Market Data Protocol Specification
 
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing
 Engine\
 **Document:** `market_data_protocol.md`\
-**Version:** 0.6 (Processing-Order and Internal-Quantity Alignment)  
+**Version:** 0.7 (Operational-Mode and Progress-Identity Clarification)  
 **Status:** External feed semantics, normalized event contract and serialization specified; FPGA publication/retirement semantics aligned with the order-book architecture; provider-specific recovery and implementation verification remain open  
-**Date:** 4 December 2026
+**Date:** 5 December 2026
 
 ------------------------------------------------------------------------
 
@@ -18,7 +22,7 @@ Engine\
 | Transport / delivery | UDP multicast with MoldUDP64 framing and sequencing |
 | Initial instrument scope | One selected instrument |
 | Primary implementation split | ARM handles network/feed protocol processing; FPGA handles order-book reconstruction and analytics |
-| Related documents | `system_requirements.md`, `hardware_architecture.md`, `order_book_design.md`, `fpga_arm_interface.md`, `software_architecture.md`, `verification_plan.md` |
+| Related documents | `system_requirements.md`, `hardware_architecture.md`, `order_book_design.md`, `data_flow.md`, `arm_fpga_interface.md`, `software_architecture.md`, `verification_plan.md` |
 
 ### Revision 0.5 changes
 
@@ -35,6 +39,13 @@ Engine\
 - Defined the conceptual meanings of `LAST_ACCEPTED`, `LAST_PUBLISHED` and `LAST_RETIRED` for the ARM–FPGA progress contract.
 - Aligned the processing model with `order_book_design.md` v0.1: multi-event tracking, event-level publication barriers, dependency-correct forwarding and backpressure.
 - Kept detailed record layouts, memory structures and forwarding implementation in the order-book and hardware architecture documents.
+
+### Revision 0.7 changes
+
+- Clarified that progress watermarks are interpreted within an internal stream-session epoch and ordered by the FPGA's accepted-event order/event tag, not by assuming consecutive feed sequence numbers after instrument filtering.
+- Clarified the identity context associated with a progress watermark: internal stream-session ID, event tag and source feed sequence number.
+- Documented that Ethernet TCP PC-to-ARM test-vector upload is a development input transport, not a replacement for the live UDP multicast/MoldUDP64 feed protocol and not a change to the normalized event wire format.
+- Linked the end-to-end lifecycle, operational modes, validity context, backpressure, recovery and monitoring flow to `data_flow.md` v0.1.
 
 ### Status conventions
 
@@ -1334,6 +1345,15 @@ AXI4-Lite is used for configuration and status, including `FEED_VALID`, `BOOK_VA
 
 `FEED_VALID` is owned by the ARM because it knows whether the feed session and sequence are contiguous. `BOOK_VALID` is owned by the FPGA because it knows whether all accepted events have been applied consistently. `TRADE_STATS_VALID` is tracked separately because a trade-ledger or broken-trade problem can invalidate statistics without necessarily invalidating the displayed order book.
 
+
+`TEST_SOURCE_VALID` and `ACTIVE_MODE` are operational-control statuses
+for the development test path and system mode selection. They are not
+MoldUDP64 or ITCH protocol fields and are not inserted into the 465-bit
+normalized event. In functional-test mode, the ARM sets
+`TEST_SOURCE_VALID` only after validating the uploaded test-vector file;
+`FEED_VALID` is not applicable to that source mode. In live-feed mode,
+`FEED_VALID` remains the ARM-owned feed-continuity indicator.
+
 ## 9.7 Event ordering and processing reports
 
 The ARM forwards selected-instrument normalized events in feed order.
@@ -1391,6 +1411,40 @@ resume only after the reversal's processing result is known.
 The exact report transport, report acknowledgement mechanism, queue
 depth and timeout policy remain implementation details; they must
 preserve the watermark semantics above.
+
+### 9.7.1 Watermark identity and ordering
+
+Each software-visible watermark is interpreted within its associated
+32-bit internal stream-session ID. Its identity context includes the
+FPGA event tag and the source MoldUDP64 feed sequence number.
+
+The FPGA's logical event order is the accepted-event order represented by
+the event tracker. Feed sequence values carried by selected-instrument
+events may contain gaps because the ARM sequences the complete feed
+before filtering other instruments. Therefore, the ARM and host must not
+require consecutive feed sequence values when checking FPGA progress.
+They must use the stream-session context and event-tag/acceptance order
+to establish watermark advancement. The event-tag wraparound and stale-
+reference policy must prevent a tag from being reused while any event,
+transaction or report still refers to it.
+
+### 9.7.2 Development test-vector transport boundary
+
+For functional development, the PC transfers a test-vector file to the
+ARM over Ethernet TCP. The ARM validates the file and stages normalized
+events in DDR before submitting them through the same normalized-event
+interface defined in this section.
+
+This TCP transfer is a project development transport. It is not the
+selected live market-data delivery protocol, does not use MoldUDP64
+semantics and does not alter the canonical 465-bit logical payload,
+59-byte serialization or 256-bit AXI4-Stream framing. Live market-data
+operation continues to use UDP multicast with MoldUDP64 sequencing and
+ITCH parsing on the ARM.
+
+The complete mode-transition, reset, backpressure, recovery and
+monitoring sequences are defined in `data_flow.md` v0.1.
+
 # 10. Error Handling
 
 ## 10.1 Error categories
@@ -1751,4 +1805,4 @@ The FPGA subtracts `250` from the trade volume accumulator and `1,000,000 × 250
 
 ------------------------------------------------------------------------
 
-**End of document --- Version 0.6**
+**End of document --- Version 0.7**

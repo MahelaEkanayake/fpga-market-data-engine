@@ -1,0 +1,12 @@
+digraph G { graph [fontname="DejaVu Sans", fontsize=11, labelloc="t", labeljust="c", bgcolor="white", pad="0.25", nodesep="0.38", ranksep="0.55", splines=ortho]; node [shape=box, style="rounded,filled", fillcolor="#F4F6F8", color="#526170", fontname="DejaVu Sans", fontsize=10, margin="0.13,0.09"]; edge [color="#526170", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+rankdir=LR; label="End-to-End Data Flow — Two Sources, One Normalized Interface";
+subgraph cluster_test { label="Functional Test Path"; style="rounded,dashed"; py [label="Python generator +\nreference model"]; tcp [label="PC → ARM\nEthernet TCP"]; }
+subgraph cluster_live { label="Live Market-Data Path"; style="rounded,dashed"; feed [label="ITCH feed\nUDP multicast"]; mold [label="MoldUDP64 session +\nsequence processing"]; parse [label="ITCH parse +\ninstrument filter"]; }
+arm [label="ARM normalization\n465-bit logical event / 59-byte image"];
+stage [shape=cylinder,label="DDR3 input staging\nproposed 64-byte slots"];
+dma [label="AXI DMA MM2S\nstream framing adapter"];
+pl [label="PL acceptance → validation →\nlookup / reserve / prepare"];
+pub [label="Publish in feed order\nthen DDR writeback + retire"];
+out [label="Book outputs + watermarks\nstatus / reports to ARM-host"];
+py -> tcp -> arm; feed -> mold -> parse -> arm; arm -> stage -> dma -> pl -> pub -> out;
+}

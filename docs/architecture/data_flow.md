@@ -31,6 +31,10 @@ The document owns cross-component data flow and operational lifecycle. Board top
 |---|---|
 | 0.1 | Initial end-to-end data-flow draft covering system domains, startup, normal event processing, backpressure, recovery, reset/shutdown, operating modes and monitoring. |
 
+## Diagram references
+
+The following diagrams accompany this document: [end-to-end data flow](diagrams/02_data_flow.svg), [event processing pipeline](diagrams/06_event_pipeline.svg), [backpressure and resource exhaustion](diagrams/07_backpressure.svg), [validity and recovery](diagrams/08_validity_recovery.svg), and [startup and initialization](diagrams/09_startup_initialization.svg). These are conceptual design views; implementation topology and timing remain subject to Vivado integration and verification.
+
 ---
 
 # 1. Introduction and Scope

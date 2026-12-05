@@ -1,0 +1,10 @@
+digraph G { graph [fontname="DejaVu Sans", fontsize=11, labelloc="t", labeljust="c", bgcolor="white", pad="0.25", nodesep="0.38", ranksep="0.55", splines=ortho]; node [shape=box, style="rounded,filled", fillcolor="#F4F6F8", color="#526170", fontname="DejaVu Sans", fontsize=10, margin="0.13,0.09"]; edge [color="#526170", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+label="System Context — Functional Test and Live Feed Modes";
+subgraph cluster_host { label="Development Host"; style="rounded,dashed"; pc [label="Ubuntu PC\nPython test generator + reference model"]; }
+subgraph cluster_ps { label="Zynq-7020 Processing System (ARM PS)"; style="rounded"; tcp [label="TCP test receiver\n(test mode)"]; udp [label="UDP multicast receiver\nMoldUDP64 + ITCH (live mode)"]; norm [label="Validation, sequencing, filtering\nand event normalization"]; dma [label="DDR staging + DMA control"]; }
+subgraph cluster_pl { label="Programmable Logic (FPGA PL)"; style="rounded"; stream [label="AXI4-Stream event ingress"]; book [label="Order-book engine"]; analytics [label="Best bid / ask / spread / depth\n+ progress and status"]; }
+exchange [label="Market-data feed source"];
+mem [shape=cylinder,label="Shared DDR3\ninput buffers + book records"];
+report [label="Host monitoring / result comparison"];
+pc -> tcp [label="Ethernet TCP\nfunctional test vectors"]; exchange -> udp [label="Ethernet UDP multicast"]; tcp -> norm; udp -> norm; norm -> dma; dma -> mem [label="write staged events"]; mem -> stream [label="DMA MM2S"]; stream -> book; book -> mem [label="dedicated PL AXI master\nrecord reads / writes",dir=both]; book -> analytics; analytics -> report [label="status / reports"]; pc -> report [style=dashed,label="reference results"];
+}

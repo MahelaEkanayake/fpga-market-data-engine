@@ -36,6 +36,10 @@ defined in `data_flow.md`. This order-book document remains authoritative
 for internal PL record structures, lookup structures, reservation,
 forwarding, event publication/retirement and structural invariants.
 
+## Diagram references
+
+See [order-book data structures](diagrams/05_orderbook_structures.svg) and [event processing pipeline](diagrams/06_event_pipeline.svg). These diagrams summarize the selected logical organization; they do not replace the record layouts, pointer rules or event algorithms specified below.
+
 ---
 
 # 1. Purpose and Scope

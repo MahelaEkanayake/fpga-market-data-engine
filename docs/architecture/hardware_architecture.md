@@ -51,6 +51,10 @@ The project is planned in three stages:
 
 The Phase 1 test environment will generate normalized events that conform to the logical event fields and serialization rules in `market_data_protocol.md` v0.7. The first RTL functional baseline will implement the six displayed-book operations; trade-only `TRADE` and `TRADE_REVERSAL` processing is a later stage. The PC-to-board test-data transport is selected as Ethernet TCP to the ARM test application. The ARM validates and stages normalized test data in DDR3 before DMA submission. Phase 1 does not require live UDP multicast or a production feed connection.
 
+## Diagram references
+
+See [system context](diagrams/01_system_context.svg), [PS–PL hardware and memory architecture](diagrams/03_ps_pl_hardware.svg), and [platform startup and initialization](diagrams/09_startup_initialization.svg). The PS HP path, DMA memory-side width, stream width conversion and exact Vivado topology must be confirmed in the implemented block design.
+
 ---
 
 # 1. Introduction
