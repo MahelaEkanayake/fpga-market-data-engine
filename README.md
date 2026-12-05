@@ -40,7 +40,14 @@ The project uses the Zynq-7000 SoC, which integrates an ARM Processing System an
 
 The ARM prepares normalized events and transfers them to the FPGA. The FPGA maintains the displayed order book and reports processing progress and applicable trade contributions to the ARM.
 
-The principal processing flow is documented in [Hardware Architecture](docs/architecture/hardware_architecture.md). The logical event contract and canonical serialization are specified in [Market Data Protocol](docs/protocol/market_data_protocol.md).
+For functional development, an Ubuntu PC transfers test-vector files to
+the ARM test application over Ethernet TCP. The ARM validates and stages
+the normalized events in DDR3. The later live-feed mode uses UDP multicast
+with MoldUDP64 sequencing and ITCH parsing on the ARM. Both modes feed the
+same normalized-event interface and are never mixed within one stream
+epoch.
+
+The board-level hardware topology is documented in [Hardware Architecture](docs/architecture/hardware_architecture.md). The end-to-end event lifecycle is described in [Data Flow Design](docs/architecture/data_flow.md). The logical event contract and canonical serialization are specified in [Market Data Protocol](docs/protocol/market_data_protocol.md).
 
 ## 4. Target Hardware and Technologies
 
@@ -52,7 +59,8 @@ The principal processing flow is documented in [Hardware Architecture](docs/arch
 | RTL language | SystemVerilog |
 | FPGA development | AMD Vivado |
 | Market-data protocol | Nasdaq TotalView-ITCH 5.0 |
-| Delivery protocol | MoldUDP64 over UDP multicast |
+| Live-feed delivery | MoldUDP64 over UDP multicast |
+| Functional test upload | Ethernet TCP from PC to ARM |
 | Hardware interfaces | AXI4, AXI4-Lite and AXI4-Stream |
 | Data movement | AXI DMA / configured PS–PL data path |
 | Reference model | Python |
@@ -171,6 +179,7 @@ Engineering documentation is organized by subject under `docs/`. The directory l
     │   └── market_data_protocol.md
     ├── architecture/
     │   ├── hardware_architecture.md
+    │   ├── data_flow.md
     │   ├── order_book_design.md
     │   ├── software_architecture.md       # planned
     │   ├── arm_fpga_interface.md          # planned
@@ -182,7 +191,7 @@ Engineering documentation is organized by subject under `docs/`. The directory l
         └── performance_report.md
 ```
 
-A separate `data_flow.md` is not currently planned because the main processing flow is already covered in the Hardware Architecture document. Additional data-flow diagrams belong in `docs/architecture/diagrams/`.
+The end-to-end lifecycle is documented separately in [`data_flow.md`](docs/architecture/data_flow.md). Additional diagrams belong in `docs/architecture/diagrams/`.
 
 | Category | Purpose |
 |---|---|
@@ -198,9 +207,9 @@ For the document index, reading order and document ownership rules, see the [Doc
 
 **Current stage: requirements and first-pass architecture baseline established; implementation and hardware validation pending.**
 
-The current documentation baseline includes System Requirements v0.3, Market Data Protocol v0.6, Hardware Architecture v0.3 and the initial Order Book Design v0.1 draft.
+The current documentation baseline includes System Requirements v0.4, Market Data Protocol v0.7, Hardware Architecture v0.4, Order Book Design v0.2 and Data Flow Design v0.1.
 
-The next implementation priority is to freeze the record layouts and pointer/address rules, then verify the DDR memory path and individual data structures before implementing the six event operations. Pipelining and concurrent memory access should be introduced after the single-event functional baseline is checked against the Python reference model.
+The next implementation priority is to resolve the remaining interface and implementation open items, freeze record layouts and pointer/address rules, then verify the DDR memory path and individual data structures before implementing the six event operations. Pipelining and concurrent memory access should be introduced after the single-event functional baseline is checked against the Python reference model.
 
 No throughput, latency, timing-closure or FPGA resource result should be reported as achieved until it has been measured and documented with its test conditions.
 
