@@ -429,13 +429,17 @@ The following invariants shall hold whenever `BOOK_VALID=1`:
 
 For the initial capacities:
 
+$$
 \[
 N_{free\_orders}+N_{active\_orders}=1024
 \]
+$$
 
+$$
 \[
 N_{free\_levels}+N_{active\_levels}=1024
 \]
+$$
 
 If one side is empty, its best price is unavailable. The spread is
 unavailable unless both best bid and best ask are valid.
