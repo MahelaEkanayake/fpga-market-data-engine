@@ -2,9 +2,9 @@
 
 This directory contains the engineering documentation for the **FPGA-Accelerated Real-Time Financial Market Data Processing Engine**.
 
-The documents define the system requirements, market-data feed and normalized event contract, hardware and software architecture, detailed order-book design, verification approach and performance-evaluation plan.
+The documents define system requirements, market-data protocol and normalized-event contract, hardware architecture, end-to-end data flow, detailed order-book design, verification approach and performance-evaluation plan.
 
-**Documentation baseline:** 4 December 2026  
+**Documentation baseline:** 5 December 2026  
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)  
 **RTL language:** SystemVerilog
 
@@ -23,6 +23,7 @@ docs/
 │   └── market_data_protocol.md
 ├── architecture/
 │   ├── hardware_architecture.md
+│   ├── data_flow.md
 │   ├── order_book_design.md
 │   ├── software_architecture.md       # planned
 │   ├── arm_fpga_interface.md          # planned
@@ -42,7 +43,7 @@ Documents defining what the system must do and the constraints it must satisfy.
 
 | Document | Version | Status | Description |
 |---|---:|---|---|
-| [System Requirements](requirements/system_requirements.md) | 0.3 | Architecture-aligned baseline; implementation pending | Defines project scope, functional and non-functional requirements, capacity assumptions, performance objectives, validity conditions, recovery requirements and verification expectations. |
+| [System Requirements](requirements/system_requirements.md) | 0.4 | Architecture-aligned requirements baseline; implementation pending | Defines project scope, functional and non-functional requirements, capacity assumptions, performance objectives, validity conditions, recovery requirements and verification expectations. |
 
 ## 2. Protocol Specification
 
@@ -50,7 +51,7 @@ Documents defining the external market-data protocol and the normalized data con
 
 | Document | Version | Status | Description |
 |---|---:|---|---|
-| [Market Data Protocol](protocol/market_data_protocol.md) | 0.6 | Protocol and normalized event contract specified; provider-specific recovery and implementation verification remain open | Specifies Nasdaq TotalView-ITCH 5.0, MoldUDP64 framing and sequencing, supported message types, event mapping, the 465-bit logical event payload, canonical 59-byte serialization and AXI4-Stream transfer semantics. |
+| [Market Data Protocol](protocol/market_data_protocol.md) | 0.7 | Protocol and normalized event contract specified; provider-specific recovery and implementation verification remain open | Specifies Nasdaq TotalView-ITCH 5.0, MoldUDP64 framing and sequencing, supported message types, event mapping, the 465-bit logical event payload, canonical 59-byte serialization and AXI4-Stream transfer semantics. |
 
 ## 3. Architecture and Design
 
@@ -58,8 +59,9 @@ Documents describing how the system is organized and how its hardware and softwa
 
 | Document | Version | Status | Description |
 |---|---:|---|---|
-| [Hardware Architecture](architecture/hardware_architecture.md) | 0.3 | Architecture-aligned design draft; Vivado integration and hardware validation pending | Describes the Zynq-7020 platform, ARM PS / FPGA PL partition, AXI interfaces, DDR3 and BRAM organization, DMA considerations, clocking, reset, control/status and market-data processing flow. |
-| [Order Book Design](architecture/order_book_design.md) | 0.1 | Initial detailed design; RTL verification pending | Defines order and price-level records, hash tables, FIFO queues, sorted price lists, free lists, event operations, forwarding, dependency handling, memory access, initialization, fault handling and verification invariants. |
+| [Hardware Architecture](architecture/hardware_architecture.md) | 0.4 | Architecture-aligned design draft; Vivado integration and hardware validation pending | Describes the Zynq-7020 platform, ARM PS / FPGA PL partition, AXI interfaces, DDR3 and BRAM organization, DMA topology, clocking and hardware reset implementation. |
+| [Order Book Design](architecture/order_book_design.md) | 0.2 | Detailed design baseline; RTL verification pending | Defines order and price-level records, hash tables, FIFO queues, sorted price lists, free lists, event operations, forwarding, dependency handling, memory access, initialization, fault handling and verification invariants. |
+| [Data Flow Design](architecture/data_flow.md) | 0.1 | Initial end-to-end design draft; interface implementation pending | Defines PC TCP test upload, live UDP feed flow, startup, normalized-event processing, backpressure, recovery, reset/shutdown, operating modes and monitoring. |
 | Software Architecture | — | Planned | Will define ARM-side software responsibilities, feed-processing components, event production, DMA/buffer management, control software and host application organization. |
 | ARM–FPGA Interface | — | Planned as a separate detailed specification | Will consolidate stream framing, control/status registers, completion reports, buffer ownership, synchronization, reset and error reporting. The logical event contract is specified in [Market Data Protocol](protocol/market_data_protocol.md), while board-level integration is covered in [Hardware Architecture](architecture/hardware_architecture.md). |
 
@@ -71,7 +73,7 @@ Store system block diagrams, data-flow diagrams, memory maps, interface diagrams
 
 Store significant architecture decision records under `architecture/decisions/`. Each record should capture context, the selected approach, alternatives, rationale, trade-offs, consequences and verification status.
 
-**Data-flow documentation:** A separate `data_flow.md` is not currently maintained. The principal market-data processing flow is described in Section 10 of [Hardware Architecture](architecture/hardware_architecture.md). Additional diagrams belong in `architecture/diagrams/`.
+**Data-flow documentation:** [Data Flow Design](architecture/data_flow.md) is the authoritative end-to-end lifecycle document. It covers the PC test path, live-feed path, startup, normal event movement, backpressure, recovery, reset/shutdown, operating modes and monitoring. [Hardware Architecture](architecture/hardware_architecture.md) remains authoritative for physical PS/PL topology, AXI/DMA integration, memory placement, clocking and hardware reset implementation.
 
 ## 4. Verification
 
@@ -103,6 +105,7 @@ Each document owns a specific part of the design. Other documents may summarize 
 | ITCH/MoldUDP64 protocol facts, message mapping, normalized event fields and canonical serialization | [Market Data Protocol](protocol/market_data_protocol.md) |
 | Board-level PS/PL partition, AXI/DMA integration, DDR/BRAM, clock/reset and hardware control | [Hardware Architecture](architecture/hardware_architecture.md) |
 | Internal PL records, hash tables, queues, sorted price lists, event transitions, forwarding and invariants | [Order Book Design](architecture/order_book_design.md) |
+| End-to-end system data movement, startup, operating modes, backpressure, recovery, reset/shutdown and monitoring lifecycle | [Data Flow Design](architecture/data_flow.md) |
 | Verification methodology and test coverage | [Verification Plan](verification/verification_plan.md) |
 | Measured performance and benchmark evidence | [Performance Report](performance/performance_report.md) |
 
@@ -144,16 +147,17 @@ A selected design decision is not evidence that RTL exists or works. Illustrativ
 
 1. [System Requirements](requirements/system_requirements.md) — understand the system scope and what it must achieve.
 2. [Market Data Protocol](protocol/market_data_protocol.md) — understand the source feed, message semantics and ARM–FPGA event contract.
-3. [Hardware Architecture](architecture/hardware_architecture.md) — understand the board-level PS/PL partition, AXI, memory, DMA and system data flow.
-4. [Order Book Design](architecture/order_book_design.md) — understand the FPGA's internal records, data structures, event operations, forwarding and verification invariants.
-5. [Verification Plan](verification/verification_plan.md) — understand the planned evidence for correctness.
-6. [Performance Report](performance/performance_report.md) — review measured results as they become available.
+3. [Hardware Architecture](architecture/hardware_architecture.md) — understand the board-level PS/PL partition, AXI, memory, DMA and hardware topology.
+4. [Data Flow Design](architecture/data_flow.md) — follow startup, normal processing, backpressure, recovery, reset, modes and monitoring.
+5. [Order Book Design](architecture/order_book_design.md) — understand the FPGA's internal records, data structures, event operations, forwarding and verification invariants.
+6. [Verification Plan](verification/verification_plan.md) — understand the planned evidence for correctness.
+7. [Performance Report](performance/performance_report.md) — review measured results as they become available.
 
 The repository-level project overview, goals and development roadmap are in the [root README](../README.md).
 
 ## 9. Current Engineering Priorities
 
-The documentation baseline is established, but implementation and validation remain pending. The next engineering work should focus on:
+The documentation baseline is established across requirements, protocol, hardware, data flow and order-book design; implementation and validation remain pending. The next engineering work should focus on:
 
 1. Freeze record bit slices, pointer encodings, state encodings and address calculations.
 2. Define event-tag wraparound, global metadata versioning and exact per-event resource reservations.
