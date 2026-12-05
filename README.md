@@ -177,18 +177,17 @@ Engineering documentation is organized by subject under `docs/`. The directory l
     │   └── system_requirements.md
     ├── protocol/
     │   └── market_data_protocol.md
-    ├── architecture/
-    │   ├── hardware_architecture.md
-    │   ├── data_flow.md
-    │   ├── order_book_design.md
-    │   ├── software_architecture.md       # planned
-    │   ├── arm_fpga_interface.md          # planned
-    │   ├── diagrams/                      # architecture diagrams
-    │   └── decisions/                     # architecture decision records
-    ├── verification/
-    │   └── verification_plan.md
-    └── performance/
-        └── performance_report.md
+    └── architecture/
+        ├── hardware_architecture.md
+        ├── data_flow.md
+        ├── order_book_design.md
+        ├── diagrams/
+        │   ├── README.md
+        │   ├── *.svg
+        │   └── *.dot
+        ├── software_architecture.md       # planned
+        ├── arm_fpga_interface.md          # planned
+        └── decisions/
 ```
 
 The end-to-end lifecycle is documented separately in [`data_flow.md`](docs/architecture/data_flow.md). Additional diagrams belong in `docs/architecture/diagrams/`.
