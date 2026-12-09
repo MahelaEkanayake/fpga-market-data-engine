@@ -1,0 +1,22 @@
+{
+    "test_id": "GV006",
+    "description": "Exercise the maximum representable value in every field; serializer-width test only, not a semantic ITCH-event validity test",
+    "input": {
+        "event_type": 255,
+        "order_reference_number": 18446744073709551615,
+        "new_order_reference_number": 18446744073709551615,
+        "side": 1,
+        "price": 4294967295,
+        "quantity": 4294967295,
+        "execution_price": 4294967295,
+        "match_number": 18446744073709551615,
+        "event_flags": 255,
+        "feed_sequence_number": 18446744073709551615,
+        "exchange_timestamp": 18446744073709551615,
+        "internal_stream_session_id": 4294967295
+    },
+    "expected": {
+        "serialized_length_bytes": 59,
+        "serialized_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff80"
+    }
+}

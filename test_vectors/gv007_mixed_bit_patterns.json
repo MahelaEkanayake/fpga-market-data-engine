@@ -1,0 +1,22 @@
+{
+    "test_id": "GV007",
+    "description": "Verify mixed high-bit, low-bit, alternating and boundary-sensitive patterns across the payload",
+    "input": {
+        "event_type": 165,
+        "order_reference_number": 9223372036854775809,
+        "new_order_reference_number": 81985529216486895,
+        "side": 0,
+        "price": 2147483649,
+        "quantity": 4275878552,
+        "execution_price": 2130750037,
+        "match_number": 9223372036854775808,
+        "event_flags": 3,
+        "feed_sequence_number": 72057594037928191,
+        "exchange_timestamp": 18446744069414584321,
+        "internal_stream_session_id": 2781035610
+    },
+    "expected": {
+        "serialized_length_bytes": 59,
+        "serialized_hex": "a580000000000000010123456789abcdef40000000ff6e5d4c3f80552ac00000000000000001808000000000007fffffffff80000000d2e19e2d00"
+    }
+}

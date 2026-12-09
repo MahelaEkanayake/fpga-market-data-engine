@@ -1,0 +1,22 @@
+{
+    "test_id": "GV005",
+    "description": "Verify serialization of multiple nonzero fields and adjacent field boundaries",
+    "input": {
+        "event_type": 6,
+        "order_reference_number": 72623859790382856,
+        "new_order_reference_number": 1230066625199609624,
+        "side": 1,
+        "price": 2309737967,
+        "quantity": 270544960,
+        "execution_price": 1432778632,
+        "match_number": 2387509390608836392,
+        "event_flags": 3,
+        "feed_sequence_number": 3544952156018063160,
+        "exchange_timestamp": 4702394921427289928,
+        "internal_stream_session_id": 1364349780
+    },
+    "expected": {
+        "serialized_length_bytes": 59,
+        "serialized_hex": "0601020304050607081112131415161718c4d5e6f7881018202ab33bc41091119212931394019899199a1a9b1b9c20a121a222a323a428a929aa00"
+    }
+}

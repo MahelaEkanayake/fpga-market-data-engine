@@ -1,0 +1,22 @@
+{
+    "test_id": "GV002",
+    "description": "Verify serialization of side, price and quantity across non-byte-aligned field boundaries",
+    "input": {
+        "event_type": 1,
+        "order_reference_number": 0,
+        "new_order_reference_number": 0,
+        "side": 1,
+        "price": 2863311530,
+        "quantity": 305419896,
+        "execution_price": 0,
+        "match_number": 0,
+        "event_flags": 0,
+        "feed_sequence_number": 0,
+        "exchange_timestamp": 0,
+        "internal_stream_session_id": 0
+    },
+    "expected": {
+        "serialized_length_bytes": 59,
+        "serialized_hex": "0100000000000000000000000000000000d5555555091a2b3c00000000000000000000000000000000000000000000000000000000000000000000"
+    }
+}

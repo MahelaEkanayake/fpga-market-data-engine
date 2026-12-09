@@ -1,8 +1,15 @@
 import json
 from pathlib import Path
+import sys
 
 # Locate the repository root
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+# Add the Python implementation directory to the module search path.
+PYTHON_MODULE_DIR = REPO_ROOT / "software" / "python"
+sys.path.insert(0, str(PYTHON_MODULE_DIR))
+
+from event_serializer import serialize_event
 
 # Locate the golden test vector
 VECTOR_FILE = REPO_ROOT / "test_vectors" / "gv001_add_zero.json"
@@ -17,6 +24,9 @@ expected = test_vector["expected"]
 # Convert hexadecimal string into bytes
 expected_hex = expected["serialized_hex"]
 expected_bytes = bytes.fromhex(expected_hex)
+
+# Generate the actual serialized output.
+actual_bytes = serialize_event(test_vector["input"])
 
 # Inspect the decoded test vector
 print(f"Test ID: {test_vector['test_id']}")
@@ -40,3 +50,14 @@ assert expected_bytes[0] == test_vector["input"]["event_type"]
 assert all(byte == 0 for byte in expected_bytes[1:])
 
 print("GV001: ALL CHECKS PASSED")
+
+# Verify the actual serializer output.
+assert len(actual_bytes) == expected["serialized_length_bytes"]
+
+assert actual_bytes == expected_bytes, (
+    f"Serialization mismatch!\n"
+    f"Expected: {expected_bytes.hex()}\n"
+    f"Actual:   {actual_bytes.hex()}"
+)
+
+print("GV001: SERIALIZATION PASSED")

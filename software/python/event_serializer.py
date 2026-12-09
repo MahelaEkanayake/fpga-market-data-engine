@@ -36,3 +36,15 @@ def pack_event_payload(event):
         payload = (payload << width) | value
 
     return payload
+
+def serialize_event(event):
+    # Construct the 465-bit logical payload.
+    payload = pack_event_payload(event)
+
+    # Append seven zero-padding bits.
+    event_image = payload << 7
+
+    # Convert the 472-bit image into 59 bytes.
+    serialized = event_image.to_bytes(59, byteorder="big")
+
+    return serialized
