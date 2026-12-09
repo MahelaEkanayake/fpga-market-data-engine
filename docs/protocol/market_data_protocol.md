@@ -3,7 +3,7 @@
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing
 Engine\
 **Document:** `market_data_protocol.md`\
-**Version:** 0.9 (PS–PL Interface Contract Alignment)  
+**Version:** 1.0 (Verification Traceability Alignment)  
 **Status:** External feed semantics, normalized event contract and serialization specified; FPGA publication/retirement semantics aligned with the order-book architecture; provider-specific recovery and implementation verification remain open  
 **Date:** 9 December 2026
 
@@ -55,6 +55,12 @@ Engine\
 
 - Added `arm_fpga_interface.md` v0.1 as the proposed owner of the PS–PL register ABI, coherent progress snapshots and DMA/report interface boundaries; clarified that ARM-owned feed/test validity is not PL-owned state.
 
+
+### Revision 1.0 changes
+
+- Added `verification_plan.md` v0.1 as the cross-layer verification authority for golden vectors, canonical serialization, AXI4-Stream framing, source-feed sequencing and protocol test evidence; no normalized-event wire fields or byte mappings are changed by this revision.
+- Linked the protocol-specific `PROT-*` and later live-feed `FEED-*` test suites while retaining this document as the authority for wire-level semantics.
+
 ### Status conventions
 
 This document distinguishes three kinds of statements:
@@ -68,6 +74,8 @@ the official feed specifications or the feed-specific operational
 documentation supplied by a market-data provider.
 
 ## Embedded diagrams
+
+The protocol-specific golden-vector and parser test requirements are collected in [Verification Plan](../verification/verification_plan.md) v0.1. The wire format and protocol rules below remain authoritative.
 
 ![Live-feed sequencing before instrument filtering](../../diagrams/11_feed_sequence.svg)
 
@@ -1459,7 +1467,7 @@ operation continues to use UDP multicast with MoldUDP64 sequencing and
 ITCH parsing on the ARM.
 
 The complete mode-transition, reset, backpressure, recovery and
-monitoring sequences are defined in `data_flow.md` v0.2.
+monitoring sequences are defined in `data_flow.md` v0.4.
 
 # 10. Error Handling
 
@@ -1821,4 +1829,7 @@ The FPGA subtracts `250` from the trade volume accumulator and `1,000,000 × 250
 
 ------------------------------------------------------------------------
 
-**End of document — Version 0.8**
+**End of document — Version 1.0**
+
+
+Protocol conformance tests and golden-vector requirements are coordinated by `../verification/verification_plan.md` v0.1.

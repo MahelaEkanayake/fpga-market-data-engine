@@ -1,0 +1,15 @@
+digraph TestTraceability {
+  graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.28", ranksep="0.6", fontname="Arial", label="Test Traceability — Design Concerns to Test Suites and Evidence", labelloc=t, fontsize=20];
+  node [shape=box, style="rounded,filled", fillcolor="#F4F7FB", color="#50647C", fontname="Arial", fontsize=10, margin="0.13,0.08"];
+  edge [color="#50647C", penwidth=1.15, arrowsize=0.7, fontname="Arial", fontsize=9];
+  req [label="Authoritative design sources\nSRD • Protocol • Hardware/Software\nData Flow • Order Book • ARM–FPGA ABI", fillcolor="#E8EFF8"];
+  suites [label="Versioned test suites\nPROT / FEED • UNIT / DS • BOOK\nMEM / AXI • PIPE • IF • DMA / SW\nSYS • PERF", fillcolor="#E9F4ED"];
+  evidence [label="Recorded evidence\nVector files • seeds • logs • waveforms\nassertions • Python diffs • snapshots\nVivado reports • board measurements", fillcolor="#FFF3DE"];
+  result [label="Test status per ID\nPlanned • Implemented • Passed\nFailed • Blocked • Not applicable", fillcolor="#F5EAF2"];
+  req -> suites [label="requirements / invariants / contracts"];
+  suites -> evidence [label="execution produces artifacts"];
+  evidence -> result [label="review against explicit pass criteria"];
+  result -> req [style=dashed, label="failure/coverage gap feeds design update", constraint=false];
+  note [shape=note, label="A shared-contract change requires affected regression suites\nto be rerun. Never edit an oracle solely to force a pass.", fillcolor="#FFFDEB", color="#A68B43"];
+  evidence -> note [style=dotted, arrowhead=none];
+}

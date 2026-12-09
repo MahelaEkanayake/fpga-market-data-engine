@@ -1,0 +1,43 @@
+digraph VerificationEnvironment {
+  graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.55", fontname="Arial", label="Verification Environments and Shared Test Artifacts", labelloc=t, fontsize=20, compound=true];
+  node [shape=box, style="rounded,filled", fillcolor="#F4F7FB", color="#50647C", fontname="Arial", fontsize=10, margin="0.14,0.09"];
+  edge [color="#50647C", penwidth=1.2, arrowsize=0.72, fontname="Arial", fontsize=9];
+  subgraph cluster_host {
+    label="Host / Python verification environment"; color="#6C8EAE"; style="rounded,dashed"; fontname="Arial";
+    gen [label="Python test generator\nGolden vector writer"];
+    ref [label="Independent Python\norder-book reference model"];
+    compare [label="Scoreboard / result comparator\nExpected vs observed at stable checkpoints"];
+    gen -> ref [label="same event definitions"];
+    ref -> compare [label="expected state"];
+  }
+  subgraph cluster_sim {
+    label="RTL simulation environment"; color="#6A9B7B"; style="rounded,dashed"; fontname="Arial";
+    vectors [label="Versioned golden vectors\n465-bit / 59-byte / 64-byte slot"];
+    tb [label="SystemVerilog testbench\nAXI BFMs • assertions • coverage"];
+    dut [label="DUT: stream adapter +\norder-book RTL + AXI interfaces"];
+    mem [label="DDR/AXI memory model\nWait states • legal response timing\nselected fault injection"];
+    vectors -> tb [label="load vectors"];
+    tb -> dut [label="AXI-Lite / AXI-Stream"];
+    dut -> mem [dir=both, label="record AXI master"];
+    dut -> compare [style=dashed, label="simulation state/checkpoints", constraint=false];
+  }
+  subgraph cluster_board {
+    label="Board integration environment — later acceptance stage"; color="#B58B57"; style="rounded,dashed"; fontname="Arial";
+    pc [label="Ubuntu PC\nTCP test upload"];
+    arm [label="ARM PS test application\nvalidation • staging • DMA/control"];
+    dma [label="AXI DMA MM2S"];
+    pl [label="FPGA PL\nframer + order-book engine"];
+    ddr [label="Shared DDR3\nstaging + order/price pools"];
+    stat [label="PL status/progress\nAXI4-Lite snapshots"];
+    pc -> arm -> ddr;
+    ddr -> dma [label="64-byte slot batches"];
+    dma -> pl [label="256-bit stream"];
+    pl -> ddr [label="record accesses", dir=both];
+    pl -> stat;
+    stat -> arm [label="read/control"];
+    arm -> compare [style=dashed, label="observed outputs", constraint=false];
+  }
+  gen -> vectors [style=dashed, label="same versioned artifacts"];
+  note [shape=note, label="Live UDP/MoldUDP64/ITCH tests are a later software/system suite.\nBare-metal is the Phase 1 proposal; live-feed runtime remains open.", fillcolor="#FFFDEB", color="#A68B43"];
+  pc -> note [style=invis];
+}

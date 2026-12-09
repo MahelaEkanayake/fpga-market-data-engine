@@ -1,0 +1,17 @@
+digraph VerificationStrategy {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.42", fontname="Arial", label="Verification Strategy — From Contracts to Board Evidence", labelloc=t, fontsize=20];
+  node [shape=box, style="rounded,filled", fillcolor="#F4F7FB", color="#50647C", fontname="Arial", fontsize=11, margin="0.16,0.10"];
+  edge [color="#50647C", penwidth=1.35, arrowsize=0.75, fontname="Arial", fontsize=9];
+  v0 [label="V0 — Contract and static review\nRequirements • protocol • register ABI\nGolden-vector definitions • traceability", fillcolor="#E8EFF8"];
+  v1 [label="V1 — Unit verification\nSerializer/parser functions • pointers • free lists\nHash functions • FIFOs • sorted lists • arithmetic", fillcolor="#E9F4ED"];
+  v2 [label="V2 — RTL block/interface verification\nAXI4-Lite • AXI4-Stream adapter • DDR master\nEvent tracker • forwarding structures", fillcolor="#E9F4ED"];
+  v3 [label="V3 — Subsystem verification\nSix book operations • AXI/DDR subsystem\nDMA + ARM services • Python model comparison", fillcolor="#FFF3DE"];
+  v4 [label="V4 — System simulation / integration\nSource modes • progress/validity • backpressure\nReset • recovery • end-to-end event accounting", fillcolor="#FFF3DE"];
+  v5 [label="V5 — Arty Z7-20 board verification\nVivado implementation • PS software • DDR/DMA\nRepeatable board tests and archived evidence", fillcolor="#F5EAF2"];
+  perf [label="Performance characterization — separate evidence track\nThroughput • latency • DDR traffic • LUT/FF/BRAM/DSP • timing closure\nOnly measured results are reported", fillcolor="#FCE9E6", color="#A65A4D"];
+  v0 -> v1 -> v2 -> v3 -> v4 -> v5;
+  v3 -> perf [style=dashed, label="measurement begins after functional baseline"];
+  v5 -> perf [style=dashed, label="board measurements"];
+  note [shape=note, label="A level is Passed only with recorded evidence.\nBlocked / Not applicable are explicit statuses, not passes.", fillcolor="#FFFDEB", color="#A68B43", fontsize=10];
+  v5 -> note [style=dotted, arrowhead=none];
+}

@@ -2,12 +2,12 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing Engine  
 **Document:** `data_flow.md`  
-**Version:** 0.3  
+**Version:** 0.4  
 **Status:** Initial end-to-end design draft — architecture decisions aligned; interface implementation and verification pending  
 **Target hardware:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)  
 **RTL language:** SystemVerilog  
 **Date:** 9 December 2026  
-**Aligned documents:** `system_requirements.md` v0.6; `market_data_protocol.md` v0.9; `hardware_architecture.md` v0.6; `software_architecture.md` v0.2; `order_book_design.md` v0.3; `arm_fpga_interface.md` v0.1
+**Aligned documents:** `system_requirements.md` v0.7; `market_data_protocol.md` v1.0; `hardware_architecture.md` v0.7; `software_architecture.md` v0.3; `order_book_design.md` v0.4; `arm_fpga_interface.md` v0.2
 
 ---
 
@@ -29,11 +29,14 @@ The document owns cross-component data flow and operational lifecycle. Board top
 
 | Version | Description |
 |---|---|
-| 0.1 | Initial end-to-end data-flow draft covering system domains, startup, normal event processing, backpressure, recovery, reset/shutdown, operating modes and monitoring. |
-| 0.2 | Added source-mode/session identity, progress watermarks, test-source validity, DDR staging-slot distinction and operational reset/recovery lifecycle. |
+| 0.4 | Added explicit verification-plan authority and cross-links for end-to-end test sequencing, DMA/event accounting, source-mode isolation, backpressure, validity, reset and recovery acceptance tests. |
 | 0.3 | Added software-architecture ownership and explicit feed-sequencing boundary; updated embedded diagrams to distinguish TCP test flow, UDP feed recovery, DMA/staging framing, PL admission/backpressure and validity ownership; added the ARM–FPGA interface specification reference and aligned snapshot, DMA ownership and quiesce/drain vocabulary with interface ABI draft v0.1. |
+| 0.2 | Added source-mode/session identity, progress watermarks, test-source validity, DDR staging-slot distinction and operational reset/recovery lifecycle. |
+| 0.1 | Initial end-to-end data-flow draft covering system domains, startup, normal event processing, backpressure, recovery, reset/shutdown, operating modes and monitoring. |
 
 ## Embedded diagrams
+
+The system-level test sequence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.1; diagrams 16–18 show the verification hierarchy, environments and traceability.
 
 ![End-to-end data flow](../../diagrams/02_data_flow.svg)
 
@@ -1016,6 +1019,10 @@ Exact widths, access semantics, clear/acknowledgement rules and snapshot registe
 
 ---
 
+# 8.13 Verification Mapping
+
+The end-to-end lifecycle is covered by the `SYS-*` tests in `../verification/verification_plan.md` v0.1. `SYS-002` verifies the functional PC-to-ARM-to-DMA-to-PL path; `SYS-003` verifies burst/backpressure behaviour; `SYS-004` checks validity ownership; `SYS-005` and `SYS-006` cover graceful and fatal recovery; and `SYS-008` checks accepted/published/retired progress. These tests complement, and do not replace, the detailed PL checks in `order_book_design.md` and register-level tests in `arm_fpga_interface.md`.
+
 # 9. Open Implementation Items and Verification Dependencies
 
 ## 9.1 Open Items
@@ -1025,10 +1032,10 @@ Exact widths, access semantics, clear/acknowledgement rules and snapshot registe
 | DF-01 | Ethernet TCP test-file header, versioning, framing and checksum algorithm | `software_architecture.md` / test harness |
 | DF-02 | Exact DMA batch framing, 64-byte staging adapter and TLAST generation | `hardware_architecture.md` / Vivado integration |
 | DF-03 | DMA memory-side width conversion and HP topology | Vivado block design |
-| DF-04 | Proposed AXI4-Lite register map and mode-control handshake | `arm_fpga_interface.md` v0.1; Vivado address segment remains open |
-| DF-05 | Proposed progress snapshot encoding and event-tag/session rollover policy | `arm_fpga_interface.md` v0.1 / `order_book_design.md`; RTL verification remains open |
+| DF-04 | Proposed AXI4-Lite register map and mode-control handshake | `arm_fpga_interface.md` v0.2; Vivado address segment remains open |
+| DF-05 | Proposed progress snapshot encoding and event-tag/session rollover policy | `arm_fpga_interface.md` v0.2 / `order_book_design.md`; RTL verification remains open |
 | DF-06 | S2MM report encoding, queue depth, overflow and acknowledgement | `arm_fpga_interface.md` |
-| DF-07 | Proposed atomic status snapshot mechanism and multiword register-read rules | `arm_fpga_interface.md` v0.1; implementation verification remains open |
+| DF-07 | Proposed atomic status snapshot mechanism and multiword register-read rules | `arm_fpga_interface.md` v0.2; implementation verification remains open |
 | DF-08 | Exact reset wires, sequencing and clock-domain reset release | `hardware_architecture.md` / Vivado |
 | DF-09 | DMA termination and outstanding transaction recovery procedure | `hardware_architecture.md` / `arm_fpga_interface.md` |
 | DF-10 | Input-frame and report-buffer capacities | Simulation and implementation measurement |
@@ -1036,7 +1043,7 @@ Exact widths, access semantics, clear/acknowledgement rules and snapshot registe
 | DF-12 | Feed-provider retransmission and snapshot service details/cutover | Provider specification and `market_data_protocol.md` |
 | DF-13 | Snapshot record layout, checksum coverage and loader handshake | Protocol/interface design |
 | DF-14 | ARM recovery-buffer sizes and timeouts | `software_architecture.md` |
-| DF-15 | Proposed mode encoding and source-validity ownership | `arm_fpga_interface.md` v0.1; actual register instantiation remains open |
+| DF-15 | Proposed mode encoding and source-validity ownership | `arm_fpga_interface.md` v0.2; actual register instantiation remains open |
 | DF-16 | Performance counter selection and benchmark windows | `performance_report.md` / verification |
 | DF-17 | Phase 1 TCP/IP stack, Ethernet driver and live-feed runtime decision | `software_architecture.md` |
 | DF-18 | Exact test-container and host result-return protocol | `software_architecture.md` / test harness |
@@ -1066,15 +1073,17 @@ This document is ready to guide implementation when every selected path has a co
 
 # References and Related Documents
 
-1. Project `system_requirements.md` v0.6 — scope, requirements, operating modes, validity, observability and verification.
-2. Project `market_data_protocol.md` v0.9 — ITCH/MoldUDP64 semantics, normalized event format, serialization, progress semantics and recovery contract.
-3. Project `hardware_architecture.md` v0.6 — Zynq PS/PL partition, AXI/DMA topology, DDR3/BRAM placement, clocks and reset architecture.
-4. Project `software_architecture.md` v0.2 — ARM software modules, feed sequencing, DMA/buffer ownership and recovery coordination.
-5. Project `order_book_design.md` v0.3 — record layouts, lookup structures, event updates, forwarding, reservation, publication, retirement and invariants.
+System integration, lifecycle, reset, recovery and mode-transition tests are coordinated by `../verification/verification_plan.md` v0.1.
+
+1. Project `system_requirements.md` v0.7 — scope, requirements, operating modes, validity, observability and verification.
+2. Project `market_data_protocol.md` v1.0 — ITCH/MoldUDP64 semantics, normalized event format, serialization, progress semantics and recovery contract.
+3. Project `hardware_architecture.md` v0.7 — Zynq PS/PL partition, AXI/DMA topology, DDR3/BRAM placement, clocks and reset architecture.
+4. Project `software_architecture.md` v0.3 — ARM software modules, feed sequencing, DMA/buffer ownership and recovery coordination.
+5. Project `order_book_design.md` v0.4 — record layouts, lookup structures, event updates, forwarding, reservation, publication, retirement and invariants.
 6. AMD, Zynq-7000 SoC Technical Reference Manual (UG585) — PS startup, DDR and PS–PL interfaces.
 7. AMD, AXI DMA Product Guide (PG021) — MM2S/S2MM, DMA reset, clocking and transfer behaviour.
 8. Digilent, Arty Z7 board documentation — board Ethernet, DDR3 and Zynq platform resources.
 
 ---
 
-**End of document — Version 0.2**
+**End of document — Version 0.4**

@@ -19,6 +19,9 @@ These diagrams are logical engineering views. They are not Vivado block-design e
 | 13 | [DMA buffer ownership lifecycle](13_dma_buffer_ownership.svg) ([DOT source](13_dma_buffer_ownership.dot)) | ARM–FPGA Interface / Software Architecture |
 | 14 | [Accelerator control lifecycle](14_control_lifecycle.svg) ([DOT source](14_control_lifecycle.dot)) | ARM–FPGA Interface / Data Flow |
 | 15 | [Coherent status snapshot and progress reporting](15_status_snapshot.svg) ([DOT source](15_status_snapshot.dot)) | ARM–FPGA Interface |
+| 16 | [Verification strategy — levels and evidence flow](16_verification_strategy.svg) ([DOT source](16_verification_strategy.dot)) | Verification Plan |
+| 17 | [Verification environments and shared test artifacts](17_verification_environment.svg) ([DOT source](17_verification_environment.dot)) | Verification Plan / Software Architecture |
+| 18 | [Test traceability — design concerns, suites and evidence](18_test_traceability.svg) ([DOT source](18_test_traceability.dot)) | Verification Plan / System Requirements |
 
 ## Diagram accuracy rules
 
@@ -36,3 +39,7 @@ These diagrams are logical engineering views. They are not Vivado block-design e
 - Accelerator AXI4-Lite control/status registers and AXI DMA control registers are separate software-visible interfaces.
 - `QUIESCED` (ingress stopped) and `DRAINED` (accepted work and required transactions/reports accounted for) are distinct lifecycle conditions.
 - DMA source-buffer ownership returns to the CPU after DMA has finished reading the buffer; that is not proof of FPGA event retirement.
+
+## Verification diagram conventions
+
+The verification diagrams show planned test environments and evidence flow. They are not proof that simulation, board tests, coverage closure or performance measurements have occurred. Test status and pass criteria are defined in `docs/verification/verification_plan.md`.

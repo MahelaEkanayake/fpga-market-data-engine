@@ -18,36 +18,37 @@ repository-root/
 │   ├── README.md
 │   ├── 01_system_context.svg/.dot
 │   ├── ...
-│   └── 15_status_snapshot.svg/.dot
+│   └── 18_test_traceability.svg/.dot
 └── docs/
     ├── README.md
     ├── requirements/
     │   └── system_requirements.md
     ├── protocol/
     │   └── market_data_protocol.md
-    └── architecture/
-        ├── hardware_architecture.md
-        ├── software_architecture.md
-        ├── data_flow.md
-        ├── order_book_design.md
-        ├── arm_fpga_interface.md
-        └── decisions/
+    ├── architecture/
+    │   ├── hardware_architecture.md
+    │   ├── software_architecture.md
+    │   ├── data_flow.md
+    │   ├── order_book_design.md
+    │   ├── arm_fpga_interface.md
+    │   └── decisions/
+    └── verification/
+        └── verification_plan.md
 ```
-
 
 ## 1. Requirements
 
 | Document | Version | Status |
 |---|---:|---|
-| [System Requirements](requirements/system_requirements.md) | 0.6 | Architecture-aligned baseline; implementation and verification pending |
+| [System Requirements](requirements/system_requirements.md) | 0.7 | Architecture and verification-plan baseline; implementation pending |
 
-The SRD owns system scope, externally visible behaviour, functional/software requirements, initial/stretched capacities, validity, reset/recovery requirements and provisional performance goals.
+The SRD owns system scope, external behaviour, functional/software requirements, capacities, validity, reset/recovery requirements and provisional performance objectives.
 
 ## 2. Protocol
 
 | Document | Version | Status |
 |---|---:|---|
-| [Market Data Protocol](protocol/market_data_protocol.md) | 0.9 | ITCH/MoldUDP64 semantics and normalized-event contract specified; provider-specific recovery and implementation verification remain open |
+| [Market Data Protocol](protocol/market_data_protocol.md) | 1.0 | ITCH/MoldUDP64 semantics and normalized-event contract specified; provider-specific recovery and implementation verification remain open |
 
 The protocol document owns external feed semantics, message mapping, the 465-bit normalized-event payload, canonical serialization, AXI4-Stream framing and progress semantics.
 
@@ -55,15 +56,15 @@ The protocol document owns external feed semantics, message mapping, the 465-bit
 
 | Document | Version | Status | Authority |
 |---|---:|---|---|
-| [Hardware Architecture](architecture/hardware_architecture.md) | 0.6 | Design draft; Vivado integration and validation pending | Zynq platform, PS/PL partition, AXI/DMA, DDR3/BRAM, clock/reset and hardware topology |
-| [Software Architecture](architecture/software_architecture.md) | 0.2 | Initial ARM software design; runtime and network-stack choices partly open | ARM modules, feed processing, execution model, buffer ownership, DMA/control software and recovery coordination |
-| [Data Flow Design](architecture/data_flow.md) | 0.3 | End-to-end data-flow draft; proposed PS–PL ABI linked; integration pending | Cross-component event movement, startup, backpressure, validity, recovery, reset and lifecycle |
-| [Order Book Design](architecture/order_book_design.md) | 0.3 | Detailed PL design; RTL verification pending | Internal records, hashes, queues/lists, forwarding, event semantics, publication/retirement and invariants |
-| [ARM–FPGA Interface](architecture/arm_fpga_interface.md) | 0.1 | Proposed ABI baseline; RTL/Vivado implementation and final report ABI pending | Register map, command/status semantics, snapshots, DMA ownership, progress identity, interrupt classes and recovery handshake |
+| [Hardware Architecture](architecture/hardware_architecture.md) | 0.7 | Design draft; Vivado integration and validation pending | Zynq platform, PS/PL partition, AXI/DMA, DDR3/BRAM, clock/reset and hardware topology |
+| [Software Architecture](architecture/software_architecture.md) | 0.3 | Initial ARM software design; runtime and network-stack choices partly open | ARM modules, feed processing, execution model, buffer ownership, DMA/control software and recovery coordination |
+| [Data Flow Design](architecture/data_flow.md) | 0.4 | End-to-end data-flow draft; system integration pending | Cross-component event movement, startup, backpressure, validity, recovery, reset and lifecycle |
+| [Order Book Design](architecture/order_book_design.md) | 0.4 | Detailed PL design; RTL verification pending | Internal records, hashes, queues/lists, forwarding, event semantics, publication/retirement and invariants |
+| [ARM–FPGA Interface](architecture/arm_fpga_interface.md) | 0.2 | Proposed ABI; RTL/Vivado implementation and final report ABI pending | Register map, command/status semantics, snapshots, DMA ownership, progress identity, interrupt classes and recovery handshake |
 
 ### Architecture diagrams
 
-See [the diagram catalogue](../diagrams/README.md). All 15 diagrams are stored in the repository-root `diagrams/` directory; each is supplied as an SVG rendering and an editable Graphviz `.dot` source.
+See the [root-level diagram catalogue](../diagrams/README.md). All 18 diagrams are stored directly in the repository-root `diagrams/` directory, each as an SVG and editable Graphviz `.dot` source.
 
 ### Architecture boundaries
 
@@ -72,17 +73,21 @@ See [the diagram catalogue](../diagrams/README.md). All 15 diagrams are stored i
 - The **data-flow design** owns cross-component lifecycle and flow sequencing.
 - The **order-book design** owns PL internal data structures and update/commit rules.
 - The **ARM–FPGA interface specification** owns the software-visible register ABI, command/status semantics, buffer contract, snapshots and report-interface requirements.
-- The **market-data protocol** owns message semantics and normalized event encoding.
+- The **market-data protocol** owns external feed semantics and normalized-event encoding.
 
 ## 4. Verification
 
-**Verification Plan — planned.** It will define module- and system-level test scenarios, SystemVerilog assertions, Python reference-model comparison, AXI/DDR testing, backpressure, fault injection and on-board validation.
+| Document | Version | Status |
+|---|---:|---|
+| [Verification Plan](verification/verification_plan.md) | 0.1 | Initial test strategy; executable tests and evidence pending |
+
+The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
 
 ## 5. Performance Analysis
 
 **Performance Report — planned.** It will record measured throughput, latency, initiation interval, timing closure, FPGA resource use, DDR traffic, forwarding occupancy and benchmark results.
 
-The current goals of 100 MHz / 1 million events/s initially and 200 MHz / 10 million events/s as a stretch remain **provisional targets, not measured results**.
+The initial 100 MHz / 1 million events/s and stretch 200 MHz / 10 million events/s values remain provisional targets, not measured results.
 
 ## 6. Documentation Authority
 
@@ -91,14 +96,14 @@ The current goals of 100 MHz / 1 million events/s initially and 200 MHz / 10 mil
 | Project scope and requirements | System Requirements |
 | ITCH/MoldUDP64 and normalized-event contract | Market Data Protocol |
 | PS/PL topology, AXI/DMA, memory, clocks and reset | Hardware Architecture |
-| ARM-side software modules and execution/runtime decisions | Software Architecture |
+| ARM-side software modules and runtime choices | Software Architecture |
 | End-to-end data flow and lifecycle | Data Flow Design |
 | PL data structures and event-state invariants | Order Book Design |
-| Test methodology and coverage | Verification Plan |
+| Software/RTL ABI and register-level contract | ARM–FPGA Interface |
+| Test methodology, test IDs and acceptance evidence | Verification Plan |
 | Measured performance | Performance Report |
-| Software/RTL ABI and register-level contract | ARM–FPGA Interface specification |
 
-When a shared contract changes, update its authority document first, then update dependent documents and their revision histories.
+When a shared contract changes, update its authority document first, then update dependent documents, test oracles and revision histories.
 
 ## 7. Documentation Conventions
 
@@ -109,7 +114,7 @@ When a shared contract changes, update its authority document first, then update
 - Verification documents define how correctness is demonstrated.
 - Performance documents contain measured evidence, not design targets.
 
-Use **selected**, **proposed**, **provisional**, **open**, **implemented** and **verified** consistently. Do not describe a proposed path or an unmeasured target as implemented or verified.
+Use **selected**, **proposed**, **provisional**, **open**, **implemented**, **verified** and **blocked** consistently. Do not describe a proposed path or an unmeasured target as implemented or verified.
 
 ## 8. Recommended Reading Order
 
@@ -121,5 +126,4 @@ Use **selected**, **proposed**, **provisional**, **open**, **implemented** and *
 6. Order Book Design
 7. ARM–FPGA Interface specification
 8. Verification Plan
-9. Performance Report
-
+9. Performance Report (when created)

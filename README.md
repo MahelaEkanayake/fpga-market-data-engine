@@ -172,25 +172,23 @@ Engineering documentation is organized by subject under `docs/`. All diagrams ar
 .
 ├── README.md
 ├── PACKAGE_MANIFEST.md
-├── diagrams/                         # root-level architecture diagram catalogue
+├── diagrams/                         # root-level SVG + editable Graphviz DOT
 │   ├── README.md
 │   ├── 01_system_context.svg/.dot
-│   ├── 02_data_flow.svg/.dot
 │   ├── ...
-│   └── 15_status_snapshot.svg/.dot
+│   └── 18_test_traceability.svg/.dot
 └── docs/
     ├── README.md
-    ├── requirements/
-    │   └── system_requirements.md
-    ├── protocol/
-    │   └── market_data_protocol.md
-    └── architecture/
-        ├── hardware_architecture.md
-        ├── software_architecture.md
-        ├── data_flow.md
-        ├── order_book_design.md
-        ├── arm_fpga_interface.md
-        └── decisions/
+    ├── requirements/system_requirements.md
+    ├── protocol/market_data_protocol.md
+    ├── architecture/
+    │   ├── hardware_architecture.md
+    │   ├── software_architecture.md
+    │   ├── data_flow.md
+    │   ├── order_book_design.md
+    │   ├── arm_fpga_interface.md
+    │   └── decisions/README.md
+    └── verification/verification_plan.md
 ```
 
 
@@ -210,9 +208,11 @@ For the document index, reading order and document ownership rules, see the [Doc
 
 **Current stage: requirements and first-pass architecture baseline established; implementation and hardware validation pending.**
 
-The current documentation baseline includes System Requirements v0.6, Market Data Protocol v0.9, Hardware Architecture v0.6, Software Architecture v0.2, Order Book Design v0.3, Data Flow Design v0.3 and ARM–FPGA Interface v0.1.
+The current documentation baseline includes System Requirements v0.7, Market Data Protocol v1.0, Hardware Architecture v0.7, Software Architecture v0.3, Order Book Design v0.4, Data Flow Design v0.4, ARM–FPGA Interface v0.2 and Verification Plan v0.1.
 
-The proposed ARM–FPGA register/buffer ABI is now documented in `arm_fpga_interface.md`; the next implementation priority is to validate the register/handshake contract in RTL and Vivado, then begin PS initialization, DMA smoke tests and normalized-event test upload. In parallel, detailed PL record layouts and pointer/address rules must be frozen before implementing the six event operations. Pipelining and concurrent memory access should be introduced after the single-event functional baseline is checked against the Python reference model.
+The proposed ARM–FPGA register/buffer ABI is documented in `arm_fpga_interface.md`, and `verification_plan.md` defines the staged test strategy and acceptance gates. The next implementation priority is to execute V0/V1 contract and unit checks, then bring up the Zynq control path and DMA smoke tests. In parallel, detailed PL record layouts and pointer/address rules must be frozen before implementing the six event operations. Pipelining and concurrent memory access should be introduced after the single-event functional baseline is checked against the Python reference model.
+
+The verification methodology and milestone acceptance gates are specified in `docs/verification/verification_plan.md` v0.1. The test suites are planned; no test is claimed as passed until repeatable evidence is recorded.
 
 No throughput, latency, timing-closure or FPGA resource result should be reported as achieved until it has been measured and documented with its test conditions.
 
@@ -258,7 +258,7 @@ Each document owns a distinct part of the design. Update the authoritative docum
 | End-to-end data movement, operating modes, lifecycle, backpressure and recovery | [Data Flow Design](docs/architecture/data_flow.md) |
 | Internal PL records, data structures, state transitions, forwarding and invariants | [Order Book Design](docs/architecture/order_book_design.md) |
 | Software-visible register ABI, DMA buffer ownership, snapshots and report interface requirements | [ARM–FPGA Interface](docs/architecture/arm_fpga_interface.md) |
-| Verification methodology and test coverage | Verification Plan (planned) |
+| Verification methodology and test coverage | [Verification Plan](docs/verification/verification_plan.md) |
 | Measured performance and benchmark evidence | Performance Report (planned) |
 
 Design decisions should be labelled as proposed, selected, implemented, verified, provisional or open. A selected design direction is not evidence that RTL exists or has passed verification.

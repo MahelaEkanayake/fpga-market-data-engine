@@ -3,7 +3,7 @@
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing
 Engine\
 **Document:** `system_requirements.md`\
-**Version:** 0.6\
+**Version:** 0.7\
 **Status:** Architecture-Aligned Requirements Baseline --- Implementation Pending\
 **Target Hardware:** Digilent Arty Z7-20 (Xilinx Zynq-7020)\
 **RTL Language:** SystemVerilog
@@ -20,28 +20,30 @@ Engine\
 | Initial instrument count | One |
 | Initial order capacity | 1,024 outstanding orders |
 | Initial price-level capacity | 1,024 active price levels |
-| Requirements status | Protocol and major architecture decisions aligned; implementation and verification remain pending |
-| Protocol baseline | `market_data_protocol.md` v0.9 |
-| Hardware architecture baseline | `hardware_architecture.md` v0.6 |
-| Data-flow baseline | `data_flow.md` v0.3 |
-| Software architecture baseline | `software_architecture.md` v0.2 |
-| Order-book design baseline | `order_book_design.md` v0.3 |
-| ARM–FPGA interface baseline | `arm_fpga_interface.md` v0.1 (proposed ABI; implementation pending) |
-| Detailed order-book design | `order_book_design.md` v0.3 |
-| ARM–FPGA interface baseline | `arm_fpga_interface.md` v0.1 (proposed ABI; implementation pending) |
+| Requirements status | Architecture and verification plan aligned; implementation and verification execution pending |
+| Protocol baseline | `market_data_protocol.md` v1.0 |
+| Hardware architecture baseline | `hardware_architecture.md` v0.7 |
+| Data-flow baseline | `data_flow.md` v0.4 |
+| Software architecture baseline | `software_architecture.md` v0.3 |
+| Order-book design baseline | `order_book_design.md` v0.4 |
+| ARM–FPGA interface baseline | `arm_fpga_interface.md` v0.2 (proposed ABI; implementation pending) |
+| Verification plan baseline | `../verification/verification_plan.md` v0.1 (test execution pending) |
 
 ### Revision History
 
 | Version | Description |
-| --- | --- |
-| 0.1 | Initial engineering requirements |
-| 0.2 | Clarified project boundaries, event semantics, analytics, data integrity, recovery, host interface, observability, and verification requirements |
-| 0.3 | Aligned requirements with ITCH 5.0/MoldUDP64 protocol v0.6 and selected order-book architecture: six book operations, separate price levels, backpressure, validity, and staged verification |
-| 0.4 | Added the Ethernet-TCP functional test-vector path, explicit test/live operating modes, coordinated reset/shutdown requirements, stream-epoch protection, and expanded monitoring/status requirements; aligned document references with protocol v0.7, hardware architecture v0.4, order-book design v0.2 and data-flow design v0.1 |
-| 0.5 | Added explicit ARM software requirements and ownership boundaries; aligned the requirements baseline with software architecture v0.1, protocol v0.8, hardware architecture v0.5 and data-flow design v0.2; added authoritative software-platform and network-stack open decisions |
+| 0.7 | Added `verification_plan.md` v0.1 as the system verification authority; aligned functional, protocol, interface, software, recovery and performance requirements with explicit test suites, evidence and milestone acceptance criteria. |
 | 0.6 | Added the proposed ARM–FPGA register/snapshot/DMA-buffer interface baseline reference; system requirements remain authoritative for externally visible behaviour. |
+| 0.5 | Added explicit ARM software requirements and ownership boundaries; aligned the requirements baseline with software architecture v0.1, protocol v0.8, hardware architecture v0.5 and data-flow design v0.2; added authoritative software-platform and network-stack open decisions |
+| 0.4 | Added the Ethernet-TCP functional test-vector path, explicit test/live operating modes, coordinated reset/shutdown requirements, stream-epoch protection, and expanded monitoring/status requirements; aligned document references with protocol v0.7, hardware architecture v0.4, order-book design v0.2 and data-flow design v0.1 |
+| 0.3 | Aligned requirements with ITCH 5.0/MoldUDP64 protocol v0.6 and selected order-book architecture: six book operations, separate price levels, backpressure, validity, and staged verification |
+| 0.2 | Clarified project boundaries, event semantics, analytics, data integrity, recovery, host interface, observability, and verification requirements |
+| 0.1 | Initial engineering requirements |
+| --- | --- |
 
 ## Embedded diagram
+
+The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.1. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
 
 ![System context and operating modes](../../diagrams/01_system_context.svg)
 
@@ -140,7 +142,7 @@ The initial system supports:
 - Initial capacity of 1,024 simultaneously active orders.
 - Initial capacity of 1,024 simultaneously active price levels.
 - A normalized event contract defined by
-  `market_data_protocol.md` v0.9: eight event types, a 465-bit logical
+  `market_data_protocol.md` v1.0: eight event types, a 465-bit logical
   payload and a 59-byte canonical serialized image.
 - Six initial displayed-book operations: `ADD`, `CANCEL`, `DELETE`,
   `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE`.
@@ -232,7 +234,7 @@ added without redefining the book-event wire format.
 ## 3.2 Normalized Event Fields
 
 The logical payload and its field widths are defined by
-`market_data_protocol.md` v0.9. The 465-bit logical payload includes
+`market_data_protocol.md` v1.0. The 465-bit logical payload includes
 event type, 64-bit old/new order identifiers, side, 32-bit price,
 32-bit quantity, execution price, Match Number, flags, 64-bit feed
 sequence, 64-bit exchange timestamp and 32-bit internal stream-session
@@ -400,8 +402,8 @@ functional-test, live-market-data or maintenance mode.
 | FR-53 | Related multiword status values and progress watermarks shall be readable as a consistent status snapshot or through an equivalent coherent read protocol. |
 | FR-54 | A controlled shutdown shall stop new input, drain or safely account for accepted work and outstanding transactions, preserve required diagnostics, and mark an unpersisted book unavailable. |
 
-The detailed end-to-end sequence is defined in `data_flow.md` v0.3.
-The proposed register map, status/command semantics, snapshot protocol and DMA-buffer contract are specified in `arm_fpga_interface.md` v0.1. Absolute PS addresses, RTL instantiation and the later report byte ABI remain implementation items.
+The detailed end-to-end sequence is defined in `data_flow.md` v0.4.
+The proposed register map, status/command semantics, snapshot protocol and DMA-buffer contract are specified in `arm_fpga_interface.md` v0.2. Absolute PS addresses, RTL instantiation and the later report byte ABI remain implementation items.
 ## 5.7 Software and Host Requirements
 
 | ID | Requirement |
@@ -506,7 +508,7 @@ for, and the state is rebuilt.
 ## 7.2 FIFO and Backpressure
 
 The normalized-event ingress shall use AXI4-Stream valid/ready
-handshaking as defined in `market_data_protocol.md` v0.9.
+handshaking as defined in `market_data_protocol.md` v1.0.
 
 The design shall:
 
@@ -783,6 +785,11 @@ for deterministic test sequences and randomized test sequences.
 The reference model must use the same explicitly documented event
 semantics as the hardware design.
 
+
+## 11.5 Verification Plan Traceability
+
+`verification_plan.md` v0.1 is the cross-layer authority for verification levels, stable test IDs, golden-vector usage, assertions, pass/fail evidence and milestone acceptance criteria. This SRD remains authoritative for what the system is required to do; the verification plan defines how those requirements are tested. Requirement changes must be reflected in the traceability table before the related test is considered complete.
+
 ------------------------------------------------------------------------
 
 # 12. Potential Industry Relevance
@@ -845,9 +852,9 @@ formally added through a requirements revision.
 # 15. Open Decisions and Items to Resolve
 
 The major protocol and architecture choices are recorded in
-`market_data_protocol.md` v0.9, `hardware_architecture.md` v0.6,
-`software_architecture.md` v0.2, `order_book_design.md` v0.3,
-`data_flow.md` v0.3 and `arm_fpga_interface.md` v0.1.
+`market_data_protocol.md` v1.0, `hardware_architecture.md` v0.7,
+`software_architecture.md` v0.3, `order_book_design.md` v0.4,
+`data_flow.md` v0.4 and `arm_fpga_interface.md` v0.2.
 The remaining items are implementation or measurement tasks.
 
 | ID | Open item | Required follow-up |
@@ -855,7 +862,7 @@ The remaining items are implementation or measurement tasks.
 | OD-01 | Exact feed provider/service configuration | Confirm multicast groups, re-request service, entitlement, retention and snapshot/recovery details with the selected provider. |
 | OD-02 | DMA batch framing and width topology | Verify event `TLAST` generation, any 64-byte staging adapter, DMA-side width conversion and HP connection in Vivado. |
 | OD-03 | Processing-report transport | Define report encoding, queue depth, overflow handling, acknowledgement and progress-watermark transport. |
-| OD-04 | AXI4-Lite register implementation and physical address segment | Proposed relative offsets/access semantics and validity ownership are in `arm_fpga_interface.md` v0.1; freeze the absolute Vivado segment and verify RTL. |
+| OD-04 | AXI4-Lite register implementation and physical address segment | Proposed relative offsets/access semantics and validity ownership are in `arm_fpga_interface.md` v0.2; freeze the absolute Vivado segment and verify RTL. |
 | OD-05 | Clock and CDC plan | Select actual clock sources/frequencies and verify asynchronous crossings/reset release. |
 | OD-06 | Hash distribution and worst-case chain length | Measure selected XOR-fold hash functions over representative and adversarial data. |
 | OD-07 | Forwarding/event queue sizing | Validate the provisional 16-entry depths under realistic event mixes and dependency stress. |
@@ -864,9 +871,12 @@ The remaining items are implementation or measurement tasks.
 | OD-10 | Snapshot/replay implementation | Confirm provider cutover semantics and design the separate snapshot transfer/checksum interface. |
 | OD-11 | Trade-statistics phase | Implement Match Number report/ledger/reversal processing after the book-only milestone. |
 | OD-12 | Performance | Measure throughput, initiation interval, latency, DDR traffic, buffer occupancy, timing slack and FPGA resources. |
-| OD-13 | Status snapshot/register implementation | Proposed coherent snapshot handshake and register widths are in `arm_fpga_interface.md` v0.1; finalize counter policy and verify atomic capture in RTL. |
-| OD-14 | Operational-mode interface implementation | Proposed mode codes, active-mode readback and stream-session programming are in `arm_fpga_interface.md` v0.1; verify command acknowledgement and epoch transitions. `TEST_SOURCE_VALID` remains ARM-owned software state. |
+| OD-13 | Status snapshot/register implementation | Proposed coherent snapshot handshake and register widths are in `arm_fpga_interface.md` v0.2; finalize counter policy and verify atomic capture in RTL. |
+| OD-14 | Operational-mode interface implementation | Proposed mode codes, active-mode readback and stream-session programming are in `arm_fpga_interface.md` v0.2; verify command acknowledgement and epoch transitions. `TEST_SOURCE_VALID` remains ARM-owned software state. |
 | OD-15 | Reset and shutdown sequencing | Verify component reset scopes, DMA termination, transaction drain and safe software restart. |
 | OD-16 | Phase 1 bare-metal TCP/IP stack and Ethernet driver | Select and verify the supported BSP/network stack for the PC test-upload path. |
 | OD-17 | Live-feed ARM runtime and concurrency model | Compare bare-metal and embedded Linux using receive rate, burst handling, recovery, DMA integration, memory use and measured latency. |
 | OD-18 | Test-container format and result-return transport | Define framing, version, integrity algorithm, acknowledgement and host result protocol in `software_architecture.md`. |
+
+
+The verification methods, test IDs, pass criteria and milestone gates are defined in `../verification/verification_plan.md` v0.1.
