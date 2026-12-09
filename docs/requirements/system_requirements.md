@@ -32,6 +32,7 @@ Engine\
 ### Revision History
 
 | Version | Description |
+| --- | --- |
 | 0.7 | Added `verification_plan.md` v0.1 as the system verification authority; aligned functional, protocol, interface, software, recovery and performance requirements with explicit test suites, evidence and milestone acceptance criteria. |
 | 0.6 | Added the proposed ARM–FPGA register/snapshot/DMA-buffer interface baseline reference; system requirements remain authoritative for externally visible behaviour. |
 | 0.5 | Added explicit ARM software requirements and ownership boundaries; aligned the requirements baseline with software architecture v0.1, protocol v0.8, hardware architecture v0.5 and data-flow design v0.2; added authoritative software-platform and network-stack open decisions |
