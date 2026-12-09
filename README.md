@@ -47,7 +47,7 @@ with MoldUDP64 sequencing and ITCH parsing on the ARM. Both modes feed the
 same normalized-event interface and are never mixed within one stream
 epoch.
 
-The board-level hardware topology is documented in [Hardware Architecture](docs/architecture/hardware_architecture.md). The end-to-end event lifecycle is described in [Data Flow Design](docs/architecture/data_flow.md). The logical event contract and canonical serialization are specified in [Market Data Protocol](docs/protocol/market_data_protocol.md).
+The board-level hardware topology is documented in [Hardware Architecture](docs/architecture/hardware_architecture.md). ARM-side software modules, feed handling, DMA/buffer ownership and recovery coordination are documented in [Software Architecture](docs/architecture/software_architecture.md). The end-to-end event lifecycle is described in [Data Flow Design](docs/architecture/data_flow.md). The logical event contract and canonical serialization are specified in [Market Data Protocol](docs/protocol/market_data_protocol.md).
 
 ## 4. Target Hardware and Technologies
 
@@ -179,15 +179,19 @@ Engineering documentation is organized by subject under `docs/`. The directory l
     │   └── market_data_protocol.md
     └── architecture/
         ├── hardware_architecture.md
+        ├── software_architecture.md
         ├── data_flow.md
         ├── order_book_design.md
         ├── diagrams/
         │   ├── README.md
         │   ├── *.svg
         │   └── *.dot
-        ├── software_architecture.md       # planned
         ├── arm_fpga_interface.md          # planned
         └── decisions/
+    ├── verification/                      # planned
+    │   └── verification_plan.md           # planned
+    └── performance/                       # planned
+        └── performance_report.md          # planned
 ```
 
 The end-to-end lifecycle is documented separately in [`data_flow.md`](docs/architecture/data_flow.md). Additional diagrams belong in `docs/architecture/diagrams/`.
@@ -206,9 +210,9 @@ For the document index, reading order and document ownership rules, see the [Doc
 
 **Current stage: requirements and first-pass architecture baseline established; implementation and hardware validation pending.**
 
-The current documentation baseline includes System Requirements v0.4, Market Data Protocol v0.7, Hardware Architecture v0.4, Order Book Design v0.2 and Data Flow Design v0.1.
+The current documentation baseline includes System Requirements v0.5, Market Data Protocol v0.8, Hardware Architecture v0.5, Software Architecture v0.1, Order Book Design v0.2 and Data Flow Design v0.2.
 
-The next implementation priority is to resolve the remaining interface and implementation open items, freeze record layouts and pointer/address rules, then verify the DDR memory path and individual data structures before implementing the six event operations. Pipelining and concurrent memory access should be introduced after the single-event functional baseline is checked against the Python reference model.
+The next design priority is to define the ARM–FPGA register/buffer ABI in `arm_fpga_interface.md`, while the implementation path begins with PS initialization, DMA smoke tests and the normalized-event test-upload path. In parallel, detailed PL record layouts and pointer/address rules must be frozen before implementing the six event operations. Pipelining and concurrent memory access should be introduced after the single-event functional baseline is checked against the Python reference model.
 
 No throughput, latency, timing-closure or FPGA resource result should be reported as achieved until it has been measured and documented with its test conditions.
 
@@ -250,9 +254,11 @@ Each document owns a distinct part of the design. Update the authoritative docum
 | Project scope, functional and non-functional requirements | [System Requirements](docs/requirements/system_requirements.md) |
 | ITCH/MoldUDP64 facts, message mapping, normalized event fields and serialization | [Market Data Protocol](docs/protocol/market_data_protocol.md) |
 | Board-level PS/PL partition, AXI/DMA integration, memory, clock/reset and hardware control | [Hardware Architecture](docs/architecture/hardware_architecture.md) |
+| ARM software modules, runtime selection, feed processing, DMA/buffer ownership and recovery coordination | [Software Architecture](docs/architecture/software_architecture.md) |
+| End-to-end data movement, operating modes, lifecycle, backpressure and recovery | [Data Flow Design](docs/architecture/data_flow.md) |
 | Internal PL records, data structures, state transitions, forwarding and invariants | [Order Book Design](docs/architecture/order_book_design.md) |
-| Verification methodology and test coverage | [Verification Plan](docs/verification/verification_plan.md) |
-| Measured performance and benchmark evidence | [Performance Report](docs/performance/performance_report.md) |
+| Verification methodology and test coverage | Verification Plan (planned) |
+| Measured performance and benchmark evidence | Performance Report (planned) |
 
 Design decisions should be labelled as proposed, selected, implemented, verified, provisional or open. A selected design direction is not evidence that RTL exists or has passed verification.
 

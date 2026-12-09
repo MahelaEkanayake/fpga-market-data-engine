@@ -1,113 +1,49 @@
-digraph SystemContext {
-    graph [
-        rankdir=TB,
-        label="System Context — Functional Test and Live Feed Modes",
-        labelloc="t", labeljust="c",
-        fontsize=15, fontname="DejaVu Sans",
-        bgcolor="white", pad="0.28",
-        nodesep="0.46", ranksep="0.72",
-        splines=ortho, compound=true
-    ];
+digraph G {
+  graph [rankdir=TB, labelloc=t, label="System Context and Operating Modes — Zynq-7020 Market-Data Consumer",
+         fontname="DejaVu Sans", fontsize=17, pad=0.25, nodesep=0.48, ranksep=0.62,
+         splines=polyline, bgcolor="white"];
+  node [shape=box, style="rounded,filled", fillcolor="#F7F9FC", color="#526477",
+        fontname="DejaVu Sans", fontsize=12, margin="0.17,0.13"];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#48596A", arrowsize=0.7];
 
-    node [
-        shape=box, style="rounded,filled",
-        fillcolor="#F4F6F8", color="#526170", penwidth=1.1,
-        fontname="DejaVu Sans", fontsize=10,
-        margin="0.14,0.10"
-    ];
-    edge [
-        color="#526170", fontname="DejaVu Sans",
-        fontsize=9, penwidth=1.0, arrowsize=0.72
-    ];
-
-    subgraph cluster_host {
-        label="Development Host";
-        style="rounded,dashed"; color="#526170"; penwidth=1.1; fontsize=11;
-        pc [label="Ubuntu PC\nPython test generator\nPython reference model\nHost result comparison", width=2.5];
-    }
-
-    feed [label="Market-data\nfeed source"];
-
-    subgraph cluster_ps {
-        label="Zynq-7020 Processing System (ARM PS)";
-        style="rounded"; color="#526170"; penwidth=1.2; fontsize=11;
-
-        udp [label="UDP multicast receiver\n(live mode)"];
-        live [label="MoldUDP64 sequencing, ITCH parsing,\nvalidation, instrument filtering\n+ event normalization"];
-        tcp [label="TCP test receiver\n(test mode)"];
-        test [label="Test-vector validation\n(already normalized events)"];
-        stage [label="Normalized-event DDR staging\n+ ARM DMA configuration / control"];
-        hostif [label="ARM status collection /\nreport handling"];
-        ps_anchor [shape=point, width=0.01, label="", style=invis];
-        { rank=same; udp; tcp; }
-        { rank=same; live; test; }
-    }
-
-    mem [
-        shape=cylinder, style="filled", fillcolor="#F4F6F8",
-        color="#526170",
-        label="Shared PS DDR3\ninput event buffers\norder / price-level records\nreport buffers",
-        width=2.15, height=1.1
-    ];
-
-    subgraph cluster_pl {
-        label="Programmable Logic (FPGA PL)";
-        style="rounded"; color="#526170"; penwidth=1.2; fontsize=11;
-
-        dma [label="AXI DMA\nMM2S / S2MM"];
-        ingress [label="AXI4-Stream\nevent ingress"];
-        engine [label="Order-book engine"];
-        outputs [label="Best bid / ask / spread / depth\n+ progress and book status"];
-        reports [label="Optional structured\nreport stream"];
-        regs [label="AXI4-Lite control/status\nregisters + interrupt"];
-        pl_anchor [shape=point, width=0.01, label="", style=invis];
-        { rank=same; ingress; reports; }
-        { rank=same; outputs; regs; }
-    }
-
-    // Source-specific ingress.
-    feed -> udp [label="Ethernet UDP multicast"];
-    udp -> live;
-    pc -> tcp [label="Ethernet TCP\nnormalized test vectors"];
-    tcp -> test;
-
-    // Live and functional-test paths converge at normalized-event staging.
-    live -> stage [label="normalized live events"];
-    test -> stage [label="validated test events"];
-    stage -> mem [xlabel="ARM writes staged events"];
-
-    // DMA input-event path.
-    mem -> dma [xlabel="MM2S: DDR reads"];
-    dma -> ingress [label="AXI4-Stream"];
-    ingress -> engine;
-
-    // Independent direct PL memory-master path for book records.
-    engine -> mem [
-        dir=both,
-        label="Dedicated PL AXI memory master\norder / price-level record reads and writes",
-        constraint=true
-    ];
-
-    // Outputs, status and optional reports.
-    engine -> outputs;
-    engine -> regs [label="book validity,\nprogress + errors"];
-    engine -> reports;
-    reports -> dma [label="S2MM report stream", constraint=false];
-    dma -> mem [xlabel="S2MM: report writes"];
-
-    // PS controls DMA and reads status/report information.
-    stage -> dma [
-        style=dashed, color="#7A8793",
-        label="AXI-Lite DMA configuration",
-        constraint=false
-    ];
-    regs -> hostif [
-        dir=both,
-        xlabel="PS–PL AXI-Lite\nstatus / control + IRQ",
-        constraint=false
-    ];
-    mem -> hostif [xlabel="ARM reads report buffers", constraint=false];
-    hostif -> pc [label="Ethernet TCP\nstatus / reports", constraint=false];
-
-    // Reference model results are computed locally in the development host.
+  subgraph cluster_dev {
+    label="Development Host"; style="rounded,dashed"; color="#8293A5";
+    pc [label="Ubuntu PC\nPython test-vector generator\nPython reference model\nHost monitor / result comparator"];
+  }
+  feed [label="Market-data provider\nUDP multicast feed"];
+  subgraph cluster_ps {
+    label="Zynq-7020 Processing System (PS) — ARM Cortex-A9"; style="rounded"; color="#526477";
+    test [label="TCP test application\nFUNCTIONAL_TEST only"];
+    live [label="UDP receive + feed processor\nLIVE_MARKET_DATA only"];
+    common [label="Common event producer\nnormalization + stream-session ID\none source per stream epoch"];
+    sw [label="DDR staging + DMA manager\nmode / recovery / host control"];
+    test -> common;
+    live -> common;
+    common -> sw;
+  }
+  ddr [shape=cylinder, label="External DDR3\nEvent staging buffers\nOrder / price-level record pools\nARM ledger and report buffers"];
+  subgraph cluster_pl {
+    label="Programmable Logic (PL)"; style="rounded"; color="#526477";
+    dma [label="AXI DMA\nMM2S event stream\nS2MM reports (proposed)"];
+    adapt [label="MM2S stream adapter\nslot padding removal + event framing"];
+    ingress [label="256-bit AXI4-Stream\nevent ingress"];
+    engine [label="Order-book engine\nlookup / reserve / update / publish / retire"];
+    bookout [label="Book summary + progress + status\nBest bid / ask / spread / depth"];
+    ctrl [label="AXI4-Lite control/status registers"];
+    dma -> adapt [label="MM2S stream"];
+    adapt -> ingress -> engine -> bookout;
+    engine -> ctrl [style=dashed, label="status / progress"];
+    bookout -> dma [style=dashed, label="report stream (later/proposed)"];
+  }
+  pc -> test [label="Ethernet TCP\ntest-vector container"];
+  feed -> live [label="Ethernet UDP multicast"];
+  sw -> ddr [label="CPU writes / buffer management", dir=both];
+  ddr -> dma [label="MM2S / S2MM via PS HP path\n(interconnect topology TBD)", dir=both];
+  engine -> ddr [label="Dedicated PL AXI record master via PS HP\nrecord reads / writes", dir=both];
+  sw -> ctrl [label="PS AXI GP → AXI4-Lite\ncontrol / configuration", dir=both, style=dashed];
+  ctrl -> sw [label="status / progress snapshots", style=dashed];
+  sw -> pc [label="host results / diagnostics\ntransport TBD", style=dashed];
+  note [shape=note, style="filled", fillcolor="#FFF8E6", color="#B48A35",
+        label="TCP test upload is not the live feed protocol.\nUDP/MoldUDP64 sequencing and ITCH parsing occur on ARM.\nDMA and record-memory access are separate PL-side masters.\nDMA completion is not FPGA event retirement."];
+  note -> sw [style=dotted, arrowhead=none];
 }

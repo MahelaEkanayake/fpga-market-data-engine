@@ -1,0 +1,50 @@
+digraph G {
+  graph [rankdir=TB, labelloc=t, label="ARM PS Software Architecture — Phase 1 Test Path and Later Live-Feed Path",
+         fontname="DejaVu Sans", fontsize=17, pad=0.25, nodesep=0.34, ranksep=0.48,
+         splines=polyline, bgcolor="white"];
+  node [shape=box, style="rounded,filled", fillcolor="#F7F9FC", color="#526477",
+        fontname="DejaVu Sans", fontsize=10, margin="0.14,0.10"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#48596A", arrowsize=0.7];
+
+  subgraph cluster_app {
+    label="Application / System Control"; style="rounded"; color="#526477";
+    mode [label="Mode manager + lifecycle controller\none source per stream epoch"];
+    recovery [label="Recovery coordinator\nfeed gap / snapshot / reset / replay"];
+    telemetry [label="Diagnostics + performance monitor\nlogs / counters / coherent status"];
+    mode -> recovery [style=dashed, dir=both];
+  }
+  subgraph cluster_test {
+    label="Phase 1 — Functional test ingress"; style="rounded,dashed"; color="#6D8FA8";
+    tcp [label="Ethernet TCP receiver\n(test-container framing TBD)"];
+    validate [label="Test-vector validator\nversion / count / length / integrity"];
+    tcp -> validate;
+  }
+  subgraph cluster_live {
+    label="Later phase — Live-feed ingress"; style="rounded,dashed"; color="#6D8FA8";
+    udp [label="UDP multicast receiver"];
+    mold [label="MoldUDP64 session + sequence manager"];
+    parser [label="ITCH parser + message-type router"];
+    directory [label="Stock Locate directory\nselected-instrument filter"];
+    udp -> mold -> parser -> directory;
+  }
+  common [label="Common event producer\nnormalizer + field validator + 59-byte serializer"];
+  buffers [shape=cylinder, label="PS-managed DDR3\nstaging ring / ledger / report buffers"];
+  dma [label="DMA manager\nMM2S batches / S2MM reports (proposed)"];
+  ctrl [label="PL control/status service\nAXI4-Lite + interrupt handling"];
+  reports [label="Report manager\nwatermarks / book summaries /\ntrade contributions when enabled"];
+  host [label="Host result interface\nPython reference comparison"];
+  validate -> common;
+  directory -> common;
+  common -> buffers -> dma;
+  dma -> ctrl [style=dotted, label="channel state / completion"];
+  ctrl -> recovery [style=dashed];
+  ctrl -> telemetry [style=dashed];
+  recovery -> mode [style=dashed];
+  ctrl -> reports [style=dashed, label="coherent status"];
+  buffers -> reports [style=dashed, label="S2MM report buffers"];
+  reports -> telemetry [style=dashed];
+  telemetry -> host [style=dashed];
+  note [shape=note, style="filled", fillcolor="#FFF8E6", color="#B48A35",
+        label="Phase 1: bare-metal is the proposed execution environment.\nExact TCP/IP stack, interrupt/task model and live-feed runtime\nremain to be selected and verified."];
+  note -> mode [style=dotted, arrowhead=none];
+}

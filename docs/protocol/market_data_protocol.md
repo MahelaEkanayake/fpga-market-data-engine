@@ -1,15 +1,11 @@
-## Diagram reference
-
-The normalized-event serialization and AXI4-Stream beat mapping are summarized in [Normalized Event Serialization and AXI4-Stream Framing](../architecture/diagrams/04_event_frame.svg). The protocol tables in this document remain authoritative for exact field widths, byte order, `TKEEP` and `TLAST`.
-
 # Market Data Protocol Specification
 
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing
 Engine\
 **Document:** `market_data_protocol.md`\
-**Version:** 0.7 (Operational-Mode and Progress-Identity Clarification)  
+**Version:** 0.8 (Software Architecture and Feed-Sequence Flow Alignment)  
 **Status:** External feed semantics, normalized event contract and serialization specified; FPGA publication/retirement semantics aligned with the order-book architecture; provider-specific recovery and implementation verification remain open  
-**Date:** 5 December 2026
+**Date:** 7 December 2026
 
 ------------------------------------------------------------------------
 
@@ -47,6 +43,14 @@ Engine\
 - Documented that Ethernet TCP PC-to-ARM test-vector upload is a development input transport, not a replacement for the live UDP multicast/MoldUDP64 feed protocol and not a change to the normalized event wire format.
 - Linked the end-to-end lifecycle, operational modes, validity context, backpressure, recovery and monitoring flow to `data_flow.md` v0.1.
 
+### Revision 0.8 changes
+
+- Added the software architecture as the authority for ARM-side module boundaries, execution responsibilities, buffer ownership, DMA scheduling and source-mode control.
+- Added an explicit live-feed processing diagram showing feed-wide MoldUDP64 sequencing before ITCH message routing and selected-instrument filtering.
+- Clarified that the bare-metal versus embedded-Linux choice is a software-platform decision and does not change the normalized-event contract.
+- Kept the canonical event image and AXI4-Stream framing distinct from the proposed 64-byte DDR staging slot and DMA transfer batch; the PS software architecture owns the staging/transport choices.
+- Embedded the normalized-event framing and live-feed sequencing diagrams; the protocol tables remain authoritative for all wire-level details.
+
 ### Status conventions
 
 This document distinguishes three kinds of statements:
@@ -58,6 +62,14 @@ This document distinguishes three kinds of statements:
 This consolidated engineering draft is not a substitute for
 the official feed specifications or the feed-specific operational
 documentation supplied by a market-data provider.
+
+## Embedded diagrams
+
+![Live-feed sequencing before instrument filtering](../architecture/diagrams/11_feed_sequence.svg)
+
+![Normalized event serialization and AXI4-Stream framing](../architecture/diagrams/04_event_frame.svg)
+
+The sequence diagram illustrates the ARM ownership boundary. The framing diagram illustrates the project contract; neither replaces the field tables and normative protocol rules below.
 
 ------------------------------------------------------------------------
 
@@ -1443,7 +1455,7 @@ operation continues to use UDP multicast with MoldUDP64 sequencing and
 ITCH parsing on the ARM.
 
 The complete mode-transition, reset, backpressure, recovery and
-monitoring sequences are defined in `data_flow.md` v0.1.
+monitoring sequences are defined in `data_flow.md` v0.2.
 
 # 10. Error Handling
 
@@ -1805,4 +1817,4 @@ The FPGA subtracts `250` from the trade volume accumulator and `1,000,000 × 250
 
 ------------------------------------------------------------------------
 
-**End of document --- Version 0.7**
+**End of document — Version 0.8**

@@ -1,5 +1,20 @@
-digraph G { graph [fontname="DejaVu Sans", fontsize=11, labelloc="t", labeljust="c", bgcolor="white", pad="0.25", nodesep="0.38", ranksep="0.55", splines=ortho]; node [shape=box, style="rounded,filled", fillcolor="#F4F6F8", color="#526170", fontname="DejaVu Sans", fontsize=10, margin="0.13,0.09"]; edge [color="#526170", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
-rankdir=TB; label="Normalized Event Contract — Logical Payload to AXI4-Stream";
-itch [label="ITCH message parsed by ARM"]; fields [label="Normalized fields\n465 logical bits"]; canon [label="Canonical serialized image\n59 bytes, MSB-first\n7 trailing zero pad bits"]; slot [label="Proposed DDR staging slot\n64 bytes = 59 canonical + 5 zero bytes"]; beat0 [label="AXI beat 0\n256 bits / 32 valid bytes\nTKEEP = 0xFFFFFFFF\nTLAST = 0"]; beat1 [label="AXI beat 1\n256 bits / 27 valid bytes\nTKEEP = 0x07FFFFFF\nTLAST = 1"]; accept [label="PL accepts complete event only\nafter both handshakes + validation"];
-itch -> fields -> canon -> slot -> beat0 -> beat1 -> accept;
+digraph G {
+  graph [rankdir=TB, labelloc=t, label="Normalized Event Serialization and 256-bit AXI4-Stream Framing",
+         fontname="DejaVu Sans", fontsize=17, pad=0.25, nodesep=0.32, ranksep=0.45,
+         splines=ortho, bgcolor="white"];
+  node [shape=box, style="rounded,filled", fillcolor="#F7F9FC", color="#526477",
+        fontname="DejaVu Sans", fontsize=10, margin="0.14,0.10"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#48596A", arrowsize=0.7];
+
+  logical [label="Normalized logical event\n465 bits"];
+  canonical [label="Canonical serialized image\n59 bytes = 472 bits\n465 payload bits + 7 zero pad bits\nMSB-first field serialization"];
+  staging [label="Proposed PS DDR staging slot\n64 bytes total\n59 canonical bytes + 5 zero slot-padding bytes"];
+  adapter [label="PL stream adapter\ncounts 64-byte slots\nremoves slot padding\nreconstructs per-event framing"];
+  beat0 [label="AXI4-Stream beat 0\nbytes 0–31 in lanes 0–31\nTDATA = 256 bits\nTKEEP = 0xFFFFFFFF\nTLAST = 0"];
+  beat1 [label="AXI4-Stream beat 1\nbytes 32–58 in lanes 0–26\nlanes 27–31 invalid\nTKEEP = 0x07FFFFFF\nTLAST = 1"];
+  accept [label="PL frame assembly / validation\nComplete event is assigned a tracker context\nonly after both beat handshakes succeed"];
+  logical -> canonical -> staging -> adapter -> beat0 -> beat1 -> accept;
+  lane [shape=note, style="filled", fillcolor="#FFF8E6", color="#B48A35",
+        label="Byte lane 0 is TDATA[7:0].\nThe first serialized byte is placed in lane 0.\nA 64-byte staging slot is not a protocol-format change."];
+  lane -> beat0 [style=dotted, arrowhead=none];
 }

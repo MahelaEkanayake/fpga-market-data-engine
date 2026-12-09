@@ -1,7 +1,30 @@
-digraph G { graph [fontname="DejaVu Sans", fontsize=11, labelloc="t", labeljust="c", bgcolor="white", pad="0.25", nodesep="0.38", ranksep="0.55", splines=ortho]; node [shape=box, style="rounded,filled", fillcolor="#F4F6F8", color="#526170", fontname="DejaVu Sans", fontsize=10, margin="0.13,0.09"]; edge [color="#526170", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
-rankdir=LR; label="Multi-Event Pipeline — Work May Overlap, Publication and Retirement Stay Ordered";
-acc [label="1. Accept complete event\nallocate tracker entry"]; val [label="2. Validate frame + semantics"]; lookup [label="3. Read-only lookups\nforwarding-first"]; reserve [label="4. Reserve all resources\nin acceptance order"]; prep [label="5. Prepare full-record updates\nno visible partial mutation"]; pub [label="6. Publish complete event\nin acceptance order"]; wb [label="7. DDR writeback\ntracked AXI responses"]; ret [label="8. Retire oldest completed event"];
-acc -> val -> lookup -> reserve -> prep -> pub -> wb -> ret;
-fwd [label="Four forwarding structures\norder / level / order-bucket / price-bucket"]; tracker [label="16-entry event tracker\nLAST_ACCEPTED / PUBLISHED / RETIRED"];
-lookup -> fwd [dir=both,style=dashed]; prep -> fwd [dir=both,style=dashed]; acc -> tracker [style=dashed]; pub -> tracker [style=dashed]; ret -> tracker [style=dashed];
+digraph G {
+  graph [rankdir=TB, labelloc=t, label="PL Event Pipeline — Complete-Frame Admission, Ordered Publication and Retirement",
+         fontname="DejaVu Sans", fontsize=17, pad=0.25, nodesep=0.44, ranksep=0.58,
+         splines=ortho, bgcolor="white"];
+  node [shape=box, style="rounded,filled", fillcolor="#F7F9FC", color="#526477",
+        fontname="DejaVu Sans", fontsize=11, margin="0.16,0.12"];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#48596A", arrowsize=0.7];
+
+  gate [label="Admission gate\nreserve tracker + full-frame storage\nbefore accepting first beat"];
+  frame [label="Assemble two-beat frame\nAXIS handshake on each beat"];
+  accepted [label="Complete frame accepted\nassign event tag / stream epoch\nLAST_ACCEPTED may advance"];
+  validate [label="Validate framing, padding,\nfield validity and event semantics"];
+  lookup [label="Read-only lookup / preflight\nforwarding-first, then BRAM / DDR"];
+  reserve [label="All-or-none resource reservation\nin acceptance order"];
+  prepare [label="Prepare complete event update\nprivate versions; no partial visibility"];
+  publish [label="Publish complete logical update\nin acceptance order"];
+  writeback [label="DDR / BRAM writeback\ntrack every AXI response"];
+  retire [label="Retire oldest completed event\nLAST_RETIRED advances in order"];
+  gate -> frame -> accepted -> validate -> lookup -> reserve -> prepare -> publish -> writeback -> retire;
+  fwd [label="Four forwarding structures\norder record / price-level record\norder bucket / price bucket"];
+  tracker [label="16-entry event tracker\nprovisional; tag-wrap rules open\nLAST_ACCEPTED / PUBLISHED / RETIRED"];
+  lookup -> fwd [dir=both, style=dashed];
+  prepare -> fwd [dir=both, style=dashed];
+  accepted -> tracker [style=dashed];
+  publish -> tracker [style=dashed];
+  retire -> tracker [style=dashed];
+  barrier [shape=note, style="filled", fillcolor="#FFF8E6", color="#B48A35",
+           label="Work for different events may overlap.\nA younger event may observe only a complete published\nstate of older events; publication and retirement stay ordered.\nDMA completion is not event retirement."];
+  barrier -> publish [style=dotted, arrowhead=none];
 }

@@ -6,7 +6,7 @@
 **Status:** Initial Detailed Design — Architecture Decisions Selected; RTL Verification Pending  
 **Target Hardware:** Digilent Arty Z7-20, Zynq-7020 (`XC7Z020-1CLG400C`)  
 **RTL Language:** SystemVerilog  
-**Aligned documents:** `system_requirements.md` v0.4; `market_data_protocol.md` v0.7; `hardware_architecture.md` v0.4; `data_flow.md` v0.1  
+**Aligned documents:** `system_requirements.md` v0.5; `market_data_protocol.md` v0.8; `hardware_architecture.md` v0.5; `data_flow.md` v0.2; `software_architecture.md` v0.1  
 **Date:** 5 December 2026
 
 ---
@@ -32,7 +32,8 @@ The following labels are used:
 The external market-data event semantics and normalized payload are owned by `market_data_protocol.md`. This document defines how the FPGA represents and applies those events.
 
 The end-to-end flow across the PC, ARM, DMA, FPGA, memory and host is
-defined in `data_flow.md`. This order-book document remains authoritative
+defined in `data_flow.md`; the ARM-side software modules and buffer/control
+ownership are defined in `software_architecture.md`. This order-book document remains authoritative
 for internal PL record structures, lookup structures, reservation,
 forwarding, event publication/retirement and structural invariants.
 
@@ -130,7 +131,7 @@ The normalized interface defines eight event types. The first book-focused RTL m
 
 ## 2.1 Normalized Event Interface
 
-The interface is defined by `market_data_protocol.md` v0.7:
+The interface is defined by `market_data_protocol.md` v0.8:
 
 - 465-bit logical event payload.
 - 59-byte canonical MSB-first serialized event image.
@@ -152,7 +153,7 @@ The FPGA must validate the complete event frame and its field-validity rules bef
 - `TOTAL_QTY` in each price-level record.
 - Related aggregate arithmetic and overflow/underflow checks.
 
-The normalized event's `Quantity` field remains 32 bits as specified by protocol v0.7. The FPGA zero-extends that field to 64 bits before storing or using it in internal arithmetic.
+The normalized event's `Quantity` field remains 32 bits as specified by protocol v0.8. The FPGA zero-extends that field to 64 bits before storing or using it in internal arithmetic.
 
 This does not change the ARM–FPGA event payload or serialized interface.
 
@@ -1434,12 +1435,13 @@ The single-event baseline is a verification milestone. The selected final design
 
 # References
 
-1. Project `system_requirements.md` v0.4 — capacity, functional requirements, data-integrity, backpressure, recovery and performance goals.
-2. Project `market_data_protocol.md` v0.7 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 mapping, normalized event contract, field widths, serialization and processing-report requirements.
-3. Project `hardware_architecture.md` v0.4 — Zynq PS/PL partition, AXI interfaces, DDR3/BRAM placement, DMA and system recovery.
-4. Project `data_flow.md` v0.1 — end-to-end event lifecycle, startup, backpressure, recovery, reset, operational modes and monitoring boundaries.
-5. AMD, Zynq-7000 SoC Technical Reference Manual (UG585) — PS DDR and PS–PL HP interfaces.
-6. AMD, AXI Interconnect and AXI protocol documentation — memory-mapped transaction and data-width implementation details.
+1. Project `system_requirements.md` v0.5 — capacity, functional requirements, data integrity, backpressure, recovery and performance goals.
+2. Project `market_data_protocol.md` v0.8 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 mapping, normalized event contract, field widths, serialization and progress semantics.
+3. Project `hardware_architecture.md` v0.5 — Zynq PS/PL partition, AXI interfaces, DDR3/BRAM placement, DMA and system recovery.
+4. Project `data_flow.md` v0.2 — end-to-end event lifecycle, startup, backpressure, recovery, reset, operational modes and monitoring boundaries.
+5. Project `software_architecture.md` v0.1 — ARM-side software responsibilities, feed processing, DMA/buffer ownership and recovery coordination.
+6. AMD, Zynq-7000 SoC Technical Reference Manual (UG585) — PS DDR and PS–PL HP interfaces.
+7. AMD, AXI Interconnect and AXI protocol documentation — memory-mapped transaction and data-width implementation details.
 
 ---
 

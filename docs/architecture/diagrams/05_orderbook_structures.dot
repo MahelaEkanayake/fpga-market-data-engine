@@ -1,5 +1,5 @@
 digraph G { graph [fontname="DejaVu Sans", fontsize=11, labelloc="t", labeljust="c", bgcolor="white", pad="0.25", nodesep="0.38", ranksep="0.55", splines=ortho]; node [shape=box, style="rounded,filled", fillcolor="#F4F6F8", color="#526170", fontname="DejaVu Sans", fontsize=10, margin="0.13,0.09"]; edge [color="#526170", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
-rankdir=LR; label="Order-Book Data Structures — Lookup, Queues and Price Ordering";
+rankdir=TB; label="Order-Book Data Structures — Lookup, Queues and Price Ordering";
 event [label="Book event\nADD / CANCEL / DELETE / EXECUTE /\nEXECUTE_WITH_PRICE / REPLACE"];
 subgraph cluster_order { label="Order-ID lookup"; style="rounded"; oh [shape=cylinder,label="BRAM bucket heads\n2,048 × 11-bit"]; oc [label="Separate-chaining hash\nXOR-folded 64-bit Order ID"]; or [shape=cylinder,label="DDR3 order records\n1,024 × 32-byte slots"]; }
 subgraph cluster_level { label="Price-level lookup"; style="rounded"; ph [shape=cylinder,label="BRAM bucket heads\n2,048 × 11-bit"]; pc [label="Hash key = SIDE + PRICE\nseparate chaining"]; pr [shape=cylinder,label="DDR3 price-level records\n1,024 × 32-byte slots"]; }

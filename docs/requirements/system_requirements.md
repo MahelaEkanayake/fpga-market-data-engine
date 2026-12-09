@@ -3,7 +3,7 @@
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing
 Engine\
 **Document:** `system_requirements.md`\
-**Version:** 0.4\
+**Version:** 0.5\
 **Status:** Architecture-Aligned Requirements Baseline --- Implementation Pending\
 **Target Hardware:** Digilent Arty Z7-20 (Xilinx Zynq-7020)\
 **RTL Language:** SystemVerilog
@@ -21,8 +21,10 @@ Engine\
 | Initial order capacity | 1,024 outstanding orders |
 | Initial price-level capacity | 1,024 active price levels |
 | Requirements status | Protocol and major architecture decisions aligned; implementation and verification remain pending |
-| Protocol baseline | `market_data_protocol.md` v0.7 |
-| Hardware architecture baseline | `hardware_architecture.md` v0.4 |
+| Protocol baseline | `market_data_protocol.md` v0.8 |
+| Hardware architecture baseline | `hardware_architecture.md` v0.5 |
+| Data-flow baseline | `data_flow.md` v0.2 |
+| Software architecture baseline | `software_architecture.md` v0.1 |
 | Detailed order-book design | `order_book_design.md` v0.2 |
 
 ### Revision History
@@ -33,10 +35,13 @@ Engine\
 | 0.2 | Clarified project boundaries, event semantics, analytics, data integrity, recovery, host interface, observability, and verification requirements |
 | 0.3 | Aligned requirements with ITCH 5.0/MoldUDP64 protocol v0.6 and selected order-book architecture: six book operations, separate price levels, backpressure, validity, and staged verification |
 | 0.4 | Added the Ethernet-TCP functional test-vector path, explicit test/live operating modes, coordinated reset/shutdown requirements, stream-epoch protection, and expanded monitoring/status requirements; aligned document references with protocol v0.7, hardware architecture v0.4, order-book design v0.2 and data-flow design v0.1 |
+| 0.5 | Added explicit ARM software requirements and ownership boundaries; aligned the requirements baseline with software architecture v0.1, protocol v0.8, hardware architecture v0.5 and data-flow design v0.2; added authoritative software-platform and network-stack open decisions |
 
-## Diagram reference
+## Embedded diagram
 
-The project boundary and the two operating modes are illustrated in the [System Context and Processing Modes](../architecture/diagrams/01_system_context.svg) diagram. Requirement statements in this document remain authoritative.
+![System context and operating modes](../architecture/diagrams/01_system_context.svg)
+
+The diagram summarizes the two mutually exclusive input modes and the ARM/PL boundary. Requirement statements in this document remain authoritative.
 
 ---
 
@@ -131,7 +136,7 @@ The initial system supports:
 - Initial capacity of 1,024 simultaneously active orders.
 - Initial capacity of 1,024 simultaneously active price levels.
 - A normalized event contract defined by
-  `market_data_protocol.md` v0.7: eight event types, a 465-bit logical
+  `market_data_protocol.md` v0.8: eight event types, a 465-bit logical
   payload and a 59-byte canonical serialized image.
 - Six initial displayed-book operations: `ADD`, `CANCEL`, `DELETE`,
   `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE`.
@@ -223,7 +228,7 @@ added without redefining the book-event wire format.
 ## 3.2 Normalized Event Fields
 
 The logical payload and its field widths are defined by
-`market_data_protocol.md` v0.7. The 465-bit logical payload includes
+`market_data_protocol.md` v0.8. The 465-bit logical payload includes
 event type, 64-bit old/new order identifiers, side, 32-bit price,
 32-bit quantity, execution price, Match Number, flags, 64-bit feed
 sequence, 64-bit exchange timestamp and 32-bit internal stream-session
@@ -308,7 +313,7 @@ confirmation in the Market Data Protocol Specification.
 | --- | --- |
 | FR-10 | The system shall maintain separate BUY and SELL sides. |
 | FR-11 | The system shall maintain individual active orders identified by 64-bit order reference numbers. |
-| FR-12 | The system shall support `ADD`, `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE` according to protocol v0.7. |
+| FR-12 | The system shall support `ADD`, `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE` according to protocol v0.8. |
 | FR-13 | The system shall locate active orders using an order-ID hash table. |
 | FR-14 | The system shall maintain a separate price-level lookup structure keyed by side and price. |
 | FR-15 | The system shall maintain each price level's aggregate quantity, active-order count and FIFO head/tail. |
@@ -391,9 +396,26 @@ functional-test, live-market-data or maintenance mode.
 | FR-53 | Related multiword status values and progress watermarks shall be readable as a consistent status snapshot or through an equivalent coherent read protocol. |
 | FR-54 | A controlled shutdown shall stop new input, drain or safely account for accepted work and outstanding transactions, preserve required diagnostics, and mark an unpersisted book unavailable. |
 
-The detailed end-to-end sequence is defined in `data_flow.md` v0.1.
+The detailed end-to-end sequence is defined in `data_flow.md` v0.2.
 The exact register map, status encodings, reset handshakes and report
 transport remain implementation items for the ARM–FPGA interface design.
+## 5.7 Software and Host Requirements
+
+| ID | Requirement |
+|---|---|
+| SWR-01 | The ARM software shall support the functional-test input path from the Ubuntu PC over Ethernet TCP. |
+| SWR-02 | The ARM software shall validate the complete test-vector container before asserting `TEST_SOURCE_VALID` or submitting its events. |
+| SWR-03 | The ARM software shall construct normalized events conforming exactly to the protocol-defined 465-bit logical payload and canonical 59-byte serialization. |
+| SWR-04 | The ARM software shall manage DDR staging-buffer ownership and DMA transfers so that CPU and DMA do not concurrently modify/read the same buffer without an explicit ownership transition. |
+| SWR-05 | The ARM software shall distinguish DMA transfer completion from FPGA event acceptance, publication and retirement. |
+| SWR-06 | In live-feed mode, the ARM shall validate MoldUDP64 feed-wide sequence continuity before selected-instrument filtering. |
+| SWR-07 | The ARM shall stop forwarding later selected-instrument events when feed continuity is uncertain and coordinate re-request, replay or trusted snapshot recovery. |
+| SWR-08 | The ARM shall coordinate source-mode transitions, internal stream-session IDs, reset and recovery so stale events or reports cannot enter a new stream epoch. |
+| SWR-09 | The ARM shall expose source validity, accelerator status, progress, errors and performance measurements to the host application. |
+| SWR-10 | The software shall perform the cache synchronization and memory barriers required by the implemented PS–PL DMA path. |
+
+The initial Phase 1 runtime is proposed to be bare-metal. The live-feed operating system, network-stack package, CPU-core allocation and interrupt/task model remain implementation decisions; they shall not be treated as selected platform facts until evaluated and recorded in `software_architecture.md`.
+
 # 6. Data Integrity Requirements
 
 The following invariants shall hold whenever `BOOK_VALID=1`:
@@ -481,7 +503,7 @@ for, and the state is rebuilt.
 ## 7.2 FIFO and Backpressure
 
 The normalized-event ingress shall use AXI4-Stream valid/ready
-handshaking as defined in `market_data_protocol.md` v0.7.
+handshaking as defined in `market_data_protocol.md` v0.8.
 
 The design shall:
 
@@ -819,9 +841,10 @@ formally added through a requirements revision.
 
 # 15. Open Decisions and Items to Resolve
 
-The major protocol and order-book architecture choices are recorded in
-protocol v0.7, hardware architecture v0.4, order-book design v0.2 and
-data-flow design v0.1.
+The major protocol and architecture choices are recorded in
+`market_data_protocol.md` v0.8, `hardware_architecture.md` v0.5,
+`software_architecture.md` v0.1, `order_book_design.md` v0.2 and
+`data_flow.md` v0.2.
 The remaining items are implementation or measurement tasks.
 
 | ID | Open item | Required follow-up |
@@ -841,3 +864,6 @@ The remaining items are implementation or measurement tasks.
 | OD-13 | Status snapshot/register protocol | Define the coherent status-snapshot handshake, register widths, counter clear/saturation semantics and multiword read rules. |
 | OD-14 | Operational-mode interface | Freeze `ACTIVE_MODE`, `TEST_SOURCE_VALID`, mode-transition acknowledgement and stream-epoch control. |
 | OD-15 | Reset and shutdown sequencing | Verify component reset scopes, DMA termination, transaction drain and safe software restart. |
+| OD-16 | Phase 1 bare-metal TCP/IP stack and Ethernet driver | Select and verify the supported BSP/network stack for the PC test-upload path. |
+| OD-17 | Live-feed ARM runtime and concurrency model | Compare bare-metal and embedded Linux using receive rate, burst handling, recovery, DMA integration, memory use and measured latency. |
+| OD-18 | Test-container format and result-return transport | Define framing, version, integrity algorithm, acknowledgement and host result protocol in `software_architecture.md`. |

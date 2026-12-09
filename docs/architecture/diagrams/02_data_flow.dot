@@ -1,12 +1,53 @@
-digraph G { graph [fontname="DejaVu Sans", fontsize=11, labelloc="t", labeljust="c", bgcolor="white", pad="0.25", nodesep="0.38", ranksep="0.55", splines=ortho]; node [shape=box, style="rounded,filled", fillcolor="#F4F6F8", color="#526170", fontname="DejaVu Sans", fontsize=10, margin="0.13,0.09"]; edge [color="#526170", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
-rankdir=LR; label="End-to-End Data Flow — Two Sources, One Normalized Interface";
-subgraph cluster_test { label="Functional Test Path"; style="rounded,dashed"; py [label="Python generator +\nreference model"]; tcp [label="PC → ARM\nEthernet TCP"]; }
-subgraph cluster_live { label="Live Market-Data Path"; style="rounded,dashed"; feed [label="ITCH feed\nUDP multicast"]; mold [label="MoldUDP64 session +\nsequence processing"]; parse [label="ITCH parse +\ninstrument filter"]; }
-arm [label="ARM normalization\n465-bit logical event / 59-byte image"];
-stage [shape=cylinder,label="DDR3 input staging\nproposed 64-byte slots"];
-dma [label="AXI DMA MM2S\nstream framing adapter"];
-pl [label="PL acceptance → validation →\nlookup / reserve / prepare"];
-pub [label="Publish in feed order\nthen DDR writeback + retire"];
-out [label="Book outputs + watermarks\nstatus / reports to ARM-host"];
-py -> tcp -> arm; feed -> mold -> parse -> arm; arm -> stage -> dma -> pl -> pub -> out;
+digraph G {
+  graph [rankdir=TB, labelloc=t, label="End-to-End Event Data Flow — Two Mutually Exclusive ARM Sources, One PL Event Contract",
+         fontname="DejaVu Sans", fontsize=18, pad=0.28, nodesep=0.42, ranksep=0.58,
+         splines=polyline, bgcolor="white"];
+  node [shape=box, style="rounded,filled", fillcolor="#F7F9FC", color="#526477",
+        fontname="DejaVu Sans", fontsize=11, margin="0.16,0.12"];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#48596A", arrowsize=0.75];
+
+  testhead [label="FUNCTIONAL TEST MODE\nPC uploads normalized test vectors", style="rounded,filled,dashed", fillcolor="#EEF5FA"];
+  pc [label="Ubuntu PC\nPython test-vector generator\nindependent reference model"];
+  tcp [label="Ethernet TCP\nfile / test-container transport"];
+  testapp [label="ARM test receiver\nvalidate container header, version,\nevent count, length and integrity"];
+  testdecode [label="Decode / validate normalized\ntest records (container format TBD)"];
+  testhead -> pc -> tcp -> testapp -> testdecode;
+
+  livehead [label="LIVE MARKET-DATA MODE\nComplete-feed processing on ARM", style="rounded,filled,dashed", fillcolor="#EEF5FA"];
+  feed [label="Market-data source\nUDP multicast"];
+  udp [label="ARM UDP receive"];
+  mold [label="MoldUDP64 parser\nsession + feed-wide sequencing"];
+  itch [label="ITCH parser + message-type router\nmessage-length / field validation"];
+  directory [label="Current-day Stock Locate directory\nITCH R updates instrument mapping"];
+  filter [label="Selected-instrument filter\napplied only after feed sequencing"];
+  livehead -> feed -> udp -> mold -> itch -> directory -> filter;
+
+  select [shape=diamond, style="filled", fillcolor="#FFF4D6", color="#B48A35",
+          label="Select one source\nfor this stream epoch"];
+  common [label="Common normalized-event path\nvalidate event fields / assign stream-session ID"];
+  serial [label="Canonical event serializer\n465 logical bits → 59-byte image"];
+  staging [shape=cylinder, label="PS-managed DDR3 staging\nproposed 64-byte slots (59 + 5 pad bytes)"];
+  dma [label="AXI DMA MM2S\nbatch transfer (batch ≠ event)"];
+  adapter [label="PL stream adapter\nremove 5 slot-pad bytes\ncreate per-event TKEEP / TLAST"];
+  engine [label="PL event ingress + order-book engine\naccept → validate → lookup / reserve\n→ prepare → publish → writeback → retire"];
+  status [label="PL status / progress / book summary\ntrade-contribution reports in later stage"];
+  report [label="ARM report / status collector\nhost-result interface transport TBD"];
+  result [label="PC result comparison\nobserved results vs Python reference model"];
+
+  testdecode -> select [label="test source"];
+  filter -> select [label="live source"];
+  select -> common [label="one enabled source"];
+  common -> serial -> staging -> dma -> adapter -> engine -> status -> report;
+  pc -> result [style=dotted, label="expected results"];
+  report -> result [style=dashed, label="observed results / diagnostics"];
+
+  note [shape=note, style="filled", fillcolor="#FFF8E6", color="#B48A35",
+        label="The two modes must not be mixed within one stream epoch.\nSelected-instrument feed sequence values may skip other-instrument messages;\nPL event order is the order of normalized events actually submitted.\nThe 59-byte canonical format, 64-byte staging slot and DMA batch are distinct."];
+  note -> select [style=dotted, arrowhead=none];
+
+  { rank=same; testhead; livehead; }
+  { rank=same; pc; feed; }
+  { rank=same; tcp; udp; }
+  { rank=same; testapp; mold; }
+  { rank=same; testdecode; itch; }
 }

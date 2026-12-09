@@ -1,6 +1,46 @@
-digraph G { graph [fontname="DejaVu Sans", fontsize=11, labelloc="t", labeljust="c", bgcolor="white", pad="0.25", nodesep="0.38", ranksep="0.55", splines=ortho]; node [shape=box, style="rounded,filled", fillcolor="#F4F6F8", color="#526170", fontname="DejaVu Sans", fontsize=10, margin="0.13,0.09"]; edge [color="#526170", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
-rankdir=LR; label="Zynq-7020 Hardware Architecture — Logical Interconnect";
-subgraph cluster_ps { label="Processing System"; style="rounded"; cpu [label="Dual ARM Cortex-A9\nsoftware + feed handling"]; ddr [shape=cylinder,label="External DDR3\ninput buffers + record pools"]; hp [label="PS HP interface\n64-bit path (target) "]; gp [label="AXI GP / AXI4-Lite\ncontrol + status"]; }
-subgraph cluster_pl { label="Programmable Logic"; style="rounded"; dma [label="AXI DMA\nMM2S / S2MM (configuration TBD)"]; adapt [label="256-bit AXI4-Stream\nevent interface"]; core [label="Order-book processing core"]; mem [label="Dedicated PL AXI master\nrecord-memory access"]; bram [shape=cylinder,label="BRAM\n2 × 2,048 bucket heads"]; regs [label="Control/status +\nglobal book metadata"]; }
-cpu -> ddr [label="software staging / descriptors",dir=both]; ddr -> dma [label="DMA memory side",dir=both]; dma -> adapt [label="MM2S stream"]; adapt -> core; core -> mem [dir=both]; mem -> hp [label="AXI memory transactions",dir=both]; hp -> ddr [dir=both]; core -> bram [dir=both]; gp -> regs [dir=both]; regs -> cpu [label="status / interrupt",style=dashed]; core -> dma [label="reports (S2MM proposed)",style=dashed];
+digraph G {
+  graph [rankdir=TB, labelloc=t, label="Zynq-7020 PS–PL Hardware and DDR3 Connectivity — Logical Topology",
+         fontname="DejaVu Sans", fontsize=18, pad=0.30, nodesep=0.55, ranksep=0.65,
+         splines=polyline, bgcolor="white"];
+  node [shape=box, style="rounded,filled", color="#526477",
+        fontname="DejaVu Sans", fontsize=12, margin="0.18,0.13"];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#48596A", arrowsize=0.75];
+
+  cpu [label="ARM Cortex-A9 software (PS)\nfeed / test processing\nbuffer, DMA and PL control", fillcolor="#EAF2FA"];
+  gp [label="PS AXI GP master\ncontrol-register access", fillcolor="#EAF2FA"];
+  ctrl [label="AXI4-Lite slave registers (PL)\nmode / configuration / status", fillcolor="#EAF5EF"];
+  dma [label="AXI DMA (PL)\nMM2S event source\nS2MM report sink (proposed)", fillcolor="#EAF5EF"];
+  adapter [label="Event framing adapter (PL)\n256-bit AXI4-Stream event frames", fillcolor="#EAF5EF"];
+  engine [label="Order-book engine (PL)", fillcolor="#EAF5EF"];
+  bram [shape=cylinder, label="PL BRAM\n2 × 2,048 bucket-head tables\nplus local buffers", fillcolor="#EAF5EF"];
+  stats [label="Status / progress / analytics (PL)", fillcolor="#EAF5EF"];
+  recmaster [label="Dedicated PL AXI record master\n64-bit data path (proposed)", fillcolor="#EAF5EF"];
+  memx [label="PL AXI memory interconnect / width converter\nDMA memory width >= 256-bit → HP 64-bit\nrecord master = 64-bit; arbitration TBD", fillcolor="#EAF5EF"];
+  hp [label="PS S_AXI_HP0–HP3 slave ports\nfour ports, each configurable 32 / 64-bit\nselected port(s) targeted at 64-bit; TBD", fillcolor="#EAF2FA"];
+  ddrctl [label="PS DDR controller", fillcolor="#EAF2FA"];
+  ddr [shape=cylinder, label="Board DDR3\nShared PS-managed memory\nEvent staging / order records / price records\nARM ledger / report buffers", fillcolor="#F1F3F6"];
+
+  cpu -> gp [label="MMIO register transactions"];
+  gp -> ctrl [dir=both, label="AXI4-Lite"];
+  gp -> dma [dir=both, style=dashed, label="DMA control registers"];
+  dma -> adapter [label="MM2S AXI4-Stream"];
+  adapter -> engine;
+  engine -> bram [dir=both, label="bucket heads / local state"];
+  engine -> recmaster [dir=both, label="record requests"];
+  engine -> stats;
+  stats -> dma [style=dashed, label="report stream (later / proposed)"];
+
+  dma -> memx [dir=both, label="MM2S / S2MM memory-mapped port"];
+  recmaster -> memx [dir=both, label="order / price-level reads and writes"];
+  memx -> hp [dir=both, label="AXI memory path"];
+  hp -> ddrctl [dir=both, label="PS–DDR path"];
+  ddrctl -> ddr [dir=both, label="DDR3 controller interface"];
+  cpu -> ddrctl [dir=both, style=dashed, label="CPU buffer writes / reads"];
+
+  {rank=same; ctrl; dma;}
+  {rank=same; engine; bram;}
+  {rank=same; stats; recmaster;}
+  note [shape=note, style="filled", fillcolor="#FFF8E6", color="#B48A35",
+        label="AXI DMA and the dedicated record master are separate PL-side memory masters.\nZynq-7000 provides four HP ports, configurable for 32- or 64-bit data paths.\nBoth PL masters access DDR through the selected HP path(s) and share DDR-controller bandwidth.\nThe AXI DMA memory width must be >= its 256-bit stream width, so conversion to a 64-bit HP path is required.\nPort allocation, arbitration and converter configuration must be confirmed in Vivado."];
+  note -> memx [style=dotted, arrowhead=none];
 }

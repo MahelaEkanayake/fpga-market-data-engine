@@ -2,12 +2,12 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing Engine  
 **Document:** `data_flow.md`  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** Initial end-to-end design draft — architecture decisions aligned; interface implementation and verification pending  
 **Target hardware:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)  
 **RTL language:** SystemVerilog  
-**Date:** 5 December 2026  
-**Aligned documents:** `system_requirements.md` v0.4; `market_data_protocol.md` v0.7; `hardware_architecture.md` v0.4; `order_book_design.md` v0.2
+**Date:** 7 December 2026  
+**Aligned documents:** `system_requirements.md` v0.5; `market_data_protocol.md` v0.8; `hardware_architecture.md` v0.5; `software_architecture.md` v0.1; `order_book_design.md` v0.2
 
 ---
 
@@ -30,10 +30,23 @@ The document owns cross-component data flow and operational lifecycle. Board top
 | Version | Description |
 |---|---|
 | 0.1 | Initial end-to-end data-flow draft covering system domains, startup, normal event processing, backpressure, recovery, reset/shutdown, operating modes and monitoring. |
+| 0.2 | Added software-architecture ownership and explicit feed-sequencing boundary; updated embedded diagrams to distinguish TCP test flow, UDP feed recovery, DMA/staging framing, PL admission/backpressure and validity ownership. |
 
-## Diagram references
+## Embedded diagrams
 
-The following diagrams accompany this document: [end-to-end data flow](diagrams/02_data_flow.svg), [event processing pipeline](diagrams/06_event_pipeline.svg), [backpressure and resource exhaustion](diagrams/07_backpressure.svg), [validity and recovery](diagrams/08_validity_recovery.svg), and [startup and initialization](diagrams/09_startup_initialization.svg). These are conceptual design views; implementation topology and timing remain subject to Vivado integration and verification.
+![End-to-end data flow](diagrams/02_data_flow.svg)
+
+![PL event pipeline and commit ordering](diagrams/06_event_pipeline.svg)
+
+![Backpressure and resource exhaustion](diagrams/07_backpressure.svg)
+
+![Validity ownership and coordinated recovery](diagrams/08_validity_recovery.svg)
+
+![Startup and initialization](diagrams/09_startup_initialization.svg)
+
+![ARM software components](diagrams/10_software_architecture.svg)
+
+These are logical design views. Exact register offsets, DMA descriptors, clock/CDC topology, report encoding and timing remain subject to interface design, Vivado integration and verification.
 
 ---
 
@@ -68,7 +81,7 @@ The system contains:
 | FPGA PL | Validates normalized events, reconstructs the displayed book and produces status/progress information |
 | Host application | Configures, monitors, compares and reports system behaviour |
 
-The detailed order-book record structures, hash tables, sorted lists and forwarding implementation are not redefined here.
+The ARM software module boundaries and runtime choices are defined in `software_architecture.md`; board topology and AXI integration remain in `hardware_architecture.md`. The detailed order-book record structures, hash tables, sorted lists and forwarding implementation are not redefined here.
 
 ## 1.3 System Boundary
 
@@ -1016,6 +1029,8 @@ Exact widths, access semantics, clear/acknowledgement rules and snapshot registe
 | DF-14 | ARM recovery-buffer sizes and timeouts | `software_architecture.md` |
 | DF-15 | Test-source validity and `ACTIVE_MODE` register encoding | `arm_fpga_interface.md` |
 | DF-16 | Performance counter selection and benchmark windows | `performance_report.md` / verification |
+| DF-17 | Phase 1 TCP/IP stack, Ethernet driver and live-feed runtime decision | `software_architecture.md` |
+| DF-18 | Exact test-container and host result-return protocol | `software_architecture.md` / test harness |
 
 ## 9.2 Verification Dependencies
 
@@ -1042,14 +1057,15 @@ This document is ready to guide implementation when every selected path has a co
 
 # References and Related Documents
 
-1. Project `system_requirements.md` v0.4 — scope, requirements, operating modes, validity, observability and verification.
-2. Project `market_data_protocol.md` v0.7 — ITCH/MoldUDP64 semantics, normalized event format, serialization, progress semantics and recovery contract.
-3. Project `hardware_architecture.md` v0.4 — Zynq PS/PL partition, AXI/DMA topology, DDR3/BRAM placement, clocks and reset architecture.
-4. Project `order_book_design.md` v0.2 — record layouts, lookup structures, event updates, forwarding, reservation, publication, retirement and invariants.
-5. AMD, Zynq-7000 SoC Technical Reference Manual (UG585) — PS startup, DDR and PS–PL interfaces.
-6. AMD, AXI DMA Product Guide (PG021) — MM2S/S2MM, DMA reset, clocking and transfer behaviour.
-7. Digilent, Arty Z7 board documentation — board Ethernet, DDR3 and Zynq platform resources.
+1. Project `system_requirements.md` v0.5 — scope, requirements, operating modes, validity, observability and verification.
+2. Project `market_data_protocol.md` v0.8 — ITCH/MoldUDP64 semantics, normalized event format, serialization, progress semantics and recovery contract.
+3. Project `hardware_architecture.md` v0.5 — Zynq PS/PL partition, AXI/DMA topology, DDR3/BRAM placement, clocks and reset architecture.
+4. Project `software_architecture.md` v0.1 — ARM software modules, feed sequencing, DMA/buffer ownership and recovery coordination.
+5. Project `order_book_design.md` v0.2 — record layouts, lookup structures, event updates, forwarding, reservation, publication, retirement and invariants.
+6. AMD, Zynq-7000 SoC Technical Reference Manual (UG585) — PS startup, DDR and PS–PL interfaces.
+7. AMD, AXI DMA Product Guide (PG021) — MM2S/S2MM, DMA reset, clocking and transfer behaviour.
+8. Digilent, Arty Z7 board documentation — board Ethernet, DDR3 and Zynq platform resources.
 
 ---
 
-**End of document — Version 0.1**
+**End of document — Version 0.2**

@@ -1,5 +1,31 @@
-digraph G { graph [fontname="DejaVu Sans", fontsize=11, labelloc="t", labeljust="c", bgcolor="white", pad="0.25", nodesep="0.38", ranksep="0.55", splines=ortho]; node [shape=box, style="rounded,filled", fillcolor="#F4F6F8", color="#526170", fontname="DejaVu Sans", fontsize=10, margin="0.13,0.09"]; edge [color="#526170", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
-rankdir=TB; label="Startup and Initialization — Platform Ready Is Not the Same as Book Valid";
-power [label="Power-on / boot source"]; boot [label="BootROM → FSBL / boot software\nPS clocks, MIO, DDR initialization\nPL configuration depends on boot method"]; ready [label="PS–PL clocks, resets, interfaces\nand DDR confirmed ready"]; config [label="ARM configures accelerator\nbase addresses + capacities via AXI4-Lite"]; init [label="PL initializes DDR record pools\nand BRAM bucket tables"]; verify [label="Verify free lists, NULL heads,\ncounts and memory responses"]; done [label="INIT_DONE = 1\nBOOK_VALID still 0"]; sync [label="Test mode: known empty-book start\nLive mode: snapshot + feed cutover"]; valid [label="BOOK_VALID = 1 only after\nselected mode's synchronization rule"];
-power -> boot -> ready -> config -> init -> verify -> done -> sync -> valid;
+digraph G {
+  graph [rankdir=TB, labelloc=t, label="Startup and Initialization — Platform Readiness Before Source Synchronization",
+         fontname="DejaVu Sans", fontsize=17, pad=0.25, nodesep=0.32, ranksep=0.44,
+         splines=ortho, bgcolor="white"];
+  node [shape=box, style="rounded,filled", fillcolor="#F7F9FC", color="#526477",
+        fontname="DejaVu Sans", fontsize=10, margin="0.14,0.10"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#48596A", arrowsize=0.7];
+
+  power [label="Power-on / selected boot path"];
+  boot [label="BootROM → selected FSBL / boot software\nPS clocks, MIO and DDR configuration\nPL bitstream loading depends on boot method"];
+  ready [label="Confirm DDR available\nPL clocks / resets / AXI paths ready"];
+  probe [label="ARM reads accelerator ID / version / capabilities\nand existing fault status via AXI4-Lite"];
+  config [label="Configure memory regions, capacities,\nmode and internal stream-session context"];
+  init [label="PL initializes DDR record pools,\nBRAM bucket heads, lists, free lists,\ntrackers and local buffers"];
+  done [label="Wait for all initialization writes/responses\nverify initialization; assert INIT_DONE"];
+  source [shape=diamond, style="filled", fillcolor="#FFF4D6", color="#B48A35",
+          label="Configure one input source"];
+  test [label="FUNCTIONAL_TEST\nvalidate TCP-uploaded test-vector file\nTEST_SOURCE_VALID = 1"];
+  live [label="LIVE_MARKET_DATA\nestablish feed session / sequence\nFEED_VALID only after continuity checks"];
+  sync [label="Establish trusted starting state\nempty test book or live snapshot/cutover"];
+  valid [label="BOOK_VALID asserted only after\nthe selected starting-state rule is met"];
+  power -> boot -> ready -> probe -> config -> init -> done -> source;
+  source -> test [label="test"];
+  source -> live [label="live"];
+  test -> sync;
+  live -> sync;
+  sync -> valid;
+  n [shape=note, style="filled", fillcolor="#FFF8E6", color="#B48A35",
+     label="INIT_DONE means PL structures are initialized.\nIt does not mean the live book is synchronized.\nBoot/bitstream ordering is configuration-dependent."];
+  n -> done [style=dotted, arrowhead=none];
 }
