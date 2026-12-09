@@ -1,10 +1,10 @@
 digraph G {
   graph [rankdir=TB, labelloc=t, label="System Context and Operating Modes — Zynq-7020 Market-Data Consumer",
-         fontname="DejaVu Sans", fontsize=17, pad=0.25, nodesep=0.48, ranksep=0.62,
+         fontname="DejaVu Sans", fontsize=17, pad=0.28, nodesep=0.48, ranksep=0.62,
          splines=polyline, bgcolor="white"];
   node [shape=box, style="rounded,filled", fillcolor="#F7F9FC", color="#526477",
-        fontname="DejaVu Sans", fontsize=12, margin="0.17,0.13"];
-  edge [fontname="DejaVu Sans", fontsize=10, color="#48596A", arrowsize=0.7];
+        fontname="DejaVu Sans", fontsize=11, margin="0.17,0.13"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#48596A", arrowsize=0.7];
 
   subgraph cluster_dev {
     label="Development Host"; style="rounded,dashed"; color="#8293A5";
@@ -16,39 +16,41 @@ digraph G {
     test [label="TCP test application\nFUNCTIONAL_TEST only"];
     live [label="UDP receive + feed processor\nLIVE_MARKET_DATA only"];
     common [label="Common event producer\nnormalization + stream-session ID\none source per stream epoch"];
-    sw [label="DDR staging + DMA manager\nmode / recovery / host control"];
+    sw [label="ARM software services\nDDR staging + DMA manager\nmode / recovery / host control"];
+    gp [label="PS AXI GP master\ncontrol-register access"];
     test -> common;
     live -> common;
     common -> sw;
+    sw -> gp [style=dashed, label="DMA / accelerator driver calls"];
   }
   ddr [shape=cylinder, label="External DDR3\nEvent staging buffers\nOrder / price-level record pools\nARM ledger and report buffers"];
   subgraph cluster_pl {
     label="Programmable Logic (PL)"; style="rounded"; color="#526477";
     dma [label="AXI DMA\nMM2S event stream\nS2MM reports (proposed)"];
+    dma_regs [label="AXI DMA S_AXI_LITE\nDMA control / status registers"];
     adapt [label="MM2S stream adapter\nslot padding removal + event framing"];
     ingress [label="256-bit AXI4-Stream\nevent ingress"];
     engine [label="Order-book engine\nlookup / reserve / update / publish / retire"];
+    accel_regs [label="Accelerator AXI4-Lite\ncontrol / status registers"];
     bookout [label="Book summary + progress + status\nBest bid / ask / spread / depth"];
-    ctrl [label="AXI4-Lite control/status registers"];
-    dma -> adapt [label="MM2S stream"];
+    dma -> adapt [label="MM2S AXI4-Stream"];
     adapt -> ingress -> engine -> bookout;
-    engine -> ctrl [style=dashed, label="status / progress"];
+    engine -> accel_regs [style=dashed, label="status / progress"];
     bookout -> dma [style=dashed, label="report stream (later/proposed)"];
   }
   pc -> test [label="Ethernet TCP\ntest-vector container"];
   feed -> live [label="Ethernet UDP multicast"];
   sw -> ddr [label="CPU writes / buffer management", dir=both];
-  ddr -> dma [label="MM2S / S2MM via PS HP path\n(interconnect topology TBD)", dir=both];
-  engine -> ddr [label="Dedicated PL AXI record master via PS HP\nrecord reads / writes", dir=both];
-  sw -> ctrl [label="PS AXI GP → AXI4-Lite\ncontrol / configuration", dir=both, style=dashed];
-  ctrl -> sw [label="status / progress snapshots", style=dashed];
+  ddr -> dma [label="MM2S / S2MM memory path\nvia PS HP interface", dir=both];
+  engine -> ddr [label="Dedicated PL AXI record master\nvia PS HP interface", dir=both];
+  gp -> dma_regs [style=dashed, label="AXI4-Lite DMA configuration / start / status"];
+  gp -> accel_regs [style=dashed, label="AXI4-Lite accelerator configuration / status"];
   sw -> pc [label="host results / diagnostics\ntransport TBD", style=dashed];
   note [shape=note, style="filled", fillcolor="#FFF8E6", color="#B48A35",
-        label="TCP test upload is not the live feed protocol.\nUDP/MoldUDP64 sequencing and ITCH parsing occur on ARM.\nDMA and record-memory access are separate PL-side masters.\nDMA completion is not FPGA event retirement."];
-  note -> sw [style=dotted, arrowhead=none];
-
+        label="DMA control is performed by ARM software through the PS AXI GP master and the DMA's AXI4-Lite control interface.\nThe DMA hardware then transfers data autonomously between DDR and AXI4-Stream.\nDMA control registers and accelerator control/status registers are separate interfaces.\nTCP test upload is not the live feed protocol; UDP/MoldUDP64 sequencing and ITCH parsing occur on ARM.\nDMA completion is not FPGA event retirement."];
+  note -> gp [style=dotted, arrowhead=none];
   arrow_legend [shape=note, style="filled", fillcolor="#F4F7FA", color="#526477",
-        fontname="DejaVu Sans", fontsize=10, margin="0.15,0.11",
+        fontname="DejaVu Sans", fontsize=9, margin="0.15,0.11",
         label="ARROW LEGEND\nSolid     ━━━━━▶  Primary data / functional or physical path\nDashed  ┄ ┄ ┄ ▶  Control, status, coordination, dependency or proposed path\nDotted   · · · · ▶  Notification, reference or annotation\nArrowheads show direction; arrows at both ends indicate bidirectional access.\nEdge labels define the specific operation."];
-  { rank=sink; arrow_legend; }
+  {rank=sink; arrow_legend;}
 }

@@ -3,12 +3,13 @@ digraph G {
          fontname="DejaVu Sans", fontsize=18, pad=0.30, nodesep=0.55, ranksep=0.65,
          splines=polyline, bgcolor="white"];
   node [shape=box, style="rounded,filled", color="#526477",
-        fontname="DejaVu Sans", fontsize=12, margin="0.18,0.13"];
-  edge [fontname="DejaVu Sans", fontsize=10, color="#48596A", arrowsize=0.75];
+        fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#48596A", arrowsize=0.75];
 
   cpu [label="ARM Cortex-A9 software (PS)\nfeed / test processing\nbuffer, DMA and PL control", fillcolor="#EAF2FA"];
   gp [label="PS AXI GP master\ncontrol-register access", fillcolor="#EAF2FA"];
-  ctrl [label="AXI4-Lite slave registers (PL)\nmode / configuration / status", fillcolor="#EAF5EF"];
+  ctrl [label="Accelerator AXI4-Lite slave\nmode / configuration / status", fillcolor="#EAF5EF"];
+  dma_ctrl [label="AXI DMA S_AXI_LITE slave\nDMA control / status registers", fillcolor="#EAF5EF"];
   dma [label="AXI DMA (PL)\nMM2S event source\nS2MM report sink (proposed)", fillcolor="#EAF5EF"];
   adapter [label="Event framing adapter (PL)\n256-bit AXI4-Stream event frames", fillcolor="#EAF5EF"];
   engine [label="Order-book engine (PL)", fillcolor="#EAF5EF"];
@@ -20,9 +21,10 @@ digraph G {
   ddrctl [label="PS DDR controller", fillcolor="#EAF2FA"];
   ddr [shape=cylinder, label="Board DDR3\nShared PS-managed memory\nEvent staging / order records / price records\nARM ledger / report buffers", fillcolor="#F1F3F6"];
 
-  cpu -> gp [label="MMIO register transactions"];
-  gp -> ctrl [dir=both, label="AXI4-Lite"];
-  gp -> dma [dir=both, style=dashed, label="DMA control registers"];
+  cpu -> gp [label="ARM software MMIO / driver access"];
+  gp -> ctrl [dir=both, style=dashed, label="AXI4-Lite accelerator control / status"];
+  gp -> dma_ctrl [dir=both, style=dashed, label="AXI4-Lite DMA configuration / start / status"];
+  dma_ctrl -> dma [dir=both, style=dashed, label="AXI DMA S_AXI_LITE"];
   dma -> adapter [label="MM2S AXI4-Stream"];
   adapter -> engine;
   engine -> bram [dir=both, label="bucket heads / local state"];
@@ -37,15 +39,14 @@ digraph G {
   ddrctl -> ddr [dir=both, label="DDR3 controller interface"];
   cpu -> ddrctl [dir=both, style=dashed, label="CPU buffer writes / reads"];
 
-  {rank=same; ctrl; dma;}
+  {rank=same; ctrl; dma_ctrl;}
   {rank=same; engine; bram;}
   {rank=same; stats; recmaster;}
   note [shape=note, style="filled", fillcolor="#FFF8E6", color="#B48A35",
-        label="AXI DMA and the dedicated record master are separate PL-side memory masters.\nZynq-7000 provides four HP ports, configurable for 32- or 64-bit data paths.\nBoth PL masters access DDR through the selected HP path(s) and share DDR-controller bandwidth.\nThe AXI DMA memory width must be >= its 256-bit stream width, so conversion to a 64-bit HP path is required.\nPort allocation, arbitration and converter configuration must be confirmed in Vivado."];
-  note -> memx [style=dotted, arrowhead=none];
-
+        label="ARM software controls the AXI DMA through its S_AXI_LITE register interface, reached from the PS AXI GP master.\nThe accelerator's AXI4-Lite control/status bank is a separate slave interface.\nAfter ARM configures and starts a channel, AXI DMA hardware performs DDR ↔ AXI4-Stream transfers autonomously.\nAXI DMA and the dedicated record master are separate PL-side DDR masters and share DDR-controller bandwidth.\nDMA stream width is 256-bit, so its memory-mapped width must be >= 256-bit; conversion to a 64-bit HP path is required.\nPort allocation, arbitration and converter configuration must be confirmed in Vivado."];
+  note -> gp [style=dotted, arrowhead=none];
   arrow_legend [shape=note, style="filled", fillcolor="#F4F7FA", color="#526477",
-        fontname="DejaVu Sans", fontsize=10, margin="0.15,0.11",
+        fontname="DejaVu Sans", fontsize=9, margin="0.15,0.11",
         label="ARROW LEGEND\nSolid     ━━━━━▶  Primary data / functional or physical path\nDashed  ┄ ┄ ┄ ▶  Control, status, coordination, dependency or proposed path\nDotted   · · · · ▶  Notification, reference or annotation\nArrowheads show direction; arrows at both ends indicate bidirectional access.\nEdge labels define the specific operation."];
-  { rank=sink; arrow_legend; }
+  {rank=sink; arrow_legend;}
 }
