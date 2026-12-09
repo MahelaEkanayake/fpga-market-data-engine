@@ -1,0 +1,22 @@
+{
+    "test_id": "GV001",
+    "description": "ADD event with all fields zero except event type",
+    "input": {
+    	"event_type": 1,
+	"order_reference_number": 0,
+    	"new_order_reference_number": 0,
+	"side": 0,
+	"price": 0,
+	"quantity": 0,
+	"execution_price": 0,
+	"match_number": 0,
+	"event_flags": 0,
+	"feed_sequence_number": 0,
+	"exchange_timestamp": 0,
+	"internal_stream_session_id": 0
+    },
+    "expected": {
+        "serialized_length_bytes": 59,
+        "serialized_hex": "0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+}
