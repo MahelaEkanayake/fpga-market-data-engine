@@ -2,16 +2,20 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `order_book_design.md`  
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** Initial Detailed Design — Architecture Decisions Selected; RTL Verification Pending  
 **Target Hardware:** Digilent Arty Z7-20, Zynq-7020 (`XC7Z020-1CLG400C`)  
 **RTL Language:** SystemVerilog  
-**Aligned documents:** `system_requirements.md` v0.5; `market_data_protocol.md` v0.8; `hardware_architecture.md` v0.5; `data_flow.md` v0.2; `software_architecture.md` v0.1  
-**Date:** 5 December 2026
+**Aligned documents:** `system_requirements.md` v0.6; `market_data_protocol.md` v0.9; `hardware_architecture.md` v0.6; `data_flow.md` v0.3; `software_architecture.md` v0.2; `arm_fpga_interface.md` v0.1  
+**Date:** 9 December 2026
 
 ---
 
 ## Document Status and Conventions
+
+### Revision 0.3 changes
+
+- Linked the proposed software-visible progress/snapshot ABI to `arm_fpga_interface.md` v0.1; retained event-tag generation and RTL rollover verification as implementation obligations.
 
 ### Revision 0.2 changes
 
@@ -39,7 +43,7 @@ forwarding, event publication/retirement and structural invariants.
 
 ## Diagram references
 
-See [order-book data structures](diagrams/05_orderbook_structures.svg) and [event processing pipeline](diagrams/06_event_pipeline.svg). These diagrams summarize the selected logical organization; they do not replace the record layouts, pointer rules or event algorithms specified below.
+See [order-book data structures](../../diagrams/05_orderbook_structures.svg) and [event processing pipeline](../../diagrams/06_event_pipeline.svg). These diagrams summarize the selected logical organization; they do not replace the record layouts, pointer rules or event algorithms specified below.
 
 ---
 
@@ -131,7 +135,7 @@ The normalized interface defines eight event types. The first book-focused RTL m
 
 ## 2.1 Normalized Event Interface
 
-The interface is defined by `market_data_protocol.md` v0.8:
+The interface is defined by `market_data_protocol.md` v0.9:
 
 - 465-bit logical event payload.
 - 59-byte canonical MSB-first serialized event image.
@@ -927,7 +931,7 @@ Expose three ordered progress watermarks:
 | `LAST_PUBLISHED` | Latest contiguous event whose complete logical state update is visible to younger dependent events |
 | `LAST_RETIRED` | Latest contiguous event whose required memory writes and completion/report conditions have succeeded |
 
-Each watermark must be associated with the current stream-session ID and the corresponding event tag/feed sequence context. The precise software-visible register and report encoding is defined in `arm_fpga_interface.md` or the hardware register specification.
+Each watermark must be associated with the current stream-session ID and the corresponding event tag/feed sequence context. The proposed software-visible snapshot-register encoding is defined in `arm_fpga_interface.md` v0.1. The final RTL implementation, capture atomicity and tag-rollover behaviour remain to be verified.
 
 A younger event may execute independent preparatory work while an older event is active, but must not use an inconsistent state view. Publication and retirement move forward in acceptance order.
 
@@ -1421,12 +1425,12 @@ The single-event baseline is a verification milestone. The selected final design
 | OI-OB-01 | Exact BRAM primitive/banking and port configuration for bucket tables | Select and verify in Vivado |
 | OI-OB-02 | Exact base addresses and AXI address width | Assign from implemented PS/PL memory map |
 | OI-OB-03 | Detailed global metadata journal and reservation-state RTL | Define fields, update rules and hazards |
-| OI-OB-04 | Event-tag wrap/age comparison | Define wrap-safe comparison and reset/epoch rules |
+| OI-OB-04 | Event-tag wrap/age comparison | Proposed drain-and-new-session rollover rule is in `arm_fpga_interface.md` v0.1; implement and verify wrap-safe RTL behaviour |
 | OI-OB-05 | Forwarding-buffer exact entry format and release logic | Specify valid/published/writeback/dependency states |
 | OI-OB-06 | Maximum updates per event and preflight reservation counts | Derive for every event, including REPLACE |
 | OI-OB-07 | Read-after-write handling for a DDR request already in flight | Specify stall/forward/reissue state machine |
 | OI-OB-08 | AXI burst limits, IDs, response ordering and timeout policy | Freeze with the selected AXI master implementation |
-| OI-OB-09 | Report transport and acknowledgement details | Define with `arm_fpga_interface.md` |
+| OI-OB-09 | S2MM report transport and acknowledgement details | `arm_fpga_interface.md` v0.1 defines semantic requirements; final report ABI remains open |
 | OI-OB-10 | 4,096-order stretch architecture | Revisit record count, pointer width, buckets and storage |
 | OI-OB-11 | Trade-statistics implementation | Add `TRADE` and `TRADE_REVERSAL` after the book-focused milestone |
 | OI-OB-12 | Snapshot loader | Define only after provider recovery semantics are confirmed |
@@ -1435,11 +1439,11 @@ The single-event baseline is a verification milestone. The selected final design
 
 # References
 
-1. Project `system_requirements.md` v0.5 — capacity, functional requirements, data integrity, backpressure, recovery and performance goals.
-2. Project `market_data_protocol.md` v0.8 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 mapping, normalized event contract, field widths, serialization and progress semantics.
-3. Project `hardware_architecture.md` v0.5 — Zynq PS/PL partition, AXI interfaces, DDR3/BRAM placement, DMA and system recovery.
-4. Project `data_flow.md` v0.2 — end-to-end event lifecycle, startup, backpressure, recovery, reset, operational modes and monitoring boundaries.
-5. Project `software_architecture.md` v0.1 — ARM-side software responsibilities, feed processing, DMA/buffer ownership and recovery coordination.
+1. Project `system_requirements.md` v0.6 — capacity, functional requirements, data integrity, backpressure, recovery and performance goals.
+2. Project `market_data_protocol.md` v0.9 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 mapping, normalized event contract, field widths, serialization and progress semantics.
+3. Project `hardware_architecture.md` v0.6 — Zynq PS/PL partition, AXI interfaces, DDR3/BRAM placement, DMA and system recovery.
+4. Project `data_flow.md` v0.3 — end-to-end event lifecycle, startup, backpressure, recovery, reset, operational modes and monitoring boundaries.
+5. Project `software_architecture.md` v0.2 — ARM-side software responsibilities, feed processing, DMA/buffer ownership and recovery coordination.
 6. AMD, Zynq-7000 SoC Technical Reference Manual (UG585) — PS DDR and PS–PL HP interfaces.
 7. AMD, AXI Interconnect and AXI protocol documentation — memory-mapped transaction and data-width implementation details.
 

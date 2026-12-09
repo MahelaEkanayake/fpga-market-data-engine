@@ -1,0 +1,46 @@
+digraph InterfaceTopology {
+  graph [rankdir=LR, bgcolor="white", pad="0.22", nodesep="0.32", ranksep="0.55", splines=ortho, fontname="Arial", fontsize=18, labelloc=t, label="ARM–FPGA Interface Topology — Logical PS/PL Contract"];
+  node [shape=box, style="rounded,filled", fillcolor="#F4F7FA", color="#38536B", penwidth=1.2, fontname="Arial", fontsize=10, margin="0.14,0.09"];
+  edge [fontname="Arial", fontsize=9, color="#40566B", penwidth=1.2, arrowsize=0.7];
+
+  subgraph cluster_ps {
+    label="Zynq Processing System (PS)"; color="#6B879E"; style="rounded"; penwidth=1.4;
+    sw [label="ARM Cortex-A9 software\ncontrol service • DMA manager\nsource/feed processing • diagnostics", fillcolor="#EAF2F8"];
+    ctrl [label="PS AXI master\nAXI4-Lite control aperture", fillcolor="#EAF2F8"];
+    dmactrl [label="PS AXI master\nAXI DMA control aperture\n(separate register bank)", fillcolor="#EAF2F8"];
+    ddr [shape=cylinder, label="Shared DDR3\nevent slots • order/price pools\nreports • ARM ledger/recovery", fillcolor="#FFF4DE", color="#9B7432"];
+    irq [label="PS interrupt controller / GIC\nPL IRQ + DMA IRQs", fillcolor="#F0ECF8", color="#75618F"];
+  }
+  subgraph cluster_pl {
+    label="Programmable Logic (PL)"; color="#6B879E"; style="rounded"; penwidth=1.4;
+    regs [label="Accelerator AXI4-Lite\ncontrol / status / snapshot", fillcolor="#E8F4EE", color="#3B7758"];
+    mm2s [label="AXI DMA MM2S\nDDR memory read → AXI4-Stream", fillcolor="#EAF2F8"];
+    adapter [label="64-byte slot adapter\nstrip 5 slot-pad bytes\nrebuild per-event TKEEP/TLAST", fillcolor="#E8F4EE", color="#3B7758"];
+    engine [label="Order-book event ingress\n256-bit AXI4-Stream\n2 beats per event", fillcolor="#E8F4EE", color="#3B7758"];
+    ob [label="Order-book engine\nlookup • update • publish • retire", fillcolor="#E8F4EE", color="#3B7758"];
+    rec [label="Dedicated PL record-memory master\n64-bit AXI read/write", fillcolor="#FCEFE8", color="#A65E3A"];
+    s2mm [label="S2MM report path\noptional / later stage", fillcolor="#FCEFE8", color="#A65E3A", style="rounded,filled,dashed"];
+    report [label="PL report producer\ntrade contributions / reports", fillcolor="#FCEFE8", color="#A65E3A", style="rounded,filled,dashed"];
+  }
+  sw -> ctrl [label="register calls"];
+  ctrl -> regs [label="AXI4-Lite"];
+  sw -> dmactrl [label="DMA driver"];
+  dmactrl -> mm2s [label="AXI DMA control"];
+  ddr -> mm2s [label="M_AXI_MM2S\nthrough PS HP path + width conversion", dir=both, color="#246A9A"];
+  mm2s -> adapter [label="MM2S AXI4-Stream\nslot bytes", color="#246A9A"];
+  adapter -> engine [label="per-event frames", color="#246A9A"];
+  engine -> ob [label="accepted events", color="#246A9A"];
+  ob -> rec [label="record requests", color="#A65E3A"];
+  rec -> ddr [label="M_AXI record path\nPS HP interface", dir=both, color="#A65E3A"];
+  ob -> regs [label="status / progress"];
+  regs -> sw [label="AXI4-Lite readback"];
+  ob -> report [label="later report events", style=dashed, color="#A65E3A"];
+  report -> s2mm [label="report AXI4-Stream", style=dashed, color="#A65E3A"];
+  s2mm -> ddr [label="M_AXI_S2MM\nthrough PS HP path", dir=both, style=dashed, color="#A65E3A"];
+  regs -> irq [label="PL IRQ", style=dashed, color="#75618F"];
+  mm2s -> irq [label="DMA MM2S IRQ", style=dashed, color="#75618F"];
+  s2mm -> irq [label="DMA S2MM IRQ", style=dashed, color="#75618F"];
+  irq -> sw [label="ISR / deferred work", style=dashed, color="#75618F"];
+  note [shape=note, label="Important boundaries:\n• Accelerator AXI4-Lite and DMA control are separate.\n• DMA MM2S completion ≠ PL event retirement.\n• Both memory masters share DDR-controller bandwidth.\n• Exact HP ports, clocking and width converters remain open.", fillcolor="#FFFBEA", color="#A28A43", fontsize=9];
+  {rank=same; ddr; note}
+}

@@ -3,9 +3,9 @@
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing
 Engine\
 **Document:** `market_data_protocol.md`\
-**Version:** 0.8 (Software Architecture and Feed-Sequence Flow Alignment)  
+**Version:** 0.9 (PS–PL Interface Contract Alignment)  
 **Status:** External feed semantics, normalized event contract and serialization specified; FPGA publication/retirement semantics aligned with the order-book architecture; provider-specific recovery and implementation verification remain open  
-**Date:** 7 December 2026
+**Date:** 9 December 2026
 
 ------------------------------------------------------------------------
 
@@ -51,6 +51,10 @@ Engine\
 - Kept the canonical event image and AXI4-Stream framing distinct from the proposed 64-byte DDR staging slot and DMA transfer batch; the PS software architecture owns the staging/transport choices.
 - Embedded the normalized-event framing and live-feed sequencing diagrams; the protocol tables remain authoritative for all wire-level details.
 
+### Revision 0.9 changes
+
+- Added `arm_fpga_interface.md` v0.1 as the proposed owner of the PS–PL register ABI, coherent progress snapshots and DMA/report interface boundaries; clarified that ARM-owned feed/test validity is not PL-owned state.
+
 ### Status conventions
 
 This document distinguishes three kinds of statements:
@@ -65,9 +69,9 @@ documentation supplied by a market-data provider.
 
 ## Embedded diagrams
 
-![Live-feed sequencing before instrument filtering](../architecture/diagrams/11_feed_sequence.svg)
+![Live-feed sequencing before instrument filtering](../../diagrams/11_feed_sequence.svg)
 
-![Normalized event serialization and AXI4-Stream framing](../architecture/diagrams/04_event_frame.svg)
+![Normalized event serialization and AXI4-Stream framing](../../diagrams/04_event_frame.svg)
 
 The sequence diagram illustrates the ARM ownership boundary. The framing diagram illustrates the project contract; neither replaces the field tables and normative protocol rules below.
 
@@ -1353,9 +1357,9 @@ specification and include shared golden test vectors for ARM and RTL.
 
 ## 9.6 Control and status path
 
-AXI4-Lite is used for configuration and status, including `FEED_VALID`, `BOOK_VALID`, `TRADE_STATS_VALID`, recovery state, error status, and performance counters. The detailed register map, interrupt topology, and diagnostic subsystem implementation belong in the hardware architecture document.
+The accelerator AXI4-Lite interface is used for PL configuration and status, including `BOOK_VALID`, initialization/recovery state, error context, progress and performance counters. The proposed software-visible register map and snapshot protocol are specified in `arm_fpga_interface.md`; physical PS/PL connectivity, interrupt routing and Vivado integration remain in `hardware_architecture.md`.
 
-`FEED_VALID` is owned by the ARM because it knows whether the feed session and sequence are contiguous. `BOOK_VALID` is owned by the FPGA because it knows whether all accepted events have been applied consistently. `TRADE_STATS_VALID` is tracked separately because a trade-ledger or broken-trade problem can invalidate statistics without necessarily invalidating the displayed order book.
+`FEED_VALID` and `TEST_SOURCE_VALID` are ARM-software-owned source states, not authoritative PL-owned registers. `BOOK_VALID` is owned by the FPGA because it knows whether all accepted events have been applied consistently. `TRADE_STATS_VALID` is tracked as a separate trade-statistics validity domain and is exposed by its owning subsystem when implemented. The ARM may report all validity domains together to the host without changing their ownership.
 
 
 `TEST_SOURCE_VALID` and `ACTIVE_MODE` are operational-control statuses

@@ -17,10 +17,16 @@ digraph G {
   feed [label="Market-data source\nUDP multicast"];
   udp [label="ARM UDP receive"];
   mold [label="MoldUDP64 parser\nsession + feed-wide sequencing"];
-  itch [label="ITCH parser + message-type router\nmessage-length / field validation"];
-  directory [label="Current-day Stock Locate directory\nITCH R updates instrument mapping"];
-  filter [label="Selected-instrument filter\napplied only after feed sequencing"];
-  livehead -> feed -> udp -> mold -> itch -> directory -> filter;
+  itch [label="ITCH parser\nmessage-length / field validation"];
+  router [label="Message-type router\nglobal vs directory vs instrument-scoped"];
+  global [label="Global feed-state handling\nITCH S System Event / control path"];
+  directory [label="Current-day Stock Locate directory\nupdated by ITCH R messages (state table)"];
+  filter [label="Selected-instrument filter\ninstrument messages only; after feed sequencing"];
+  livehead -> feed -> udp -> mold -> itch -> router;
+  router -> global [label="global message"];
+  router -> directory [label="directory R update"];
+  router -> filter [label="instrument-scoped message"];
+  directory -> filter [style=dotted, label="Stock Locate mapping lookup"];
 
   select [shape=diamond, style="filled", fillcolor="#FFF4D6", color="#B48A35",
           label="Select one source\nfor this stream epoch"];
@@ -50,4 +56,5 @@ digraph G {
   { rank=same; tcp; udp; }
   { rank=same; testapp; mold; }
   { rank=same; testdecode; itch; }
+  { rank=same; global; directory; filter; }
 }

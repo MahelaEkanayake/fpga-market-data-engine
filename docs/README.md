@@ -2,7 +2,7 @@
 
 This directory contains the engineering documentation for the **FPGA-Accelerated Real-Time Financial Market Data Processing Engine**.
 
-**Documentation baseline:** 7 December 2026  
+**Documentation baseline:** 9 December 2026  
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)  
 **RTL language:** SystemVerilog
 
@@ -11,34 +11,35 @@ This directory contains the engineering documentation for the **FPGA-Accelerated
 ## Repository layout
 
 ```text
-docs/
+repository-root/
 ├── README.md
-├── requirements/
-│   └── system_requirements.md
-├── protocol/
-│   └── market_data_protocol.md
-├── architecture/
-│   ├── hardware_architecture.md
-│   ├── software_architecture.md
-│   ├── data_flow.md
-│   ├── order_book_design.md
-│   ├── diagrams/
-│   │   ├── README.md
-│   │   ├── *.svg
-│   │   └── *.dot
-│   ├── arm_fpga_interface.md       # planned
-│   └── decisions/
-├── verification/                 # planned
-│   └── verification_plan.md       # planned
-└── performance/                   # planned
-    └── performance_report.md      # planned
+├── PACKAGE_MANIFEST.md
+├── diagrams/                         # root-level SVG and editable DOT sources
+│   ├── README.md
+│   ├── 01_system_context.svg/.dot
+│   ├── ...
+│   └── 15_status_snapshot.svg/.dot
+└── docs/
+    ├── README.md
+    ├── requirements/
+    │   └── system_requirements.md
+    ├── protocol/
+    │   └── market_data_protocol.md
+    └── architecture/
+        ├── hardware_architecture.md
+        ├── software_architecture.md
+        ├── data_flow.md
+        ├── order_book_design.md
+        ├── arm_fpga_interface.md
+        └── decisions/
 ```
+
 
 ## 1. Requirements
 
 | Document | Version | Status |
 |---|---:|---|
-| [System Requirements](requirements/system_requirements.md) | 0.5 | Architecture-aligned baseline; implementation and verification pending |
+| [System Requirements](requirements/system_requirements.md) | 0.6 | Architecture-aligned baseline; implementation and verification pending |
 
 The SRD owns system scope, externally visible behaviour, functional/software requirements, initial/stretched capacities, validity, reset/recovery requirements and provisional performance goals.
 
@@ -46,7 +47,7 @@ The SRD owns system scope, externally visible behaviour, functional/software req
 
 | Document | Version | Status |
 |---|---:|---|
-| [Market Data Protocol](protocol/market_data_protocol.md) | 0.8 | ITCH/MoldUDP64 semantics and normalized-event contract specified; provider-specific recovery and implementation verification remain open |
+| [Market Data Protocol](protocol/market_data_protocol.md) | 0.9 | ITCH/MoldUDP64 semantics and normalized-event contract specified; provider-specific recovery and implementation verification remain open |
 
 The protocol document owns external feed semantics, message mapping, the 465-bit normalized-event payload, canonical serialization, AXI4-Stream framing and progress semantics.
 
@@ -54,15 +55,15 @@ The protocol document owns external feed semantics, message mapping, the 465-bit
 
 | Document | Version | Status | Authority |
 |---|---:|---|---|
-| [Hardware Architecture](architecture/hardware_architecture.md) | 0.5 | Design draft; Vivado integration and validation pending | Zynq platform, PS/PL partition, AXI/DMA, DDR3/BRAM, clock/reset and hardware topology |
-| [Software Architecture](architecture/software_architecture.md) | 0.1 | Initial ARM software design; runtime and network-stack choices partly open | ARM modules, feed processing, execution model, buffer ownership, DMA/control software and recovery coordination |
-| [Data Flow Design](architecture/data_flow.md) | 0.2 | End-to-end data-flow draft; interface implementation pending | Cross-component event movement, startup, backpressure, validity, recovery, reset and lifecycle |
-| [Order Book Design](architecture/order_book_design.md) | 0.2 | Detailed PL design; RTL verification pending | Internal records, hashes, queues/lists, forwarding, event semantics, publication/retirement and invariants |
-| ARM–FPGA Interface | Planned | Detailed ABI/register specification not yet frozen | Register offsets, bit fields, descriptors, interrupt mapping, report ABI, reset handshakes and cache/buffer contract |
+| [Hardware Architecture](architecture/hardware_architecture.md) | 0.6 | Design draft; Vivado integration and validation pending | Zynq platform, PS/PL partition, AXI/DMA, DDR3/BRAM, clock/reset and hardware topology |
+| [Software Architecture](architecture/software_architecture.md) | 0.2 | Initial ARM software design; runtime and network-stack choices partly open | ARM modules, feed processing, execution model, buffer ownership, DMA/control software and recovery coordination |
+| [Data Flow Design](architecture/data_flow.md) | 0.3 | End-to-end data-flow draft; proposed PS–PL ABI linked; integration pending | Cross-component event movement, startup, backpressure, validity, recovery, reset and lifecycle |
+| [Order Book Design](architecture/order_book_design.md) | 0.3 | Detailed PL design; RTL verification pending | Internal records, hashes, queues/lists, forwarding, event semantics, publication/retirement and invariants |
+| [ARM–FPGA Interface](architecture/arm_fpga_interface.md) | 0.1 | Proposed ABI baseline; RTL/Vivado implementation and final report ABI pending | Register map, command/status semantics, snapshots, DMA ownership, progress identity, interrupt classes and recovery handshake |
 
 ### Architecture diagrams
 
-See [the diagram catalogue](architecture/diagrams/README.md). Every diagram is supplied as an SVG for documentation and an editable Graphviz `.dot` source.
+See [the diagram catalogue](../diagrams/README.md). All 15 diagrams are stored in the repository-root `diagrams/` directory; each is supplied as an SVG rendering and an editable Graphviz `.dot` source.
 
 ### Architecture boundaries
 
@@ -70,6 +71,7 @@ See [the diagram catalogue](architecture/diagrams/README.md). Every diagram is s
 - The **software architecture** owns ARM-side software responsibilities and platform/runtime decisions.
 - The **data-flow design** owns cross-component lifecycle and flow sequencing.
 - The **order-book design** owns PL internal data structures and update/commit rules.
+- The **ARM–FPGA interface specification** owns the software-visible register ABI, command/status semantics, buffer contract, snapshots and report-interface requirements.
 - The **market-data protocol** owns message semantics and normalized event encoding.
 
 ## 4. Verification
@@ -94,7 +96,7 @@ The current goals of 100 MHz / 1 million events/s initially and 200 MHz / 10 mil
 | PL data structures and event-state invariants | Order Book Design |
 | Test methodology and coverage | Verification Plan |
 | Measured performance | Performance Report |
-| Software/RTL ABI and register-level contract | ARM–FPGA Interface specification (planned) |
+| Software/RTL ABI and register-level contract | ARM–FPGA Interface specification |
 
 When a shared contract changes, update its authority document first, then update dependent documents and their revision histories.
 
@@ -117,7 +119,7 @@ Use **selected**, **proposed**, **provisional**, **open**, **implemented** and *
 4. Software Architecture
 5. Data Flow Design
 6. Order Book Design
-7. ARM–FPGA Interface specification (once created)
+7. ARM–FPGA Interface specification
 8. Verification Plan
 9. Performance Report
 

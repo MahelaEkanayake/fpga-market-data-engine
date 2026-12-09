@@ -23,9 +23,15 @@ digraph G {
     label="Later phase — Live-feed ingress"; style="rounded,dashed"; color="#6D8FA8";
     udp [label="UDP multicast receiver"];
     mold [label="MoldUDP64 session + sequence manager"];
-    parser [label="ITCH parser + message-type router"];
-    directory [label="Stock Locate directory\nselected-instrument filter"];
-    udp -> mold -> parser -> directory;
+    parser [label="ITCH parser\nmessage-length / field validation"];
+    router [label="Message-type router\nglobal / directory / instrument messages"];
+    directory [label="Current-day Stock Locate directory\nupdated by ITCH R messages"];
+    filter [label="Selected-instrument filter\nconsults Stock Locate mapping"];
+    udp -> mold -> parser -> router;
+    router -> directory [label="R directory update"];
+    router -> filter [label="instrument message"];
+    directory -> filter [style=dotted, label="mapping lookup"];
+    router -> recovery [style=dashed, label="global feed-state events"];
   }
   common [label="Common event producer\nnormalizer + field validator + 59-byte serializer"];
   buffers [shape=cylinder, label="PS-managed DDR3\nstaging ring / ledger / report buffers"];
@@ -34,7 +40,7 @@ digraph G {
   reports [label="Report manager\nwatermarks / book summaries /\ntrade contributions when enabled"];
   host [label="Host result interface\nPython reference comparison"];
   validate -> common;
-  directory -> common;
+  filter -> common;
   common -> buffers -> dma;
   dma -> ctrl [style=dotted, label="channel state / completion"];
   ctrl -> recovery [style=dashed];

@@ -19,9 +19,9 @@ digraph G {
   replay [label="Validate and replay missing messages\nin exact feed order; reconcile held messages"];
   parser [label="ITCH parser\nmessage-type length / field validation"];
   router [label="Message-type router\nclassify global vs instrument-specific"];
-  global [label="Global feed/session control\nITCH S; session / end-of-message state"];
-  directory [label="Current-day Stock Locate directory\nITCH R updates directory"];
-  filter [label="Selected-instrument filter\napplied after feed sequencing"];
+  global [label="Global feed-state handling\nITCH S System Event / control path"];
+  directory [label="Current-day Stock Locate directory\nupdated by ITCH R messages (state table)"];
+  filter [label="Selected-instrument filter\ninstrument messages only; after feed sequencing"];
   map [label="Normalize supported selected book events\nA/F, X, D, E, C, U"];
   special [label="Instrument-specific special path\nP / B / Q / H handling"];
   ledger [label="Later trade-statistics path\nMatch Number ledger + progress/report barrier\nB may produce TRADE_REVERSAL"];
@@ -36,8 +36,9 @@ digraph G {
   expected -> invalid [label="unrecoverable / overflow"];
   parser -> router;
   router -> global [label="global S"];
-  router -> directory [label="directory R / instrument messages"];
-  directory -> filter;
+  router -> directory [label="directory R update"];
+  router -> filter [label="instrument-scoped messages"];
+  directory -> filter [style=dotted, label="Stock Locate mapping lookup"];
   filter -> map [label="selected book event"];
   filter -> special [label="selected special message"];
   special -> ledger;

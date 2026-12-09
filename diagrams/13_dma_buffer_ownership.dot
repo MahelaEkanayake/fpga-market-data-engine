@@ -1,0 +1,29 @@
+digraph BufferOwnership {
+  graph [rankdir=LR, bgcolor="white", pad="0.22", nodesep="0.38", ranksep="0.5", splines=ortho, fontname="Arial", fontsize=18, labelloc=t, label="DMA Event-Buffer Ownership and Event Progress Are Separate"];
+  node [shape=box, style="rounded,filled", fillcolor="#F4F7FA", color="#38536B", penwidth=1.2, fontname="Arial", fontsize=10, margin="0.15,0.10"];
+  edge [fontname="Arial", fontsize=9, color="#40566B", penwidth=1.2, arrowsize=0.7];
+  free [label="FREE\nARM buffer manager", fillcolor="#EFF3F6"];
+  cpu [label="CPU_PREPARING\nwrite N × 64-byte slots\n59-byte event + 5 zero pad bytes", fillcolor="#EAF2F8"];
+  ready [label="READY_FOR_DMA\nvalidate slot count/length\nclean cache + memory barrier", fillcolor="#E8F4EE", color="#3B7758"];
+  owned [label="DMA_OWNED\nMM2S reads DDR buffer\nCPU must not modify", fillcolor="#FFF4DE", color="#9B7432"];
+  done [label="DMA_COMPLETE\nMM2S success / resolved error", fillcolor="#FFF4DE", color="#9B7432"];
+  reclaim [label="RECLAIMABLE\nDMA no longer reads source", fillcolor="#E8F4EE", color="#3B7758"];
+  free -> cpu [label="allocate"];
+  cpu -> ready [label="slots complete"];
+  ready -> owned [label="submit MM2S"];
+  owned -> done [label="DMA completion"];
+  done -> reclaim [label="record channel result"];
+  reclaim -> free [label="release buffer"];
+  subgraph cluster_pl {
+    label="Independent PL event lifecycle"; color="#6B879E"; style="rounded";
+    accepted [label="LAST_ACCEPTED\ncomplete 2-beat event accepted", fillcolor="#EAF2F8"];
+    published [label="LAST_PUBLISHED\nlogical update visible", fillcolor="#E8F4EE", color="#3B7758"];
+    retired [label="LAST_RETIRED\nrequired writes/reports complete", fillcolor="#E8F4EE", color="#3B7758"];
+    accepted -> published [label="ordered publication"];
+    published -> retired [label="ordered retirement"];
+  }
+  owned -> accepted [label="stream transfer can overlap", style=dashed, color="#246A9A", constraint=false];
+  done -> retired [label="not implied by DMA done", style=dashed, color="#B34B4B", arrowhead=tee, constraint=false];
+  note [shape=note, label="64-byte staging slot:\nbytes 0–58 = canonical 59-byte event image\nbytes 59–63 = zero slot padding\nDMA batch length = 64 × slot_count\nPL adapter emits 2 × 256-bit event beats", fillcolor="#FFFBEA", color="#A28A43"];
+  note -> ready [style=dotted, arrowhead=none];
+}

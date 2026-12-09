@@ -2,12 +2,12 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `software_architecture.md`  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** Initial ARM PS software design — Phase 1 execution model proposed; live-feed platform and network-stack choices open  
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)  
 **Processor:** Dual-core ARM Cortex-A9  
-**Date:** 7 December 2026  
-**Aligned documents:** `system_requirements.md` v0.5; `market_data_protocol.md` v0.8; `hardware_architecture.md` v0.5; `data_flow.md` v0.2; `order_book_design.md` v0.2
+**Date:** 9 December 2026  
+**Aligned documents:** `system_requirements.md` v0.6; `market_data_protocol.md` v0.9; `hardware_architecture.md` v0.6; `data_flow.md` v0.3; `order_book_design.md` v0.3; `arm_fpga_interface.md` v0.1
 
 ---
 
@@ -30,12 +30,13 @@ The following labels distinguish the strength of each statement:
 | Version | Description |
 |---|---|
 | 0.1 | Initial software architecture for functional-test and later live-feed modes; defines ARM software components, execution responsibilities, buffer ownership, DMA/control interaction, recovery and open platform decisions. |
+| 0.2 | Added `arm_fpga_interface.md` v0.1 as the owner of the proposed register ABI, DMA/accelerator separation, snapshot and progress interface; retained runtime, network-stack and S2MM implementation choices as open. |
 
 ## Diagram references
 
-![ARM PS software architecture](diagrams/10_software_architecture.svg)
+![ARM PS software architecture](../../diagrams/10_software_architecture.svg)
 
-![Live-feed sequencing before instrument filtering](diagrams/11_feed_sequence.svg)
+![Live-feed sequencing before instrument filtering](../../diagrams/11_feed_sequence.svg)
 
 The diagrams show logical software components and their relationships. They do not imply that an operating system, TCP/IP stack, interrupt model, or final driver implementation has already been selected.
 
@@ -461,7 +462,7 @@ The service is responsible for:
 - Reading validity, progress, error and performance state.
 - Capturing coherent status snapshots.
 
-The exact register map, write-one-to-clear behaviour, snapshot protocol, multiword register access and interrupt mapping are defined in `arm_fpga_interface.md`, which remains a planned document.
+The proposed register map, write-one-pulse/write-one-to-clear semantics, snapshot protocol, multiword register access and interrupt-source classes are specified in `arm_fpga_interface.md` v0.1. Absolute PS addresses, GIC IDs, final DMA IP settings and the S2MM report ABI remain open until integration.
 
 ## 8.2 Progress semantics
 
@@ -646,7 +647,7 @@ The software and SystemVerilog implementation must share golden serialized event
 | SW-08 | Snapshot service, format, entitlement and sequence cutover | Confirm actual feed-provider implementation |
 | SW-09 | Exact DMA driver/API and Simple mode configuration | Vivado design, selected software platform and DMA test |
 | SW-10 | Cache maintenance and DDR region attributes | Verify actual HP/ACP topology and memory mappings |
-| SW-11 | Exact PL register map, interrupt IDs and coherent snapshot handshake | `arm_fpga_interface.md` |
+| SW-11 | Proposed PL register map and snapshot handshake defined; absolute addresses, exact register constants and interrupt IDs remain to be frozen | `arm_fpga_interface.md` v0.1 / Vivado integration |
 | SW-12 | S2MM report format, queue policy and acknowledgements | Trade-statistics/report interface design |
 | SW-13 | Host result-return transport and test report container | Functional-test integration design |
 | SW-14 | Logging destination, persistence and counter rollover policy | Runtime/observability implementation |
@@ -673,14 +674,14 @@ The recommended implementation order is:
 
 # References and Related Documents
 
-1. `system_requirements.md` v0.5 — system scope, operating modes, functional requirements, recovery and performance targets.
-2. `market_data_protocol.md` v0.8 — MoldUDP64/ITCH semantics, message routing, normalized event fields and serialization.
-3. `hardware_architecture.md` v0.5 — Zynq PS/PL topology, DDR3, AXI DMA, record-memory master, clocks and reset.
-4. `data_flow.md` v0.2 — end-to-end data movement, initialization, backpressure, recovery and lifecycle.
-5. `order_book_design.md` v0.2 — internal PL data structures, event processing, forwarding, publication and retirement.
-6. `arm_fpga_interface.md` — planned register-level and buffer ABI specification.
-7. `verification_plan.md` — software, RTL and system-level verification approach.
+1. `system_requirements.md` v0.6 — system scope, operating modes, functional requirements, recovery and performance targets.
+2. `market_data_protocol.md` v0.9 — MoldUDP64/ITCH semantics, message routing, normalized event fields and serialization.
+3. `hardware_architecture.md` v0.6 — Zynq PS/PL topology, DDR3, AXI DMA, record-memory master, clocks and reset.
+4. `arm_fpga_interface.md` v0.1 — proposed register ABI, buffer ownership, snapshots, progress and interrupt semantics.
+5. `data_flow.md` v0.3 — end-to-end data movement, initialization, backpressure, recovery and lifecycle.
+6. `order_book_design.md` v0.3 — internal PL data structures, event processing, forwarding, publication and retirement.
+7. `verification_plan.md` — planned software, RTL and system-level verification approach.
 
 ---
 
-**End of document — Version 0.1**
+**End of document — Version 0.2**
