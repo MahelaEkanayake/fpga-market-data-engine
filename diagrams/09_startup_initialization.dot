@@ -28,4 +28,9 @@ digraph G {
   n [shape=note, style="filled", fillcolor="#FFF8E6", color="#B48A35",
      label="INIT_DONE means PL structures are initialized.\nIt does not mean the live book is synchronized.\nBoot/bitstream ordering is configuration-dependent."];
   n -> done [style=dotted, arrowhead=none];
+
+  arrow_legend [shape=note, style="filled", fillcolor="#F4F7FA", color="#526477",
+        fontname="DejaVu Sans", fontsize=10, margin="0.15,0.11",
+        label="ARROW LEGEND\nSolid     ━━━━━▶  Primary data / functional or physical path\nDashed  ┄ ┄ ┄ ▶  Control, status, coordination, dependency or proposed path\nDotted   · · · · ▶  Notification, reference or annotation\nArrowheads show direction; arrows at both ends indicate bidirectional access.\nEdge labels define the specific operation."];
+  { rank=sink; arrow_legend; }
 }

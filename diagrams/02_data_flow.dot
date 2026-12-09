@@ -57,4 +57,9 @@ digraph G {
   { rank=same; testapp; mold; }
   { rank=same; testdecode; itch; }
   { rank=same; global; directory; filter; }
+
+  arrow_legend [shape=note, style="filled", fillcolor="#F4F7FA", color="#526477",
+        fontname="DejaVu Sans", fontsize=10, margin="0.15,0.11",
+        label="ARROW LEGEND\nSolid     ━━━━━▶  Primary data / functional or physical path\nDashed  ┄ ┄ ┄ ▶  Control, status, coordination, dependency or proposed path\nDotted   · · · · ▶  Notification, reference or annotation\nArrowheads show direction; arrows at both ends indicate bidirectional access.\nEdge labels define the specific operation."];
+  { rank=sink; arrow_legend; }
 }

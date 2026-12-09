@@ -23,4 +23,9 @@ digraph ControlLifecycle {
   fault -> reset [label="resolve transactions + reconstruct"];
   note [shape=note, label="STATUS flags:\nQUIESCED = ingress stopped at a legal frame boundary.\nDRAINED = all accepted event work and required\ntransaction/report obligations are accounted for.\nWatermark equality alone is not a drain proof.", fillcolor="#FFFBEA", color="#A28A43"];
   note -> drain [style=dotted, arrowhead=none];
+
+  arrow_legend [shape=note, style="filled", fillcolor="#F4F7FA", color="#526477",
+        fontname="DejaVu Sans", fontsize=10, margin="0.15,0.11",
+        label="ARROW LEGEND\nSolid     ━━━━━▶  Primary data / functional or physical path\nDashed  ┄ ┄ ┄ ▶  Control, status, coordination, dependency or proposed path\nDotted   · · · · ▶  Notification, reference or annotation\nArrowheads show direction; arrows at both ends indicate bidirectional access.\nEdge labels define the specific operation."];
+  { rank=sink; arrow_legend; }
 }

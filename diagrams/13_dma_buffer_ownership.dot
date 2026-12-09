@@ -26,4 +26,9 @@ digraph BufferOwnership {
   done -> retired [label="not implied by DMA done", style=dashed, color="#B34B4B", arrowhead=tee, constraint=false];
   note [shape=note, label="64-byte staging slot:\nbytes 0–58 = canonical 59-byte event image\nbytes 59–63 = zero slot padding\nDMA batch length = 64 × slot_count\nPL adapter emits 2 × 256-bit event beats", fillcolor="#FFFBEA", color="#A28A43"];
   note -> ready [style=dotted, arrowhead=none];
+
+  arrow_legend [shape=note, style="filled", fillcolor="#F4F7FA", color="#526477",
+        fontname="DejaVu Sans", fontsize=10, margin="0.15,0.11",
+        label="ARROW LEGEND\nSolid     ━━━━━▶  Primary data / functional or physical path\nDashed  ┄ ┄ ┄ ▶  Control, status, coordination, dependency or proposed path\nDotted   · · · · ▶  Notification, reference or annotation\nArrowheads show direction; arrows at both ends indicate bidirectional access.\nEdge labels define the specific operation."];
+  { rank=sink; arrow_legend; }
 }

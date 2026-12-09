@@ -17,4 +17,9 @@ digraph SnapshotProtocol {
   dma -> sw [label="DMA driver path", style=dashed, color="#A65E3A"];
   note [shape=note, label="The PL may continue processing while the snapshot bank is held.\nDMA completion, progress notification and event retirement remain distinct.", fillcolor="#FFFBEA", color="#A28A43"];
   note -> read [style=dotted, arrowhead=none];
+
+  arrow_legend [shape=note, style="filled", fillcolor="#F4F7FA", color="#526477",
+        fontname="DejaVu Sans", fontsize=10, margin="0.15,0.11",
+        label="ARROW LEGEND\nSolid     ━━━━━▶  Primary data / functional or physical path\nDashed  ┄ ┄ ┄ ▶  Control, status, coordination, dependency or proposed path\nDotted   · · · · ▶  Notification, reference or annotation\nArrowheads show direction; arrows at both ends indicate bidirectional access.\nEdge labels define the specific operation."];
+  { rank=sink; arrow_legend; }
 }

@@ -12,4 +12,9 @@ digraph TestTraceability {
   result -> req [style=dashed, label="failure/coverage gap feeds design update", constraint=false];
   note [shape=note, label="A shared-contract change requires affected regression suites\nto be rerun. Never edit an oracle solely to force a pass.", fillcolor="#FFFDEB", color="#A68B43"];
   evidence -> note [style=dotted, arrowhead=none];
+
+  arrow_legend [shape=note, style="filled", fillcolor="#F4F7FA", color="#526477",
+        fontname="DejaVu Sans", fontsize=10, margin="0.15,0.11",
+        label="ARROW LEGEND\nSolid     ━━━━━▶  Primary data / functional or physical path\nDashed  ┄ ┄ ┄ ▶  Control, status, coordination, dependency or proposed path\nDotted   · · · · ▶  Notification, reference or annotation\nArrowheads show direction; arrows at both ends indicate bidirectional access.\nEdge labels define the specific operation."];
+  { rank=sink; arrow_legend; }
 }

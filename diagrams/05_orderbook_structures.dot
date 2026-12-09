@@ -5,4 +5,9 @@ subgraph cluster_order { label="Order-ID lookup"; style="rounded"; oh [shape=cyl
 subgraph cluster_level { label="Price-level lookup"; style="rounded"; ph [shape=cylinder,label="BRAM bucket heads\n2,048 × 11-bit"]; pc [label="Hash key = SIDE + PRICE\nseparate chaining"]; pr [shape=cylinder,label="DDR3 price-level records\n1,024 × 32-byte slots"]; }
 queue [label="Per-price FIFO order queue\nhead / tail + prev / next"]; sorted [label="Sorted price-level lists\nBUY descending | SELL ascending"]; outputs [label="Best bid / best ask\nspread / depth"];
 event -> oh -> oc -> or; event -> ph -> pc -> pr; or -> queue [dir=both]; pr -> queue [dir=both]; pr -> sorted [dir=both]; sorted -> outputs;
+
+  arrow_legend [shape=note, style="filled", fillcolor="#F4F7FA", color="#526477",
+        fontname="DejaVu Sans", fontsize=10, margin="0.15,0.11",
+        label="ARROW LEGEND\nSolid     ━━━━━▶  Primary data / functional or physical path\nDashed  ┄ ┄ ┄ ▶  Control, status, coordination, dependency or proposed path\nDotted   · · · · ▶  Notification, reference or annotation\nArrowheads show direction; arrows at both ends indicate bidirectional access.\nEdge labels define the specific operation."];
+  { rank=sink; arrow_legend; }
 }

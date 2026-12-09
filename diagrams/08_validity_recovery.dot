@@ -47,4 +47,9 @@ digraph G {
   note [shape=note, style="filled", fillcolor="#FFF8E6", color="#B48A35",
         label="INIT_DONE permits PL processing; it does not assert BOOK_VALID.\nBOOK_VALID gates trust in the displayed-book result, not the ability\nto build/rebuild it. FEED_VALID and TEST_SOURCE_VALID are mode-specific.\nTRADE_STATS_VALID is not required for book-only processing."];
   note -> engine [style=dotted, arrowhead=none];
+
+  arrow_legend [shape=note, style="filled", fillcolor="#F4F7FA", color="#526477",
+        fontname="DejaVu Sans", fontsize=10, margin="0.15,0.11",
+        label="ARROW LEGEND\nSolid     ━━━━━▶  Primary data / functional or physical path\nDashed  ┄ ┄ ┄ ▶  Control, status, coordination, dependency or proposed path\nDotted   · · · · ▶  Notification, reference or annotation\nArrowheads show direction; arrows at both ends indicate bidirectional access.\nEdge labels define the specific operation."];
+  { rank=sink; arrow_legend; }
 }

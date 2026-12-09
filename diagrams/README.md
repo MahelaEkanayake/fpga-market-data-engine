@@ -1,6 +1,20 @@
 # Architecture Diagrams
 
-These diagrams are logical engineering views. They are not Vivado block-design exports, timing diagrams, verified netlists or proof of implementation. Each diagram has an editable Graphviz `.dot` source alongside its SVG rendering. The associated design document remains authoritative.
+This folder contains 18 logical engineering diagrams. Each diagram is supplied as an SVG rendering and an editable Graphviz `.dot` source. These are logical design views, not Vivado block-design exports, timing diagrams, verified netlists, or proof of implementation. The associated design documents remain authoritative.
+
+## Arrow legend used in every diagram
+
+Each diagram includes the same arrow legend:
+
+| Arrow appearance | Meaning |
+|---|---|
+| **Solid arrow** | Primary data flow, functional flow, or physical/interface connection. |
+| **Dashed arrow** | Control, status, coordination, dependency, or a proposed/optional path. Read the edge label for the specific meaning. |
+| **Dotted arrow** | Notification, reference, or annotation relationship. Read the edge label for the specific meaning. |
+
+Arrowheads indicate direction. Edges with arrowheads at both ends represent bidirectional access or transfer. Edges without arrowheads are annotation connectors rather than directional transfers. Edge labels are authoritative for the exact signal, transaction, or information being represented.
+
+## Diagram catalogue
 
 | ID | Diagram | Primary document |
 |---|---|---|
@@ -26,20 +40,19 @@ These diagrams are logical engineering views. They are not Vivado block-design e
 ## Diagram accuracy rules
 
 - The PC TCP upload is a development/test input. It is not the live market-data protocol.
-- Live feed processing uses UDP multicast, MoldUDP64 sequencing and ITCH parsing on the ARM PS.
+- Live feed processing uses UDP multicast, MoldUDP64 sequencing, and ITCH parsing on the ARM PS.
 - Feed-wide sequencing occurs before selected-instrument filtering.
 - ITCH `R` directory messages update the current-day Stock Locate mapping; instrument-scoped messages are routed separately to the selected-instrument filter, which consults that mapping.
-- The 465-bit logical payload, 59-byte canonical image, proposed 64-byte staging slot and DMA batch are distinct representations/boundaries.
-- The 256-bit AXI4-Stream event frame uses two beats per event. A stream adapter must establish per-event `TKEEP` and `TLAST` when staging slots are transferred in batches.
+- The 465-bit logical payload, 59-byte canonical image, proposed 64-byte staging slot, and DMA batch are distinct representations/boundaries.
+- The 256-bit AXI4-Stream event frame uses two beats per event. A stream adapter establishes per-event `TKEEP` and `TLAST` when staging slots are transferred in batches.
 - The AXI DMA path and dedicated PL record-memory master are separate PL-side masters. They share DDR-controller bandwidth; their final HP/interconnect topology is not frozen.
-- `FEED_VALID`, `TEST_SOURCE_VALID`, `BOOK_VALID` and `TRADE_STATS_VALID` have separate meanings and owners.
+- `FEED_VALID`, `TEST_SOURCE_VALID`, `BOOK_VALID`, and `TRADE_STATS_VALID` have separate meanings and owners.
 - Event work may overlap internally, but complete publication and retirement remain in acceptance order.
-- Any parameter marked proposed or provisional must remain labelled that way until implementation and verification evidence exists.
-
 - Accelerator AXI4-Lite control/status registers and AXI DMA control registers are separate software-visible interfaces.
 - `QUIESCED` (ingress stopped) and `DRAINED` (accepted work and required transactions/reports accounted for) are distinct lifecycle conditions.
 - DMA source-buffer ownership returns to the CPU after DMA has finished reading the buffer; that is not proof of FPGA event retirement.
+- Any parameter marked proposed or provisional remains labelled that way until implementation and verification evidence exists.
 
 ## Verification diagram conventions
 
-The verification diagrams show planned test environments and evidence flow. They are not proof that simulation, board tests, coverage closure or performance measurements have occurred. Test status and pass criteria are defined in `docs/verification/verification_plan.md`.
+The verification diagrams show planned test environments and evidence flow. They are not proof that simulation, board tests, coverage closure, or performance measurements have occurred. Test status and pass criteria are defined in `docs/verification/verification_plan.md`.

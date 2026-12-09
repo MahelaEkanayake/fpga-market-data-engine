@@ -40,4 +40,9 @@ digraph VerificationEnvironment {
   gen -> vectors [style=dashed, label="same versioned artifacts"];
   note [shape=note, label="Live UDP/MoldUDP64/ITCH tests are a later software/system suite.\nBare-metal is the Phase 1 proposal; live-feed runtime remains open.", fillcolor="#FFFDEB", color="#A68B43"];
   pc -> note [style=invis];
+
+  arrow_legend [shape=note, style="filled", fillcolor="#F4F7FA", color="#526477",
+        fontname="DejaVu Sans", fontsize=10, margin="0.15,0.11",
+        label="ARROW LEGEND\nSolid     ━━━━━▶  Primary data / functional or physical path\nDashed  ┄ ┄ ┄ ▶  Control, status, coordination, dependency or proposed path\nDotted   · · · · ▶  Notification, reference or annotation\nArrowheads show direction; arrows at both ends indicate bidirectional access.\nEdge labels define the specific operation."];
+  { rank=sink; arrow_legend; }
 }
