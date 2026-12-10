@@ -16,9 +16,9 @@ from pathlib import Path
 from typing import Any
 
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 PYTHON_MODULE_DIR = REPO_ROOT / "software" / "python"
-DEFAULT_VECTORS_DIR = REPO_ROOT / "test_vectors"
+DEFAULT_VECTORS_DIR = REPO_ROOT / "test_vectors" / "golden_vectors"
 
 # Make the project serializer importable when this script is run directly.
 sys.path.insert(0, str(PYTHON_MODULE_DIR))

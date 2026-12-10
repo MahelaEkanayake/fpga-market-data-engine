@@ -7,7 +7,7 @@ from pathlib import Path
 # 1. Locate repository and import the serializer
 # --------------------------------------------------
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 PYTHON_MODULE_DIR = REPO_ROOT / "software" / "python"
 sys.path.insert(0, str(PYTHON_MODULE_DIR))
 
@@ -18,7 +18,7 @@ from event_serializer import serialize_event
 # 2. Load the golden test vector
 # --------------------------------------------------
 
-VECTOR_FILE = REPO_ROOT / "test_vectors" / "gv003_64bit_byte_order.json"
+VECTOR_FILE = REPO_ROOT / "test_vectors" / "golden_vectors" / "gv005_multiple_nonzero_fields.json"
 
 with VECTOR_FILE.open("r", encoding="utf-8") as file:
     test_vector = json.load(file)
@@ -87,11 +87,13 @@ if actual != expected_bytes:
 # --------------------------------------------------
 # 7. Test-specific checks
 # --------------------------------------------------
-# The first byte is the event type; the next eight bytes are the 64-bit ID.
-require(actual[:9] == bytes.fromhex("010123456789ABCDEF"),
-        "Expected byte 0 plus the eight-byte big-endian order reference number")
-require(actual[9:] == bytes(50),
-        "All remaining bytes should be zero")
+# Check the event/order-ID bytes and the Side/Price/Quantity boundary region.
+expected_prefix = bytes.fromhex(
+    "0601020304050607081112131415161718"
+    "c4d5e6f7881018202a"
+)
+require(actual[:26] == expected_prefix,
+        "The first 26 bytes, including the Side/Price/Quantity boundaries, do not match")
 
 # --------------------------------------------------
 # 8. Report results

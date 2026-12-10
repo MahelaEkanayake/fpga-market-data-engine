@@ -7,7 +7,7 @@ from pathlib import Path
 # 1. Locate repository and import the serializer
 # --------------------------------------------------
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 PYTHON_MODULE_DIR = REPO_ROOT / "software" / "python"
 sys.path.insert(0, str(PYTHON_MODULE_DIR))
 
@@ -18,7 +18,7 @@ from event_serializer import serialize_event
 # 2. Load the golden test vector
 # --------------------------------------------------
 
-VECTOR_FILE = REPO_ROOT / "test_vectors" / "gv006_maximum_field_values.json"
+VECTOR_FILE = REPO_ROOT / "test_vectors" / "golden_vectors" / "gv003_64bit_byte_order.json"
 
 with VECTOR_FILE.open("r", encoding="utf-8") as file:
     test_vector = json.load(file)
@@ -87,10 +87,11 @@ if actual != expected_bytes:
 # --------------------------------------------------
 # 7. Test-specific checks
 # --------------------------------------------------
-# All 465 payload bits are one. Appending seven zero pad bits yields
-# 58 bytes of 0xFF followed by one byte of 0x80.
-require(actual == (bytes([0xFF] * 58) + bytes([0x80])),
-        "Maximum-width encoding should be 58 bytes of FF followed by 80")
+# The first byte is the event type; the next eight bytes are the 64-bit ID.
+require(actual[:9] == bytes.fromhex("010123456789ABCDEF"),
+        "Expected byte 0 plus the eight-byte big-endian order reference number")
+require(actual[9:] == bytes(50),
+        "All remaining bytes should be zero")
 
 # --------------------------------------------------
 # 8. Report results
