@@ -1,0 +1,22 @@
+{
+    "test_id": "NT004",
+    "description": "Reject a value greater than the maximum unsigned 64-bit value",
+    "input": {
+        "event_type": 1,
+        "order_reference_number": 18446744073709551616,
+        "new_order_reference_number": 0,
+        "side": 0,
+        "price": 0,
+        "quantity": 0,
+        "execution_price": 0,
+        "match_number": 0,
+        "event_flags": 0,
+        "feed_sequence_number": 0,
+        "exchange_timestamp": 0,
+        "internal_stream_session_id": 0
+    },
+    "expected": {
+        "exception": "ValueError",
+        "error_message_contains": "order_reference_number"
+    }
+}
