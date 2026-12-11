@@ -2,11 +2,11 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `verification_plan.md`  
-**Version:** 0.1  
-**Status:** Initial verification strategy — test architecture and acceptance criteria defined; testbenches, software tests and hardware execution pending  
+**Version:** 0.3  
+**Status:** M0 roadmap and evidence audit updated. M0.1 and M0.2 have substantial documented progress but remain open pending acceptance closeout; M0.3 is the next active development area; M0.5 has partial automation in place. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.  
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)  
 **Primary implementation languages:** SystemVerilog, C and Python  
-**Date:** 9 December 2026  
+**Date:** 11 December 2026  
 **Aligned documents:** `system_requirements.md` v0.7; `market_data_protocol.md` v1.0; `hardware_architecture.md` v0.7; `software_architecture.md` v0.3; `data_flow.md` v0.4; `order_book_design.md` v0.4; `arm_fpga_interface.md` v0.2
 
 ---
@@ -15,22 +15,28 @@
 
 This document defines how the project will demonstrate functional correctness, interface conformance, fault handling and measured performance. It coordinates verification across protocol handling, ARM software, FPGA RTL, AXI/DDR data movement and the integrated Zynq system.
 
-It is a verification plan, not evidence that any test has already passed. A test is considered **implemented** only when the test procedure exists and can be executed. It is considered **passed** only when the recorded run satisfies its pass criteria. A design statement, simulation screenshot or successful synthesis alone is not proof of end-to-end correctness.
+It is a verification plan, not evidence that every planned test has passed. A test is **implemented** only when an executable test or repeatable procedure exists. It is **passed** only when the recorded run satisfies the stated pass criteria for an identified source revision and test configuration. A design statement, planning diagram or successful synthesis alone is not proof of functional correctness.
 
 The following status terms are used:
 
-- **Planned** — test or verification activity is specified but not yet implemented.
-- **Implemented** — repeatable test code/procedure exists.
-- **Passed** — the test completed and all pass criteria were met for a recorded design revision.
+- **Planned** — the activity is specified but has not been implemented.
+- **In progress** — part of the activity exists, but its full objective or acceptance criteria are not yet met.
+- **Implemented** — a repeatable test or procedure exists and can be executed; this does not mean it has passed.
+- **Passed** — the test completed and all pass criteria were met for a recorded design revision and scope.
 - **Failed** — one or more pass criteria were not met.
 - **Blocked** — execution depends on an unresolved tool, interface, board or external-service decision.
 - **Not applicable** — explicitly outside the scope of the current milestone.
+- **Not demonstrated** — available evidence does not yet establish the stated requirement, even if a related script or partial check exists.
+
+A test may be passed at one verification layer and still be unimplemented at a later layer. For example, a Python model of AXI framing does not demonstrate that RTL obeys AXI4-Stream handshaking.
 
 ### Revision history
 
 | Version | Description |
 |---|---|
 | 0.1 | Initial system verification strategy covering protocol vectors, RTL unit/block testing, AXI/DDR and DMA integration, Python reference-model comparison, software tests, board bring-up, fault injection, traceability and evidence recording. |
+| 0.2 | Added the staged M0.1–M0.5 contract/test-infrastructure roadmap, decomposed M0.3 into reference-model development steps, introduced explicit reference-model test IDs, recorded the current Python verification baseline and clarified Python-versus-RTL evidence boundaries. |
+| 0.3 | Audited M0 status against the PROT execution log; corrected the stale PROT-001 coverage statement; separated serializer, transport-reference, order-book-reference and hardware verification; updated M0.1–M0.5 status and defined the M0 closeout sequence. |
 
 ## Embedded diagrams
 
@@ -80,12 +86,12 @@ The initial book-only milestone does not require:
 
 - Production exchange connectivity or feed entitlements.
 - Proof of exchange-grade recovery or production reliability.
-- The later `TRADE` / `TRADE_REVERSAL` statistics path and final S2MM report ABI.
+- A complete trade-statistics engine for `TRADE` / `TRADE_REVERSAL` and its final S2MM report ABI.
 - Multiple instruments or multiple independent order books.
 - Demonstration of the 4,096-order stretch capacity.
 - A worst-case latency guarantee unless a separate bounded-analysis method is completed.
 
-The live-feed stage is a later acceptance layer. Functional correctness of the book engine can be established first using deterministic normalized test vectors.
+The live-feed stage is a later acceptance layer. Functional correctness of the book engine can be established first using deterministic normalized test vectors. The Python reference model may define and test the separation between displayed-book effects and trade-statistics effects before the complete trade-statistics subsystem is accepted; this does not bring the S2MM/report path into initial book-only acceptance.
 
 ## 1.4 Authority and Boundaries
 
@@ -114,13 +120,13 @@ Verification proceeds from small, deterministic components toward the complete s
 | Level | Scope | Primary evidence | Exit condition |
 |---|---|---|---|
 | V0 — Contract/static review | Requirements, field tables, register map, document cross-references and golden-vector definitions | Review checklist, schema/consistency checks | No unresolved contradiction affecting the test oracle; open items labelled |
-| V1 — Unit verification | Hash functions, pointer checks, free lists, queues, lists, arithmetic, serializer and parser functions | Unit test logs and directed vectors | Unit tests pass and local invariants hold |
+| V1 — Unit verification | Hash functions, pointer checks, free lists, queues, lists, arithmetic, serializer, parser and Python reference-model functions | Unit test logs and directed vectors | Unit tests pass and local invariants hold |
 | V2 — RTL block/interface verification | AXI4-Lite register bank, stream adapter, DDR record master, event tracker and forwarding structures | Self-checking SystemVerilog testbench, assertions and waveforms | Protocol/handshake behaviour passes block-level tests |
 | V3 — Subsystem verification | Complete order-book engine, DMA path and ARM software services | Scoreboards, memory model, software logs and reference comparisons | All six book operations pass and state remains consistent |
 | V4 — System simulation/integration | ARM-to-PL lifecycle, source modes, DMA batches, error/recovery and reset | Integrated simulation or co-simulation logs and captured status | No loss/duplication/reordering; progress/validity lifecycle passes |
 | V5 — Board verification | Vivado implementation on Arty Z7-20, PS software, DDR and actual DMA/interrupt paths | Bitstream/build reports, serial logs, test results and hardware measurements | Board-level acceptance tests pass for the demonstrated configuration |
 
-A level may be partially applicable when a dependency is not yet implemented. The report must state `BLOCKED` or `NOT APPLICABLE`; it must not be reported as passed.
+A level may be partially applicable when a dependency is not yet implemented. The report must state `BLOCKED` or `NOT APPLICABLE`; it must not be reported as passed. Python reference-model tests are V1 software verification. They are not substitutes for V2 RTL or V5 board verification.
 
 ## 2.2 Verification Principles
 
@@ -228,14 +234,45 @@ The Python model is the functional oracle for the displayed order book. It must 
 
 - BUY and SELL sides.
 - Active order identity, price and remaining quantity.
-- Price-level aggregate quantity and active-order count.
+- Price-level membership, aggregate quantity and active-order count.
 - Feed-defined FIFO time priority within each price level.
 - BUY descending and SELL ascending price ordering.
 - Best bid, best ask and spread availability rules.
 - The six initial book-changing operations.
 - Semantic rejection and the expected validity/error outcome where specified.
+- The separation between displayed-book state and any separately defined trade-statistics state.
+
+The reference model should favour a simple independent representation. A suitable initial representation is an order dictionary keyed by order reference number and a price-level mapping keyed by `(side, price)`, with each level holding order IDs in FIFO order. Aggregate quantities and counts should be derived from active orders during checking, or independently cross-checked if cached in the model. The Python model must not imitate RTL pointer, hash-chain or forwarding implementations merely to make the two implementations look alike.
 
 For every test sequence, the model records expected state after each event or explicitly selected checkpoint. The RTL comparison point must be identified as retired-event progress, not DMA completion.
+
+### 4.2.1 Event-processing contract
+
+The model processes the normalized event types according to `market_data_protocol.md` and `order_book_design.md`. The initial displayed-book operations are:
+
+- `ADD`
+- `EXECUTE`
+- `EXECUTE_WITH_PRICE`
+- `CANCEL`
+- `DELETE`
+- `REPLACE`
+
+Invalid events must have a defined outcome. Where the authoritative design specifies rejection, the reference model must preserve the pre-event displayed-book state and report the expected rejection/error classification. The exact invalid-event policy must not be invented in the model; unresolved semantics must be recorded against the owning specification.
+
+`TRADE` and `TRADE_REVERSAL` must be treated as a distinct event category. The model must keep their effects separate from displayed-book mutations and only model trade-statistics changes to the extent that the protocol and trade-statistics contract define them. Full trade-statistics/S2MM acceptance remains outside the initial book-only milestone.
+
+### 4.2.2 M0.3 development sequence
+
+| Step | Task | Required outcome |
+|---|---|---|
+| M0.3.1 | Define the reference-model contract | Inputs, outputs, state representation, event semantics, rejection behaviour and comparison checkpoints documented |
+| M0.3.2 | Implement the basic book state | Orders, price levels, FIFO priority, best bid/ask and derived aggregates represented and independently checkable |
+| M0.3.3 | Implement displayed-book event processing | `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE` applied atomically according to the contract |
+| M0.3.4 | Add trade-event handling | `TRADE` and `TRADE_REVERSAL` distinguished from displayed-book updates; separate statistics behaviour modelled only where specified |
+| M0.3.5 | Implement invariants | Model checks its own membership, FIFO, aggregation, sorting, identity and best-price invariants |
+| M0.3.6 | Create semantic test vectors | Directed event sequences, expected state after each event, invalid cases and reproducible randomized sequences created |
+
+For each step, implementation status and test evidence must be reported separately. Completing a Python model does not establish that the FPGA implements the same behaviour; it establishes the independent expected result against which the FPGA can later be checked.
 
 ## 4.3 Comparison Boundary
 
@@ -260,6 +297,34 @@ Test IDs below are stable identifiers intended for traceability. Detailed vector
 | PROT-007 | Stream backpressure | Random stalls on `TREADY`; source `TVALID`, `TDATA`, `TKEEP` and `TLAST` remain stable until handshake |
 | PROT-008 | Event/session validation | Correct active stream-session accepted; stale or unexpected session rejected/handled as specified |
 
+### 5.1.1 Current protocol verification baseline
+
+The following execution results are recorded as the current project baseline:
+
+- Golden-vector regression: `GV-001` through `GV-007` — 7/7 passed.
+- Negative-test regression: `NT-001` through `NT-007` — 7/7 passed.
+- The GV and NT suites therefore report **14 tests passed, 0 failed**.
+- Python protocol/reference scripts `PROT-001` through `PROT-008` — 8/8 scripts passed.
+- The PROT execution log reports ten valid normalized-event examples in PROT-001 and eleven byte-for-byte canonical vectors in PROT-002.
+
+The counts are different kinds of units: GV counts golden vectors, NT counts negative test cases, and PROT counts scripts. The combined **22 reported suite entries** are not 22 assertions and do not measure all semantic or hardware coverage.
+
+The PROT-001 evidence below supersedes the earlier “not yet demonstrated” entry found in the initial M0 status table. The execution log demonstrates one valid supplied example for each listed event category. It does not exhaustively cover every possible field-validity combination.
+
+| Requirement / behaviour | Test ID | Current evidence and status | Remaining evidence required |
+|---|---|---|---|
+| One valid example for every supported event category | PROT-001 | **Demonstrated at Python level:** ten examples cover ADD BUY/SELL, CANCEL, DELETE, EXECUTE, EXECUTE_WITH_PRICE printable/non-printable, REPLACE, TRADE and TRADE_REVERSAL | Review the vector-to-protocol traceability and confirm that the supported event inventory is complete |
+| Field widths and field-validity rules | PROT-001, NT-001–NT-007 | **Partially demonstrated:** selected width/type/required-field negatives pass; valid examples cover the listed event categories | Add a field-by-field boundary and per-event required/unused-field matrix; test all specified validity constraints |
+| Canonical serialization | GV-001–GV-007, PROT-002 | **Demonstrated for supplied vectors:** 7 GV vectors and 11 PROT canonical images passed byte-for-byte | Preserve hand-calculation/review provenance for each expected image; add any uncovered boundary patterns |
+| Seven canonical padding bits and reserved flags | PROT-003 | **Python reference check passed:** canonical padding checked and non-zero padding/reserved-flag mutations rejected | Extend to every reserved/unused-field rule in the protocol contract and later verify receiver-side rejection in RTL |
+| AXI4-Stream two-beat mapping | PROT-004 | **Python reference mapping passed; RTL not implemented/demonstrated** | Implement and simulate lane order, `TKEEP`, `TLAST` and actual handshake behaviour |
+| 64-byte DDR staging-slot representation | PROT-005 | **Python reference checks passed; PL adapter not implemented/demonstrated** | Implement and test slot alignment, 59-byte extraction, five zero slot-padding bytes and invalid-slot handling |
+| DMA batch framing | PROT-006 | **Python reference checks passed; DMA/PL path not implemented/demonstrated** | Verify multiple slots, back-to-back batches, transfer lengths and per-event framing through actual DMA and PL logic |
+| AXI4-Stream backpressure | PROT-007 | **Python handshake model passed; RTL stall behaviour not demonstrated** | RTL simulation must prove `TVALID`, `TDATA`, `TKEEP` and `TLAST` remain stable while stalled, including stalls on both beats |
+| Stream-session validation | PROT-008 | **Python session-rule check passed; hardware validation not demonstrated** | Implement and verify active-session acceptance and stale/unexpected-session handling in the receiving hardware path |
+
+The suite-level pass result and requirement coverage are separate. A script can pass every case it contains while broader requirement coverage remains partial. Python reference results do not count as RTL, DMA or board-level acceptance.
+
 Live protocol tests are separated from normalized-event tests:
 
 | Test ID | Test objective | Minimum stimuli / checks |
@@ -273,7 +338,31 @@ Live protocol tests are separated from normalized-event tests:
 
 `FEED-*` tests belong to the later live-feed milestone and do not block the initial normalized-vector book-engine milestone.
 
-## 5.2 RTL Unit and Data-Structure Tests (`UNIT`, `DS`)
+## 5.2 Python Reference-Model Tests (`REF`)
+
+These tests verify the Python oracle itself before it is used to judge RTL. They are software-level tests and must not be reported as FPGA verification.
+
+| Test ID | Test objective | Minimum stimuli / checks |
+|---|---|---|
+| REF-001 | Model construction and empty state | Empty order map and price-level map; no best bid/ask; spread unavailable; zero order/level counts |
+| REF-002 | Basic order and price-level state | BUY/SELL orders; create and reuse a `(side, price)` level; separate BUY and SELL levels at the same numeric price |
+| REF-003 | FIFO priority | Append multiple orders at one level; preserve insertion priority; remove head, middle and tail without reordering survivors |
+| REF-004 | Price ordering and best prices | BUY levels descending; SELL levels ascending; best bid/ask updates and empty-side handling |
+| REF-005 | ADD semantics | New order, existing level, new best/middle/worst level, duplicate active ID, zero/invalid quantity and configured capacity boundary |
+| REF-006 | CANCEL semantics | Partial cancel, exact full cancel, unknown order, zero quantity, over-remaining quantity and empty-level removal |
+| REF-007 | DELETE semantics | Delete sole order and head/middle/tail order; verify order/level removal and unknown-ID rejection |
+| REF-008 | EXECUTE semantics | Partial/full execution, stored order price use, remaining quantity and aggregate updates |
+| REF-009 | EXECUTE_WITH_PRICE semantics | Printable and non-printable flag cases; displayed-book effect and trade-statistics classification kept distinct |
+| REF-010 | REPLACE semantics | Same-price and changed-price replacement, identifier change, empty old level, destination level insertion and invalid replacement cases |
+| REF-011 | Trade-event separation | `TRADE` and `TRADE_REVERSAL` do not accidentally mutate displayed-book state; any statistics effect follows the separately defined contract |
+| REF-012 | Invalid-event atomicity | Rejected semantic event leaves the prior displayed-book state unchanged and returns the specified error/outcome |
+| REF-013 | Invariant checks | Order/level membership, FIFO uniqueness, aggregate quantity/count, side sorting, best prices and spread remain consistent |
+| REF-014 | Mixed directed sequence | Multiple event types on both sides; compare complete expected state after every event |
+| REF-015 | Deterministic randomized sequence | Fixed seed, saved event sequence, invariant checks after each event and reproducible expected-state output |
+
+`REF-*` tests are to be implemented as part of M0.3. A `REF` test is not passed merely because the model can process one happy-path example; each listed edge case must be represented in an executable test or explicitly waived with rationale.
+
+## 5.3 RTL Unit and Data-Structure Tests (`UNIT`, `DS`)
 
 | Test ID | Unit | Required cases |
 |---|---|---|
@@ -289,9 +378,9 @@ Live protocol tests are separated from normalized-event tests:
 | DS-007 | Price-level aggregate | Aggregate quantity/order count follows each order insertion, partial reduction, removal and empty-level deletion |
 | DS-008 | Record read/write assembly | 32-byte record represented by four 64-bit memory beats; field slices and byte/word order checked against record definition |
 
-The detailed record fields and structural invariants remain owned by `order_book_design.md`. These test IDs do not freeze record layouts that are still marked provisional there.
+The detailed record fields and structural invariants remain owned by `order_book_design.md`. These test IDs do not freeze record layouts that are still marked provisional.
 
-## 5.3 Displayed-Book Event Tests (`BOOK`)
+## 5.4 Displayed-Book Event Tests (`BOOK`)
 
 Each operation is tested from controlled starting states and compared against the Python reference model.
 
@@ -306,9 +395,9 @@ Each operation is tested from controlled starting states and compared against th
 | BOOK-SEQ | Event sequence | Mixed valid event sequence, consecutive operations on same order/level, and repeated best-price changes |
 | BOOK-INVALID | Invalid semantic event | Duplicate ID, unknown order, quantity underflow, invalid type/side/reserved bit; no partial publication |
 
-Initial milestone acceptance requires the six book operations. `TRADE` and `TRADE_REVERSAL` are tested only when the later trade-statistics subsystem and report contract are implemented.
+Initial book-engine acceptance requires the six book operations. `TRADE` and `TRADE_REVERSAL` are tested for the trade-statistics subsystem only when that subsystem and its report contract are implemented. The reference-model separation check in `REF-011` does not constitute full trade-statistics acceptance.
 
-## 5.4 AXI, DDR and Memory Tests (`MEM`, `AXI`)
+## 5.5 AXI, DDR and Memory Tests (`MEM`, `AXI`)
 
 | Test ID | Test objective | Minimum stimuli / checks |
 |---|---|---|
@@ -324,7 +413,7 @@ Initial milestone acceptance requires the six book operations. `TRADE` and `TRAD
 
 The memory model may randomize wait states and legal response timing. It must obey the AXI rules and the design's configured transaction-ID/order assumptions; it must not create illegal response behaviour merely to force a failure.
 
-## 5.5 Pipeline, Forwarding and Ordering Tests (`PIPE`)
+## 5.6 Pipeline, Forwarding and Ordering Tests (`PIPE`)
 
 | Test ID | Test objective | Minimum stimuli / checks |
 |---|---|---|
@@ -341,7 +430,7 @@ The memory model may randomize wait states and legal response timing. It must ob
 
 The detailed forwarding algorithms and event state-transition rules are owned by `order_book_design.md`.
 
-## 5.6 AXI4-Lite and ARM–FPGA Interface Tests (`IF`)
+## 5.7 AXI4-Lite and ARM–FPGA Interface Tests (`IF`)
 
 | Test ID | Test objective | Minimum stimuli / checks |
 |---|---|---|
@@ -358,7 +447,7 @@ The detailed forwarding algorithms and event state-transition rules are owned by
 
 The register map is currently a proposed ABI. These tests become executable against RTL once the register bank and shared software/RTL definitions are instantiated.
 
-## 5.7 DMA and Software Tests (`DMA`, `SW`)
+## 5.8 DMA and Software Tests (`DMA`, `SW`)
 
 | Test ID | Test objective | Minimum stimuli / checks |
 |---|---|---|
@@ -376,7 +465,7 @@ The register map is currently a proposed ABI. These tests become executable agai
 
 S2MM-specific tests are added when the report stream and record ABI are frozen. Bare-metal network stack selection remains an open implementation dependency for the TCP upload test.
 
-## 5.8 System and Operating-Mode Tests (`SYS`)
+## 5.9 System and Operating-Mode Tests (`SYS`)
 
 | Test ID | Test objective | Minimum stimuli / checks |
 |---|---|---|
@@ -390,7 +479,7 @@ S2MM-specific tests are added when the report stream and record ABI are frozen. 
 | SYS-008 | Progress/watermark lifecycle | Accepted/published/retired progression agrees with event tracker, AXI completion and retirement obligations |
 | SYS-009 | Full order-book regression | Long deterministic and randomized mixed-operation streams; Python comparison and structural invariants throughout |
 
-## 5.9 Performance and Implementation Tests (`PERF`)
+## 5.10 Performance and Implementation Tests (`PERF`)
 
 | Test ID | Measurement | Required reporting |
 |---|---|---|
@@ -455,6 +544,24 @@ At minimum, check the structural invariants defined in `order_book_design.md`:
 - Progress watermarks are interpreted within the active stream epoch.
 - `BOOK_VALID` is cleared on a fatal consistency/memory condition and is not restored merely by clearing an error bit.
 
+## 6.5 Python Reference-Model Invariants
+
+The Python model must check its own logical consistency independently of the FPGA implementation. At minimum:
+
+- Every active order ID appears exactly once in the order map.
+- Every active order belongs to exactly one `(side, price)` level.
+- Every order ID in a level FIFO exists in the order map and agrees with that level's side and price.
+- No order ID appears twice in one or multiple level FIFOs.
+- Every non-empty price level contains at least one active order; empty levels are removed.
+- A level's derived aggregate quantity equals the sum of remaining quantities of its FIFO members.
+- A level's derived order count equals the number of FIFO members.
+- BUY levels are ordered from highest to lowest price; SELL levels are ordered from lowest to highest price.
+- Best bid is the highest active BUY price; best ask is the lowest active SELL price; spread is defined only when both sides are non-empty.
+- A rejected event leaves the displayed-book state unchanged, except for separately specified diagnostic/error state.
+- After each accepted event, the model's state is internally consistent.
+
+These Python checks validate the oracle's own representation. RTL structural assertions remain separately required for the hardware implementation.
+
 ---
 
 # 7. Test Execution, Regression and Evidence
@@ -474,13 +581,14 @@ Every executable test should have a concise specification containing:
 | Expected result | Data, state, progress and error response |
 | Pass criteria | Explicit Boolean conditions; no subjective pass |
 | Evidence | Logs, waveforms, snapshots, reference diff, Vivado report or board record |
-| Result | Planned, Implemented, Passed, Failed, Blocked or Not applicable |
+| Result | Planned, In progress, Implemented, Passed, Failed, Blocked or Not applicable |
 
 ## 7.2 Regression Suites
 
 Recommended named suites:
 
 - `protocol_vectors` — serialization, padding, stream frame and staging slot.
+- `reference_model` — Python order-book model state, event semantics, invariants and semantic vectors.
 - `data_structures` — pointers, pools, hashes, FIFOs, sorted lists and aggregates.
 - `book_directed` — all six initial book operations and invalid inputs.
 - `pipeline_ordering` — forwarding, hazards, publication and retirement.
@@ -505,18 +613,112 @@ For each failure:
 
 Do not modify the expected result only to make a test pass. If an assumption is incorrect, first reconcile the owning specification and then update the vector/oracle with a revision record.
 
+## 7.4 M0 Test-Infrastructure Completion Rules
+
+M0 is complete only when all five submilestones below have their stated deliverables and evidence. A passed serializer regression alone does not close M0.
+
+- M0.1 must establish a reviewed, versioned test-vector contract and golden-vector specification.
+- M0.2 must generate and verify canonical vectors reproducibly, including positive and negative cases.
+- M0.3 must provide the independent Python book oracle and semantic regression vectors.
+- M0.4 must provide consistent C/SystemVerilog interface definitions and checks against the protocol contract.
+- M0.5 must provide repeatable test discovery/execution, result reporting and preserved evidence.
+
 ---
 
 # 8. Milestone Acceptance Criteria
 
-## M0 — Contract and Test Infrastructure Ready
+## 8.1 M0 — Contract and Test Infrastructure
 
-- Golden vectors exist for every supported normalized-event type.
-- Shared vector format/version and expected canonical bytes are documented.
-- Verification test IDs are linked to design requirements.
-- Python reference model can load the same event definitions.
+M0 is divided into the following ordered submilestones:
 
-## M1 — PS/PL Control and DMA Bring-Up
+The five milestones have distinct ownership. GV/NT/PROT/REF are test-suite identifiers, not milestone numbers. In particular, PROT tests do not constitute the order-book reference model.
+
+| Test group | Primary M0 ownership | What it proves at the current software level |
+|---|---|---|
+| GV | M0.1/M0.2 | Supplied golden inputs serialize to expected canonical bytes |
+| NT | M0.2 | Selected malformed/out-of-range inputs are rejected by the Python serializer |
+| PROT-001/002 | M0.1/M0.2 | Supplied valid event-category examples and canonical serialization vectors pass |
+| PROT-003 | M0.1/M0.2 | Canonical padding and selected reserved-flag rules pass in the Python reference checks |
+| PROT-004/005/006/007/008 | M0.2 reference-contract work; later hardware counterparts belong to M1/M2 and RTL verification | Python reference mapping for AXI beats, staging slots, batches, backpressure and sessions; not actual RTL/DMA behaviour |
+| REF | M0.3 | Logical order-book state transitions, invariants and expected state after event sequences |
+
+| Submilestone | Activity | Required deliverable / exit condition | Current status |
+|---|---|---|---|
+| M0.1 | Golden test-vector specification | Versioned logical event schema, field/validity rules, canonical serialization definition, vector naming and expected-result format | **In progress — closeout**: 465-bit/59-byte contract and ten per-category valid examples are evidenced; formal vector-schema/version review and complete field-rule traceability still need confirmation |
+| M0.2 | Python test-vector generator and protocol reference checks | Repeatable Python event construction/validation, canonical serialization, and reference representations for staging/AXI/batches/session rules | **In progress — core operational**: GV 7/7, NT 7/7 and PROT 8/8 scripts pass; exhaustive field/unused-field coverage and a consolidated deterministic generation/re-run audit remain open |
+| M0.3 | Independent Python reference model | Independent book state, event semantics, invariants and semantic sequence tests; complete according to Section 4.2.2 | **Planned — next active work package**: design discussion exists, but no executable independent model or REF regression evidence has been supplied in the current audit |
+| M0.4 | C/SystemVerilog shared interface definitions | Shared constants, field offsets/widths, event encodings and framing definitions; consistency checks against the authoritative protocol document | **Planned** |
+| M0.5 | Automated verification infrastructure | Repeatable test runner, suite organization, deterministic inputs, result/evidence capture and regression procedure | **In progress**: separate GV/NT runners, a PROT suite runner, logs and evidence hashes exist; a single M0 regression entry point and complete cross-suite reporting are not yet evidenced |
+
+### M0.1 — Golden test-vector specification
+
+Acceptance requires:
+
+- The 465-bit logical event and 59-byte canonical representation are specified without ambiguity.
+- Field widths, byte order, required/unused fields, event types and validity rules are traceable to `market_data_protocol.md`.
+- Golden-vector file format, versioning, naming and expected-output conventions are documented.
+- At least one reviewed valid vector exists for every supported normalized-event type.
+- Invalid and boundary-value vector categories are identified.
+
+### M0.2 — Python test-vector generator
+
+Acceptance requires:
+
+- The generator creates deterministic normalized events from explicit inputs.
+- Canonical serialization matches hand-calculated golden outputs.
+- Negative tests reject invalid field values and malformed representations as specified.
+- Seven canonical padding bits and unused/reserved fields are covered by explicit checks.
+- A run records the generator revision, vector version and test results.
+
+### M0.3 — Independent Python reference model
+
+Acceptance requires:
+
+- M0.3.1 through M0.3.6 in Section 4.2.2 are completed.
+- The model represents active orders, price levels, FIFO priority, best bid, best ask and spread.
+- All six displayed-book operations have directed tests, including invalid and boundary cases.
+- Trade-event classification is kept separate from displayed-book mutation; full trade-statistics acceptance remains a later extension.
+- Model invariants run after each event in directed and randomized sequences.
+- Semantic vectors include expected state after each event or explicitly defined checkpoint.
+- Randomized failures can be reproduced from a recorded seed and exact input sequence.
+
+### M0.4 — C/SystemVerilog shared interface definitions
+
+Acceptance requires:
+
+- C and SystemVerilog definitions agree with the authoritative normalized-event and stream contracts.
+- Event type encodings, field widths/offsets, padding, byte/bit ordering, session identifier width and stream constants are checked for consistency.
+- Definitions are versioned and any generated files identify their source or generation process.
+- A consistency test detects divergence between software and RTL definitions.
+
+### M0.5 — Automated verification infrastructure
+
+Acceptance requires:
+
+- The required suites can be invoked repeatably using documented commands.
+- Test inputs, versions, seeds and output evidence are recorded.
+- The runner distinguishes passed, failed, blocked and not-run tests.
+- Regression output is suitable for comparing runs and identifying changes.
+- A documented procedure explains when dependent suites must be rerun after a contract or implementation change.
+
+M0 is complete only when M0.1 through M0.5 meet their acceptance criteria. Until then, M0 remains open even if individual suites pass.
+
+### M0 closeout and execution order
+
+The current evidence supports the following execution order:
+
+1. **Close M0.1:** reconcile the ten PROT-001 examples with the authoritative event inventory; freeze/review the vector file schema, naming/version rules and field-validity traceability.
+2. **Close M0.2:** retain the passing GV/NT/PROT regressions; add only the missing field-by-field and unused/reserved-field cases; record one clean combined run with source revision, vector versions and evidence hashes. Do not repeat already-passing cases merely to increase test counts.
+3. **Execute M0.3.1:** write and review the independent Python reference-model contract before implementing order-book state or event handlers.
+4. **Complete M0.3.2–M0.3.6:** implement basic state, event semantics, trade-event separation, invariants and semantic event sequences. Track each `REF-*` case separately.
+5. **Complete M0.4:** define and consistency-check the C/SystemVerilog ABI definitions against the approved protocol contract.
+6. **Complete M0.5:** provide one documented command to run the relevant M0 suites and emit a reproducible summary. M0.5 is infrastructure around the tests; it is not a replacement for the tests themselves.
+
+Do not start M1/M2 hardware acceptance by relabelling Python reference results as hardware results. The Python checks are the expected-behaviour foundation; RTL simulation and board acceptance are separate later gates.
+
+M0 is complete only when M0.1 through M0.5 meet their acceptance criteria. Until then, M0 remains open even if individual suites pass.
+
+## 8.2 M1 — PS/PL Control and DMA Bring-Up
 
 - ARM reads identity/ABI/capability registers and confirms expected version.
 - Configuration and initialization handshake completes with verified status.
@@ -524,35 +726,35 @@ Do not modify the expected result only to make a test pass. If an assumption is 
 - DMA buffer ownership and cache policy are demonstrated for the actual memory configuration.
 - No order-book functionality is claimed merely because this milestone passes.
 
-## M2 — Normalized Event Framing
+## 8.3 M2 — Normalized Event Framing
 
 - Serializer vectors match byte-for-byte.
 - 64-byte slots are converted into exact two-beat event frames.
 - Per-event `TKEEP`/`TLAST` are correct across multiple slots and batch boundaries.
 - Backpressure does not change or drop an unaccepted beat.
 
-## M3 — Single-Event Functional Book
+## 8.4 M3 — Single-Event Functional Book
 
 - All six book operations pass directed tests.
 - Unit-level data structures and invariants pass.
 - Reference-model comparison passes at retired-event checkpoints.
 - Invalid inputs do not publish partial state.
 
-## M4 — Multi-Event Pipeline
+## 8.5 M4 — Multi-Event Pipeline
 
 - Forwarding, reservation and event-level publication tests pass.
 - Out-of-order allowed DDR responses do not break ordered publication/retirement.
 - Queue/buffer pressure causes safe stalls, not loss or corruption.
 - Event-tag/epoch handling passes the declared rollover protocol.
 
-## M5 — Integrated Functional System
+## 8.6 M5 — Integrated Functional System
 
 - Full PC-to-ARM-to-DMA-to-PL test path passes on the board.
 - Progress/status snapshots agree with test event ranges.
 - Reset, DMA error and fault recovery tests complete without unsafe buffer/transaction reuse.
 - All discrepancies against the Python model are resolved or explicitly waived with rationale.
 
-## M6 — Live Feed Extension
+## 8.7 M6 — Live Feed Extension
 
 - Feed-wide sequence handling is verified before instrument filtering.
 - Directory updates, supported ITCH mapping, duplicate/gap handling and recovery tests pass using a controlled test feed/service.
@@ -580,8 +782,10 @@ Track at least:
 - Stream stall positions on each beat and DMA batch boundaries.
 - Quiesce/reset/fault at idle, partial frame, in-flight event and outstanding transaction states.
 - Validity transitions and stream-session changes.
+- Reference-model invalid-event atomicity and invariant checks after every event.
+- Trade-event separation from displayed-book state and, when implemented, separate trade-statistics coverage.
 
-Coverage closure is not only a percentage. Every required corner case must either be exercised or marked not applicable with a reason.
+Coverage closure is not only a percentage. Every required corner case must either be exercised or marked not applicable with a reason. Script execution counts must not be used as a substitute for requirement-level coverage.
 
 ## 9.2 Completion Report
 
@@ -631,4 +835,4 @@ The future `performance_report.md` is the authority for measured performance val
 
 ---
 
-**End of document — Version 0.1**
+**End of document — Version 0.3**
