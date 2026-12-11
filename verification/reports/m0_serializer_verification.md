@@ -2,265 +2,362 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `m0_serializer_verification.md`  
-**Version:** 0.3  
-**Status:** Initial serializer/input-validation and protocol-reference regression results recorded; Git revision provenance clarified  
+**Version:** 0.4  
+**Status:** Python serializer, input-validation and protocol-reference regression results recorded; Git revision provenance documented  
 **Verification date:** 11 December 2026  
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020  
 **Host environment:** Ubuntu 26.04.1 LTS  
 **Python version:** 3.14.4
 
-## Git Revision Records
+---
 
-| Regression suite | Git revision | Commit date | Commit subject |
+## 1. Purpose
+
+This report records the results of three Python-based verification groups for the normalized-event input path:
+
+- **Golden-vector regression (GV):** checks whether valid test events are serialized into the expected bytes.
+- **Negative-test regression (NT):** checks whether malformed or out-of-range inputs are rejected.
+- **Protocol regression (PROT):** checks the normalized-event representation, staging, AXI4-Stream mapping, batch framing, reference backpressure behaviour and stream-session rules.
+
+The report distinguishes results demonstrated by Python tests from work that still requires RTL simulation, DMA integration testing or physical-board testing. A passing Python reference test does not by itself prove that the FPGA implementation behaves correctly.
+
+## 2. M0 Verification Overview
+
+### 2.1 What is being verified?
+
+The ARM-side software produces a normalized event for the FPGA processing pipeline. The event contains fixed-width fields, such as the event type, order reference number, side, price, quantity, feed sequence number and internal stream session ID.
+
+The serializer converts the logical event into a defined byte representation. The transport path then stages events in memory and presents the canonical event bytes to the FPGA through a 256-bit AXI4-Stream interface.
+
+The tests in this report check the software serializer and Python reference rules for that input path. They do not report results from an RTL simulation or an Arty Z7-20 board test.
+
+### 2.2 Event size and byte representation
+
+The normalized event has a logical width of **465 bits**. Since a byte contains 8 bits, the event does not end on a byte boundary:
+
+\[
+465 / 8 = 58.125 \text{ bytes}
+\]
+
+The canonical serialized representation therefore occupies **59 bytes**:
+
+\[
+59 \times 8 = 472 \text{ bits}
+\]
+
+The difference is seven padding bits:
+
+\[
+472 - 465 = 7 \text{ padding bits}
+\]
+
+Those seven bits complete the final byte; they are not additional event fields.
+
+| Normalized-event field | Width |
+|---|---:|
+| Event Type | 8 bits |
+| Order Reference Number | 64 bits |
+| New Order Reference Number | 64 bits |
+| Side | 1 bit |
+| Price | 32 bits |
+| Quantity | 32 bits |
+| Execution Price | 32 bits |
+| Match Number | 64 bits |
+| Event Flags | 8 bits |
+| Feed Sequence Number | 64 bits |
+| Exchange Timestamp | 64 bits |
+| Internal Stream Session ID | 32 bits |
+| **Total logical width** | **465 bits** |
+
+### 2.3 Canonical event, staging slot and AXI beats
+
+Three sizes appear in this interface and must not be confused:
+
+| Representation | Size | Purpose |
+|---|---:|---|
+| Logical normalized event | 465 bits | Fixed-width event fields before byte packing |
+| Canonical serialized event | 59 bytes | Byte representation produced by the serializer; includes 7 final padding bits |
+| Staging slot | 64 bytes | Memory slot containing the 59-byte canonical event followed by 5 zero-padding bytes |
+
+The 64-byte staging slot is a memory-layout convention. Its five trailing zero bytes are not part of the 59-byte canonical event.
+
+The FPGA-facing AXI4-Stream data width is 256 bits, or 32 byte lanes. One 59-byte canonical event is therefore presented in two beats:
+
+| AXI4-Stream beat | Valid event bytes | `TKEEP` | `TLAST` |
+|---|---:|---:|---:|
+| Beat 0 | Bytes 0–31 (32 bytes) | `0xFFFFFFFF` | `0` |
+| Beat 1 | Bytes 32–58 (27 bytes) | `0x07FFFFFF` | `1` |
+
+Byte lane 0 carries the first serialized byte. In the second beat, byte lanes 0–26 are valid; lanes 27–31 are not valid event bytes. `TLAST` marks the end of each event, not necessarily the end of a DMA batch.
+
+### 2.4 What the three regression groups mean
+
+| Group | Main question | What a passing result means |
+|---|---|---|
+| GV | Does the serializer produce the expected bytes for the supplied valid vectors? | Generated Python serializer output matches the expected golden bytes. |
+| NT | Does the serializer reject the supplied invalid values? | The expected Python exception is raised for each negative test. |
+| PROT | Do the supplied Python protocol/reference checks match the defined event, staging and stream rules? | The Python test scripts and reference checks pass; corresponding RTL and hardware behaviour remains to be verified. |
+
+---
+
+## 3. Git Revision Records
+
+The following revisions and metadata were obtained from the repository's Git history.
+
+| Regression suite | Recorded Git revision | Commit date | Commit subject |
 |---|---|---|---|
 | GV-001 to GV-007 | `3c2ccf5dea330247a2d669eb2211f188e9c89967` | 10 December 2026, 14:04:42 +05:30 | `test: add negative serializer regression suites` |
 | NT-001 to NT-007 | `3c2ccf5dea330247a2d669eb2211f188e9c89967` | 10 December 2026, 14:04:42 +05:30 | `test: add negative serializer regression suites` |
 | PROT-001 to PROT-008 | `281f6f0976e610e8d84b01f0e346d6b39ef7a7c8` | 11 December 2026, 11:34:39 +05:30 | `test(protocol): add PROT-001 to PROT-008 regression suite` |
 
-**Protocol revision provenance note:** The PROT execution log records a test execution time of `2026-12-11T05:58:46Z`. The associated protocol-suite commit was created at `2026-12-11T06:04:39Z`, which is 5 minutes and 53 seconds after the recorded test execution time. The commit is therefore identified as the committed version containing the PROT suite. However, because the execution log did not capture `git rev-parse HEAD` at test time, the exact commit checked out during execution cannot be proven from the available evidence. The tests may have been run from the working tree immediately before those changes were committed.
+### 3.1 PROT revision provenance
+
+The PROT execution log records the test execution time as `2026-12-11T05:58:46Z`. The protocol-suite commit was created at `2026-12-11T06:04:39Z`, which is **5 minutes and 53 seconds after** the recorded test execution time.
+
+The full PROT commit hash above identifies the committed version containing the protocol test suite. However, the execution log did not capture `git rev-parse HEAD` at test time. Therefore, the available evidence cannot prove that this exact commit was checked out when the tests ran. The tests may have been run from the working tree immediately before those changes were committed.
+
+The GV/NT revision is the baseline revision recorded for those regression results. The evidence retained for those runs does not provide a separate execution-time `HEAD` capture in this report.
 
 ---
 
-## 1. Purpose
-
-This document records the implementation and execution results of the initial Python serializer, input-validation and normalized-event protocol-reference regression tests.
-
-It provides evidence for the verification activities associated with the normalized-event interface. The report records actual test results and distinguishes completed Python reference verification from requirements that remain outstanding for RTL, DMA and board-level verification.
-
-## 2. Verification Environment
+## 4. Verification Environment
 
 | Item | Configuration |
 |---|---|
 | Operating system | Ubuntu 26.04.1 LTS |
 | Python | 3.14.4 |
-| GV/NT associated repository revision | `3c2ccf5dea330247a2d669eb2211f188e9c89967` |
-| PROT committed suite revision | `281f6f0976e610e8d84b01f0e346d6b39ef7a7c8` (committed 5 min 53 sec after the recorded test execution) |
+| Serializer | `software/python/event_serializer.py` |
 | Golden-vector runner | `scripts/golden_vector_tests/run_golden_vectors.py` |
 | Negative-test runner | `scripts/negative_tests/run_negative_test_vectors.py` |
 | Protocol regression runner | `scripts/protocol_tests/run_all_prot_tests.py` |
-| Serializer | `software/python/event_serializer.py` |
 | Protocol regression execution | 11 December 2026, 05:58:46 UTC |
 
 ---
 
-## 3. Golden-Vector Regression
+## 5. Golden-Vector Regression (GV)
 
-### 3.1 Test Objective
+### 5.1 Objective
 
-The golden-vector regression verifies that the Python event serializer converts a 465-bit normalized event payload into the expected 59-byte canonical event image.
+The golden-vector regression checks whether the Python event serializer converts supplied normalized-event inputs into the expected 59-byte canonical event images.
 
-The tests check serialization correctness using predetermined input events and independently defined expected byte sequences.
+A golden vector contains a predetermined input and its expected serialized output. The test serializes the input and compares the generated bytes with the expected bytes. A byte-for-byte match passes; a mismatch fails.
 
-### 3.2 Test Cases
+### 5.2 Test cases
 
 | Test ID | Test objective | Result |
 |---|---|---|
-| GV001 | Baseline ADD event with remaining fields set to zero | PASS |
-| GV002 | Mixed bit patterns across Side, Price and Quantity | PASS |
-| GV003 | 64-bit Order Reference Number serialization | PASS |
-| GV004 | Internal Stream Session ID and final-byte padding | PASS |
-| GV005 | Multiple non-zero fields in a single event | PASS |
-| GV006 | Maximum representable values across all fields | PASS |
-| GV007 | Mixed bit patterns across normalized event fields | PASS |
+| GV-001 | Baseline ADD event with remaining fields set to zero | PASS — Python serializer |
+| GV-002 | Mixed bit patterns across Side, Price and Quantity | PASS — Python serializer |
+| GV-003 | 64-bit Order Reference Number serialization | PASS — Python serializer |
+| GV-004 | Internal Stream Session ID and final-byte padding | PASS — Python serializer |
+| GV-005 | Multiple non-zero fields in a single event | PASS — Python serializer |
+| GV-006 | Maximum representable values across all fields | PASS — Python serializer |
+| GV-007 | Mixed bit patterns across normalized-event fields | PASS — Python serializer |
 
-GV006 is a serializer boundary test. Its maximum-value field combination is not intended to represent a semantically valid exchange event.
+**GV-006 note:** This is a serializer boundary test. Its maximum-value field combination is not intended to represent a semantically valid exchange event.
 
-### 3.3 Execution
-
-Command:
+### 5.3 Execution
 
 ```bash
 python3 scripts/golden_vector_tests/run_golden_vectors.py
 ```
 
-### 3.4 Execution Results
+### 5.4 Results
 
 | Metric | Observed result |
 |---|---:|
 | Logical payload width | 465 bits |
 | Expected serialized length | 59 bytes |
-| Total test cases | 7 |
+| Golden vectors | 7 |
 | Passed | 7 |
 | Failed | 0 |
 
-Overall result: **PASSED**
+**Overall result: PASS**
 
-All seven golden vectors produced the expected 59-byte serialized output.
+All seven supplied golden vectors produced the expected 59-byte serialized output.
 
-### 3.5 Git Revision and Evidence
+### 5.5 Git revision and evidence
 
-Associated Git revision:
+**Recorded Git revision:**
 
 `3c2ccf5dea330247a2d669eb2211f188e9c89967`
 
-Execution log:
+**Execution log:**
 
 `verification/reports/evidence/golden_vectors.log`
 
-SHA-256:
+**SHA-256:**
 
 `a18039f39f25b0de0ed6e5cff4424a9875235c15a8e2c1e712af5f6d0a37420f`
 
 ---
 
-## 4. Negative-Test Regression
+## 6. Negative-Test Regression (NT)
 
-### 4.1 Test Objective
+### 6.1 Objective
 
-The negative-test regression verifies that the Python event serializer rejects malformed field values instead of silently accepting or incorrectly packing them.
+The negative-test regression checks whether the Python event serializer rejects malformed inputs rather than silently accepting, truncating or incorrectly packing them.
 
-The tests exercise field-width limits, negative values, incorrect data types and missing required fields.
+The tests cover values outside a field's permitted width, negative values, unsupported data types and missing required fields.
 
-### 4.2 Test Cases
+### 6.2 Test cases
 
-| Test ID | Test objective | Expected exception | Result |
+| Test ID | Invalid input | Expected exception | Result |
 |---|---|---|---|
-| NT001 | Event type exceeds 8-bit width | ValueError | PASS |
-| NT002 | Negative event type | ValueError | PASS |
-| NT003 | Side exceeds 1-bit width | ValueError | PASS |
-| NT004 | Order Reference Number exceeds 64-bit width | ValueError | PASS |
-| NT005 | Floating-point field value | TypeError | PASS |
-| NT006 | Boolean field value | TypeError | PASS |
-| NT007 | Required field missing | KeyError | PASS |
+| NT-001 | Event Type exceeds 8-bit width | `ValueError` | PASS — Python serializer |
+| NT-002 | Negative Event Type | `ValueError` | PASS — Python serializer |
+| NT-003 | Side exceeds 1-bit width | `ValueError` | PASS — Python serializer |
+| NT-004 | Order Reference Number exceeds 64-bit width | `ValueError` | PASS — Python serializer |
+| NT-005 | Floating-point field value | `TypeError` | PASS — Python serializer |
+| NT-006 | Boolean field value | `TypeError` | PASS — Python serializer |
+| NT-007 | Required field missing | `KeyError` | PASS — Python serializer |
 
-### 4.3 Execution
-
-Command:
+### 6.3 Execution
 
 ```bash
 python3 scripts/negative_tests/run_negative_test_vectors.py
 ```
 
-### 4.4 Execution Results
+### 6.4 Results
 
 | Metric | Observed result |
 |---|---:|
-| Total test cases | 7 |
+| Negative test cases | 7 |
 | Passed | 7 |
 | Failed | 0 |
 
-Overall result: **PASSED**
+**Overall result: PASS**
 
 All seven negative tests produced the expected exception types.
 
-### 4.5 Git Revision and Evidence
+### 6.5 Git revision and evidence
 
-Associated Git revision:
+**Recorded Git revision:**
 
 `3c2ccf5dea330247a2d669eb2211f188e9c89967`
 
-Execution log:
+**Execution log:**
 
 `verification/reports/evidence/negative_tests.log`
 
-SHA-256:
+**SHA-256:**
 
 `fe08438e4ae0540b17bd05ab81eee2a25a912429c0c47538110941a376611d3c`
 
 ---
 
-## 5. PROT-001 to PROT-008 Protocol Regression
+## 7. Protocol Regression (PROT-001 to PROT-008)
 
-### 5.1 Test Objective
+### 7.1 Objective and scope
 
-The protocol regression exercises the normalized-event protocol test cases PROT-001 through PROT-008 using Python test scripts and reference checks.
+The protocol regression exercises eight Python test scripts covering the normalized-event protocol and its reference transport rules.
 
-The suite covers logical event-field validation, canonical serialization, padding and reserved-bit rules, AXI4-Stream reference mapping, staging-slot formatting, DMA batch framing, backpressure reference behaviour and stream-session validation.
+The suite checks logical event examples, canonical serialization, padding and reserved fields, AXI4-Stream reference mapping, 64-byte staging slots, DMA batch framing, reference backpressure behaviour and stream-session validation.
 
-These tests provide host-side/reference evidence. They do not, by themselves, establish that the corresponding RTL, AXI DMA path or physical board implementation behaves correctly.
+**Scope limitation:** These are Python serializer and reference/checking-model results. They do not establish that the corresponding RTL, AXI DMA path or physical FPGA interface behaves correctly.
 
-### 5.2 Test Cases
+### 7.2 Test cases and results
 
-| Test ID | Test objective | Executed checks | Result |
-|---|---|---|---|
-| PROT-001 | Logical field contract | 10 normalized-event examples accepted and serialized, covering ADD BUY/SELL, CANCEL, DELETE, EXECUTE, EXECUTE_WITH_PRICE printable/non-printable, REPLACE, TRADE and TRADE_REVERSAL | PASS |
-| PROT-002 | Canonical 59-byte serializer | 11 canonical serialization golden vectors matched byte-for-byte; each output was 59 bytes | PASS |
-| PROT-003 | Padding and reserved fields | Canonical pad bits checked; non-zero pad and reserved-flag mutations rejected by the reference oracle | PASS* |
-| PROT-004 | AXI4-Stream mapping | Two-beat mapping, lane order, TKEEP and per-event TLAST matched the golden reference | PASS* |
-| PROT-005 | 64-byte staging adapter | Three staging slots matched; non-zero slot-padding mutation rejected | PASS* |
-| PROT-006 | DMA batch framing | Three batches and six slots checked; TLAST sequence verified per event | PASS* |
-| PROT-007 | Stream backpressure | Reference handshake model accepted two beats in order under 40 TREADY cycles | PASS* |
-| PROT-008 | Event/session validation | Two active-session events accepted; two stale/unexpected events rejected by the reference rule | PASS* |
+| Test ID | What is checked | Recorded result |
+|---|---|---|
+| PROT-001 | Ten valid normalized-event examples are accepted and serialized: ADD BUY, ADD SELL, CANCEL, DELETE, EXECUTE, EXECUTE_WITH_PRICE (non-printable), EXECUTE_WITH_PRICE (printable), REPLACE, TRADE and TRADE_REVERSAL. | PASS — Python |
+| PROT-002 | Eleven canonical serialization golden vectors match the expected output byte-for-byte; each output is 59 bytes. | PASS — Python |
+| PROT-003 | Canonical padding is checked; non-zero padding and reserved-flag mutations are rejected by the Python reference oracle. | PASS — Python reference |
+| PROT-004 | Two-beat AXI4-Stream reference mapping, byte-lane order, `TKEEP` and per-event `TLAST` match the expected reference. | PASS — Python reference |
+| PROT-005 | Three 64-byte staging slots match the expected layout; a non-zero slot-padding mutation is rejected by the reference check. | PASS — Python reference |
+| PROT-006 | Three batches and six staging slots are checked; the reference `TLAST` sequence is verified per event. | PASS — Python reference |
+| PROT-007 | The Python reference handshake model accepts two beats in order under the reported 40 `TREADY` cycles. | PASS — Python reference |
+| PROT-008 | Two events with the active session are accepted; two stale or unexpected session events are rejected by the reference rule. | PASS — Python reference |
 
-\* These results apply to the Python reference/checking models and generated reference data. They are not RTL or physical-interface test results.
+The result labels identify the verification level. In particular, **PASS — Python reference** does not mean that the corresponding hardware block has passed RTL simulation.
 
-### 5.3 Execution
-
-Command:
+### 7.3 Execution
 
 ```bash
 python3 scripts/protocol_tests/run_all_prot_tests.py
 ```
 
-### 5.4 Execution Results
+**Execution timestamp:** `2026-12-11T05:58:46+00:00`
 
-Execution timestamp: `2026-12-11T05:58:46+00:00`
+### 7.4 Results
 
 | Metric | Observed result |
 |---|---:|
-| Test scripts | 8 |
+| Protocol test scripts | 8 |
 | Passed | 8 |
 | Failed | 0 |
 | Blocked | 0 |
-| Total | 8 |
+| Total scripts | 8 |
 
-Overall result: **PASSED**
+**Overall result: PASS — Python protocol/reference suite**
 
-All eight PROT test scripts completed successfully with zero failures and zero blocked tests.
-
-### 5.5 Git Revision Provenance and Evidence
-
-Committed protocol-suite revision:
-
-`281f6f0976e610e8d84b01f0e346d6b39ef7a7c8`
-
-Commit metadata:
-
-- Commit date: `2026-12-11T11:34:39+05:30` (`2026-12-11T06:04:39Z`)
-- Commit subject: `test(protocol): add PROT-001 to PROT-008 regression suite`
-- Relationship to execution: commit created 5 minutes and 53 seconds after the recorded execution timestamp.
-
-The execution log did not capture the repository `HEAD` at test time. Consequently, this commit is recorded as the committed version of the protocol suite, not as independently proven evidence of the exact `HEAD` checked out during execution.
-
-Execution log:
-
-`verification/reports/evidence/protocol_tests.log`
-
-SHA-256:
-
-`58cca350d782396c289f1f47ff19ec91ae2adf58a36ab4ef92d4d45eb1493014`
-
-The recorded execution summary was:
+Recorded execution summary:
 
 ```text
 SUMMARY: 8 passed, 0 failed, 0 blocked, 8 total
 PROTOCOL SUITE: PASSED
 ```
 
-### 5.6 Verification Limitations and Outstanding Work
+### 7.5 Git revision provenance and evidence
 
-The following distinctions must be maintained when interpreting the PROT results:
+**Committed protocol-suite revision:**
 
-- **PROT-001:** Confirms the supplied valid normalized-event examples were accepted and serialized by the Python test path. It does not establish that all possible semantic combinations have been exhaustively checked.
-- **PROT-002:** Provides byte-for-byte Python serializer comparison against the 11 supplied expected canonical images.
-- **PROT-003:** The log explicitly identifies the checks as reference-oracle mutation checks. A DUT receiver hook is still required to verify rejection in the implemented design.
-- **PROT-004:** Confirms the generated reference mapping. RTL AXI4-Stream signals, byte lanes, TKEEP, TLAST and handshake timing still require simulation.
-- **PROT-005:** Confirms the Python staging-slot reference checks. The actual PL adapter and its rejection/error behaviour still require implementation-level verification.
-- **PROT-006:** Confirms reference batch/framing expectations. The actual AXI DMA transfer path and PL framing adapter remain to be verified.
-- **PROT-007:** Confirms the Python reference handshake model under the reported 40 TREADY cycles. An RTL testbench must still prove that TVALID, TDATA, TKEEP and TLAST remain stable while TVALID is asserted and TREADY is deasserted.
-- **PROT-008:** Confirms the Python reference session rule for the reported accepted/rejected examples. Hardware-side session validation remains to be verified.
+`281f6f0976e610e8d84b01f0e346d6b39ef7a7c8`
 
-Accordingly, the PROT suite is **PASSED at the Python reference-test level**. This result must not be interpreted as completion of RTL block/interface verification, subsystem verification, DMA integration or board verification.
+**Commit metadata:**
+
+- Commit date: `2026-12-11T11:34:39+05:30` (`2026-12-11T06:04:39Z`)
+- Commit subject: `test(protocol): add PROT-001 to PROT-008 regression suite`
+- Commit created 5 minutes and 53 seconds after the recorded test execution.
+
+The execution log did not capture the repository `HEAD` at test time. The commit above is therefore recorded as the committed version containing the PROT suite, not as independently proven evidence of the exact `HEAD` checked out during execution.
+
+**Execution log:**
+
+`verification/reports/evidence/protocol_tests.log`
+
+**SHA-256:**
+
+`58cca350d782396c289f1f47ff19ec91ae2adf58a36ab4ef92d4d45eb1493014`
+
+### 7.6 Verification limitations and outstanding work
+
+The following items remain to be verified at the implementation level:
+
+- **PROT-001:** The test confirms the supplied valid examples were accepted and serialized by the Python test path. It does not exhaustively test every possible semantic combination.
+- **PROT-002:** The test compares the Python serializer output against the 11 supplied canonical byte images. It does not test an RTL serializer.
+- **PROT-003:** The recorded checks use a Python reference oracle. A DUT receiver hook or equivalent RTL test is still required to prove that the implemented receiver rejects invalid padding and reserved bits.
+- **PROT-004:** The recorded mapping is a Python reference result. RTL AXI4-Stream data, byte lanes, `TKEEP`, `TLAST` and handshake timing still require simulation.
+- **PROT-005:** The recorded staging-slot checks are Python reference checks. The actual PL staging adapter and its error/rejection behaviour still require implementation-level verification.
+- **PROT-006:** The test checks reference batch and event-framing expectations. The actual AXI DMA transfer path and PL framing adapter remain to be verified.
+- **PROT-007:** The test checks a Python reference handshake model. An RTL testbench must still prove that `TVALID`, `TDATA`, `TKEEP` and `TLAST` remain stable while `TVALID` is asserted and `TREADY` is deasserted.
+- **PROT-008:** The test checks a Python reference session rule. Hardware-side session validation remains to be verified.
+
+Accordingly, the PROT suite has passed **at the Python protocol/reference level only**. It must not be interpreted as completion of RTL block/interface verification, subsystem verification, DMA integration or board-level verification.
 
 ---
 
-## 6. Consolidated Regression Status
+## 8. Consolidated Regression Status
 
-| Regression suite | Total | Passed | Failed | Result |
-|---|---:|---:|---:|---|
-| Golden-vector regression (GV) | 7 | 7 | 0 | PASS |
-| Negative-test regression (NT) | 7 | 7 | 0 | PASS |
-| Protocol regression (PROT) | 8 | 8 | 0 | PASS |
-| **Combined** | **22** | **22** | **0** | **PASS** |
+The counts below use the units reported by each runner: GV counts golden vectors, NT counts negative test cases, and PROT counts test scripts. These units are not identical, so the aggregate is a count of **reported suite entries**, not a count of every assertion or internal check executed.
 
-The combined total represents the three recorded Python regression runs. It does not imply that RTL or board-level verification has been completed.
+| Regression group | Reported unit | Count | Passed | Failed | Result |
+|---|---|---:|---:|---:|---|
+| Golden-vector regression (GV) | Golden vectors | 7 | 7 | 0 | PASS |
+| Negative-test regression (NT) | Negative test cases | 7 | 7 | 0 | PASS |
+| Protocol regression (PROT) | Python test scripts | 8 | 8 | 0 | PASS |
+| **Reported suite entries** | **Mixed units; not individual assertions** | **22** | **22** | **0** | **PASS** |
+
+The combined row is a summary of the three reported regression groups only. It does not imply that all underlying assertions have been enumerated or that RTL, DMA integration or board-level verification has been completed.
+
+## 9. Overall Conclusion
+
+The recorded Python regression results are:
+
+- **GV:** 7 of 7 golden vectors passed.
+- **NT:** 7 of 7 negative test cases passed.
+- **PROT:** 8 of 8 Python protocol test scripts passed.
+
+These results provide host-side evidence for the normalized-event serializer, input validation and selected protocol/reference rules.
+
+The next verification stage must exercise the implemented RTL interfaces and hardware data path. In particular, AXI4-Stream handshake behaviour, receiver-side format validation, staging adaptation, AXI DMA integration and physical-board operation remain outside the scope of the results recorded in this report.
