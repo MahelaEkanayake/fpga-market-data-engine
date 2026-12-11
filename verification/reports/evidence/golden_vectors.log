@@ -1,0 +1,14 @@
+Golden-vector directory: /home/mahela-ekanayake/Desktop/fpga-market-data-engine/test_vectors/golden_vectors
+Payload width: 465 bits
+Expected serialized length: 59 bytes
+----------------------------------------------------------------
+GV001: PASS (59 bytes)
+GV002: PASS (59 bytes)
+GV003: PASS (59 bytes)
+GV004: PASS (59 bytes)
+GV005: PASS (59 bytes)
+GV006: PASS (59 bytes)
+GV007: PASS (59 bytes)
+----------------------------------------------------------------
+Summary: 7 passed, 0 failed, 7 total
+GOLDEN-VECTOR REGRESSION: PASSED

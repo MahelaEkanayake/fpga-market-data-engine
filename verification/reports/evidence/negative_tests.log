@@ -1,0 +1,20 @@
+====================================================================
+NEGATIVE TEST REGRESSION
+====================================================================
+Negative-test directory: /home/mahela-ekanayake/Desktop/fpga-market-data-engine/test_vectors/negative_test_vectors
+Serializer: /home/mahela-ekanayake/Desktop/fpga-market-data-engine/software/python/event_serializer.py
+Defined fields: 12
+--------------------------------------------------------------------
+NT001: PASS — ValueError correctly raised
+NT002: PASS — ValueError correctly raised
+NT003: PASS — ValueError correctly raised
+NT004: PASS — ValueError correctly raised
+NT005: PASS — TypeError correctly raised
+NT006: PASS — TypeError correctly raised
+NT007: PASS — KeyError correctly raised
+--------------------------------------------------------------------
+Total tests: 7
+Passed:      7
+Failed:      0
+====================================================================
+NEGATIVE TEST REGRESSION: PASSED
