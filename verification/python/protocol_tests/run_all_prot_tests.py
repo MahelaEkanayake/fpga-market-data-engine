@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Run PROT-001..PROT-008, preserve logs, and refresh the M0 verification report.
+"""Run PROT-001..PROT-008, preserve logs, and refresh the serializer verification report.
 
 Run from any working directory:
-    python3 scripts/protocol_tests/run_all_prot_tests.py
+    python3 verification/python/protocol_tests/run_all_prot_tests.py
 
 By default the script expects the project layout:
-    scripts/protocol_tests/test_prot001.py ... test_prot008.py
-    test_vectors/protocol_test_vectors/prot001/ ... prot008/
+    verification/python/protocol_tests/test_prot001.py ... test_prot008.py
+    verification/vectors/protocol_test_vectors/prot001/ ... prot008/
     software/python/event_serializer.py
 
 The report is updated only from this run's captured output. A missing test,
@@ -22,7 +22,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 DEFAULT_REPORT = REPO_ROOT / "verification" / "reports" / "m0_serializer_verification.md"
 DEFAULT_EVIDENCE_DIR = REPO_ROOT / "verification" / "reports" / "evidence"
@@ -63,25 +63,16 @@ def run_test(test_path: Path) -> dict:
 
 def render_report_section(results: list[dict], log_path: Path, log_hash: str,
                           run_time: str) -> str:
+    try:
+        display_log_path = log_path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        display_log_path = log_path.resolve().as_posix()
+
     passed = sum(item["status"] == "PASS" for item in results)
     failed = sum(item["status"] == "FAIL" for item in results)
     blocked = sum(item["status"] == "BLOCKED" for item in results)
+    overall = "PASSED" if passed == len(results) else "FAILED" if failed else "BLOCKED"
 
-    lines = [
-        "## 5. PROT-001 to PROT-008 Protocol Regression",
-        "",
-        "### 5.1 Test Objective",
-        "",
-        "This regression runs the eight protocol test scripts against the Python "
-        "reference checks and the repository event serializer where required. "
-        "These Python checks do not, by themselves, prove RTL, AXI timing, DMA, "
-        "or board-level behaviour.",
-        "",
-        "### 5.2 Test Cases and Execution Results",
-        "",
-        "| Test ID | Test objective | Runner result |",
-        "|---|---|---|",
-    ]
     descriptions = [
         "Logical normalized-event field contract",
         "Canonical 59-byte serializer",
@@ -92,13 +83,25 @@ def render_report_section(results: list[dict], log_path: Path, log_hash: str,
         "AXI stream backpressure reference model",
         "Internal stream-session validation reference check",
     ]
-    for index, description in enumerate(descriptions, start=1):
-        result = results[index - 1]
-        lines.append(f"| PROT-{index:03d} | {description} | **{result['status']}** |")
-
-    lines += [
+    lines = [
+        "<!-- PROT_RUN_RESULTS_START -->",
+        "### 7.3 Latest execution record",
         "",
-        "### 5.3 Run Summary",
+        "The PROT runner updates this block after every run using the captured test output.",
+        "",
+        "**Runner command:** `python3 verification/python/protocol_tests/run_all_prot_tests.py`",
+        "",
+        f"**Run timestamp (UTC):** `{run_time}`",
+        "",
+        "### 7.4 Latest results",
+        "",
+        "| Test ID | Test objective | Result |",
+        "|---|---|---|",
+    ]
+    for index, description in enumerate(descriptions, start=1):
+        status = results[index - 1]["status"] if index - 1 < len(results) else "NOT RUN"
+        lines.append(f"| PROT-{index:03d} | {description} | **{status}** |")
+    lines += [
         "",
         "| Metric | Observed result |",
         "|---|---:|",
@@ -107,46 +110,36 @@ def render_report_section(results: list[dict], log_path: Path, log_hash: str,
         f"| Failed | {failed} |",
         f"| Blocked | {blocked} |",
         "",
-        f"Run timestamp (UTC): `{run_time}`",
+        f"**Overall result:** {overall}",
         "",
-        f"Overall result: **{'PASSED' if passed == len(results) else 'FAILED' if failed else 'BLOCKED'}**",
+        "### 7.5 Evidence and execution metadata",
         "",
-        "### 5.4 Evidence",
-        "",
-        f"Combined execution log: `{log_path.as_posix()}`",
+        f"Execution log: `{display_log_path}`",
         "",
         f"SHA-256: `{log_hash}`",
         "",
-        "The combined log contains each script's standard output, standard error, "
-        "and exit status. Vector-level messages are retained there for traceability.",
+        f"Python version: `{sys.version.split()[0]}`",
         "",
-        "### 5.5 Verification Limitations",
+        "The log preserves each test script's standard output, standard error and exit status.",
         "",
-        "- PROT-007 checks a Python reference handshake model; it does not prove an RTL source holds AXI signals stable during a real stall.",
-        "- PROT-008 checks the declared session-ID reference rule; it does not prove a hardware receiver rejects stale events.",
-        "- PROT-003 and PROT-005 mutation checks exercise Python reference checkers, not the eventual RTL receiver/adapter.",
-        "- PROT-004 and PROT-006 check generated reference beat/framing metadata, not a physical AXI DMA transfer.",
-        "",
+        "<!-- PROT_RUN_RESULTS_END -->",
     ]
     return "\n".join(lines)
 
-
 def update_report(report_path: Path, section: str) -> None:
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    existing = report_path.read_text(encoding="utf-8") if report_path.exists() else (
-        "# M0 — Serializer and Input Validation Verification Report\n\n"
-        "**Document:** `m0_serializer_verification.md`  \n"
-        "**Status:** Generated from recorded test executions\n\n"
-    )
-
-    # Replace the previous automatically generated PROT section, if present.
-    marker = "## 5. PROT-001 to PROT-008 Protocol Regression"
-    if marker in existing:
-        existing = existing.split(marker, 1)[0].rstrip() + "\n\n"
-    else:
-        existing = existing.rstrip() + "\n\n"
-    report_path.write_text(existing + section, encoding="utf-8")
-
+    """Replace only the PROT execution block; preserve all other report content."""
+    if not report_path.is_file():
+        raise FileNotFoundError(f"Serializer verification report not found: {report_path}")
+    existing = report_path.read_text(encoding="utf-8")
+    start_marker = "<!-- PROT_RUN_RESULTS_START -->"
+    end_marker = "<!-- PROT_RUN_RESULTS_END -->"
+    if start_marker not in existing or end_marker not in existing:
+        raise RuntimeError("PROT result markers are missing from the serializer report")
+    before, rest = existing.split(start_marker, 1)
+    _old, after = rest.split(end_marker, 1)
+    new_inner = section.split(start_marker, 1)[1].split(end_marker, 1)[0]
+    report_path.write_text(before + start_marker + new_inner + end_marker + after,
+                           encoding="utf-8")
 
 def main() -> int:
     parser = argparse.ArgumentParser(
@@ -173,7 +166,7 @@ def main() -> int:
     log_lines = [
         "M0 PROTOCOL TEST REGRESSION",
         f"Run timestamp (UTC): {run_time}",
-        f"Repository root: {REPO_ROOT}",
+        "Repository root: .",
         f"Python executable: {sys.executable}",
         f"Python version: {sys.version.split()[0]}",
         "=" * 72,
@@ -212,9 +205,9 @@ def main() -> int:
         print(f"{result['name']}: {result['status']}")
     print("-" * 68)
     print(f"Summary: {passed} passed, {failed} failed, {blocked} blocked, {len(results)} total")
-    print(f"Log: {log_path}")
+    print(f"Log: {log_path.relative_to(REPO_ROOT).as_posix() if log_path.is_relative_to(REPO_ROOT) else log_path}")
     print(f"SHA-256: {log_hash}")
-    print(f"Updated report: {report_path}")
+    print(f"Updated serializer report: {report_path.relative_to(REPO_ROOT).as_posix() if report_path.is_relative_to(REPO_ROOT) else report_path}")
 
     if failed:
         print("PROTOCOL SUITE: FAILED")

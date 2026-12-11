@@ -20,20 +20,20 @@ Engine\
 | Initial instrument count | One |
 | Initial order capacity | 1,024 outstanding orders |
 | Initial price-level capacity | 1,024 active price levels |
-| Requirements status | Architecture and verification plan aligned; implementation and verification execution pending |
+| Requirements status | Architecture baseline established; Python serializer and protocol-reference suites passed; system implementation and M0 acceptance closeout pending |
 | Protocol baseline | `market_data_protocol.md` v1.0 |
 | Hardware architecture baseline | `hardware_architecture.md` v0.7 |
 | Data-flow baseline | `data_flow.md` v0.4 |
 | Software architecture baseline | `software_architecture.md` v0.3 |
 | Order-book design baseline | `order_book_design.md` v0.4 |
 | ARM–FPGA interface baseline | `arm_fpga_interface.md` v0.2 (proposed ABI; implementation pending) |
-| Verification plan baseline | `../verification/verification_plan.md` v0.1 (test execution pending) |
+| Verification plan baseline | `../verification/verification_plan.md` v0.3 (GV 7/7, NT 7/7 and PROT 8/8 Python suite entries passed; M0 closeout and hardware verification pending) |
 
 ### Revision History
 
 | Version | Description |
 | --- | --- |
-| 0.7 | Added `verification_plan.md` v0.1 as the system verification authority; aligned functional, protocol, interface, software, recovery and performance requirements with explicit test suites, evidence and milestone acceptance criteria. |
+| 0.7 | Added `verification_plan.md` v0.3 as the system verification authority; aligned functional, protocol, interface, software, recovery and performance requirements with explicit test suites, evidence and milestone acceptance criteria. |
 | 0.6 | Added the proposed ARM–FPGA register/snapshot/DMA-buffer interface baseline reference; system requirements remain authoritative for externally visible behaviour. |
 | 0.5 | Added explicit ARM software requirements and ownership boundaries; aligned the requirements baseline with software architecture v0.1, protocol v0.8, hardware architecture v0.5 and data-flow design v0.2; added authoritative software-platform and network-stack open decisions |
 | 0.4 | Added the Ethernet-TCP functional test-vector path, explicit test/live operating modes, coordinated reset/shutdown requirements, stream-epoch protection, and expanded monitoring/status requirements; aligned document references with protocol v0.7, hardware architecture v0.4, order-book design v0.2 and data-flow design v0.1 |
@@ -42,9 +42,11 @@ Engine\
 | 0.1 | Initial engineering requirements |
 | --- | --- |
 
+**Maintenance alignment (11 December 2026; version 0.7 unchanged):** Updated current verification-status wording and the FR-12 protocol reference to the approved v1.0 protocol baseline. Historical version references in earlier revision entries are intentionally retained.
+
 ## Embedded diagram
 
-The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.1. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
+The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.3. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
 
 ![System context and operating modes](../../diagrams/01_system_context.svg)
 
@@ -320,7 +322,7 @@ confirmation in the Market Data Protocol Specification.
 | --- | --- |
 | FR-10 | The system shall maintain separate BUY and SELL sides. |
 | FR-11 | The system shall maintain individual active orders identified by 64-bit order reference numbers. |
-| FR-12 | The system shall support `ADD`, `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE` according to protocol v0.8. |
+| FR-12 | The system shall support `ADD`, `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE` according to `market_data_protocol.md` v1.0. |
 | FR-13 | The system shall locate active orders using an order-ID hash table. |
 | FR-14 | The system shall maintain a separate price-level lookup structure keyed by side and price. |
 | FR-15 | The system shall maintain each price level's aggregate quantity, active-order count and FIFO head/tail. |
@@ -789,7 +791,7 @@ semantics as the hardware design.
 
 ## 11.5 Verification Plan Traceability
 
-`verification_plan.md` v0.1 is the cross-layer authority for verification levels, stable test IDs, golden-vector usage, assertions, pass/fail evidence and milestone acceptance criteria. This SRD remains authoritative for what the system is required to do; the verification plan defines how those requirements are tested. Requirement changes must be reflected in the traceability table before the related test is considered complete.
+`verification_plan.md` v0.3 is the cross-layer authority for verification levels, stable test IDs, golden-vector usage, assertions, pass/fail evidence and milestone acceptance criteria. This SRD remains authoritative for what the system is required to do; the verification plan defines how those requirements are tested. Requirement changes must be reflected in the traceability table before the related test is considered complete.
 
 ------------------------------------------------------------------------
 
@@ -880,4 +882,4 @@ The remaining items are implementation or measurement tasks.
 | OD-18 | Test-container format and result-return transport | Define framing, version, integrity algorithm, acknowledgement and host result protocol in `software_architecture.md`. |
 
 
-The verification methods, test IDs, pass criteria and milestone gates are defined in `../verification/verification_plan.md` v0.1.
+The verification methods, test IDs, pass criteria and milestone gates are defined in `../verification/verification_plan.md` v0.3.

@@ -95,7 +95,7 @@ The detailed layouts and control rules are in [Order Book Design](docs/architect
 | Active orders | 1,024 | 4,096 |
 | PL clock frequency | 100 MHz | 200 MHz |
 
-These are **provisional design targets, not measured results**. Actual performance will be established through simulation, synthesis, timing analysis and hardware benchmarking.
+These are **provisional design targets, not measured results**. Actual performance will be established through simulation, synthesis, timing analysis and hardware benchmarking. The measurement method and empty result templates are maintained in the [Performance Report](docs/performance/performance_report.md).
 
 Performance evaluation should include:
 
@@ -172,23 +172,44 @@ Engineering documentation is organized by subject under `docs/`. All diagrams ar
 .
 ├── README.md
 ├── PACKAGE_MANIFEST.md
-├── diagrams/                         # root-level SVG + editable Graphviz DOT
+├── .gitignore
+├── diagrams/                         # 18 root-level SVG + editable Graphviz DOT pairs
 │   ├── README.md
-│   ├── 01_system_context.svg/.dot
+│   ├── 01_system_context.dot/.svg
 │   ├── ...
-│   └── 18_test_traceability.svg/.dot
-└── docs/
-    ├── README.md
-    ├── requirements/system_requirements.md
-    ├── protocol/market_data_protocol.md
-    ├── architecture/
-    │   ├── hardware_architecture.md
-    │   ├── software_architecture.md
-    │   ├── data_flow.md
-    │   ├── order_book_design.md
-    │   ├── arm_fpga_interface.md
-    │   └── decisions/README.md
-    └── verification/verification_plan.md
+│   └── 18_test_traceability.dot/.svg
+├── docs/
+│   ├── README.md
+│   ├── requirements/system_requirements.md
+│   ├── protocol/market_data_protocol.md
+│   ├── architecture/
+│   │   ├── hardware_architecture.md
+│   │   ├── software_architecture.md
+│   │   ├── data_flow.md
+│   │   ├── order_book_design.md
+│   │   ├── arm_fpga_interface.md
+│   │   └── decisions/README.md
+│   ├── performance/performance_report.md
+│   └── verification/
+│       ├── verification_plan.md
+│       └── m0_progress_dashboard.md
+├── software/
+│   ├── python/event_serializer.py
+│   └── reference_engine/README.md
+└── verification/
+    ├── suite_registry.json
+    ├── python/
+    │   ├── run_m0_regression.py
+    │   ├── golden_vector_tests/
+    │   ├── negative_tests/
+    │   └── protocol_tests/
+    ├── vectors/
+    │   ├── golden_vectors/
+    │   ├── negative_test_vectors/
+    │   └── protocol_test_vectors/
+    └── reports/
+        ├── evidence/
+        └── m0_serializer_verification.md
 ```
 
 
@@ -206,13 +227,13 @@ For the document index, reading order and document ownership rules, see the [Doc
 
 ## 9. Project Status
 
-**Current stage: requirements and first-pass architecture baseline established; implementation and hardware validation pending.**
+**Current stage: documentation baseline established; Python serializer and protocol-reference suites passed; M0.1/M0.2 acceptance closeout, independent order-book reference model and hardware implementation remain pending.**
 
-The current documentation baseline includes System Requirements v0.7, Market Data Protocol v1.0, Hardware Architecture v0.7, Software Architecture v0.3, Order Book Design v0.4, Data Flow Design v0.4, ARM–FPGA Interface v0.2 and Verification Plan v0.1.
+The current documentation baseline includes System Requirements v0.7, Market Data Protocol v1.0, Hardware Architecture v0.7, Software Architecture v0.3, Order Book Design v0.4, Data Flow Design v0.4, ARM–FPGA Interface v0.2 and Verification Plan v0.3.
 
-The proposed ARM–FPGA register/buffer ABI is documented in `arm_fpga_interface.md`, and `verification_plan.md` defines the staged test strategy and acceptance gates. The next implementation priority is to execute V0/V1 contract and unit checks, then bring up the Zynq control path and DMA smoke tests. In parallel, detailed PL record layouts and pointer/address rules must be frozen before implementing the six event operations. Pipelining and concurrent memory access should be introduced after the single-event functional baseline is checked against the Python reference model.
+The current Python verification baseline includes GV-001 to GV-007 (7/7), NT-001 to NT-007 (7/7), and PROT-001 to PROT-008 (8/8). These represent 22 reported suite entries, not 22 individual assertions. The results establish Python-level serializer and protocol-reference behaviour; they do not demonstrate RTL correctness, AXI hardware behaviour, DMA operation, Zynq integration or board-level correctness. See `verification/reports/m0_serializer_verification.md` for detailed execution results and `docs/verification/m0_progress_dashboard.md` for milestone progress and the next development task.
 
-The verification methodology and milestone acceptance gates are specified in `docs/verification/verification_plan.md` v0.1. The test suites are planned; no test is claimed as passed until repeatable evidence is recorded.
+M0.1 and M0.2 have substantial documented progress but remain open pending formal acceptance closeout. The next active development task is M0.3.1: define the independent Python order-book reference-model contract. The canonical future model location is `software/reference_engine/`; no executable order-book model exists yet. Subsequent work will address M0.3 implementation, shared software/RTL interface definitions, automated verification infrastructure, RTL implementation, DMA integration and board-level validation.
 
 No throughput, latency, timing-closure or FPGA resource result should be reported as achieved until it has been measured and documented with its test conditions.
 
@@ -259,7 +280,7 @@ Each document owns a distinct part of the design. Update the authoritative docum
 | Internal PL records, data structures, state transitions, forwarding and invariants | [Order Book Design](docs/architecture/order_book_design.md) |
 | Software-visible register ABI, DMA buffer ownership, snapshots and report interface requirements | [ARM–FPGA Interface](docs/architecture/arm_fpga_interface.md) |
 | Verification methodology and test coverage | [Verification Plan](docs/verification/verification_plan.md) |
-| Measured performance and benchmark evidence | Performance Report (planned) |
+| Measured performance and benchmark evidence | [Performance Report](docs/performance/performance_report.md) |
 
 Design decisions should be labelled as proposed, selected, implemented, verified, provisional or open. A selected design direction is not evidence that RTL exists or has passed verification.
 

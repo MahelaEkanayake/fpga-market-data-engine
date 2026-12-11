@@ -5,8 +5,11 @@
 **Target SoC:** AMD/Xilinx Zynq-7020 (`XC7Z020-1CLG400C`)  
 **Implementation language:** SystemVerilog  
 **Version:** 0.7  
+
 **Aligned sources:** `system_requirements.md` v0.7; `market_data_protocol.md` v1.0; `order_book_design.md` v0.4; `data_flow.md` v0.4; `software_architecture.md` v0.3; `arm_fpga_interface.md` v0.2  
 **Design status:** Architecture-aligned design draft — major order-book and memory decisions selected; Vivado integration, RTL verification and performance measurement pending.
+
+**Maintenance date:** 11 December 2026 (version 0.7 unchanged; current protocol references aligned to `market_data_protocol.md` v1.0).
 
 ---
 
@@ -14,7 +17,7 @@
 
 ### Revision 0.7 changes
 
-- Added `verification_plan.md` v0.1 as the cross-layer authority for AXI/DDR memory-model tests, DMA integration checks, PS/PL bring-up, reset/fault injection and board acceptance evidence.
+- Added `verification_plan.md` v0.3 as the cross-layer authority for AXI/DDR memory-model tests, DMA integration checks, PS/PL bring-up, reset/fault injection and board acceptance evidence.
 - Clarified that the planned first integration tests are control-register access, initialization and a known-pattern MM2S smoke test; these do not demonstrate order-book functionality.
 
 ### Revision 0.6 changes
@@ -70,7 +73,7 @@ The Phase 1 test environment will generate normalized events that conform to the
 
 ## Embedded diagrams
 
-The planned block, memory, DMA and board-level checks are coordinated by [Verification Plan](../verification/verification_plan.md) v0.1.
+The planned block, memory, DMA and board-level checks are coordinated by [Verification Plan](../verification/verification_plan.md) v0.3.
 
 ![System context](../../diagrams/01_system_context.svg)
 
@@ -483,7 +486,7 @@ record access.
 AXI DMA is the candidate for moving normalized event batches from DDR3
 to the PL (MM2S) and moving PL reports/progress data back to DDR3
 (S2MM). The 256-bit event stream, its two-beat event frame and exact
-`TKEEP`/`TLAST` rules are defined in protocol v0.8.
+`TKEEP`/`TLAST` rules are defined in `market_data_protocol.md` v1.0.
 
 The candidate 64-byte DMA staging slot contains the 59-byte canonical
 event image plus five zero slot-padding bytes. A PL framing adapter
@@ -627,7 +630,7 @@ The actual number of clock domains and their frequencies will be determined from
 | Bulk event/report movement | AXI DMA MM2S/S2MM | Reduce CPU involvement in batched movement | Proposed component |
 | Initial DMA mode | Simple/Direct Register | Easier first bring-up and debugging | Proposed first stage |
 | Control interface | AXI4-Lite | Register-based configuration, validity and status | Agreed direction |
-| Event interface | 256-bit AXI4-Stream; two beats per event | Implements protocol v0.8 normalized frame | Protocol-defined |
+| Event interface | 256-bit AXI4-Stream; two beats per event | Implements the `market_data_protocol.md` v1.0 normalized frame | Protocol-defined |
 | Event pipeline | Multiple events in flight, in-order publication/retirement | Overlap independent work while preserving state order | Selected direction |
 | Forwarding | Separate order/level full-record buffers plus bucket-head buffers | Avoid stale reads and preserve versions | Selected direction; 16 entries each provisional |
 | AXI transaction concurrency | Up to four reads and four writes | Permit outstanding memory operations | Provisional limit |
@@ -1544,7 +1547,7 @@ configuration.
 
 ## 14.1 Provisional Performance Targets
 
-The current targets are taken from `system_requirements.md` version 0.2. They are **goals for evaluation, not achieved results or guaranteed capabilities**.
+The current targets are taken from `system_requirements.md` v0.7. They are **goals for evaluation, not achieved results or guaranteed capabilities**.
 
 | Parameter | Initial target | Stretch target |
 |---|---:|---:|
@@ -1642,7 +1645,7 @@ integration or measurement work.
 
 | Item | Current status | Required next action |
 |---|---|---|
-| Initial feed | TotalView-ITCH 5.0 / MoldUDP64 selected in protocol v0.8 | Confirm provider multicast/re-request/snapshot configuration |
+| Initial feed | TotalView-ITCH 5.0 / MoldUDP64 selected in `market_data_protocol.md` v1.0 | Confirm provider multicast/re-request/snapshot configuration |
 | Normalized logical event | 465-bit payload and eight event codes defined | Implement shared ARM/SystemVerilog definitions |
 | Canonical serialization | 59-byte MSB-first image; two 256-bit beats per event | Verify shared golden vectors, lane mapping, `TKEEP`, `TLAST` and padding |
 | DMA batch framing | 64-byte staging slot plus PL event-framing adapter is a candidate | Verify MM2S framing and batch boundaries in actual DMA configuration |
@@ -1766,12 +1769,12 @@ system document open-item tables.
 
 # References
 
-Hardware and board-level verification criteria are coordinated by `../verification/verification_plan.md` v0.1.
+Hardware and board-level verification criteria are coordinated by `../verification/verification_plan.md` v0.3.
 
-1. Project `system_requirements.md`, version 0.5 — single-instrument scope, initial/stretched order capacity, performance targets and verification requirements.
-2. Project `market_data_protocol.md`, version 0.8 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 selection, normalized event fields, 256-bit AXI4-Stream serialization, event ordering and report/barrier requirements.
-3. Project `software_architecture.md`, version 0.1 — ARM-side responsibilities, execution proposal, feed processing, DMA/buffer ownership and recovery coordination.
-4. Project `order_book_design.md`, version 0.2 — order/price-level record layouts, lookup structures, FIFO/sorted lists, forwarding, event tracking and error handling.
+1. Project `system_requirements.md`, version 0.7 — single-instrument scope, initial/stretched order capacity, performance targets and verification requirements.
+2. Project `market_data_protocol.md`, version 1.0 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 selection, normalized event fields, 256-bit AXI4-Stream serialization, event ordering and report/barrier requirements.
+3. Project `software_architecture.md`, version 0.3 — ARM-side responsibilities, execution proposal, feed processing, DMA/buffer ownership and recovery coordination.
+4. Project `order_book_design.md`, version 0.4 — order/price-level record layouts, lookup structures, FIFO/sorted lists, forwarding, event tracking and error handling.
 5. AMD, [AXI DMA Product Guide PG021 — Feature Summary](https://docs.amd.com/r/en-US/pg021_axi_dma/Feature-Summary) — supported AXI4 memory-map and AXI4-Stream widths, including 256-bit configurations.
 6. AMD, [AXI DMA Product Guide PG021 — User Parameters](https://docs.amd.com/r/en-US/pg021_axi_dma/User-Parameters) — independent memory-map and AXI4-Stream width configuration parameters.
 7. AMD, [AXI DMA Product Guide PG021 — Field Descriptions](https://docs.amd.com/r/en-US/pg021_axi_dma/Field-Descriptions) — width compatibility constraints between the memory-mapped and streaming interfaces.

@@ -10,11 +10,11 @@ digraph SnapshotProtocol {
   release [label="Write SNAPSHOT_RELEASE\nPL releases snapshot bank", fillcolor="#EAF2F8"];
   sw -> cap -> latch -> valid -> read -> release;
   prog [shape=record, label="{Progress identity|STREAM_SESSION_ID|LAST_ACCEPTED: tag + feed sequence|LAST_PUBLISHED: tag + feed sequence|LAST_RETIRED: tag + feed sequence}", fillcolor="#FFF4DE", color="#9B7432"];
-  latch -> prog [label="captured together", style=dashed];
+  latch -> prog [xlabel="captured together", style=dashed];
   irq [label="PL IRQ sources\nfault • init • quiesce/drain\ncoalesced progress • report", fillcolor="#F0ECF8", color="#75618F"];
-  irq -> sw [label="notify; then snapshot", style=dashed, color="#75618F"];
+  irq -> sw [xlabel="notify; then snapshot", style=dashed, color="#75618F"];
   dma [label="DMA IRQs are separate\nMM2S/S2MM completion/error", fillcolor="#FCEFE8", color="#A65E3A"];
-  dma -> sw [label="DMA driver path", style=dashed, color="#A65E3A"];
+  dma -> sw [xlabel="DMA driver path", style=dashed, color="#A65E3A"];
   note [shape=note, label="The PL may continue processing while the snapshot bank is held.\nDMA completion, progress notification and event retirement remain distinct.", fillcolor="#FFFBEA", color="#A28A43"];
   note -> read [style=dotted, arrowhead=none];
 

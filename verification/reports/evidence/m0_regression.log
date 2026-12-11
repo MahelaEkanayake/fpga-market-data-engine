@@ -1,0 +1,262 @@
+M0 UNIFIED REGRESSION
+Run timestamp (UTC): 2026-12-11T14:30:52+00:00
+Repository root: .
+Git HEAD: 25e63c669634c53af6bedaff93c8b037280cfdd6
+Working tree: dirty
+Pre-run tracked diff from HEAD SHA-256: 72501c5bd3b4974db2a2e752dda7c5609f9659b9cec7487ab42e437bc2f89176
+Pre-run untracked content SHA-256: e4fab4840da688a48e33340f8f0dba07226f5002a8fbcb75ae21c1de5f27d8d9
+Git status:  M PACKAGE_MANIFEST.md
+ M README.md
+ M diagrams/09_startup_initialization.dot
+ M diagrams/09_startup_initialization.svg
+ M diagrams/12_ps_pl_interface.dot
+ M diagrams/12_ps_pl_interface.svg
+ M diagrams/13_dma_buffer_ownership.dot
+ M diagrams/13_dma_buffer_ownership.svg
+ M diagrams/14_control_lifecycle.dot
+ M diagrams/14_control_lifecycle.svg
+ M diagrams/15_status_snapshot.dot
+ M diagrams/15_status_snapshot.svg
+ M diagrams/README.md
+ M docs/README.md
+ M docs/architecture/arm_fpga_interface.md
+ M docs/architecture/data_flow.md
+ M docs/architecture/hardware_architecture.md
+ M docs/architecture/order_book_design.md
+ M docs/architecture/software_architecture.md
+ M docs/performance/performance_report.md
+ M docs/protocol/market_data_protocol.md
+ M docs/requirements/system_requirements.md
+ M docs/verification/verification_plan.md
+ D scripts/golden_vector_tests/run_golden_vectors.py
+ D scripts/golden_vector_tests/validate_gv001.py
+ D scripts/golden_vector_tests/validate_gv002.py
+ D scripts/golden_vector_tests/validate_gv003.py
+ D scripts/golden_vector_tests/validate_gv004.py
+ D scripts/golden_vector_tests/validate_gv005.py
+ D scripts/golden_vector_tests/validate_gv006.py
+ D scripts/golden_vector_tests/validate_gv007.py
+ D scripts/negative_tests/run_negative_test_vectors.py
+ D scripts/negative_tests/test_nt001.py
+ D scripts/negative_tests/test_nt002.py
+ D scripts/negative_tests/test_nt003.py
+ D scripts/negative_tests/test_nt004.py
+ D scripts/negative_tests/test_nt005.py
+ D scripts/negative_tests/test_nt006.py
+ D scripts/negative_tests/test_nt007.py
+ D scripts/protocol_tests/common.py
+ D scripts/protocol_tests/run_all_prot_tests.py
+ D scripts/protocol_tests/test_prot001.py
+ D scripts/protocol_tests/test_prot002.py
+ D scripts/protocol_tests/test_prot003.py
+ D scripts/protocol_tests/test_prot004.py
+ D scripts/protocol_tests/test_prot005.py
+ D scripts/protocol_tests/test_prot006.py
+ D scripts/protocol_tests/test_prot007.py
+ D scripts/protocol_tests/test_prot008.py
+ D test_vectors/golden_vectors/gv001_add_zero.json
+ D test_vectors/golden_vectors/gv002_side_price_quantity.json
+ D test_vectors/golden_vectors/gv003_64bit_byte_order.json
+ D test_vectors/golden_vectors/gv004_final_bit_padding.json
+ D test_vectors/golden_vectors/gv005_multiple_nonzero_fields.json
+ D test_vectors/golden_vectors/gv006_maximum_field_values.json
+ D test_vectors/golden_vectors/gv007_mixed_bit_patterns.json
+ D test_vectors/negative_test_vectors/nt001_event_type_overflow.json
+ D test_vectors/negative_test_vectors/nt002_negative_value.json
+ D test_vectors/negative_test_vectors/nt003_side_overflow.json
+ D test_vectors/negative_test_vectors/nt004_64bit_overflow.json
+ D test_vectors/negative_test_vectors/nt005_float_value.json
+ D test_vectors/negative_test_vectors/nt006_boolean_value.json
+ D test_vectors/negative_test_vectors/nt007_missing_field.json
+ D test_vectors/protocol_test_vectors/prot001/prot001_add_buy.json
+ D test_vectors/protocol_test_vectors/prot001/prot001_add_sell.json
+ D test_vectors/protocol_test_vectors/prot001/prot001_cancel.json
+ D test_vectors/protocol_test_vectors/prot001/prot001_delete.json
+ D test_vectors/protocol_test_vectors/prot001/prot001_execute.json
+ D test_vectors/protocol_test_vectors/prot001/prot001_execute_with_price_nonprintable.json
+ D test_vectors/protocol_test_vectors/prot001/prot001_execute_with_price_printable.json
+ D test_vectors/protocol_test_vectors/prot001/prot001_replace.json
+ D test_vectors/protocol_test_vectors/prot001/prot001_trade.json
+ D test_vectors/protocol_test_vectors/prot001/prot001_trade_reversal.json
+ D test_vectors/protocol_test_vectors/prot002/prot002_add_buy.json
+ D test_vectors/protocol_test_vectors/prot002/prot002_add_sell.json
+ D test_vectors/protocol_test_vectors/prot002/prot002_boundary_add.json
+ D test_vectors/protocol_test_vectors/prot002/prot002_cancel.json
+ D test_vectors/protocol_test_vectors/prot002/prot002_delete.json
+ D test_vectors/protocol_test_vectors/prot002/prot002_execute.json
+ D test_vectors/protocol_test_vectors/prot002/prot002_execute_with_price_nonprintable.json
+ D test_vectors/protocol_test_vectors/prot002/prot002_execute_with_price_printable.json
+ D test_vectors/protocol_test_vectors/prot002/prot002_replace.json
+ D test_vectors/protocol_test_vectors/prot002/prot002_trade.json
+ D test_vectors/protocol_test_vectors/prot002/prot002_trade_reversal.json
+ D test_vectors/protocol_test_vectors/prot003/prot003_padding_reserved.json
+ D test_vectors/protocol_test_vectors/prot004/prot004_axi_mapping.json
+ D test_vectors/protocol_test_vectors/prot005/prot005_staging_slots.json
+ D test_vectors/protocol_test_vectors/prot006/prot006_dma_batches.json
+ D test_vectors/protocol_test_vectors/prot007/prot007_backpressure.json
+ D test_vectors/protocol_test_vectors/prot008/prot008_session_validation.json
+ D verification/reports/evidence/golden_vectors.log
+ D verification/reports/evidence/negative_tests.log
+ D verification/reports/evidence/protocol_tests.log
+ M verification/reports/m0_serializer_verification.md
+?? docs/verification/m0_progress_dashboard.md
+?? software/reference_engine/README.md
+?? verification/python/golden_vector_tests/run_golden_vectors.py
+?? verification/python/golden_vector_tests/validate_gv001.py
+?? verification/python/golden_vector_tests/validate_gv002.py
+?? verification/python/golden_vector_tests/validate_gv003.py
+?? verification/python/golden_vector_tests/validate_gv004.py
+?? verification/python/golden_vector_tests/validate_gv005.py
+?? verification/python/golden_vector_tests/validate_gv006.py
+?? verification/python/golden_vector_tests/validate_gv007.py
+?? verification/python/negative_tests/run_negative_test_vectors.py
+?? verification/python/negative_tests/test_nt001.py
+?? verification/python/negative_tests/test_nt002.py
+?? verification/python/negative_tests/test_nt003.py
+?? verification/python/negative_tests/test_nt004.py
+?? verification/python/negative_tests/test_nt005.py
+?? verification/python/negative_tests/test_nt006.py
+?? verification/python/negative_tests/test_nt007.py
+?? verification/python/protocol_tests/common.py
+?? verification/python/protocol_tests/run_all_prot_tests.py
+?? verification/python/protocol_tests/test_prot001.py
+?? verification/python/protocol_tests/test_prot002.py
+?? verification/python/protocol_tests/test_prot003.py
+?? verification/python/protocol_tests/test_prot004.py
+?? verification/python/protocol_tests/test_prot005.py
+?? verification/python/protocol_tests/test_prot006.py
+?? verification/python/protocol_tests/test_prot007.py
+?? verification/python/protocol_tests/test_prot008.py
+?? verification/python/run_m0_regression.py
+?? verification/reports/evidence/m0_regression.log
+?? verification/suite_registry.json
+?? verification/vectors/golden_vectors/gv001_add_zero.json
+?? verification/vectors/golden_vectors/gv002_side_price_quantity.json
+?? verification/vectors/golden_vectors/gv003_64bit_byte_order.json
+?? verification/vectors/golden_vectors/gv004_final_bit_padding.json
+?? verification/vectors/golden_vectors/gv005_multiple_nonzero_fields.json
+?? verification/vectors/golden_vectors/gv006_maximum_field_values.json
+?? verification/vectors/golden_vectors/gv007_mixed_bit_patterns.json
+?? verification/vectors/negative_test_vectors/nt001_event_type_overflow.json
+?? verification/vectors/negative_test_vectors/nt002_negative_value.json
+?? verification/vectors/negative_test_vectors/nt003_side_overflow.json
+?? verification/vectors/negative_test_vectors/nt004_64bit_overflow.json
+?? verification/vectors/negative_test_vectors/nt005_float_value.json
+?? verification/vectors/negative_test_vectors/nt006_boolean_value.json
+?? verification/vectors/negative_test_vectors/nt007_missing_field.json
+?? verification/vectors/protocol_test_vectors/prot001/prot001_add_buy.json
+?? verification/vectors/protocol_test_vectors/prot001/prot001_add_sell.json
+?? verification/vectors/protocol_test_vectors/prot001/prot001_cancel.json
+?? verification/vectors/protocol_test_vectors/prot001/prot001_delete.json
+?? verification/vectors/protocol_test_vectors/prot001/prot001_execute.json
+?? verification/vectors/protocol_test_vectors/prot001/prot001_execute_with_price_nonprintable.json
+?? verification/vectors/protocol_test_vectors/prot001/prot001_execute_with_price_printable.json
+?? verification/vectors/protocol_test_vectors/prot001/prot001_replace.json
+?? verification/vectors/protocol_test_vectors/prot001/prot001_trade.json
+?? verification/vectors/protocol_test_vectors/prot001/prot001_trade_reversal.json
+?? verification/vectors/protocol_test_vectors/prot002/prot002_add_buy.json
+?? verification/vectors/protocol_test_vectors/prot002/prot002_add_sell.json
+?? verification/vectors/protocol_test_vectors/prot002/prot002_boundary_add.json
+?? verification/vectors/protocol_test_vectors/prot002/prot002_cancel.json
+?? verification/vectors/protocol_test_vectors/prot002/prot002_delete.json
+?? verification/vectors/protocol_test_vectors/prot002/prot002_execute.json
+?? verification/vectors/protocol_test_vectors/prot002/prot002_execute_with_price_nonprintable.json
+?? verification/vectors/protocol_test_vectors/prot002/prot002_execute_with_price_printable.json
+?? verification/vectors/protocol_test_vectors/prot002/prot002_replace.json
+?? verification/vectors/protocol_test_vectors/prot002/prot002_trade.json
+?? verification/vectors/protocol_test_vectors/prot002/prot002_trade_reversal.json
+?? verification/vectors/protocol_test_vectors/prot003/prot003_padding_reserved.json
+?? verification/vectors/protocol_test_vectors/prot004/prot004_axi_mapping.json
+?? verification/vectors/protocol_test_vectors/prot005/prot005_staging_slots.json
+?? verification/vectors/protocol_test_vectors/prot006/prot006_dma_batches.json
+?? verification/vectors/protocol_test_vectors/prot007/prot007_backpressure.json
+?? verification/vectors/protocol_test_vectors/prot008/prot008_session_validation.json
+Design/source/configuration/vector manifest SHA-256: 9ad585b3d58589dcd60ebee729e17b4496c4cf3929854331c31bc08136223dd8
+Python executable: /usr/bin/python3
+Python version: 3.14.4
+Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
+============================================================================
+
+### GV — PASS
+Purpose: Checks valid normalized-event inputs against canonical 59-byte golden images.
+Runner: verification/python/golden_vector_tests/run_golden_vectors.py
+Exit code: 0
+--- STDOUT ---
+Golden-vector directory: verification/vectors/golden_vectors
+Payload width: 465 bits
+Expected serialized length: 59 bytes
+----------------------------------------------------------------
+GV001: PASS (59 bytes)
+GV002: PASS (59 bytes)
+GV003: PASS (59 bytes)
+GV004: PASS (59 bytes)
+GV005: PASS (59 bytes)
+GV006: PASS (59 bytes)
+GV007: PASS (59 bytes)
+----------------------------------------------------------------
+Summary: 7 passed, 0 failed, 7 total
+GOLDEN-VECTOR REGRESSION: PASSED
+--- STDERR ---
+(no standard error)
+
+### NT — PASS
+Purpose: Checks that selected malformed, out-of-range and mistyped inputs raise expected exceptions.
+Runner: verification/python/negative_tests/run_negative_test_vectors.py
+Exit code: 0
+--- STDOUT ---
+====================================================================
+NEGATIVE TEST REGRESSION
+====================================================================
+Negative-test directory: verification/vectors/negative_test_vectors
+Serializer: software/python/event_serializer.py
+Defined fields: 12
+--------------------------------------------------------------------
+NT001: PASS — ValueError correctly raised
+NT002: PASS — ValueError correctly raised
+NT003: PASS — ValueError correctly raised
+NT004: PASS — ValueError correctly raised
+NT005: PASS — TypeError correctly raised
+NT006: PASS — TypeError correctly raised
+NT007: PASS — KeyError correctly raised
+--------------------------------------------------------------------
+Total tests: 7
+Passed:      7
+Failed:      0
+====================================================================
+NEGATIVE TEST REGRESSION: PASSED
+--- STDERR ---
+(no standard error)
+
+### PROT — PASS
+Purpose: Checks normalized-event, serialization, staging, AXI mapping, batch framing, reference backpressure and session rules.
+Runner: verification/python/protocol_tests/run_all_prot_tests.py
+Exit code: 0
+--- STDOUT ---
+test_prot001.py: PASS
+test_prot002.py: PASS
+test_prot003.py: PASS
+test_prot004.py: PASS
+test_prot005.py: PASS
+test_prot006.py: PASS
+test_prot007.py: PASS
+test_prot008.py: PASS
+--------------------------------------------------------------------
+Summary: 8 passed, 0 failed, 0 blocked, 8 total
+Log: verification/reports/evidence/protocol_tests.log
+SHA-256: 056bfc0e863e6bf39725f8717ebfd317e78504d65932f4ac2c9dcabff74109b4
+Updated serializer report: verification/reports/m0_serializer_verification.md
+PROTOCOL SUITE: PASSED
+--- STDERR ---
+(no standard error)
+
+REGISTERED BUT NOT ACTIVE SUITES
+REF: NOT RUN — M0.3 reference model and REF test suite have not yet been implemented.
+
+EVIDENCE ARTIFACT SHA-256
+GV (verification/reports/evidence/golden_vectors.log): 55bc5227136bce7f9e2061a90d289d802b6a23d0854c21f92097d13e35b59f38
+NT (verification/reports/evidence/negative_tests.log): 0666253c5c6b9e300aee5fe8b6ed2d9556db163623b4f2891de6b81c2f46a6d1
+PROT (verification/reports/evidence/protocol_tests.log): 056bfc0e863e6bf39725f8717ebfd317e78504d65932f4ac2c9dcabff74109b4
+
+============================================================================
+SUMMARY: 3 passed, 0 failed, 0 blocked, 0 not run, 3 active suites
+M0 ACTIVE REGRESSION: PASSED

@@ -2,7 +2,7 @@
 """Run every JSON golden vector against the Python event serializer.
 
 Run from the repository root:
-    python3 scripts/run_golden_vectors.py
+    python3 verification/python/golden_vector_tests/run_golden_vectors.py
 
 The script also works when invoked from another working directory.
 """
@@ -16,9 +16,9 @@ from pathlib import Path
 from typing import Any
 
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 PYTHON_MODULE_DIR = REPO_ROOT / "software" / "python"
-DEFAULT_VECTORS_DIR = REPO_ROOT / "test_vectors" / "golden_vectors"
+DEFAULT_VECTORS_DIR = REPO_ROOT / "verification" / "vectors" / "golden_vectors"
 
 # Make the project serializer importable when this script is run directly.
 sys.path.insert(0, str(PYTHON_MODULE_DIR))
@@ -35,6 +35,14 @@ except ImportError as exc:
 
 CANONICAL_SERIALIZED_LENGTH = (PAYLOAD_WIDTH + 7) // 8
 EXPECTED_FIELD_NAMES = {name for name, _width in FIELD_LAYOUT}
+
+
+def display_path(path: Path) -> str:
+    """Return repository-relative paths for portable evidence logs."""
+    try:
+        return path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return str(path.resolve())
 
 
 def first_mismatch(expected: bytes, actual: bytes) -> str:
@@ -190,7 +198,7 @@ def main() -> int:
         print(f"ERROR: no gv*.json files found in {vectors_dir}", file=sys.stderr)
         return 2
 
-    print(f"Golden-vector directory: {vectors_dir}")
+    print(f"Golden-vector directory: {display_path(vectors_dir)}")
     print(f"Payload width: {PAYLOAD_WIDTH} bits")
     print(f"Expected serialized length: {CANONICAL_SERIALIZED_LENGTH} bytes")
     print("-" * 64)

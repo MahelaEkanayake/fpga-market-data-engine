@@ -23,26 +23,26 @@ digraph InterfaceTopology {
     report [label="PL report producer\ntrade contributions / reports", fillcolor="#FCEFE8", color="#A65E3A", style="rounded,filled,dashed"];
   }
 
-  sw -> gp [label="ARM driver / MMIO operations", style=dashed];
-  gp -> dma_regs [label="AXI4-Lite writes / reads\nconfigure, start, status", style=dashed];
-  gp -> regs [label="AXI4-Lite writes / reads\naccelerator config / status", style=dashed];
-  dma_regs -> mm2s [label="DMA channel configuration", style=dashed];
-  dma_regs -> s2mm [label="DMA channel configuration", style=dashed];
-  ddr -> mm2s [label="M_AXI_MM2S\nvia PS HP path + width conversion", dir=both, color="#246A9A"];
-  mm2s -> adapter [label="MM2S AXI4-Stream\nslot bytes", color="#246A9A"];
-  adapter -> engine [label="per-event frames", color="#246A9A"];
-  engine -> ob [label="accepted events", color="#246A9A"];
-  ob -> rec [label="record requests", color="#A65E3A"];
-  rec -> ddr [label="M_AXI record path\nvia PS HP interface", dir=both, color="#A65E3A"];
-  ob -> regs [label="status / progress", style=dashed];
-  regs -> sw [label="coherent AXI4-Lite readback", style=dashed];
-  ob -> report [label="later report events", style=dashed, color="#A65E3A"];
-  report -> s2mm [label="report AXI4-Stream", style=dashed, color="#A65E3A"];
-  s2mm -> ddr [label="M_AXI_S2MM\nvia PS HP path", dir=both, style=dashed, color="#A65E3A"];
-  regs -> irq [label="PL IRQ", style=dashed, color="#75618F"];
-  mm2s -> irq [label="DMA MM2S IRQ", style=dashed, color="#75618F"];
-  s2mm -> irq [label="DMA S2MM IRQ (later)", style=dashed, color="#75618F"];
-  irq -> sw [label="ISR / deferred work", style=dashed, color="#75618F"];
+  sw -> gp [xlabel="ARM driver / MMIO operations", style=dashed];
+  gp -> dma_regs [xlabel="AXI4-Lite writes / reads\nconfigure, start, status", style=dashed];
+  gp -> regs [xlabel="AXI4-Lite writes / reads\naccelerator config / status", style=dashed];
+  dma_regs -> mm2s [xlabel="DMA channel configuration", style=dashed];
+  dma_regs -> s2mm [xlabel="DMA channel configuration", style=dashed];
+  ddr -> mm2s [xlabel="M_AXI_MM2S\nvia PS HP path + width conversion", dir=both, color="#246A9A"];
+  mm2s -> adapter [xlabel="MM2S AXI4-Stream\nslot bytes", color="#246A9A"];
+  adapter -> engine [xlabel="per-event frames", color="#246A9A"];
+  engine -> ob [xlabel="accepted events", color="#246A9A"];
+  ob -> rec [xlabel="record requests", color="#A65E3A"];
+  rec -> ddr [xlabel="M_AXI record path\nvia PS HP interface", dir=both, color="#A65E3A"];
+  ob -> regs [xlabel="status / progress", style=dashed];
+  regs -> sw [xlabel="coherent AXI4-Lite readback", style=dashed];
+  ob -> report [xlabel="later report events", style=dashed, color="#A65E3A"];
+  report -> s2mm [xlabel="report AXI4-Stream", style=dashed, color="#A65E3A"];
+  s2mm -> ddr [xlabel="M_AXI_S2MM\nvia PS HP path", dir=both, style=dashed, color="#A65E3A"];
+  regs -> irq [xlabel="PL IRQ", style=dashed, color="#75618F"];
+  mm2s -> irq [xlabel="DMA MM2S IRQ", style=dashed, color="#75618F"];
+  s2mm -> irq [xlabel="DMA S2MM IRQ (later)", style=dashed, color="#75618F"];
+  irq -> sw [xlabel="ISR / deferred work", style=dashed, color="#75618F"];
 
   note [shape=note, label="Control ownership and data movement are distinct:\n• ARM software configures/starts/stops AXI DMA through DMA S_AXI_LITE.\n• ARM software accesses accelerator registers through a separate AXI4-Lite slave.\n• After start, DMA hardware autonomously moves data between DDR and AXI4-Stream.\n• MM2S completion means DMA finished reading the source buffer; it does not mean FPGA events retired.\n• DMA and the dedicated record-memory master share DDR-controller bandwidth.\n• Exact HP ports, clocking and width converters remain open.", fillcolor="#FFFBEA", color="#A28A43", fontsize=9];
   {rank=same; ddr; note;}

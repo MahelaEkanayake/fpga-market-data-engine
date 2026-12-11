@@ -2,9 +2,9 @@
 
 This directory contains the engineering documentation for the **FPGA-Accelerated Real-Time Financial Market Data Processing Engine**.
 
-**Documentation baseline:** 9 December 2026  
-**Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)  
-**RTL language:** SystemVerilog
+- **Documentation baseline:** 11 December 2026
+- **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
+- **RTL language:** SystemVerilog
 
 ---
 
@@ -19,28 +19,39 @@ repository-root/
 │   ├── 01_system_context.svg/.dot
 │   ├── ...
 │   └── 18_test_traceability.svg/.dot
-└── docs/
-    ├── README.md
-    ├── requirements/
-    │   └── system_requirements.md
-    ├── protocol/
-    │   └── market_data_protocol.md
-    ├── architecture/
-    │   ├── hardware_architecture.md
-    │   ├── software_architecture.md
-    │   ├── data_flow.md
-    │   ├── order_book_design.md
-    │   ├── arm_fpga_interface.md
-    │   └── decisions/
-    └── verification/
-        └── verification_plan.md
+├── docs/
+│   ├── README.md
+│   ├── requirements/system_requirements.md
+│   ├── protocol/market_data_protocol.md
+│   ├── architecture/
+│   │   ├── hardware_architecture.md
+│   │   ├── software_architecture.md
+│   │   ├── data_flow.md
+│   │   ├── order_book_design.md
+│   │   ├── arm_fpga_interface.md
+│   │   └── decisions/README.md
+│   ├── performance/performance_report.md
+│   └── verification/
+│       ├── verification_plan.md
+│       └── m0_progress_dashboard.md
+├── software/
+│   ├── python/event_serializer.py
+│   └── reference_engine/README.md   # canonical home for planned M0.3 model
+└── verification/
+    ├── python/run_m0_regression.py
+    ├── python/{golden_vector_tests,negative_tests,protocol_tests}/
+    ├── suite_registry.json
+    ├── vectors/{golden_vectors,negative_test_vectors,protocol_test_vectors}/
+    └── reports/
+        ├── evidence/
+        └── m0_serializer_verification.md
 ```
 
 ## 1. Requirements
 
 | Document | Version | Status |
 |---|---:|---|
-| [System Requirements](requirements/system_requirements.md) | 0.7 | Architecture and verification-plan baseline; implementation pending |
+| [System Requirements](requirements/system_requirements.md) | 0.7 | Architecture baseline established; Python serializer/protocol-reference suites passed; system implementation and M0 acceptance closeout pending |
 
 The SRD owns system scope, external behaviour, functional/software requirements, capacities, validity, reset/recovery requirements and provisional performance objectives.
 
@@ -79,15 +90,22 @@ See the [root-level diagram catalogue](../diagrams/README.md). All 18 diagrams a
 
 | Document | Version | Status |
 |---|---:|---|
-| [Verification Plan](verification/verification_plan.md) | 0.1 | Initial test strategy; executable tests and evidence pending |
+| [Verification Plan](verification/verification_plan.md) | 0.3 | Defines verification levels and acceptance gates; M0.1/M0.2 closeout, M0.3/M0.4, M0.5 automation closeout and hardware verification remain open |
+| [M0 Progress Dashboard](verification/m0_progress_dashboard.md) | 1.0 | Authoritative M0.1–M0.5 status, latest unified regression summary and next development task |
 
 The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
 
+The [Serializer and Input Validation Verification Report](../verification/reports/m0_serializer_verification.md) records GV, NT and PROT execution results and the limits of the Python evidence. The machine-readable suite registry is `../verification/suite_registry.json`; REF remains registered as NOT RUN until the M0.3 reference model exists.
+
+The independent Python order-book reference model is planned under `../software/reference_engine/`. Its contract is the next active M0.3.1 task; no executable model is present yet.
+
 ## 5. Performance Analysis
 
-**Performance Report — planned.** It will record measured throughput, latency, initiation interval, timing closure, FPGA resource use, DDR traffic, forwarding occupancy and benchmark results.
+| Document | Version | Status |
+|---|---:|---|
+| [Performance Report](performance/performance_report.md) | 0.1 | Measurement framework documented; no hardware performance results have been measured or claimed |
 
-The initial 100 MHz / 1 million events/s and stretch 200 MHz / 10 million events/s values remain provisional targets, not measured results.
+The report provides measurement definitions, workload controls, evidence requirements and result tables. The initial 100 MHz / 1 million events/s and stretch 200 MHz / 10 million events/s values remain provisional targets from the SRD, not measured results.
 
 ## 6. Documentation Authority
 
@@ -126,4 +144,4 @@ Use **selected**, **proposed**, **provisional**, **open**, **implemented**, **ve
 6. Order Book Design
 7. ARM–FPGA Interface specification
 8. Verification Plan
-9. Performance Report (when created)
+9. Performance Report

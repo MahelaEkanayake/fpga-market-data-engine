@@ -10,17 +10,17 @@ digraph ControlLifecycle {
   quiesce [label="QUIESCING\nQUIESCE_REQUEST\nstop at event-frame boundary", fillcolor="#FFF4DE", color="#9B7432"];
   drain [label="DRAINED\ntracker empty; writes/responses resolved\nrequired reports accounted for", fillcolor="#E8F4EE", color="#3B7758"];
   fault [label="FAULT\nstop acceptance/publication\nBOOK_VALID = 0; capture diagnostics", fillcolor="#FBECEC", color="#A74A4A"];
-  reset -> cfg [label="PS ready + APPLY_CONFIG"];
-  cfg -> init [label="INIT_REQUEST"];
-  init -> ready [label="INIT_DONE"];
-  ready -> run [label="RESUME_REQUEST\nsource/epoch ready"];
-  run -> quiesce [label="QUIESCE_REQUEST"];
-  quiesce -> drain [label="QUIESCED then drain complete"];
-  drain -> ready [label="new epoch/config or remain stopped"];
-  run -> fault [label="fatal PL fault"];
-  init -> fault [label="init failure"];
-  quiesce -> fault [label="drain/transaction failure"];
-  fault -> reset [label="resolve transactions + reconstruct"];
+  reset -> cfg [xlabel="PS ready + APPLY_CONFIG"];
+  cfg -> init [xlabel="INIT_REQUEST"];
+  init -> ready [xlabel="INIT_DONE"];
+  ready -> run [xlabel="RESUME_REQUEST\nsource/epoch ready"];
+  run -> quiesce [xlabel="QUIESCE_REQUEST"];
+  quiesce -> drain [xlabel="QUIESCED then drain complete"];
+  drain -> ready [xlabel="new epoch/config or remain stopped"];
+  run -> fault [xlabel="fatal PL fault"];
+  init -> fault [xlabel="init failure"];
+  quiesce -> fault [xlabel="drain/transaction failure"];
+  fault -> reset [xlabel="resolve transactions + reconstruct"];
   note [shape=note, label="STATUS flags:\nQUIESCED = ingress stopped at a legal frame boundary.\nDRAINED = all accepted event work and required\ntransaction/report obligations are accounted for.\nWatermark equality alone is not a drain proof.", fillcolor="#FFFBEA", color="#A28A43"];
   note -> drain [style=dotted, arrowhead=none];
 

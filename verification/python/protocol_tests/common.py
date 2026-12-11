@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 PYTHON_MODULE_DIR = REPO_ROOT / "software" / "python"
 sys.path.insert(0, str(PYTHON_MODULE_DIR))
 
@@ -45,7 +45,7 @@ def load_json(path: Path) -> dict[str, Any]:
 
 def vector_dir(test_id: str) -> Path:
     number = test_id.lower().replace("-", "")
-    return REPO_ROOT / "test_vectors" / "protocol_test_vectors" / number
+    return REPO_ROOT / "verification" / "vectors" / "protocol_test_vectors" / number
 
 def load_vectors(test_id: str) -> list[tuple[Path, dict[str, Any]]]:
     directory = vector_dir(test_id)

@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 # Locate the repository root
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 # Add the Python implementation directory to the module search path.
 PYTHON_MODULE_DIR = REPO_ROOT / "software" / "python"
@@ -12,7 +12,7 @@ sys.path.insert(0, str(PYTHON_MODULE_DIR))
 from event_serializer import serialize_event
 
 # Locate the golden test vector
-VECTOR_FILE = REPO_ROOT / "test_vectors" / "golden_vectors" / "gv001_add_zero.json"
+VECTOR_FILE = REPO_ROOT / "verification" / "vectors" / "golden_vectors" / "gv001_add_zero.json"
 
 # Load the JSON data
 with VECTOR_FILE.open("r", encoding="utf-8") as file:

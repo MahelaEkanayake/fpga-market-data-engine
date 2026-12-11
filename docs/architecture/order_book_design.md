@@ -6,8 +6,11 @@
 **Status:** Initial Detailed Design — Architecture Decisions Selected; RTL Verification Pending  
 **Target Hardware:** Digilent Arty Z7-20, Zynq-7020 (`XC7Z020-1CLG400C`)  
 **RTL Language:** SystemVerilog  
+
 **Aligned documents:** `system_requirements.md` v0.7; `market_data_protocol.md` v1.0; `hardware_architecture.md` v0.7; `data_flow.md` v0.4; `software_architecture.md` v0.3; `arm_fpga_interface.md` v0.2  
-**Date:** 9 December 2026
+**Date:** 11 December 2026
+
+**Maintenance note:** Version 0.4 retained; the current `Quantity` reference now points to protocol v1.0. The 32-bit field width and zero-extension behaviour are unchanged.
 
 ---
 
@@ -15,7 +18,7 @@
 
 ### Revision 0.4 changes
 
-- Linked the detailed PL unit, event, pipeline, forwarding and AXI-memory checks to `verification_plan.md` v0.1; retained this document as the authority for detailed internal invariants and update algorithms.
+- Linked the detailed PL unit, event, pipeline, forwarding and AXI-memory checks to `verification_plan.md` v0.3; retained this document as the authority for detailed internal invariants and update algorithms.
 
 ### Revision 0.3 changes
 
@@ -47,7 +50,7 @@ forwarding, event publication/retirement and structural invariants.
 
 ## Diagram references
 
-The detailed PL unit/event/pipeline/AXI-memory verification sections below are coordinated with the cross-layer [Verification Plan](../verification/verification_plan.md) v0.1. This document remains authoritative for the internal invariants and event algorithms.
+The detailed PL unit/event/pipeline/AXI-memory verification sections below are coordinated with the cross-layer [Verification Plan](../verification/verification_plan.md) v0.3. This document remains authoritative for the internal invariants and event algorithms.
 
 See [order-book data structures](../../diagrams/05_orderbook_structures.svg) and [event processing pipeline](../../diagrams/06_event_pipeline.svg). These diagrams summarize the selected logical organization; they do not replace the record layouts, pointer rules or event algorithms specified below.
 
@@ -163,7 +166,7 @@ The FPGA must validate the complete event frame and its field-validity rules bef
 - `TOTAL_QTY` in each price-level record.
 - Related aggregate arithmetic and overflow/underflow checks.
 
-The normalized event's `Quantity` field remains 32 bits as specified by protocol v0.8. The FPGA zero-extends that field to 64 bits before storing or using it in internal arithmetic.
+The normalized event's `Quantity` field remains 32 bits as specified by `market_data_protocol.md` v1.0. The FPGA zero-extends that field to 64 bits before storing or using it in internal arithmetic.
 
 This does not change the ARM–FPGA event payload or serialized interface.
 
@@ -1261,7 +1264,7 @@ Also:
 
 # 18. Verification Strategy
 
-Cross-layer test IDs and system acceptance gates are coordinated by `../verification/verification_plan.md` v0.1. This section remains the detailed authority for PL data-structure, event, pipeline and AXI-memory verification.
+Cross-layer test IDs and system acceptance gates are coordinated by `../verification/verification_plan.md` v0.3. This section remains the detailed authority for PL data-structure, event, pipeline and AXI-memory verification.
 
 
 Verification should progress from individual structures to event operations, pipeline behaviour and hardware integration.
@@ -1448,7 +1451,7 @@ The single-event baseline is a verification milestone. The selected final design
 
 # References
 
-The system-wide test identifiers, shared vectors, pass/fail evidence and milestone gates are coordinated by `../verification/verification_plan.md` v0.1.
+The system-wide test identifiers, shared vectors, pass/fail evidence and milestone gates are coordinated by `../verification/verification_plan.md` v0.3.
 
 1. Project `system_requirements.md` v0.7 — capacity, functional requirements, data integrity, backpressure, recovery and performance goals.
 2. Project `market_data_protocol.md` v1.0 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 mapping, normalized event contract, field widths, serialization and progress semantics.

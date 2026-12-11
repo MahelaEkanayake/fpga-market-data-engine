@@ -7,7 +7,7 @@ from pathlib import Path
 # 1. Locate repository and import the serializer
 # --------------------------------------------------
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 PYTHON_MODULE_DIR = REPO_ROOT / "software" / "python"
 sys.path.insert(0, str(PYTHON_MODULE_DIR))
 
@@ -18,7 +18,7 @@ from event_serializer import serialize_event
 # 2. Load the golden test vector
 # --------------------------------------------------
 
-VECTOR_FILE = REPO_ROOT / "test_vectors" / "golden_vectors" / "gv004_final_bit_padding.json"
+VECTOR_FILE = REPO_ROOT / "verification" / "vectors" / "golden_vectors" / "gv004_final_bit_padding.json"
 
 with VECTOR_FILE.open("r", encoding="utf-8") as file:
     test_vector = json.load(file)

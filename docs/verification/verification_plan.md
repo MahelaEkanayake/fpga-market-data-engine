@@ -13,7 +13,7 @@
 
 ## Document Status and Conventions
 
-This document defines how the project will demonstrate functional correctness, interface conformance, fault handling and measured performance. It coordinates verification across protocol handling, ARM software, FPGA RTL, AXI/DDR data movement and the integrated Zynq system.
+This document defines how the project will demonstrate functional correctness, interface conformance, fault handling and measured performance. M0 milestone progress is tracked separately in [M0 Progress Dashboard](m0_progress_dashboard.md), and the registered verification suites are listed in `../../verification/suite_registry.json`. It coordinates verification across protocol handling, ARM software, FPGA RTL, AXI/DDR data movement and the integrated Zynq system.
 
 It is a verification plan, not evidence that every planned test has passed. A test is **implemented** only when an executable test or repeatable procedure exists. It is **passed** only when the recorded run satisfies the stated pass criteria for an identified source revision and test configuration. A design statement, planning diagram or successful synthesis alone is not proof of functional correctness.
 
@@ -265,7 +265,7 @@ Invalid events must have a defined outcome. Where the authoritative design speci
 
 | Step | Task | Required outcome |
 |---|---|---|
-| M0.3.1 | Define the reference-model contract | Inputs, outputs, state representation, event semantics, rejection behaviour and comparison checkpoints documented |
+| M0.3.1 | Define the reference-model contract in `software/reference_engine/` | Inputs, outputs, state representation, event semantics, rejection behaviour and comparison checkpoints documented |
 | M0.3.2 | Implement the basic book state | Orders, price levels, FIFO priority, best bid/ask and derived aggregates represented and independently checkable |
 | M0.3.3 | Implement displayed-book event processing | `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE` applied atomically according to the contract |
 | M0.3.4 | Add trade-event handling | `TRADE` and `TRADE_REVERSAL` distinguished from displayed-book updates; separate statistics behaviour modelled only where specified |
@@ -648,7 +648,7 @@ The five milestones have distinct ownership. GV/NT/PROT/REF are test-suite ident
 | M0.2 | Python test-vector generator and protocol reference checks | Repeatable Python event construction/validation, canonical serialization, and reference representations for staging/AXI/batches/session rules | **In progress — core operational**: GV 7/7, NT 7/7 and PROT 8/8 scripts pass; exhaustive field/unused-field coverage and a consolidated deterministic generation/re-run audit remain open |
 | M0.3 | Independent Python reference model | Independent book state, event semantics, invariants and semantic sequence tests; complete according to Section 4.2.2 | **Planned — next active work package**: design discussion exists, but no executable independent model or REF regression evidence has been supplied in the current audit |
 | M0.4 | C/SystemVerilog shared interface definitions | Shared constants, field offsets/widths, event encodings and framing definitions; consistency checks against the authoritative protocol document | **Planned** |
-| M0.5 | Automated verification infrastructure | Repeatable test runner, suite organization, deterministic inputs, result/evidence capture and regression procedure | **In progress**: separate GV/NT runners, a PROT suite runner, logs and evidence hashes exist; a single M0 regression entry point and complete cross-suite reporting are not yet evidenced |
+| M0.5 | Automated verification infrastructure | Repeatable test runner, suite organization, deterministic inputs, result/evidence capture and regression procedure | **In progress**: a unified M0 runner now invokes GV/NT/PROT and writes combined evidence with design/source/vector manifest identity; it captures Git HEAD and dirty-tree state when run inside the working Git repository. Formal suite/status registry and report-generation acceptance remain open |
 
 ### M0.1 — Golden test-vector specification
 
@@ -712,11 +712,21 @@ The current evidence supports the following execution order:
 3. **Execute M0.3.1:** write and review the independent Python reference-model contract before implementing order-book state or event handlers.
 4. **Complete M0.3.2–M0.3.6:** implement basic state, event semantics, trade-event separation, invariants and semantic event sequences. Track each `REF-*` case separately.
 5. **Complete M0.4:** define and consistency-check the C/SystemVerilog ABI definitions against the approved protocol contract.
-6. **Complete M0.5:** provide one documented command to run the relevant M0 suites and emit a reproducible summary. M0.5 is infrastructure around the tests; it is not a replacement for the tests themselves.
+6. **Complete M0.5:** validate the unified runner in the working Git repository; add an explicit suite/status registry including blocked and not-run states; and complete deterministic cross-suite report generation. M0.5 is infrastructure around the tests; it is not a replacement for the tests themselves.
 
 Do not start M1/M2 hardware acceptance by relabelling Python reference results as hardware results. The Python checks are the expected-behaviour foundation; RTL simulation and board acceptance are separate later gates.
 
 M0 is complete only when M0.1 through M0.5 meet their acceptance criteria. Until then, M0 remains open even if individual suites pass.
+
+### M0 regression command
+
+Run the current serializer and protocol-reference regression suites from the repository root with:
+
+```bash
+python3 verification/python/run_m0_regression.py
+```
+
+The runner records the UTC timestamp, Python executable/version, Git HEAD when available, tracked working-tree state/diff digest, design/source/vector manifest digest, individual suite exit codes and a combined evidence log. When run from an exported source archive without `.git`, Git provenance is explicitly reported as unavailable; do not treat that run as commit-bound evidence.
 
 ## 8.2 M1 — PS/PL Control and DMA Bring-Up
 
@@ -800,7 +810,7 @@ A milestone verification report should summarize:
 - Performance measurements and measurement boundaries.
 - Known limitations, open dependencies and the next acceptance gate.
 
-The future `performance_report.md` is the authority for measured performance values. This verification plan describes the measurement procedure, not the results.
+The [Performance Report](../performance/performance_report.md) is the authority for measured performance values. Its current version defines the measurement framework and reports no measured hardware results. This verification plan describes verification procedures, not performance results.
 
 ---
 

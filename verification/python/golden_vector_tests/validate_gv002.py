@@ -7,7 +7,7 @@ from pathlib import Path
 # 1. Locate repository and Python module
 # --------------------------------------------------
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 PYTHON_MODULE_DIR = REPO_ROOT / "software" / "python"
 
@@ -22,7 +22,7 @@ from event_serializer import serialize_event
 
 VECTOR_FILE = (
     REPO_ROOT
-    / "test_vectors"
+    / "verification" / "vectors"
     / "golden_vectors"
     / "gv002_side_price_quantity.json"
 )

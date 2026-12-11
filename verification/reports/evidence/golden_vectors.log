@@ -1,4 +1,4 @@
-Golden-vector directory: /home/mahela-ekanayake/Desktop/fpga-market-data-engine/test_vectors/golden_vectors
+Golden-vector directory: verification/vectors/golden_vectors
 Payload width: 465 bits
 Expected serialized length: 59 bytes
 ----------------------------------------------------------------

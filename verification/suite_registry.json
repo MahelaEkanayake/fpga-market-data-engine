@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "document": "M0 verification suite registry",
+  "status_values": [
+    "PASS",
+    "FAIL",
+    "BLOCKED",
+    "NOT RUN"
+  ],
+  "note": "M0.1-M0.5 are development milestones. GV/NT/PROT/REF are verification suites. The inactive REF entry is explicitly NOT RUN until the M0.3 reference model and tests exist.",
+  "suites": [
+    {
+      "id": "GV",
+      "name": "Golden-vector regression",
+      "active": true,
+      "runner": "verification/python/golden_vector_tests/run_golden_vectors.py",
+      "evidence": "golden_vectors.log",
+      "reported_unit": "golden vectors",
+      "purpose": "Checks valid normalized-event inputs against canonical 59-byte golden images.",
+      "verification_layer": "Python serializer",
+      "evidence_capture": "stdout"
+    },
+    {
+      "id": "NT",
+      "name": "Negative-input regression",
+      "active": true,
+      "runner": "verification/python/negative_tests/run_negative_test_vectors.py",
+      "evidence": "negative_tests.log",
+      "reported_unit": "negative test cases",
+      "purpose": "Checks that selected malformed, out-of-range and mistyped inputs raise expected exceptions.",
+      "verification_layer": "Python serializer validation",
+      "evidence_capture": "stdout"
+    },
+    {
+      "id": "PROT",
+      "name": "Protocol/reference regression",
+      "active": true,
+      "runner": "verification/python/protocol_tests/run_all_prot_tests.py",
+      "evidence": "protocol_tests.log",
+      "reported_unit": "test scripts",
+      "purpose": "Checks normalized-event, serialization, staging, AXI mapping, batch framing, reference backpressure and session rules.",
+      "verification_layer": "Python protocol/reference checks only",
+      "evidence_capture": "child_runner"
+    },
+    {
+      "id": "REF",
+      "name": "Independent order-book reference-model regression",
+      "active": false,
+      "runner": null,
+      "evidence": null,
+      "reported_unit": "directed/randomized semantic test cases",
+      "purpose": "Will compare logical order-book state after normalized event sequences.",
+      "verification_layer": "Python reference model",
+      "not_run_reason": "M0.3 reference model and REF test suite have not yet been implemented."
+    }
+  ],
+  "status_semantics": {
+    "PASS": "The registered runner completed and all of its defined checks passed at the stated verification layer.",
+    "FAIL": "The runner executed and one or more defined checks failed.",
+    "BLOCKED": "The runner or a prerequisite is missing or cannot be executed in the current environment.",
+    "NOT RUN": "The suite was not selected or is registered but not active/implemented."
+  },
+  "regression_scope_note": "The unified command reports the three currently active Python suites. A PASSED active-suite run is not completion of all M0 milestones; REF remains NOT RUN and M0 remains OPEN until all milestone acceptance criteria are closed."
+}

@@ -5,7 +5,9 @@ Engine\
 **Document:** `market_data_protocol.md`\
 **Version:** 1.0 (Verification Traceability Alignment)  
 **Status:** External feed semantics, normalized event contract and serialization specified; FPGA publication/retirement semantics aligned with the order-book architecture; provider-specific recovery and implementation verification remain open  
-**Date:** 9 December 2026
+**Date:** 11 December 2026
+
+**Maintenance note:** Version 1.0 retained; cross-document references and verification-evidence links were aligned on 11 December 2026. No normalized-event fields, widths, serialization or AXI lane mappings changed.
 
 ------------------------------------------------------------------------
 
@@ -58,7 +60,7 @@ Engine\
 
 ### Revision 1.0 changes
 
-- Added `verification_plan.md` v0.1 as the cross-layer verification authority for golden vectors, canonical serialization, AXI4-Stream framing, source-feed sequencing and protocol test evidence; no normalized-event wire fields or byte mappings are changed by this revision.
+- Added `verification_plan.md` v0.3 as the cross-layer verification authority for golden vectors, canonical serialization, AXI4-Stream framing, source-feed sequencing and protocol test evidence; no normalized-event wire fields or byte mappings are changed by this revision.
 - Linked the protocol-specific `PROT-*` and later live-feed `FEED-*` test suites while retaining this document as the authority for wire-level semantics.
 
 ### Status conventions
@@ -75,7 +77,7 @@ documentation supplied by a market-data provider.
 
 ## Embedded diagrams
 
-The protocol-specific golden-vector and parser test requirements are collected in [Verification Plan](../verification/verification_plan.md) v0.1. The wire format and protocol rules below remain authoritative.
+The protocol-specific golden-vector and parser test requirements are collected in [Verification Plan](../verification/verification_plan.md) v0.3. The wire format and protocol rules below remain authoritative.
 
 ![Live-feed sequencing before instrument filtering](../../diagrams/11_feed_sequence.svg)
 
@@ -1832,4 +1834,4 @@ The FPGA subtracts `250` from the trade volume accumulator and `1,000,000 × 250
 **End of document — Version 1.0**
 
 
-Protocol conformance tests and golden-vector requirements are coordinated by `../verification/verification_plan.md` v0.1.
+Protocol conformance tests and golden-vector requirements are coordinated by `../verification/verification_plan.md` v0.3.

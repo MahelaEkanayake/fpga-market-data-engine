@@ -4,14 +4,14 @@ import builtins
 from pathlib import Path
 
 # Locate repository and import serializer.
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 PYTHON_MODULE_DIR = REPO_ROOT / "software" / "python"
 sys.path.insert(0, str(PYTHON_MODULE_DIR))
 
 from event_serializer import pack_event_payload
 
 # Load negative test vector.
-VECTOR_FILE = REPO_ROOT / "test_vectors" / "negative_test_vectors" / "nt004_64bit_overflow.json"
+VECTOR_FILE = REPO_ROOT / "verification" / "vectors" / "negative_test_vectors" / "nt005_float_value.json"
 with VECTOR_FILE.open("r", encoding="utf-8") as file:
     test_vector = json.load(file)
 

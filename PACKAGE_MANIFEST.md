@@ -1,8 +1,9 @@
 # Documentation Package Manifest
 
-**Generated:** 9 December 2026  
+**Generated:** 11 December 2026
+
 **Package:** `market_data_fpga_engine_v0_5`  
-**Status:** Coordinated architecture and verification-plan baseline; implementation and verification execution remain pending unless explicitly evidenced.
+**Status:** Coordinated documentation and verification baseline; Python serializer and protocol-reference suites passed in the packaged source snapshot; independent order-book reference model and hardware implementation/verification remain pending.
 
 ## Documents included
 
@@ -16,9 +17,12 @@
 - `docs/architecture/data_flow.md` — v0.4.
 - `docs/architecture/order_book_design.md` — v0.4.
 - `docs/architecture/arm_fpga_interface.md` — v0.2 proposed software/RTL ABI baseline.
-- `docs/verification/verification_plan.md` — v0.1 initial cross-layer verification strategy.
+- `docs/verification/verification_plan.md` — v0.3 verification methodology and acceptance gates.
+- `docs/verification/m0_progress_dashboard.md` — v1.0 M0 milestone status, evidence interpretation and next task.
+- `verification/reports/m0_serializer_verification.md` — detailed GV/NT/PROT execution report.
+- `verification/suite_registry.json` — machine-readable active/planned suite registry, including REF as NOT RUN until M0.3 is implemented.
 
-A future `performance_report.md` remains planned; this package defines performance measurement methods but contains no claimed measured results.
+- `docs/performance/performance_report.md` — performance measurement framework. Measured throughput, latency, timing-closure and FPGA resource results remain pending.
 
 ## Root-level diagram set
 
@@ -44,32 +48,61 @@ The diagram set distinguishes:
 market_data_fpga_engine_v0_5/
 ├── README.md
 ├── PACKAGE_MANIFEST.md
-├── diagrams/                         # root-level diagrams, SVG + editable DOT
+├── .gitignore
+├── diagrams/                         # 18 root-level DOT/SVG diagram pairs
 │   ├── README.md
 │   ├── 01_system_context.dot/.svg
 │   ├── ...
 │   └── 18_test_traceability.dot/.svg
-└── docs/
-    ├── README.md
-    ├── requirements/system_requirements.md
-    ├── protocol/market_data_protocol.md
-    ├── architecture/
-    │   ├── hardware_architecture.md
-    │   ├── software_architecture.md
-    │   ├── data_flow.md
-    │   ├── order_book_design.md
-    │   ├── arm_fpga_interface.md
-    │   └── decisions/README.md
-    └── verification/verification_plan.md
+├── docs/
+│   ├── README.md
+│   ├── requirements/system_requirements.md
+│   ├── protocol/market_data_protocol.md
+│   ├── architecture/
+│   ├── performance/performance_report.md
+│   └── verification/
+│       ├── verification_plan.md
+│       └── m0_progress_dashboard.md
+├── software/
+│   ├── python/event_serializer.py
+│   └── reference_engine/README.md
+└── verification/
+    ├── suite_registry.json
+    ├── python/
+    │   ├── run_m0_regression.py
+    │   ├── golden_vector_tests/
+    │   ├── negative_tests/
+    │   └── protocol_tests/
+    ├── vectors/
+    │   ├── golden_vectors/
+    │   ├── negative_test_vectors/
+    │   └── protocol_test_vectors/
+    └── reports/
+        ├── evidence/
+        └── m0_serializer_verification.md
 ```
+
+## Verification document ownership
+
+- `docs/verification/verification_plan.md` defines verification methods and acceptance criteria.
+- `docs/verification/m0_progress_dashboard.md` owns M0 milestone status and the next task.
+- `verification/reports/m0_serializer_verification.md` records detailed GV/NT/PROT results.
+- `verification/suite_registry.json` identifies active and planned suites, including REF as NOT RUN until M0.3 is implemented.
 
 ## Engineering status and limitations
 
-The documents describe a design and verification-plan baseline. They do not claim the ARM software, RTL, Vivado block design, testbenches, recovery service or performance targets have been implemented or verified. Proposed register offsets, DMA configuration, clock/IRQ wiring, report ABI, full-book observation path and platform-specific test tools remain open where identified.
+The documents describe a design and verification-plan baseline. The Python serializer and protocol-reference suites have passed in the packaged source snapshot; this does not demonstrate the independent order-book model, ARM runtime, RTL, Vivado block design, testbenches, DMA integration, recovery service or hardware performance. The archive does not contain `.git`, so the packaged verification run cannot be bound to the user's current commit; rerun the unified regression in the working Git repository to capture commit and dirty-tree provenance. Proposed register offsets, DMA configuration, clock/IRQ wiring, report ABI, full-book observation path and platform-specific test tools remain open where identified.
 
 ## Package validation
 
-- All Graphviz sources are rendered to SVG.
-- SVG files are checked for well-formed XML.
-- Local Markdown links are checked against the assembled package.
-- Archive integrity is checked after ZIP creation.
+The updated source snapshot was validated with the following checks:
+
+- Unified active Python regression: GV 7/7, NT 7/7 and PROT 8/8 passed (22 reported suite entries across mixed units); REF is explicitly registered as NOT RUN because M0.3 is not implemented.
+- All 41 JSON test-vector files parse successfully.
+- All 28 Python source files compile successfully.
+- All 18 Graphviz DOT sources render successfully without Graphviz warnings; all 18 generated SVG files parse as XML and match fresh DOT renders.
+- All 69 checked local Markdown links, including heading anchors, resolve within the package.
+- Obsolete `scripts/...` and root `test_vectors/...` source-path references were not found.
+- The M0 runner records suite status, Python environment, a scoped design/source/configuration/vector manifest hash, and Git provenance when run inside the user's repository. The packaged archive itself excludes `.git` and is not commit-bound.
+
+These checks do not demonstrate RTL simulation, Vivado synthesis/implementation, timing closure, DMA integration or physical-board operation. The package regression is host-side Python evidence only.

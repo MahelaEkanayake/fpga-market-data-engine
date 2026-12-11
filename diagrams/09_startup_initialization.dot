@@ -20,8 +20,8 @@ digraph G {
   sync [label="Establish trusted starting state\nempty test book or live snapshot/cutover"];
   valid [label="BOOK_VALID asserted only after\nthe selected starting-state rule is met"];
   power -> boot -> ready -> probe -> config -> init -> done -> source;
-  source -> test [label="test"];
-  source -> live [label="live"];
+  source -> test [xlabel="test"];
+  source -> live [xlabel="live"];
   test -> sync;
   live -> sync;
   sync -> valid;

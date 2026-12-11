@@ -2,7 +2,7 @@
 """Run every JSON negative test vector against the Python event serializer.
 
 Run from the repository root:
-    python3 scripts/run_negative_tests.py
+    python3 verification/python/negative_tests/run_negative_test_vectors.py
 
 The script also works when invoked from another working directory.
 """
@@ -21,9 +21,9 @@ from typing import Any
 # 1. Project paths and imports
 # --------------------------------------------------
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 PYTHON_MODULE_DIR = REPO_ROOT / "software" / "python"
-DEFAULT_VECTORS_DIR = REPO_ROOT / "test_vectors" / "negative_test_vectors"
+DEFAULT_VECTORS_DIR = REPO_ROOT / "verification" / "vectors" / "negative_test_vectors"
 
 sys.path.insert(0, str(PYTHON_MODULE_DIR))
 
@@ -38,6 +38,14 @@ except ImportError as exc:
 
 
 EXPECTED_FIELD_NAMES = {name for name, _width in FIELD_LAYOUT}
+
+
+def display_path(path: Path) -> str:
+    """Return repository-relative paths for portable evidence logs."""
+    try:
+        return path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return str(path.resolve())
 
 
 # --------------------------------------------------
@@ -209,8 +217,8 @@ def main() -> int:
     print("NEGATIVE TEST REGRESSION")
     print("=" * 68)
 
-    print(f"Negative-test directory: {vectors_dir}")
-    print(f"Serializer: {PYTHON_MODULE_DIR / 'event_serializer.py'}")
+    print(f"Negative-test directory: {display_path(vectors_dir)}")
+    print(f"Serializer: {display_path(PYTHON_MODULE_DIR / 'event_serializer.py')}")
     print(f"Defined fields: {len(FIELD_LAYOUT)}")
 
     print("-" * 68)
