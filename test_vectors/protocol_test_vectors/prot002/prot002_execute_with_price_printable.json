@@ -1,0 +1,22 @@
+{
+    "test_id": "PROT-002-EXECUTE-WITH-PRICE-PRINTABLE",
+    "description": "Canonical MSB-first 59-byte serialization: execute with price printable",
+    "input": {
+        "event_type": 3,
+        "order_reference_number": 72623859790382856,
+        "new_order_reference_number": 0,
+        "side": 0,
+        "price": 0,
+        "quantity": 100,
+        "execution_price": 1000025,
+        "match_number": 2387527121043355528,
+        "event_flags": 3,
+        "feed_sequence_number": 503,
+        "exchange_timestamp": 2100000000,
+        "internal_stream_session_id": 1
+    },
+    "expected": {
+        "serialized_length_bytes": 59,
+        "serialized_hex": "030102030405060708000000000000000000000000000000320007A12C909119A22AB33BC40180000000000000FB800000003E95BA800000000080"
+    }
+}

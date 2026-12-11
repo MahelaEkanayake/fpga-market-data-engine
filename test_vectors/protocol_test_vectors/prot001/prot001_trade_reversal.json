@@ -1,0 +1,23 @@
+{
+    "test_id": "PROT-001-TRADE-REVERSAL",
+    "description": "Valid normalized event contract: trade reversal",
+    "input": {
+        "event_type": 8,
+        "order_reference_number": 0,
+        "new_order_reference_number": 0,
+        "side": 0,
+        "price": 0,
+        "quantity": 100,
+        "execution_price": 1002500,
+        "match_number": 4693370130257049480,
+        "event_flags": 2,
+        "feed_sequence_number": 509,
+        "exchange_timestamp": 2600000000,
+        "internal_stream_session_id": 1
+    },
+    "expected": {
+        "valid": true,
+        "payload_width_bits": 465,
+        "serialized_length_bytes": 59
+    }
+}

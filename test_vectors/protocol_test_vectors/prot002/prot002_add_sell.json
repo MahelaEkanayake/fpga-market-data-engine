@@ -1,0 +1,22 @@
+{
+    "test_id": "PROT-002-ADD-SELL",
+    "description": "Canonical MSB-first 59-byte serialization: add sell",
+    "input": {
+        "event_type": 1,
+        "order_reference_number": 72623859790382857,
+        "new_order_reference_number": 0,
+        "side": 1,
+        "price": 1000100,
+        "quantity": 750,
+        "execution_price": 0,
+        "match_number": 0,
+        "event_flags": 0,
+        "feed_sequence_number": 501,
+        "exchange_timestamp": 1000000000,
+        "internal_stream_session_id": 1
+    },
+    "expected": {
+        "serialized_length_bytes": 59,
+        "serialized_hex": "01010203040506070900000000000000008007A152000001770000000000000000000000000000000000000000FA800000001DCD65000000000080"
+    }
+}

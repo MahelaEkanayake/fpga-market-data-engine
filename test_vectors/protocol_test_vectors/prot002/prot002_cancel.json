@@ -1,0 +1,22 @@
+{
+    "test_id": "PROT-002-CANCEL",
+    "description": "Canonical MSB-first 59-byte serialization: cancel",
+    "input": {
+        "event_type": 4,
+        "order_reference_number": 72623859790382856,
+        "new_order_reference_number": 0,
+        "side": 0,
+        "price": 0,
+        "quantity": 25,
+        "execution_price": 0,
+        "match_number": 0,
+        "event_flags": 0,
+        "feed_sequence_number": 505,
+        "exchange_timestamp": 1000000000,
+        "internal_stream_session_id": 1
+    },
+    "expected": {
+        "serialized_length_bytes": 59,
+        "serialized_hex": "0401020304050607080000000000000000000000000000000C8000000000000000000000000000000000000000FC800000001DCD65000000000080"
+    }
+}

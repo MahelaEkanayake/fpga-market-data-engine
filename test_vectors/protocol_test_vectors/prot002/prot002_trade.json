@@ -1,0 +1,22 @@
+{
+    "test_id": "PROT-002-TRADE",
+    "description": "Canonical MSB-first 59-byte serialization: trade",
+    "input": {
+        "event_type": 7,
+        "order_reference_number": 0,
+        "new_order_reference_number": 0,
+        "side": 0,
+        "price": 0,
+        "quantity": 100,
+        "execution_price": 1002500,
+        "match_number": 4693370130257049480,
+        "event_flags": 2,
+        "feed_sequence_number": 508,
+        "exchange_timestamp": 2500000000,
+        "internal_stream_session_id": 1
+    },
+    "expected": {
+        "serialized_length_bytes": 59,
+        "serialized_hex": "070000000000000000000000000000000000000000000000320007A602209119A22AB33BC40100000000000000FE000000004A817C800000000080"
+    }
+}

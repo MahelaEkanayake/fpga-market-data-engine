@@ -1,0 +1,85 @@
+{
+    "test_id": "PROT-008-EVENT-SESSION-VALIDATION",
+    "description": "Current internal stream session is accepted; stale or unexpected stream sessions are rejected from the active epoch",
+    "active_stream_session_id": 18,
+    "events": [
+        {
+            "event_id": "SESSION-01",
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1001,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10000,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 500,
+                "exchange_timestamp": 1000000000,
+                "internal_stream_session_id": 18
+            },
+            "expected": "ACCEPT"
+        },
+        {
+            "event_id": "SESSION-02",
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1002,
+                "new_order_reference_number": 0,
+                "side": 1,
+                "price": 10001,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 500,
+                "exchange_timestamp": 1000000000,
+                "internal_stream_session_id": 18
+            },
+            "expected": "ACCEPT"
+        },
+        {
+            "event_id": "SESSION-STALE",
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1003,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10002,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 500,
+                "exchange_timestamp": 1000000000,
+                "internal_stream_session_id": 17
+            },
+            "expected": "REJECT"
+        },
+        {
+            "event_id": "SESSION-FUTURE",
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1004,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10003,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 500,
+                "exchange_timestamp": 1000000000,
+                "internal_stream_session_id": 19
+            },
+            "expected": "REJECT"
+        }
+    ],
+    "expected": {
+        "acceptance_rule": "event.internal_stream_session_id == active_stream_session_id",
+        "reject_reason": "stale_or_unexpected_session",
+        "book_mutation_for_rejected_events": false
+    },
+    "scope_note": "The active-epoch equality check is a Python reference oracle. Connect it to the actual PL/session admission logic when that interface is implemented."
+}

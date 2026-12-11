@@ -1,0 +1,22 @@
+{
+    "test_id": "PROT-002-EXECUTE",
+    "description": "Canonical MSB-first 59-byte serialization: execute",
+    "input": {
+        "event_type": 2,
+        "order_reference_number": 72623859790382856,
+        "new_order_reference_number": 0,
+        "side": 0,
+        "price": 0,
+        "quantity": 250,
+        "execution_price": 0,
+        "match_number": 1234605616436508552,
+        "event_flags": 2,
+        "feed_sequence_number": 502,
+        "exchange_timestamp": 2000000000,
+        "internal_stream_session_id": 1
+    },
+    "expected": {
+        "serialized_length_bytes": 59,
+        "serialized_hex": "0201020304050607080000000000000000000000000000007D00000000089119A22AB33BC40100000000000000FB000000003B9ACA000000000080"
+    }
+}

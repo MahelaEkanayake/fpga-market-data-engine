@@ -1,0 +1,44 @@
+{
+    "test_id": "PROT-003-PADDING-RESERVED",
+    "description": "Canonical padding and event-flag reserved-bit checks",
+    "input": {
+        "event_type": 1,
+        "order_reference_number": 1161981756646125696,
+        "new_order_reference_number": 0,
+        "side": 0,
+        "price": 123456,
+        "quantity": 789,
+        "execution_price": 0,
+        "match_number": 0,
+        "event_flags": 0,
+        "feed_sequence_number": 500,
+        "exchange_timestamp": 1000000000,
+        "internal_stream_session_id": 1
+    },
+    "expected": {
+        "serialized_length_bytes": 59,
+        "canonical_padding_mask": "0x7F",
+        "canonical_padding_value": "0x00",
+        "reserved_event_flag_mask": "0xFC",
+        "reserved_event_flag_expected": "0x00",
+        "canonical_serialized_hex": "01102030405060708000000000000000000000F1200000018A8000000000000000000000000000000000000000FA000000001DCD65000000000080",
+        "mutations": [
+            {
+                "mutation_id": "PROT-003-NEG-PAD",
+                "target": "serialized_image_last_byte",
+                "operation": "OR",
+                "value": "0x01",
+                "expected": "REJECT",
+                "reason": "At least one of the seven canonical padding bits is non-zero"
+            },
+            {
+                "mutation_id": "PROT-003-NEG-RESERVED-FLAG",
+                "target": "event_flags",
+                "operation": "SET_BITS",
+                "value": "0x04",
+                "expected": "REJECT",
+                "reason": "Reserved event flag bit 2 is non-zero"
+            }
+        ]
+    }
+}

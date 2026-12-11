@@ -1,0 +1,37 @@
+{
+    "test_id": "PROT-004-AXI-MAPPING",
+    "description": "Map canonical bytes to two 256-bit AXI4-Stream beats; lane 0 carries the first serialized byte",
+    "input": {
+        "event_type": 1,
+        "order_reference_number": 72623859790382856,
+        "new_order_reference_number": 0,
+        "side": 0,
+        "price": 1000000,
+        "quantity": 1000,
+        "execution_price": 0,
+        "match_number": 0,
+        "event_flags": 0,
+        "feed_sequence_number": 500,
+        "exchange_timestamp": 1000000000,
+        "internal_stream_session_id": 1
+    },
+    "expected": {
+        "serialized_length_bytes": 59,
+        "beats": [
+            {
+                "beat_index": 0,
+                "byte_lane_order_hex": "01010203040506070800000000000000000007A120000001F400000000000000",
+                "tkeep": "0xFFFFFFFF",
+                "tlast": 0,
+                "valid_bytes": 32
+            },
+            {
+                "beat_index": 1,
+                "byte_lane_order_hex": "00000000000000000000000000FA000000001DCD650000000000800000000000",
+                "tkeep": "0x07FFFFFF",
+                "tlast": 1,
+                "valid_bytes": 27
+            }
+        ]
+    }
+}

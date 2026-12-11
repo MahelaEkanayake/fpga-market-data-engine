@@ -1,0 +1,23 @@
+{
+    "test_id": "PROT-001-ADD-SELL",
+    "description": "Valid normalized event contract: add sell",
+    "input": {
+        "event_type": 1,
+        "order_reference_number": 72623859790382857,
+        "new_order_reference_number": 0,
+        "side": 1,
+        "price": 1000100,
+        "quantity": 750,
+        "execution_price": 0,
+        "match_number": 0,
+        "event_flags": 0,
+        "feed_sequence_number": 501,
+        "exchange_timestamp": 1000000000,
+        "internal_stream_session_id": 1
+    },
+    "expected": {
+        "valid": true,
+        "payload_width_bits": 465,
+        "serialized_length_bytes": 59
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "test_id": "PROT-001-EXECUTE-WITH-PRICE-NONPRINTABLE",
+    "description": "Valid normalized event contract: execute with price nonprintable",
+    "input": {
+        "event_type": 3,
+        "order_reference_number": 72623859790382856,
+        "new_order_reference_number": 0,
+        "side": 0,
+        "price": 0,
+        "quantity": 50,
+        "execution_price": 1000025,
+        "match_number": 3540448625650202504,
+        "event_flags": 0,
+        "feed_sequence_number": 504,
+        "exchange_timestamp": 2200000000,
+        "internal_stream_session_id": 1
+    },
+    "expected": {
+        "valid": true,
+        "payload_width_bits": 465,
+        "serialized_length_bytes": 59
+    }
+}

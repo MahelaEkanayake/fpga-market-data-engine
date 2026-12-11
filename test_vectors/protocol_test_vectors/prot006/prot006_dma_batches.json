@@ -1,0 +1,134 @@
+{
+    "test_id": "PROT-006-DMA-BATCH-FRAMING",
+    "description": "Verify one-slot and multi-slot DMA batches, batch boundaries and per-event TLAST",
+    "batches": [
+        {
+            "events": [
+                {
+                    "event_type": 1,
+                    "order_reference_number": 72623859790382856,
+                    "new_order_reference_number": 0,
+                    "side": 0,
+                    "price": 1000000,
+                    "quantity": 1000,
+                    "execution_price": 0,
+                    "match_number": 0,
+                    "event_flags": 0,
+                    "feed_sequence_number": 500,
+                    "exchange_timestamp": 1000000000,
+                    "internal_stream_session_id": 1
+                }
+            ],
+            "expected_slot_count": 1,
+            "expected_batch_length_bytes": 64,
+            "expected_tlast_sequence": [
+                0,
+                1
+            ]
+        },
+        {
+            "events": [
+                {
+                    "event_type": 2,
+                    "order_reference_number": 72623859790382856,
+                    "new_order_reference_number": 0,
+                    "side": 0,
+                    "price": 0,
+                    "quantity": 250,
+                    "execution_price": 0,
+                    "match_number": 1234605616436508552,
+                    "event_flags": 2,
+                    "feed_sequence_number": 502,
+                    "exchange_timestamp": 2000000000,
+                    "internal_stream_session_id": 1
+                },
+                {
+                    "event_type": 4,
+                    "order_reference_number": 72623859790382856,
+                    "new_order_reference_number": 0,
+                    "side": 0,
+                    "price": 0,
+                    "quantity": 25,
+                    "execution_price": 0,
+                    "match_number": 0,
+                    "event_flags": 0,
+                    "feed_sequence_number": 505,
+                    "exchange_timestamp": 1000000000,
+                    "internal_stream_session_id": 1
+                },
+                {
+                    "event_type": 7,
+                    "order_reference_number": 0,
+                    "new_order_reference_number": 0,
+                    "side": 0,
+                    "price": 0,
+                    "quantity": 100,
+                    "execution_price": 1002500,
+                    "match_number": 4693370130257049480,
+                    "event_flags": 2,
+                    "feed_sequence_number": 508,
+                    "exchange_timestamp": 2500000000,
+                    "internal_stream_session_id": 1
+                }
+            ],
+            "expected_slot_count": 3,
+            "expected_batch_length_bytes": 192,
+            "expected_tlast_sequence": [
+                0,
+                1,
+                0,
+                1,
+                0,
+                1
+            ]
+        },
+        {
+            "events": [
+                {
+                    "event_type": 5,
+                    "order_reference_number": 72623859790382856,
+                    "new_order_reference_number": 0,
+                    "side": 0,
+                    "price": 0,
+                    "quantity": 0,
+                    "execution_price": 0,
+                    "match_number": 0,
+                    "event_flags": 0,
+                    "feed_sequence_number": 506,
+                    "exchange_timestamp": 1000000000,
+                    "internal_stream_session_id": 1
+                },
+                {
+                    "event_type": 6,
+                    "order_reference_number": 72623859790382856,
+                    "new_order_reference_number": 1230066625199609624,
+                    "side": 0,
+                    "price": 1000500,
+                    "quantity": 600,
+                    "execution_price": 0,
+                    "match_number": 0,
+                    "event_flags": 0,
+                    "feed_sequence_number": 507,
+                    "exchange_timestamp": 1000000000,
+                    "internal_stream_session_id": 1
+                }
+            ],
+            "expected_slot_count": 2,
+            "expected_batch_length_bytes": 128,
+            "expected_tlast_sequence": [
+                0,
+                1,
+                0,
+                1
+            ]
+        }
+    ],
+    "expected": {
+        "slot_length_bytes": 64,
+        "tlast_per_event": [
+            0,
+            1
+        ],
+        "tlast_must_not_be_batch_scoped": true
+    }
+}

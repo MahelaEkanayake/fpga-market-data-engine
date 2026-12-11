@@ -1,0 +1,87 @@
+M0 PROTOCOL TEST REGRESSION
+Run timestamp (UTC): 2026-12-11T05:58:46+00:00
+Repository root: /home/mahela-ekanayake/Desktop/fpga-market-data-engine
+Python executable: /usr/bin/python3
+Python version: 3.14.4
+========================================================================
+
+### test_prot001.py — PASS
+Exit code: 0
+--- STDOUT ---
+PROT-001-ADD-BUY: valid (prot001_add_buy.json)
+PROT-001-ADD-SELL: valid (prot001_add_sell.json)
+PROT-001-CANCEL: valid (prot001_cancel.json)
+PROT-001-DELETE: valid (prot001_delete.json)
+PROT-001-EXECUTE: valid (prot001_execute.json)
+PROT-001-EXECUTE-WITH-PRICE-NONPRINTABLE: valid (prot001_execute_with_price_nonprintable.json)
+PROT-001-EXECUTE-WITH-PRICE-PRINTABLE: valid (prot001_execute_with_price_printable.json)
+PROT-001-REPLACE: valid (prot001_replace.json)
+PROT-001-TRADE: valid (prot001_trade.json)
+PROT-001-TRADE-REVERSAL: valid (prot001_trade_reversal.json)
+PROT-001: PASS — 10 valid normalized-event examples accepted and serialized
+--- STDERR ---
+(no standard error)
+
+### test_prot002.py — PASS
+Exit code: 0
+--- STDOUT ---
+PROT-002-ADD-BUY: PASS (59 bytes)
+PROT-002-ADD-SELL: PASS (59 bytes)
+PROT-002-BOUNDARY-ADD: PASS (59 bytes)
+PROT-002-CANCEL: PASS (59 bytes)
+PROT-002-DELETE: PASS (59 bytes)
+PROT-002-EXECUTE: PASS (59 bytes)
+PROT-002-EXECUTE-WITH-PRICE-NONPRINTABLE: PASS (59 bytes)
+PROT-002-EXECUTE-WITH-PRICE-PRINTABLE: PASS (59 bytes)
+PROT-002-REPLACE: PASS (59 bytes)
+PROT-002-TRADE: PASS (59 bytes)
+PROT-002-TRADE-REVERSAL: PASS (59 bytes)
+PROT-002: PASS — 11 canonical serialization golden vectors matched byte-for-byte
+--- STDERR ---
+(no standard error)
+
+### test_prot003.py — PASS
+Exit code: 0
+--- STDOUT ---
+PROT-003: PASS — canonical pad bits verified; non-zero pad and reserved-flag mutations rejected by the reference oracle (DUT receiver hook still required)
+--- STDERR ---
+(no standard error)
+
+### test_prot004.py — PASS
+Exit code: 0
+--- STDOUT ---
+PROT-004: PASS — two-beat mapping, lane order, TKEEP and per-event TLAST match the golden reference
+--- STDERR ---
+(no standard error)
+
+### test_prot005.py — PASS
+Exit code: 0
+--- STDOUT ---
+PROT-005: PASS — 3 staging slots matched; non-zero slot-padding mutation rejected
+--- STDERR ---
+(no standard error)
+
+### test_prot006.py — PASS
+Exit code: 0
+--- STDOUT ---
+PROT-006: PASS — 3 batches and 6 slots checked; TLAST sequence is per event
+--- STDERR ---
+(no standard error)
+
+### test_prot007.py — PASS
+Exit code: 0
+--- STDOUT ---
+PROT-007: PASS — reference handshake model accepted 2 beats in order under 40 TREADY cycles
+--- STDERR ---
+(no standard error)
+
+### test_prot008.py — PASS
+Exit code: 0
+--- STDOUT ---
+PROT-008: PASS — 2 active-session events accepted; 2 stale/unexpected events rejected by reference rule
+--- STDERR ---
+(no standard error)
+
+========================================================================
+SUMMARY: 8 passed, 0 failed, 0 blocked, 8 total
+PROTOCOL SUITE: PASSED

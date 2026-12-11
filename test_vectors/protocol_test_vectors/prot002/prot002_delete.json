@@ -1,0 +1,22 @@
+{
+    "test_id": "PROT-002-DELETE",
+    "description": "Canonical MSB-first 59-byte serialization: delete",
+    "input": {
+        "event_type": 5,
+        "order_reference_number": 72623859790382856,
+        "new_order_reference_number": 0,
+        "side": 0,
+        "price": 0,
+        "quantity": 0,
+        "execution_price": 0,
+        "match_number": 0,
+        "event_flags": 0,
+        "feed_sequence_number": 506,
+        "exchange_timestamp": 1000000000,
+        "internal_stream_session_id": 1
+    },
+    "expected": {
+        "serialized_length_bytes": 59,
+        "serialized_hex": "050102030405060708000000000000000000000000000000000000000000000000000000000000000000000000FD000000001DCD65000000000080"
+    }
+}

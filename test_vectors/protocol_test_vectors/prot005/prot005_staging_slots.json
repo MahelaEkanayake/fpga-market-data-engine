@@ -1,0 +1,75 @@
+{
+    "test_id": "PROT-005-64-BYTE-STAGING-SLOTS",
+    "description": "One or more 64-byte slots contain 59 canonical bytes followed by five zero slot-padding bytes",
+    "slots": [
+        {
+            "slot_index": 0,
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 72623859790382856,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 1000000,
+                "quantity": 1000,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 500,
+                "exchange_timestamp": 1000000000,
+                "internal_stream_session_id": 1
+            },
+            "expected_slot_hex": "01010203040506070800000000000000000007A120000001F40000000000000000000000000000000000000000FA000000001DCD650000000000800000000000",
+            "expected_padding_hex": "0000000000"
+        },
+        {
+            "slot_index": 1,
+            "input": {
+                "event_type": 2,
+                "order_reference_number": 72623859790382856,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 0,
+                "quantity": 250,
+                "execution_price": 0,
+                "match_number": 1234605616436508552,
+                "event_flags": 2,
+                "feed_sequence_number": 502,
+                "exchange_timestamp": 2000000000,
+                "internal_stream_session_id": 1
+            },
+            "expected_slot_hex": "0201020304050607080000000000000000000000000000007D00000000089119A22AB33BC40100000000000000FB000000003B9ACA0000000000800000000000",
+            "expected_padding_hex": "0000000000"
+        },
+        {
+            "slot_index": 2,
+            "input": {
+                "event_type": 7,
+                "order_reference_number": 0,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 0,
+                "quantity": 100,
+                "execution_price": 1002500,
+                "match_number": 4693370130257049480,
+                "event_flags": 2,
+                "feed_sequence_number": 508,
+                "exchange_timestamp": 2500000000,
+                "internal_stream_session_id": 1
+            },
+            "expected_slot_hex": "070000000000000000000000000000000000000000000000320007A602209119A22AB33BC40100000000000000FE000000004A817C8000000000800000000000",
+            "expected_padding_hex": "0000000000"
+        }
+    ],
+    "expected": {
+        "slot_length_bytes": 64,
+        "canonical_event_length_bytes": 59,
+        "slot_padding_bytes": 5,
+        "slot_padding_value": "0000000000",
+        "corruption_case": {
+            "slot_index": 0,
+            "byte_index": 63,
+            "value": "0x01",
+            "expected": "REJECT"
+        }
+    }
+}
