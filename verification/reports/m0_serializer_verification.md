@@ -1,22 +1,23 @@
 # M0 — Serializer and Input Validation Verification Report
 
-**Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine
-
-**Document:** `m0_serializer_verification.md`
-
-**Version:** 0.2
-
-**Status:** Initial serializer/input-validation and protocol-reference regression results recorded
-
-**Verification date:** 11 December 2026
-
-**Target platform:** Digilent Arty Z7-20 / Zynq-7020
-
-**Host environment:** Ubuntu 26.04.1 LTS
-
+**Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
+**Document:** `m0_serializer_verification.md`  
+**Version:** 0.3  
+**Status:** Initial serializer/input-validation and protocol-reference regression results recorded; Git revision provenance clarified  
+**Verification date:** 11 December 2026  
+**Target platform:** Digilent Arty Z7-20 / Zynq-7020  
+**Host environment:** Ubuntu 26.04.1 LTS  
 **Python version:** 3.14.4
 
-**Git revision under test:** `3c2ccf5` (baseline revision recorded for GV/NT); protocol-suite revision not supplied in the execution log
+## Git Revision Records
+
+| Regression suite | Git revision | Commit date | Commit subject |
+|---|---|---|---|
+| GV-001 to GV-007 | `3c2ccf5dea330247a2d669eb2211f188e9c89967` | 10 December 2026, 14:04:42 +05:30 | `test: add negative serializer regression suites` |
+| NT-001 to NT-007 | `3c2ccf5dea330247a2d669eb2211f188e9c89967` | 10 December 2026, 14:04:42 +05:30 | `test: add negative serializer regression suites` |
+| PROT-001 to PROT-008 | `281f6f0976e610e8d84b01f0e346d6b39ef7a7c8` | 11 December 2026, 11:34:39 +05:30 | `test(protocol): add PROT-001 to PROT-008 regression suite` |
+
+**Protocol revision provenance note:** The PROT execution log records a test execution time of `2026-12-11T05:58:46Z`. The associated protocol-suite commit was created at `2026-12-11T06:04:39Z`, which is 5 minutes and 53 seconds after the recorded test execution time. The commit is therefore identified as the committed version containing the PROT suite. However, because the execution log did not capture `git rev-parse HEAD` at test time, the exact commit checked out during execution cannot be proven from the available evidence. The tests may have been run from the working tree immediately before those changes were committed.
 
 ---
 
@@ -32,7 +33,8 @@ It provides evidence for the verification activities associated with the normali
 |---|---|
 | Operating system | Ubuntu 26.04.1 LTS |
 | Python | 3.14.4 |
-| Repository revision | `3c2ccf5` for the previously recorded GV/NT runs; protocol-suite commit not identified |
+| GV/NT associated repository revision | `3c2ccf5dea330247a2d669eb2211f188e9c89967` |
+| PROT committed suite revision | `281f6f0976e610e8d84b01f0e346d6b39ef7a7c8` (committed 5 min 53 sec after the recorded test execution) |
 | Golden-vector runner | `scripts/golden_vector_tests/run_golden_vectors.py` |
 | Negative-test runner | `scripts/negative_tests/run_negative_test_vectors.py` |
 | Protocol regression runner | `scripts/protocol_tests/run_all_prot_tests.py` |
@@ -85,7 +87,11 @@ Overall result: **PASSED**
 
 All seven golden vectors produced the expected 59-byte serialized output.
 
-### 3.5 Evidence
+### 3.5 Git Revision and Evidence
+
+Associated Git revision:
+
+`3c2ccf5dea330247a2d669eb2211f188e9c89967`
 
 Execution log:
 
@@ -137,7 +143,11 @@ Overall result: **PASSED**
 
 All seven negative tests produced the expected exception types.
 
-### 4.5 Evidence
+### 4.5 Git Revision and Evidence
+
+Associated Git revision:
+
+`3c2ccf5dea330247a2d669eb2211f188e9c89967`
 
 Execution log:
 
@@ -198,7 +208,19 @@ Overall result: **PASSED**
 
 All eight PROT test scripts completed successfully with zero failures and zero blocked tests.
 
-### 5.5 Evidence
+### 5.5 Git Revision Provenance and Evidence
+
+Committed protocol-suite revision:
+
+`281f6f0976e610e8d84b01f0e346d6b39ef7a7c8`
+
+Commit metadata:
+
+- Commit date: `2026-12-11T11:34:39+05:30` (`2026-12-11T06:04:39Z`)
+- Commit subject: `test(protocol): add PROT-001 to PROT-008 regression suite`
+- Relationship to execution: commit created 5 minutes and 53 seconds after the recorded execution timestamp.
+
+The execution log did not capture the repository `HEAD` at test time. Consequently, this commit is recorded as the committed version of the protocol suite, not as independently proven evidence of the exact `HEAD` checked out during execution.
 
 Execution log:
 
