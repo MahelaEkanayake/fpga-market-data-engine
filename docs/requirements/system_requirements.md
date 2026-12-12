@@ -20,14 +20,14 @@ Engine\
 | Initial instrument count | One |
 | Initial order capacity | 1,024 outstanding orders |
 | Initial price-level capacity | 1,024 active price levels |
-| Requirements status | Architecture baseline established; Python serializer and protocol-reference suites passed; system implementation and M0 acceptance closeout pending |
+| Requirements status | Architecture baseline established; Python serializer, protocol-reference and independent order-book reference suites pass; M0 acceptance closeout and hardware implementation pending |
 | Protocol baseline | `market_data_protocol.md` v1.0 |
 | Hardware architecture baseline | `hardware_architecture.md` v0.7 |
 | Data-flow baseline | `data_flow.md` v0.4 |
 | Software architecture baseline | `software_architecture.md` v0.3 |
 | Order-book design baseline | `order_book_design.md` v0.4 |
 | ARM–FPGA interface baseline | `arm_fpga_interface.md` v0.2 (proposed ABI; implementation pending) |
-| Verification plan baseline | `../verification/verification_plan.md` v0.3 (GV 7/7, NT 7/7 and PROT 8/8 Python suite entries passed; M0 closeout and hardware verification pending) |
+| Verification plan baseline | `../verification/verification_plan.md` v0.4 (GV 7/7, NT 7/7, PROT 8/8 and REF 56/56 host-side results; M0 closeout and hardware verification pending) |
 
 ### Revision History
 
@@ -42,11 +42,11 @@ Engine\
 | 0.1 | Initial engineering requirements |
 | --- | --- |
 
-**Maintenance alignment (11 December 2026; version 0.7 unchanged):** Updated current verification-status wording and the FR-12 protocol reference to the approved v1.0 protocol baseline. Historical version references in earlier revision entries are intentionally retained.
+**Maintenance alignment (12 December 2026; version 0.7 unchanged):** Updated current verification-plan references and recorded the independent Python reference-model evidence. Historical version references in earlier revision entries are intentionally retained.
 
 ## Embedded diagram
 
-The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.3. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
+The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.4. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
 
 ![System context and operating modes](../../diagrams/01_system_context.svg)
 
@@ -791,7 +791,7 @@ semantics as the hardware design.
 
 ## 11.5 Verification Plan Traceability
 
-`verification_plan.md` v0.3 is the cross-layer authority for verification levels, stable test IDs, golden-vector usage, assertions, pass/fail evidence and milestone acceptance criteria. This SRD remains authoritative for what the system is required to do; the verification plan defines how those requirements are tested. Requirement changes must be reflected in the traceability table before the related test is considered complete.
+`verification_plan.md` v0.4 is the cross-layer authority for verification levels, stable test IDs, golden-vector usage, assertions, pass/fail evidence and milestone acceptance criteria. This SRD remains authoritative for what the system is required to do; the verification plan defines how those requirements are tested. Requirement changes must be reflected in the traceability table before the related test is considered complete.
 
 ------------------------------------------------------------------------
 
@@ -882,4 +882,4 @@ The remaining items are implementation or measurement tasks.
 | OD-18 | Test-container format and result-return transport | Define framing, version, integrity algorithm, acknowledgement and host result protocol in `software_architecture.md`. |
 
 
-The verification methods, test IDs, pass criteria and milestone gates are defined in `../verification/verification_plan.md` v0.3.
+The verification methods, test IDs, pass criteria and milestone gates are defined in `../verification/verification_plan.md` v0.4.

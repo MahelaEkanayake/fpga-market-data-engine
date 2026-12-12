@@ -1,7 +1,6 @@
 # M0.3 — Independent Python Reference Model
 
-**Status:** Initial implementation bundle; verification must be run in the
-project repository before acceptance.
+**Status:** Core implementation present. The initial directed Python regression passed 56/56 tests on 12 December 2026. M0.3 acceptance remains open pending full `REF-001`–`REF-015` traceability, versioned semantic JSON vectors and deterministic randomized-sequence evidence.
 
 ## Scope
 
@@ -73,6 +72,10 @@ membership, valid side/price agreement, non-empty price levels, capacity
 bounds, and best-price calculations. FIFO priority is additionally verified
 by directed event-sequence tests; a structural invariant alone cannot infer
 historical time priority.
+
+## Current verification evidence
+
+The executed test suite contains 56 directed Python unit tests covering book state, the six displayed-book operations, rejection atomicity, event sequences, trade-event boundary rejection and invariants. The suite is registered as `REF` in `verification/suite_registry.json` and is included in the unified M0 regression. The 56 passing tests are not a claim that every minimum stimulus in `REF-001`–`REF-015` has been covered; the verification plan remains the acceptance checklist.
 
 ## Verification command
 

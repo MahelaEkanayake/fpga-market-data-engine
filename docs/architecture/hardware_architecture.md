@@ -9,7 +9,7 @@
 **Aligned sources:** `system_requirements.md` v0.7; `market_data_protocol.md` v1.0; `order_book_design.md` v0.4; `data_flow.md` v0.4; `software_architecture.md` v0.3; `arm_fpga_interface.md` v0.2  
 **Design status:** Architecture-aligned design draft — major order-book and memory decisions selected; Vivado integration, RTL verification and performance measurement pending.
 
-**Maintenance date:** 11 December 2026 (version 0.7 unchanged; current protocol references aligned to `market_data_protocol.md` v1.0).
+**Maintenance date:** 12 December 2026 (version 0.7 unchanged; current protocol references aligned to `market_data_protocol.md` v1.0).
 
 ---
 
@@ -17,7 +17,7 @@
 
 ### Revision 0.7 changes
 
-- Added `verification_plan.md` v0.3 as the cross-layer authority for AXI/DDR memory-model tests, DMA integration checks, PS/PL bring-up, reset/fault injection and board acceptance evidence.
+- Added `verification_plan.md` v0.4 as the cross-layer authority for AXI/DDR memory-model tests, DMA integration checks, PS/PL bring-up, reset/fault injection and board acceptance evidence.
 - Clarified that the planned first integration tests are control-register access, initialization and a known-pattern MM2S smoke test; these do not demonstrate order-book functionality.
 
 ### Revision 0.6 changes
@@ -73,7 +73,7 @@ The Phase 1 test environment will generate normalized events that conform to the
 
 ## Embedded diagrams
 
-The planned block, memory, DMA and board-level checks are coordinated by [Verification Plan](../verification/verification_plan.md) v0.3.
+The planned block, memory, DMA and board-level checks are coordinated by [Verification Plan](../verification/verification_plan.md) v0.4.
 
 ![System context](../../diagrams/01_system_context.svg)
 
@@ -1769,7 +1769,7 @@ system document open-item tables.
 
 # References
 
-Hardware and board-level verification criteria are coordinated by `../verification/verification_plan.md` v0.3.
+Hardware and board-level verification criteria are coordinated by `../verification/verification_plan.md` v0.4.
 
 1. Project `system_requirements.md`, version 0.7 — single-instrument scope, initial/stretched order capacity, performance targets and verification requirements.
 2. Project `market_data_protocol.md`, version 1.0 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 selection, normalized event fields, 256-bit AXI4-Stream serialization, event ordering and report/barrier requirements.

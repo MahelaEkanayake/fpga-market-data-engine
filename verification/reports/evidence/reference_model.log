@@ -1,9 +1,9 @@
 M0.3 Python reference-model verification
-Timestamp UTC: 2026-12-12T14:31:03.227493+00:00
+Timestamp UTC: 2026-12-12T16:04:50.046738+00:00
 Python: 3.14.4
 Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
-Git HEAD at test time: 34d40944e347908e1665af5dd9c53f3b9c77cb01
-Source SHA-256: eeb219f5b30a0bce9311d78c8d5e037d0c5b14caffa910e541ef6b20c7b80b37
+Git HEAD at test time: a991e0362716bd80feaa9e53caa3c584d011ced6
+Source SHA-256: 66e4f203f10a6c4f5df78468695ed09993920195dacd8162042b380d4c7edcaf
 Scope: six displayed-book operations; no trade-statistics engine
 test_add_buy_and_sell (reference_model_tests.test_add.TestAdd.test_add_buy_and_sell) ... ok
 test_boolean_field_rejected (reference_model_tests.test_add.TestAdd.test_boolean_field_rejected) ... ok
@@ -58,14 +58,16 @@ test_unknown_old_id_rejected_atomically (reference_model_tests.test_replace.Test
 test_fifo_survives_multiple_partial_updates (reference_model_tests.test_sequences.TestEventSequences.test_fifo_survives_multiple_partial_updates) ... ok
 test_rejected_event_preserves_entire_logical_snapshot (reference_model_tests.test_sequences.TestEventSequences.test_rejected_event_preserves_entire_logical_snapshot) ... ok
 test_replace_then_old_id_cannot_be_updated (reference_model_tests.test_sequences.TestEventSequences.test_replace_then_old_id_cannot_be_updated) ... ok
+test_trade_event_is_rejected_without_displayed_book_mutation (reference_model_tests.test_sequences.TestEventSequences.test_trade_event_is_rejected_without_displayed_book_mutation) ... ok
+test_trade_reversal_is_rejected_without_displayed_book_mutation (reference_model_tests.test_sequences.TestEventSequences.test_trade_reversal_is_rejected_without_displayed_book_mutation) ... ok
 test_two_sided_book_lifecycle (reference_model_tests.test_sequences.TestEventSequences.test_two_sided_book_lifecycle) ... ok
 
 ----------------------------------------------------------------------
-Ran 54 tests in 0.003s
+Ran 56 tests in 0.003s
 
 OK
 
 RESULT: PASSED
-Tests run: 54
+Tests run: 56
 Failures: 0
 Errors: 0

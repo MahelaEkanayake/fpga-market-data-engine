@@ -2,7 +2,7 @@
 
 This directory contains the engineering documentation for the **FPGA-Accelerated Real-Time Financial Market Data Processing Engine**.
 
-- **Documentation baseline:** 11 December 2026
+- **Documentation baseline:** 12 December 2026
 - **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 - **RTL language:** SystemVerilog
 
@@ -33,15 +33,20 @@ repository-root/
 │   ├── performance/performance_report.md
 │   └── verification/
 │       ├── verification_plan.md
-│       └── m0_progress_dashboard.md
+│       ├── m0_progress_dashboard.md
+│       └── m0_3_reference_model.md
 ├── software/
 │   ├── python/event_serializer.py
-│   └── reference_engine/README.md   # canonical home for planned M0.3 model
+│   └── reference_engine/            # independent Python order-book oracle
+│       ├── README.md
+│       ├── ARCHITECTURE.md
+│       ├── events.py
+│       ├── model.py
+│       └── invariants.py
 └── verification/
     ├── python/run_m0_regression.py
-    ├── python/{golden_vector_tests,negative_tests,protocol_tests}/
-    ├── suite_registry.json
-    ├── vectors/{golden_vectors,negative_test_vectors,protocol_test_vectors}/
+    ├── python/{golden_vector_tests,negative_tests,protocol_tests,reference_model_tests}/
+    ├── vectors/{golden_vectors,negative_test_vectors,protocol_test_vectors,reference_model_vectors}/
     └── reports/
         ├── evidence/
         └── m0_serializer_verification.md
@@ -90,14 +95,11 @@ See the [root-level diagram catalogue](../diagrams/README.md). All 18 diagrams a
 
 | Document | Version | Status |
 |---|---:|---|
-| [Verification Plan](verification/verification_plan.md) | 0.3 | Defines verification levels and acceptance gates; M0.1/M0.2 closeout, M0.3/M0.4, M0.5 automation closeout and hardware verification remain open |
-| [M0 Progress Dashboard](verification/m0_progress_dashboard.md) | 1.0 | Authoritative M0.1–M0.5 status, latest unified regression summary and next development task |
+| [Verification Plan](verification/verification_plan.md) | 0.4 | GV 7/7, NT 7/7, PROT 8/8 and REF 56/56 passed at Python level; M0.1/M0.2 and M0.3 acceptance closeout, M0.4/M0.5 and hardware verification remain open |
 
 The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
 
-The [Serializer and Input Validation Verification Report](../verification/reports/m0_serializer_verification.md) records GV, NT and PROT execution results and the limits of the Python evidence. The machine-readable suite registry is `../verification/suite_registry.json`; REF remains registered as NOT RUN until the M0.3 reference model exists.
-
-The independent Python order-book reference model is planned under `../software/reference_engine/`. Its contract is the next active M0.3.1 task; no executable model is present yet.
+The independent Python order-book reference model is implemented under `../software/reference_engine/`. Its initial 56-test directed regression passes and is registered as REF in the unified runner. Full M0.3 acceptance remains open pending complete REF catalogue traceability, versioned semantic JSON vectors and deterministic randomized-sequence evidence.
 
 ## 5. Performance Analysis
 

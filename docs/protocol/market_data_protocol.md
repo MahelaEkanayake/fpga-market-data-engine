@@ -5,9 +5,9 @@ Engine\
 **Document:** `market_data_protocol.md`\
 **Version:** 1.0 (Verification Traceability Alignment)  
 **Status:** External feed semantics, normalized event contract and serialization specified; FPGA publication/retirement semantics aligned with the order-book architecture; provider-specific recovery and implementation verification remain open  
-**Date:** 11 December 2026
+**Date:** 12 December 2026
 
-**Maintenance note:** Version 1.0 retained; cross-document references and verification-evidence links were aligned on 11 December 2026. No normalized-event fields, widths, serialization or AXI lane mappings changed.
+**Maintenance note:** Version 1.0 retained; current cross-document verification references are aligned to Verification Plan v0.4. No normalized-event fields, widths, serialization or AXI lane mappings changed.
 
 ------------------------------------------------------------------------
 
@@ -77,7 +77,7 @@ documentation supplied by a market-data provider.
 
 ## Embedded diagrams
 
-The protocol-specific golden-vector and parser test requirements are collected in [Verification Plan](../verification/verification_plan.md) v0.3. The wire format and protocol rules below remain authoritative.
+The protocol-specific golden-vector and parser test requirements are collected in [Verification Plan](../verification/verification_plan.md) v0.4. The wire format and protocol rules below remain authoritative.
 
 ![Live-feed sequencing before instrument filtering](../../diagrams/11_feed_sequence.svg)
 
@@ -1834,4 +1834,4 @@ The FPGA subtracts `250` from the trade volume accumulator and `1,000,000 × 250
 **End of document — Version 1.0**
 
 
-Protocol conformance tests and golden-vector requirements are coordinated by `../verification/verification_plan.md` v0.3.
+Protocol conformance tests and golden-vector requirements are coordinated by `../verification/verification_plan.md` v0.4.

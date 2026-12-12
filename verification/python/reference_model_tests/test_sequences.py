@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from software.reference_engine import OrderBook, Side
+from software.reference_engine import EventError, EventStatus, NormalizedEvent, OrderBook, Side
 from .common import add, cancel, delete, execute, execute_with_price, replace
 
 
@@ -52,6 +52,30 @@ class TestEventSequences(unittest.TestCase):
         result = book.apply_event(cancel(1, 10))
         self.assertEqual(result.error_code.value, "UNKNOWN_ORDER_ID")
         self.assertEqual(book.get_order(2).remaining_quantity, 80)
+
+    def test_trade_event_is_rejected_without_displayed_book_mutation(self):
+        book = OrderBook()
+        book.apply_event(add(1, Side.BUY, 2500, 100))
+        before = book.get_snapshot()
+        trade = NormalizedEvent(event_type=0x07, execution_price=2500, quantity=25,
+                                match_number=9001, event_flags=0x02)
+        result = book.apply_event(trade)
+        self.assertEqual(result.status, EventStatus.REJECTED)
+        self.assertEqual(result.error_code, EventError.INVALID_EVENT_TYPE)
+        self.assertEqual(book.get_snapshot(), before)
+        self.assertEqual(book.check_invariants(), [])
+
+    def test_trade_reversal_is_rejected_without_displayed_book_mutation(self):
+        book = OrderBook()
+        book.apply_event(add(1, Side.SELL, 2600, 80))
+        before = book.get_snapshot()
+        reversal = NormalizedEvent(event_type=0x08, quantity=25, execution_price=2500,
+                                   match_number=9001, event_flags=0x02)
+        result = book.apply_event(reversal)
+        self.assertEqual(result.status, EventStatus.REJECTED)
+        self.assertEqual(result.error_code, EventError.INVALID_EVENT_TYPE)
+        self.assertEqual(book.get_snapshot(), before)
+        self.assertEqual(book.check_invariants(), [])
 
 
 if __name__ == "__main__":

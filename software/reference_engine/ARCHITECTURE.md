@@ -45,8 +45,10 @@ represented by list order, with the oldest order at index zero.
 | `DELETE` | Remove the entire remaining order quantity |
 | `REPLACE` | Remove old ID, inherit its side, use new price/quantity/new ID and append at destination FIFO tail |
 
-`TRADE` and `TRADE_REVERSAL` are not implemented as book operations or as
-trade-statistics calculations in this milestone.
+`TRADE` (`0x07`) and `TRADE_REVERSAL` (`0x08`) are rejected by the book-only
+model as unsupported event types; directed tests confirm that the displayed
+book snapshot is unchanged. Trade-statistics calculations and event-progress
+handling are not implemented in this milestone.
 
 ## Validation and atomicity
 

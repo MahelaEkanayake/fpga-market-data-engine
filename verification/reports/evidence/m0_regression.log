@@ -1,22 +1,14 @@
-M0 UNIFIED REGRESSION
-Run timestamp (UTC): 2026-12-11T14:30:52+00:00
-Repository root: .
-Git HEAD: 25e63c669634c53af6bedaff93c8b037280cfdd6
-Working tree: dirty
-Pre-run tracked diff from HEAD SHA-256: 72501c5bd3b4974db2a2e752dda7c5609f9659b9cec7487ab42e437bc2f89176
-Pre-run untracked content SHA-256: e4fab4840da688a48e33340f8f0dba07226f5002a8fbcb75ae21c1de5f27d8d9
-Git status:  M PACKAGE_MANIFEST.md
+M0 UNIFIED PYTHON REGRESSION
+Run timestamp (UTC): 2026-12-12T16:04:49+00:00
+Repository root: /home/mahela-ekanayake/Desktop/fpga-market-data-engine
+Git HEAD: a991e0362716bd80feaa9e53caa3c584d011ced6
+Working tree before run: dirty
+Tracked diff from HEAD SHA-256: 655ec4e427997553c7cdc86ad882fcd28021ff12e93e1d972623e413b983d062
+Untracked content SHA-256: c86a3745ec7c0bfc066cad05e530aa98b6e4fa20f234f129c59f857aa4e8b802
+Untracked file count: 1
+Git status before run:
+ M PACKAGE_MANIFEST.md
  M README.md
- M diagrams/09_startup_initialization.dot
- M diagrams/09_startup_initialization.svg
- M diagrams/12_ps_pl_interface.dot
- M diagrams/12_ps_pl_interface.svg
- M diagrams/13_dma_buffer_ownership.dot
- M diagrams/13_dma_buffer_ownership.svg
- M diagrams/14_control_lifecycle.dot
- M diagrams/14_control_lifecycle.svg
- M diagrams/15_status_snapshot.dot
- M diagrams/15_status_snapshot.svg
  M diagrams/README.md
  M docs/README.md
  M docs/architecture/arm_fpga_interface.md
@@ -24,163 +16,35 @@ Git status:  M PACKAGE_MANIFEST.md
  M docs/architecture/hardware_architecture.md
  M docs/architecture/order_book_design.md
  M docs/architecture/software_architecture.md
- M docs/performance/performance_report.md
  M docs/protocol/market_data_protocol.md
  M docs/requirements/system_requirements.md
+ M docs/verification/m0_3_reference_model.md
+ M docs/verification/m0_progress_dashboard.md
  M docs/verification/verification_plan.md
- D scripts/golden_vector_tests/run_golden_vectors.py
- D scripts/golden_vector_tests/validate_gv001.py
- D scripts/golden_vector_tests/validate_gv002.py
- D scripts/golden_vector_tests/validate_gv003.py
- D scripts/golden_vector_tests/validate_gv004.py
- D scripts/golden_vector_tests/validate_gv005.py
- D scripts/golden_vector_tests/validate_gv006.py
- D scripts/golden_vector_tests/validate_gv007.py
- D scripts/negative_tests/run_negative_test_vectors.py
- D scripts/negative_tests/test_nt001.py
- D scripts/negative_tests/test_nt002.py
- D scripts/negative_tests/test_nt003.py
- D scripts/negative_tests/test_nt004.py
- D scripts/negative_tests/test_nt005.py
- D scripts/negative_tests/test_nt006.py
- D scripts/negative_tests/test_nt007.py
- D scripts/protocol_tests/common.py
- D scripts/protocol_tests/run_all_prot_tests.py
- D scripts/protocol_tests/test_prot001.py
- D scripts/protocol_tests/test_prot002.py
- D scripts/protocol_tests/test_prot003.py
- D scripts/protocol_tests/test_prot004.py
- D scripts/protocol_tests/test_prot005.py
- D scripts/protocol_tests/test_prot006.py
- D scripts/protocol_tests/test_prot007.py
- D scripts/protocol_tests/test_prot008.py
- D test_vectors/golden_vectors/gv001_add_zero.json
- D test_vectors/golden_vectors/gv002_side_price_quantity.json
- D test_vectors/golden_vectors/gv003_64bit_byte_order.json
- D test_vectors/golden_vectors/gv004_final_bit_padding.json
- D test_vectors/golden_vectors/gv005_multiple_nonzero_fields.json
- D test_vectors/golden_vectors/gv006_maximum_field_values.json
- D test_vectors/golden_vectors/gv007_mixed_bit_patterns.json
- D test_vectors/negative_test_vectors/nt001_event_type_overflow.json
- D test_vectors/negative_test_vectors/nt002_negative_value.json
- D test_vectors/negative_test_vectors/nt003_side_overflow.json
- D test_vectors/negative_test_vectors/nt004_64bit_overflow.json
- D test_vectors/negative_test_vectors/nt005_float_value.json
- D test_vectors/negative_test_vectors/nt006_boolean_value.json
- D test_vectors/negative_test_vectors/nt007_missing_field.json
- D test_vectors/protocol_test_vectors/prot001/prot001_add_buy.json
- D test_vectors/protocol_test_vectors/prot001/prot001_add_sell.json
- D test_vectors/protocol_test_vectors/prot001/prot001_cancel.json
- D test_vectors/protocol_test_vectors/prot001/prot001_delete.json
- D test_vectors/protocol_test_vectors/prot001/prot001_execute.json
- D test_vectors/protocol_test_vectors/prot001/prot001_execute_with_price_nonprintable.json
- D test_vectors/protocol_test_vectors/prot001/prot001_execute_with_price_printable.json
- D test_vectors/protocol_test_vectors/prot001/prot001_replace.json
- D test_vectors/protocol_test_vectors/prot001/prot001_trade.json
- D test_vectors/protocol_test_vectors/prot001/prot001_trade_reversal.json
- D test_vectors/protocol_test_vectors/prot002/prot002_add_buy.json
- D test_vectors/protocol_test_vectors/prot002/prot002_add_sell.json
- D test_vectors/protocol_test_vectors/prot002/prot002_boundary_add.json
- D test_vectors/protocol_test_vectors/prot002/prot002_cancel.json
- D test_vectors/protocol_test_vectors/prot002/prot002_delete.json
- D test_vectors/protocol_test_vectors/prot002/prot002_execute.json
- D test_vectors/protocol_test_vectors/prot002/prot002_execute_with_price_nonprintable.json
- D test_vectors/protocol_test_vectors/prot002/prot002_execute_with_price_printable.json
- D test_vectors/protocol_test_vectors/prot002/prot002_replace.json
- D test_vectors/protocol_test_vectors/prot002/prot002_trade.json
- D test_vectors/protocol_test_vectors/prot002/prot002_trade_reversal.json
- D test_vectors/protocol_test_vectors/prot003/prot003_padding_reserved.json
- D test_vectors/protocol_test_vectors/prot004/prot004_axi_mapping.json
- D test_vectors/protocol_test_vectors/prot005/prot005_staging_slots.json
- D test_vectors/protocol_test_vectors/prot006/prot006_dma_batches.json
- D test_vectors/protocol_test_vectors/prot007/prot007_backpressure.json
- D test_vectors/protocol_test_vectors/prot008/prot008_session_validation.json
- D verification/reports/evidence/golden_vectors.log
- D verification/reports/evidence/negative_tests.log
- D verification/reports/evidence/protocol_tests.log
+ M software/reference_engine/ARCHITECTURE.md
+ M software/reference_engine/README.md
+ M verification/python/protocol_tests/run_all_prot_tests.py
+ M verification/python/reference_model_tests/test_sequences.py
+ M verification/python/run_m0_regression.py
+ M verification/reports/evidence/m0_regression.log
+ M verification/reports/evidence/protocol_tests.log
+ M verification/reports/evidence/reference_model.log
  M verification/reports/m0_serializer_verification.md
-?? docs/verification/m0_progress_dashboard.md
-?? software/reference_engine/README.md
-?? verification/python/golden_vector_tests/run_golden_vectors.py
-?? verification/python/golden_vector_tests/validate_gv001.py
-?? verification/python/golden_vector_tests/validate_gv002.py
-?? verification/python/golden_vector_tests/validate_gv003.py
-?? verification/python/golden_vector_tests/validate_gv004.py
-?? verification/python/golden_vector_tests/validate_gv005.py
-?? verification/python/golden_vector_tests/validate_gv006.py
-?? verification/python/golden_vector_tests/validate_gv007.py
-?? verification/python/negative_tests/run_negative_test_vectors.py
-?? verification/python/negative_tests/test_nt001.py
-?? verification/python/negative_tests/test_nt002.py
-?? verification/python/negative_tests/test_nt003.py
-?? verification/python/negative_tests/test_nt004.py
-?? verification/python/negative_tests/test_nt005.py
-?? verification/python/negative_tests/test_nt006.py
-?? verification/python/negative_tests/test_nt007.py
-?? verification/python/protocol_tests/common.py
-?? verification/python/protocol_tests/run_all_prot_tests.py
-?? verification/python/protocol_tests/test_prot001.py
-?? verification/python/protocol_tests/test_prot002.py
-?? verification/python/protocol_tests/test_prot003.py
-?? verification/python/protocol_tests/test_prot004.py
-?? verification/python/protocol_tests/test_prot005.py
-?? verification/python/protocol_tests/test_prot006.py
-?? verification/python/protocol_tests/test_prot007.py
-?? verification/python/protocol_tests/test_prot008.py
-?? verification/python/run_m0_regression.py
-?? verification/reports/evidence/m0_regression.log
-?? verification/suite_registry.json
-?? verification/vectors/golden_vectors/gv001_add_zero.json
-?? verification/vectors/golden_vectors/gv002_side_price_quantity.json
-?? verification/vectors/golden_vectors/gv003_64bit_byte_order.json
-?? verification/vectors/golden_vectors/gv004_final_bit_padding.json
-?? verification/vectors/golden_vectors/gv005_multiple_nonzero_fields.json
-?? verification/vectors/golden_vectors/gv006_maximum_field_values.json
-?? verification/vectors/golden_vectors/gv007_mixed_bit_patterns.json
-?? verification/vectors/negative_test_vectors/nt001_event_type_overflow.json
-?? verification/vectors/negative_test_vectors/nt002_negative_value.json
-?? verification/vectors/negative_test_vectors/nt003_side_overflow.json
-?? verification/vectors/negative_test_vectors/nt004_64bit_overflow.json
-?? verification/vectors/negative_test_vectors/nt005_float_value.json
-?? verification/vectors/negative_test_vectors/nt006_boolean_value.json
-?? verification/vectors/negative_test_vectors/nt007_missing_field.json
-?? verification/vectors/protocol_test_vectors/prot001/prot001_add_buy.json
-?? verification/vectors/protocol_test_vectors/prot001/prot001_add_sell.json
-?? verification/vectors/protocol_test_vectors/prot001/prot001_cancel.json
-?? verification/vectors/protocol_test_vectors/prot001/prot001_delete.json
-?? verification/vectors/protocol_test_vectors/prot001/prot001_execute.json
-?? verification/vectors/protocol_test_vectors/prot001/prot001_execute_with_price_nonprintable.json
-?? verification/vectors/protocol_test_vectors/prot001/prot001_execute_with_price_printable.json
-?? verification/vectors/protocol_test_vectors/prot001/prot001_replace.json
-?? verification/vectors/protocol_test_vectors/prot001/prot001_trade.json
-?? verification/vectors/protocol_test_vectors/prot001/prot001_trade_reversal.json
-?? verification/vectors/protocol_test_vectors/prot002/prot002_add_buy.json
-?? verification/vectors/protocol_test_vectors/prot002/prot002_add_sell.json
-?? verification/vectors/protocol_test_vectors/prot002/prot002_boundary_add.json
-?? verification/vectors/protocol_test_vectors/prot002/prot002_cancel.json
-?? verification/vectors/protocol_test_vectors/prot002/prot002_delete.json
-?? verification/vectors/protocol_test_vectors/prot002/prot002_execute.json
-?? verification/vectors/protocol_test_vectors/prot002/prot002_execute_with_price_nonprintable.json
-?? verification/vectors/protocol_test_vectors/prot002/prot002_execute_with_price_printable.json
-?? verification/vectors/protocol_test_vectors/prot002/prot002_replace.json
-?? verification/vectors/protocol_test_vectors/prot002/prot002_trade.json
-?? verification/vectors/protocol_test_vectors/prot002/prot002_trade_reversal.json
-?? verification/vectors/protocol_test_vectors/prot003/prot003_padding_reserved.json
-?? verification/vectors/protocol_test_vectors/prot004/prot004_axi_mapping.json
-?? verification/vectors/protocol_test_vectors/prot005/prot005_staging_slots.json
-?? verification/vectors/protocol_test_vectors/prot006/prot006_dma_batches.json
-?? verification/vectors/protocol_test_vectors/prot007/prot007_backpressure.json
-?? verification/vectors/protocol_test_vectors/prot008/prot008_session_validation.json
-Design/source/configuration/vector manifest SHA-256: 9ad585b3d58589dcd60ebee729e17b4496c4cf3929854331c31bc08136223dd8
+ M verification/suite_registry.json
+?? UPDATE_INSTRUCTIONS.md
+Design/source/vector manifest SHA-256: 62bc92e36a8d8507a8c2929770892d9cdb2464a3db45475bbc792a563f0c79d9
 Python executable: /usr/bin/python3
 Python version: 3.14.4
 Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
-============================================================================
+Per-suite timeout: 300 seconds
+==============================================================================
 
 ### GV — PASS
 Purpose: Checks valid normalized-event inputs against canonical 59-byte golden images.
-Runner: verification/python/golden_vector_tests/run_golden_vectors.py
+Verification layer: Python serializer
+Command: /usr/bin/python3 verification/python/golden_vector_tests/run_golden_vectors.py
 Exit code: 0
+Evidence handling: parent-captured stdout
 --- STDOUT ---
 Golden-vector directory: verification/vectors/golden_vectors
 Payload width: 465 bits
@@ -201,8 +65,10 @@ GOLDEN-VECTOR REGRESSION: PASSED
 
 ### NT — PASS
 Purpose: Checks that selected malformed, out-of-range and mistyped inputs raise expected exceptions.
-Runner: verification/python/negative_tests/run_negative_test_vectors.py
+Verification layer: Python serializer validation
+Command: /usr/bin/python3 verification/python/negative_tests/run_negative_test_vectors.py
 Exit code: 0
+Evidence handling: parent-captured stdout
 --- STDOUT ---
 ====================================================================
 NEGATIVE TEST REGRESSION
@@ -229,8 +95,10 @@ NEGATIVE TEST REGRESSION: PASSED
 
 ### PROT — PASS
 Purpose: Checks normalized-event, serialization, staging, AXI mapping, batch framing, reference backpressure and session rules.
-Runner: verification/python/protocol_tests/run_all_prot_tests.py
+Verification layer: Python protocol/reference checks only
+Command: /usr/bin/python3 verification/python/protocol_tests/run_all_prot_tests.py
 Exit code: 0
+Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 test_prot001.py: PASS
 test_prot002.py: PASS
@@ -243,20 +111,104 @@ test_prot008.py: PASS
 --------------------------------------------------------------------
 Summary: 8 passed, 0 failed, 0 blocked, 8 total
 Log: verification/reports/evidence/protocol_tests.log
-SHA-256: 056bfc0e863e6bf39725f8717ebfd317e78504d65932f4ac2c9dcabff74109b4
-Updated serializer report: verification/reports/m0_serializer_verification.md
+SHA-256: 94efaf3cb053afccdab203621aa743ed002b20aacc26d855768e9cbcec21a4ed
+Updated report: verification/reports/m0_serializer_verification.md
 PROTOCOL SUITE: PASSED
 --- STDERR ---
 (no standard error)
 
-REGISTERED BUT NOT ACTIVE SUITES
-REF: NOT RUN — M0.3 reference model and REF test suite have not yet been implemented.
+### REF — PASS
+Purpose: Checks independent logical order-book state and six displayed-book operations, including directed sequences and invariants.
+Verification layer: Python order-book reference model
+Command: /usr/bin/python3 verification/python/reference_model_tests/run_reference_model_tests.py
+Exit code: 0
+Evidence handling: child-runner evidence preserved
+--- STDOUT ---
+M0.3 Python reference-model verification
+Timestamp UTC: 2026-12-12T16:04:50.046738+00:00
+Python: 3.14.4
+Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
+Git HEAD at test time: a991e0362716bd80feaa9e53caa3c584d011ced6
+Source SHA-256: 66e4f203f10a6c4f5df78468695ed09993920195dacd8162042b380d4c7edcaf
+Scope: six displayed-book operations; no trade-statistics engine
+test_add_buy_and_sell (reference_model_tests.test_add.TestAdd.test_add_buy_and_sell) ... ok
+test_boolean_field_rejected (reference_model_tests.test_add.TestAdd.test_boolean_field_rejected) ... ok
+test_duplicate_active_order_id_rejected_atomically (reference_model_tests.test_add.TestAdd.test_duplicate_active_order_id_rejected_atomically) ... ok
+test_invalid_book_rejects_subsequent_events_until_reset (reference_model_tests.test_add.TestAdd.test_invalid_book_rejects_subsequent_events_until_reset) ... ok
+test_invalid_side_rejected (reference_model_tests.test_add.TestAdd.test_invalid_side_rejected) ... ok
+test_nonzero_unused_field_rejected (reference_model_tests.test_add.TestAdd.test_nonzero_unused_field_rejected) ... ok
+test_order_capacity_fault_invalidates_book (reference_model_tests.test_add.TestAdd.test_order_capacity_fault_invalidates_book) ... ok
+test_price_level_capacity_fault_invalidates_book (reference_model_tests.test_add.TestAdd.test_price_level_capacity_fault_invalidates_book) ... ok
+test_same_price_add_appends_fifo (reference_model_tests.test_add.TestAdd.test_same_price_add_appends_fifo) ... ok
+test_same_price_opposite_sides_are_distinct_levels (reference_model_tests.test_add.TestAdd.test_same_price_opposite_sides_are_distinct_levels) ... ok
+test_zero_price_rejected (reference_model_tests.test_add.TestAdd.test_zero_price_rejected) ... ok
+test_zero_quantity_rejected (reference_model_tests.test_add.TestAdd.test_zero_quantity_rejected) ... ok
+test_derived_aggregates_and_sorted_levels (reference_model_tests.test_book_state.TestBookState.test_derived_aggregates_and_sorted_levels) ... ok
+test_empty_book (reference_model_tests.test_book_state.TestBookState.test_empty_book) ... ok
+test_expected_session_configuration (reference_model_tests.test_book_state.TestBookState.test_expected_session_configuration) ... ok
+test_one_side_can_be_empty (reference_model_tests.test_book_state.TestBookState.test_one_side_can_be_empty) ... ok
+test_reset_clears_state_and_restores_validity (reference_model_tests.test_book_state.TestBookState.test_reset_clears_state_and_restores_validity) ... ok
+test_snapshot_is_deterministic (reference_model_tests.test_book_state.TestBookState.test_snapshot_is_deterministic) ... ok
+test_cancel_last_order_removes_price_level (reference_model_tests.test_cancel.TestCancel.test_cancel_last_order_removes_price_level) ... ok
+test_excessive_cancel_rejected_without_mutation (reference_model_tests.test_cancel.TestCancel.test_excessive_cancel_rejected_without_mutation) ... ok
+test_full_cancel_removes_order_and_preserves_other_ordering (reference_model_tests.test_cancel.TestCancel.test_full_cancel_removes_order_and_preserves_other_ordering) ... ok
+test_partial_cancel_preserves_fifo_and_adjusts_aggregate (reference_model_tests.test_cancel.TestCancel.test_partial_cancel_preserves_fifo_and_adjusts_aggregate) ... ok
+test_unknown_order_rejected_without_mutation (reference_model_tests.test_cancel.TestCancel.test_unknown_order_rejected_without_mutation) ... ok
+test_zero_cancel_rejected (reference_model_tests.test_cancel.TestCancel.test_zero_cancel_rejected) ... ok
+test_delete_middle_order_unlinks_only_that_order (reference_model_tests.test_delete.TestDelete.test_delete_middle_order_unlinks_only_that_order) ... ok
+test_delete_only_order_removes_level (reference_model_tests.test_delete.TestDelete.test_delete_only_order_removes_level) ... ok
+test_delete_requires_zero_quantity (reference_model_tests.test_delete.TestDelete.test_delete_requires_zero_quantity) ... ok
+test_unknown_delete_rejected_atomically (reference_model_tests.test_delete.TestDelete.test_unknown_delete_rejected_atomically) ... ok
+test_execution_larger_than_remaining_rejected (reference_model_tests.test_execute.TestExecute.test_execution_larger_than_remaining_rejected) ... ok
+test_full_execute_of_only_order_removes_level (reference_model_tests.test_execute.TestExecute.test_full_execute_of_only_order_removes_level) ... ok
+test_full_execute_removes_order (reference_model_tests.test_execute.TestExecute.test_full_execute_removes_order) ... ok
+test_partial_execute_preserves_fifo_and_updates_quantity (reference_model_tests.test_execute.TestExecute.test_partial_execute_preserves_fifo_and_updates_quantity) ... ok
+test_unknown_order_rejected_without_mutation (reference_model_tests.test_execute.TestExecute.test_unknown_order_rejected_without_mutation) ... ok
+test_execution_price_does_not_change_resting_price (reference_model_tests.test_execute_with_price.TestExecuteWithPrice.test_execution_price_does_not_change_resting_price) ... ok
+test_full_execution_removes_order (reference_model_tests.test_execute_with_price.TestExecuteWithPrice.test_full_execution_removes_order) ... ok
+test_inconsistent_printable_flags_rejected (reference_model_tests.test_execute_with_price.TestExecuteWithPrice.test_inconsistent_printable_flags_rejected) ... ok
+test_printable_n_also_reduces_book (reference_model_tests.test_execute_with_price.TestExecuteWithPrice.test_printable_n_also_reduces_book) ... ok
+test_printable_y_reduces_book (reference_model_tests.test_execute_with_price.TestExecuteWithPrice.test_printable_y_reduces_book) ... ok
+test_checker_detects_duplicate_fifo_reference (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_duplicate_fifo_reference) ... ok
+test_checker_detects_orphan_order (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_orphan_order) ... ok
+test_checker_detects_unknown_fifo_reference (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_unknown_fifo_reference) ... ok
+test_invariants_hold_after_mixed_operations (reference_model_tests.test_invariants.TestInvariants.test_invariants_hold_after_mixed_operations) ... ok
+test_duplicate_new_id_rejected_atomically (reference_model_tests.test_replace.TestReplace.test_duplicate_new_id_rejected_atomically) ... ok
+test_level_capacity_fault_when_old_level_will_remain (reference_model_tests.test_replace.TestReplace.test_level_capacity_fault_when_old_level_will_remain) ... ok
+test_old_level_slot_can_be_reused_when_full (reference_model_tests.test_replace.TestReplace.test_old_level_slot_can_be_reused_when_full) ... ok
+test_replacement_creates_new_level_and_removes_empty_old_level (reference_model_tests.test_replace.TestReplace.test_replacement_creates_new_level_and_removes_empty_old_level) ... ok
+test_replacement_moves_to_existing_price_level_tail (reference_model_tests.test_replace.TestReplace.test_replacement_moves_to_existing_price_level_tail) ... ok
+test_replacement_works_at_full_order_capacity (reference_model_tests.test_replace.TestReplace.test_replacement_works_at_full_order_capacity) ... ok
+test_same_price_replacement_moves_to_fifo_tail (reference_model_tests.test_replace.TestReplace.test_same_price_replacement_moves_to_fifo_tail) ... ok
+test_unknown_old_id_rejected_atomically (reference_model_tests.test_replace.TestReplace.test_unknown_old_id_rejected_atomically) ... ok
+test_fifo_survives_multiple_partial_updates (reference_model_tests.test_sequences.TestEventSequences.test_fifo_survives_multiple_partial_updates) ... ok
+test_rejected_event_preserves_entire_logical_snapshot (reference_model_tests.test_sequences.TestEventSequences.test_rejected_event_preserves_entire_logical_snapshot) ... ok
+test_replace_then_old_id_cannot_be_updated (reference_model_tests.test_sequences.TestEventSequences.test_replace_then_old_id_cannot_be_updated) ... ok
+test_trade_event_is_rejected_without_displayed_book_mutation (reference_model_tests.test_sequences.TestEventSequences.test_trade_event_is_rejected_without_displayed_book_mutation) ... ok
+test_trade_reversal_is_rejected_without_displayed_book_mutation (reference_model_tests.test_sequences.TestEventSequences.test_trade_reversal_is_rejected_without_displayed_book_mutation) ... ok
+test_two_sided_book_lifecycle (reference_model_tests.test_sequences.TestEventSequences.test_two_sided_book_lifecycle) ... ok
+
+----------------------------------------------------------------------
+Ran 56 tests in 0.003s
+
+OK
+
+RESULT: PASSED
+Tests run: 56
+Failures: 0
+Errors: 0
+Evidence: verification/reports/evidence/reference_model.log
+--- STDERR ---
+(no standard error)
 
 EVIDENCE ARTIFACT SHA-256
 GV (verification/reports/evidence/golden_vectors.log): 55bc5227136bce7f9e2061a90d289d802b6a23d0854c21f92097d13e35b59f38
 NT (verification/reports/evidence/negative_tests.log): 0666253c5c6b9e300aee5fe8b6ed2d9556db163623b4f2891de6b81c2f46a6d1
-PROT (verification/reports/evidence/protocol_tests.log): 056bfc0e863e6bf39725f8717ebfd317e78504d65932f4ac2c9dcabff74109b4
+PROT (verification/reports/evidence/protocol_tests.log): 94efaf3cb053afccdab203621aa743ed002b20aacc26d855768e9cbcec21a4ed
+REF (verification/reports/evidence/reference_model.log): 3d6890795b5be243e9f3b69bdb011fb504d8d822754f9abd92b810b3ed1a04d2
 
-============================================================================
-SUMMARY: 3 passed, 0 failed, 0 blocked, 0 not run, 3 active suites
-M0 ACTIVE REGRESSION: PASSED
+==============================================================================
+SUMMARY: 4 passed, 0 failed, 0 blocked, 0 active suites not run, 4 active suites
+REGISTERED INACTIVE SUITES: 0
+ACTIVE M0 PYTHON REGRESSION: PASSED
+OVERALL M0 MILESTONE STATUS: OPEN (milestone acceptance is broader than this regression run)

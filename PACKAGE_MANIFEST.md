@@ -1,108 +1,79 @@
-# Documentation Package Manifest
+# Repository Package Manifest
 
-**Generated:** 11 December 2026
+**Package:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine
+**Baseline date:** 12 December 2026
+**Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
+**Purpose:** Coordinated engineering documentation, Python reference software and host-side verification baseline.
 
-**Package:** `market_data_fpga_engine_v0_5`  
-**Status:** Coordinated documentation and verification baseline; Python serializer and protocol-reference suites passed in the packaged source snapshot; independent order-book reference model and hardware implementation/verification remain pending.
+## 1. Package contents
 
-## Documents included
+### Project and documentation
 
-- `README.md` — project overview, status, roadmap and documentation authority map.
-- `PACKAGE_MANIFEST.md` — package inventory, structure and validation summary.
-- `docs/README.md` — engineering documentation index and authority map.
-- `docs/requirements/system_requirements.md` — v0.7.
-- `docs/protocol/market_data_protocol.md` — v1.0.
-- `docs/architecture/hardware_architecture.md` — v0.7.
-- `docs/architecture/software_architecture.md` — v0.3.
-- `docs/architecture/data_flow.md` — v0.4.
-- `docs/architecture/order_book_design.md` — v0.4.
-- `docs/architecture/arm_fpga_interface.md` — v0.2 proposed software/RTL ABI baseline.
-- `docs/verification/verification_plan.md` — v0.3 verification methodology and acceptance gates.
-- `docs/verification/m0_progress_dashboard.md` — v1.0 M0 milestone status, evidence interpretation and next task.
-- `verification/reports/m0_serializer_verification.md` — detailed GV/NT/PROT execution report.
-- `verification/suite_registry.json` — machine-readable active/planned suite registry, including REF as NOT RUN until M0.3 is implemented.
+- `README.md` — project overview, architecture boundaries, project status and navigation.
+- `UPDATE_INSTRUCTIONS.md` — safe replacement procedure, test commands and commit instructions.
+- `docs/README.md` — documentation index, reading order and ownership.
+- `docs/requirements/system_requirements.md` — system objectives, functional requirements, capacities and constraints.
+- `docs/protocol/market_data_protocol.md` — ITCH/MoldUDP64 semantics and normalized-event contract.
+- `docs/architecture/` — hardware, software, data-flow, order-book and ARM–FPGA interface design documents.
+- `docs/performance/performance_report.md` — measurement methodology; no measured FPGA performance is claimed.
+- `docs/verification/verification_plan.md` — verification levels, test catalogues and M0/M1 acceptance criteria.
+- `docs/verification/m0_progress_dashboard.md` — current milestone status and most recent unified regression summary.
+- `docs/verification/m0_3_reference_model.md` — reference-model design and implementation scope.
 
-- `docs/performance/performance_report.md` — performance measurement framework. Measured throughput, latency, timing-closure and FPGA resource results remain pending.
+### Diagrams
 
-## Root-level diagram set
+Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editable Graphviz `.dot` source and a rendered `.svg`. The catalogue and regeneration notes are in `diagrams/README.md`.
 
-Eighteen diagrams are stored directly in the repository-root `diagrams/` directory. Every diagram is supplied as an SVG rendering and an editable Graphviz `.dot` source. The catalogue is `diagrams/README.md`. There is no nested diagram directory under `docs/`.
+### Software
 
-Diagrams 01–11 use the user's supplied Graphviz sources as the design baseline, retaining the corrected Stock Locate directory behaviour. Diagrams 12–15 cover PS–PL interface topology, DMA buffer ownership, control lifecycle and coherent snapshots. Diagrams 16–18 cover verification hierarchy, test environments/shared vectors and test traceability.
+- `software/python/event_serializer.py` — normalized-event validation and canonical serializer.
+- `software/reference_engine/` — independent Python order-book reference implementation, architecture notes and API documentation.
 
-The diagram set distinguishes:
-- PC TCP functional-test upload from live UDP multicast.
-- Feed-wide MoldUDP64 sequencing before selected-instrument filtering.
-- Stock Locate directory updates from instrument-specific message routing.
-- Logical payload, canonical image, staging slot, AXI4-Stream frame and DMA batch.
-- AXI DMA from the dedicated PL record-memory master.
-- DMA memory-side width conversion to the proposed HP path.
-- Complete-event admission, ordered publication and ordered retirement.
-- Source-validity ownership, book validity and trade-statistics validity.
-- Accelerator AXI4-Lite control from AXI DMA control.
-- Verification levels and the distinction between planned tests and recorded evidence.
+### Verification
 
-## File structure
+- `verification/suite_registry.json` — authoritative registry for the active regression suites and their evidence ownership.
+- `verification/python/run_m0_regression.py` — unified registry-driven runner for GV, NT, PROT and REF.
+- `verification/python/golden_vector_tests/` — seven canonical serializer golden vectors and their runner.
+- `verification/python/negative_tests/` — seven invalid-input cases and their runner.
+- `verification/python/protocol_tests/` — eight protocol/reference test scripts and their runner.
+- `verification/python/reference_model_tests/` — independent order-book reference-model unit tests and runner.
+- `verification/vectors/` — version-controlled golden, negative, protocol and reference-model vector directories.
+- `verification/reports/` — detailed serializer/input-validation/protocol report and generated execution evidence.
 
-```text
-market_data_fpga_engine_v0_5/
-├── README.md
-├── PACKAGE_MANIFEST.md
-├── .gitignore
-├── diagrams/                         # 18 root-level DOT/SVG diagram pairs
-│   ├── README.md
-│   ├── 01_system_context.dot/.svg
-│   ├── ...
-│   └── 18_test_traceability.dot/.svg
-├── docs/
-│   ├── README.md
-│   ├── requirements/system_requirements.md
-│   ├── protocol/market_data_protocol.md
-│   ├── architecture/
-│   ├── performance/performance_report.md
-│   └── verification/
-│       ├── verification_plan.md
-│       └── m0_progress_dashboard.md
-├── software/
-│   ├── python/event_serializer.py
-│   └── reference_engine/README.md
-└── verification/
-    ├── suite_registry.json
-    ├── python/
-    │   ├── run_m0_regression.py
-    │   ├── golden_vector_tests/
-    │   ├── negative_tests/
-    │   └── protocol_tests/
-    ├── vectors/
-    │   ├── golden_vectors/
-    │   ├── negative_test_vectors/
-    │   └── protocol_test_vectors/
-    └── reports/
-        ├── evidence/
-        └── m0_serializer_verification.md
-```
+## 2. Active Python regression suites
 
-## Verification document ownership
+| Suite | Evidence unit | Initial recorded result | Verification scope |
+|---|---|---:|---|
+| GV | Golden vectors | 7/7 passed | Python canonical serializer output |
+| NT | Negative cases | 7/7 passed | Python input validation and rejection |
+| PROT | Test scripts | 8/8 passed | Python normalized-event and transport-reference checks |
+| REF | Directed unit tests | 56/56 passed | Independent Python displayed-order-book model |
 
-- `docs/verification/verification_plan.md` defines verification methods and acceptance criteria.
-- `docs/verification/m0_progress_dashboard.md` owns M0 milestone status and the next task.
-- `verification/reports/m0_serializer_verification.md` records detailed GV/NT/PROT results.
-- `verification/suite_registry.json` identifies active and planned suites, including REF as NOT RUN until M0.3 is implemented.
+The reporting units differ; these results must not be combined as though they were individual assertions. The unified command reruns all four suites and writes a fresh combined log. The most recent run in a user's working copy is the authoritative execution evidence, not the baseline counts in this manifest.
 
-## Engineering status and limitations
+## 3. Current engineering status and limitations
 
-The documents describe a design and verification-plan baseline. The Python serializer and protocol-reference suites have passed in the packaged source snapshot; this does not demonstrate the independent order-book model, ARM runtime, RTL, Vivado block design, testbenches, DMA integration, recovery service or hardware performance. The archive does not contain `.git`, so the packaged verification run cannot be bound to the user's current commit; rerun the unified regression in the working Git repository to capture commit and dirty-tree provenance. Proposed register offsets, DMA configuration, clock/IRQ wiring, report ABI, full-book observation path and platform-specific test tools remain open where identified.
+The Python-side implementation includes the serializer, protocol/reference checks and an independent displayed-order-book reference engine. The reference engine's current scope is the six book-changing operations: `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE`.
 
-## Package validation
+M0 remains OPEN. M0.1/M0.2 need contract and test-coverage closeout. M0.3 has a working core and initial 56-test directed evidence, but full `REF-001`–`REF-015` coverage, persistent JSON semantic vectors and deterministic randomized replay remain outstanding. M0.4 shared C/SystemVerilog interface definitions are planned. M0.5 regression automation is implemented in core form and requires final acceptance review.
 
-The updated source snapshot was validated with the following checks:
+This package does not claim an RTL implementation, SystemVerilog testbench, Vivado block design, synthesis/implementation result, timing closure, AXI DMA operation, board-level transfer, live-feed recovery or measured FPGA performance. The repository intentionally does not invent hardware source files that are not present in the supplied source repository.
 
-- Unified active Python regression: GV 7/7, NT 7/7 and PROT 8/8 passed (22 reported suite entries across mixed units); REF is explicitly registered as NOT RUN because M0.3 is not implemented.
-- All 41 JSON test-vector files parse successfully.
-- All 28 Python source files compile successfully.
-- All 18 Graphviz DOT sources render successfully without Graphviz warnings; all 18 generated SVG files parse as XML and match fresh DOT renders.
-- All 69 checked local Markdown links, including heading anchors, resolve within the package.
-- Obsolete `scripts/...` and root `test_vectors/...` source-path references were not found.
-- The M0 runner records suite status, Python environment, a scoped design/source/configuration/vector manifest hash, and Git provenance when run inside the user's repository. The packaged archive itself excludes `.git` and is not commit-bound.
+## 4. Package and Git handling
 
-These checks do not demonstrate RTL simulation, Vivado synthesis/implementation, timing closure, DMA integration or physical-board operation. The package regression is host-side Python evidence only.
+The downloadable source package excludes `.git/`, Python bytecode/cache directories and temporary files. This preserves the user's existing Git history when the package is overlaid onto the current working repository. Do not replace or delete the existing `.git` directory.
+
+For an exact source-file replacement procedure, execute the commands in `UPDATE_INSTRUCTIONS.md`. The package's evidence logs are generated host-side evidence; rerun the unified regression after installation in the user's working Git repository so Git provenance reflects that repository.
+
+## 5. Validation performed for this package
+
+The package is expected to pass the following checks in the target repository environment:
+
+- Four-suite Python regression: GV, NT, PROT and REF.
+- Python syntax compilation for repository `.py` files.
+- JSON parsing for every file under `verification/vectors/` and `verification/suite_registry.json`.
+- Graphviz parsing/rendering for every `.dot` source.
+- XML parsing for every checked-in `.svg`.
+- Archive integrity check for the generated ZIP.
+
+These host-side checks do not substitute for RTL simulation, Vivado implementation, DMA integration or physical-board acceptance.

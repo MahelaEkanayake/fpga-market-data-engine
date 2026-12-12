@@ -7,9 +7,9 @@
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)  
 **Control bus:** AXI4-Lite, proposed 32-bit register data width  
 **Event stream:** 256-bit AXI4-Stream, two beats per normalized event  
-**Date:** 11 December 2026
+**Date:** 12 December 2026
 
-**Maintenance note:** Version 0.2 retained; cross-document verification references were checked against Verification Plan v0.3. The ABI remains proposed and unimplemented.
+**Maintenance note:** Version 0.2 retained; cross-document verification references were checked against Verification Plan v0.4. The ABI remains proposed and unimplemented.
 
 **Aligned documents:** `system_requirements.md` v0.7; `market_data_protocol.md` v1.0; `hardware_architecture.md` v0.7; `software_architecture.md` v0.3; `data_flow.md` v0.4; `order_book_design.md` v0.4
 
@@ -38,7 +38,7 @@ The labels below distinguish current project behaviour from proposed interface d
 
 ## Diagram references
 
-Register, command, snapshot, interrupt and DMA-interface verification is coordinated by [Verification Plan](../verification/verification_plan.md) v0.3. The interface-specific test requirements remain listed in Section 11 of this document.
+Register, command, snapshot, interrupt and DMA-interface verification is coordinated by [Verification Plan](../verification/verification_plan.md) v0.4. The interface-specific test requirements remain listed in Section 11 of this document.
 
 - ![PS–PL software and hardware interface topology](../../diagrams/12_ps_pl_interface.svg)
 - ![DMA staging-slot and buffer ownership lifecycle](../../diagrams/13_dma_buffer_ownership.svg)
@@ -678,7 +678,7 @@ The interface must be verified at unit, integration and board levels.
 
 The SystemVerilog testbench and ARM software must share golden test vectors for the canonical event image and the 64-byte slot adapter. Every implementation-defined register field and error code must be declared in a shared versioned interface header/package.
 
-The detailed register/command/snapshot/interrupt tests in this section are mapped to the `IF-*` test IDs in `../verification/verification_plan.md` v0.3. The ABI remains proposed until those tests pass against the instantiated RTL and actual Vivado address map.
+The detailed register/command/snapshot/interrupt tests in this section are mapped to the `IF-*` test IDs in `../verification/verification_plan.md` v0.4. The ABI remains proposed until those tests pass against the instantiated RTL and actual Vivado address map.
 
 # 12. Open Decisions and Freeze Criteria
 
@@ -717,7 +717,7 @@ This document proposes an ABI map to guide implementation; it does not imply eve
 
 # References and Related Documents
 
-The cross-layer test IDs and milestone acceptance criteria are defined in `../verification/verification_plan.md` v0.3.
+The cross-layer test IDs and milestone acceptance criteria are defined in `../verification/verification_plan.md` v0.4.
 
 1. `system_requirements.md` v0.7 — system requirements, operating modes, validity, reset/recovery and observability.
 2. `market_data_protocol.md` v1.0 — ITCH/MoldUDP64 semantics and the normalized-event serialization/AXI4-Stream contract.

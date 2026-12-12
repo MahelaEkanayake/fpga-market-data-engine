@@ -1,8 +1,9 @@
 M0 PROTOCOL TEST REGRESSION
-Run timestamp (UTC): 2026-12-11T14:30:52+00:00
-Repository root: .
+Run timestamp (UTC): 2026-12-12T16:04:49+00:00
+Repository root: /home/mahela-ekanayake/Desktop/fpga-market-data-engine
 Python executable: /usr/bin/python3
 Python version: 3.14.4
+Scope: eight Python protocol/reference scripts; no RTL/DMA/board verification
 ========================================================================
 
 ### test_prot001.py — PASS

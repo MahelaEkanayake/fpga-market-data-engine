@@ -2,23 +2,23 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `m0_serializer_verification.md`  
-**Version:** 0.5  
-**Status:** Detailed Python serializer, input-validation and protocol-reference results; latest execution evidence is maintained by the regression runners. RTL, DMA integration and board-level verification remain pending.  
-**Verification date:** 11 December 2026  
-**Target platform:** Digilent Arty Z7-20 / Zynq-7020  
+**Version:** 0.5
+**Status:** Detailed Python serializer, input-validation and protocol-reference results; latest execution evidence is maintained by the regression runners. RTL, DMA integration and board-level verification remain pending.
+**Verification date:** 12 December 2026
+**Target platform:** Digilent Arty Z7-20 / Zynq-7020
 **Host environment and Python version:** Recorded in each run-specific evidence log.
 
 ---
 
 ## 1. Purpose
 
-This report records the results of three Python-based verification groups for the normalized-event input path:
+This report records the results of three Python-based verification groups for the normalized-event input path: GV, NT and PROT. The independent order-book reference-model suite (REF) is reported separately in `verification/reports/evidence/reference_model.log` and in `docs/verification/m0_progress_dashboard.md`.
 
 - **Golden-vector regression (GV):** checks whether valid test events are serialized into the expected bytes.
 - **Negative-test regression (NT):** checks whether malformed or out-of-range inputs are rejected.
 - **Protocol regression (PROT):** checks the normalized-event representation, staging, AXI4-Stream mapping, batch framing, reference backpressure behaviour and stream-session rules.
 
-The report distinguishes results demonstrated by Python tests from work that still requires RTL simulation, DMA integration testing or physical-board testing. A passing Python reference test does not by itself prove that the FPGA implementation behaves correctly.
+The report distinguishes results demonstrated by Python tests from work that still requires RTL simulation, DMA integration testing or physical-board testing. A passing Python reference test does not by itself prove that the FPGA implementation behaves correctly. The unified four-suite host-side regression is recorded in `verification/reports/evidence/m0_regression.log`; this report's consolidated GV/NT/PROT table intentionally excludes REF because REF has a separate scope and evidence log.
 
 This is the detailed execution report. The M0 milestone roadmap and current progress are maintained separately in `docs/verification/m0_progress_dashboard.md`.
 
@@ -279,11 +279,11 @@ The result labels identify the verification level. In particular, **PASS — Pyt
 <!-- PROT_RUN_RESULTS_START -->
 ### 7.3 Latest execution record
 
-The PROT runner updates this block after every run using the captured test output.
+The PROT runner updates this marked section after each execution. The detailed log is the execution evidence.
 
 **Runner command:** `python3 verification/python/protocol_tests/run_all_prot_tests.py`
 
-**Run timestamp (UTC):** `2026-12-11T14:30:52+00:00`
+**Run timestamp (UTC):** `2026-12-12T16:04:49+00:00`
 
 ### 7.4 Latest results
 
@@ -311,12 +311,9 @@ The PROT runner updates this block after every run using the captured test outpu
 
 Execution log: `verification/reports/evidence/protocol_tests.log`
 
-SHA-256: `056bfc0e863e6bf39725f8717ebfd317e78504d65932f4ac2c9dcabff74109b4`
+SHA-256: `94efaf3cb053afccdab203621aa743ed002b20aacc26d855768e9cbcec21a4ed`
 
 Python version: `3.14.4`
-
-The log preserves each test script's standard output, standard error and exit status.
-
 <!-- PROT_RUN_RESULTS_END -->
 
 ### 7.6 Verification limitations and outstanding work

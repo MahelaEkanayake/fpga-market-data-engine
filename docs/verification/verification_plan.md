@@ -2,18 +2,18 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `verification_plan.md`  
-**Version:** 0.3  
-**Status:** M0 roadmap and evidence audit updated. M0.1 and M0.2 have substantial documented progress but remain open pending acceptance closeout; M0.3 is the next active development area; M0.5 has partial automation in place. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.  
-**Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)  
+**Version:** 0.4
+**Status:** Updated after implementation of the independent Python order-book reference model and its initial 56-test directed regression. M0.1/M0.2 remain open for contract and coverage closeout; M0.3 has a working core but its full `REF-001`–`REF-015` acceptance remains open; M0.4 is planned; M0.5 has a registry-driven four-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
+**Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 **Primary implementation languages:** SystemVerilog, C and Python  
-**Date:** 11 December 2026  
+**Date:** 12 December 2026
 **Aligned documents:** `system_requirements.md` v0.7; `market_data_protocol.md` v1.0; `hardware_architecture.md` v0.7; `software_architecture.md` v0.3; `data_flow.md` v0.4; `order_book_design.md` v0.4; `arm_fpga_interface.md` v0.2
 
 ---
 
 ## Document Status and Conventions
 
-This document defines how the project will demonstrate functional correctness, interface conformance, fault handling and measured performance. M0 milestone progress is tracked separately in [M0 Progress Dashboard](m0_progress_dashboard.md), and the registered verification suites are listed in `../../verification/suite_registry.json`. It coordinates verification across protocol handling, ARM software, FPGA RTL, AXI/DDR data movement and the integrated Zynq system.
+This document defines how the project will demonstrate functional correctness, interface conformance, fault handling and measured performance. It coordinates verification across protocol handling, ARM software, FPGA RTL, AXI/DDR data movement and the integrated Zynq system.
 
 It is a verification plan, not evidence that every planned test has passed. A test is **implemented** only when an executable test or repeatable procedure exists. It is **passed** only when the recorded run satisfies the stated pass criteria for an identified source revision and test configuration. A design statement, planning diagram or successful synthesis alone is not proof of functional correctness.
 
@@ -37,6 +37,7 @@ A test may be passed at one verification layer and still be unimplemented at a l
 | 0.1 | Initial system verification strategy covering protocol vectors, RTL unit/block testing, AXI/DDR and DMA integration, Python reference-model comparison, software tests, board bring-up, fault injection, traceability and evidence recording. |
 | 0.2 | Added the staged M0.1–M0.5 contract/test-infrastructure roadmap, decomposed M0.3 into reference-model development steps, introduced explicit reference-model test IDs, recorded the current Python verification baseline and clarified Python-versus-RTL evidence boundaries. |
 | 0.3 | Audited M0 status against the PROT execution log; corrected the stale PROT-001 coverage statement; separated serializer, transport-reference, order-book-reference and hardware verification; updated M0.1–M0.5 status and defined the M0 closeout sequence. |
+| 0.4 | Recorded the implemented independent Python order-book engine and its initial 54 passing directed tests; activated REF in the suite registry; updated the four-suite regression and clarified remaining semantic-vector/randomized coverage gaps. |
 
 ## Embedded diagrams
 
@@ -263,16 +264,16 @@ Invalid events must have a defined outcome. Where the authoritative design speci
 
 ### 4.2.2 M0.3 development sequence
 
-| Step | Task | Required outcome |
-|---|---|---|
-| M0.3.1 | Define the reference-model contract in `software/reference_engine/` | Inputs, outputs, state representation, event semantics, rejection behaviour and comparison checkpoints documented |
-| M0.3.2 | Implement the basic book state | Orders, price levels, FIFO priority, best bid/ask and derived aggregates represented and independently checkable |
-| M0.3.3 | Implement displayed-book event processing | `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE` applied atomically according to the contract |
-| M0.3.4 | Add trade-event handling | `TRADE` and `TRADE_REVERSAL` distinguished from displayed-book updates; separate statistics behaviour modelled only where specified |
-| M0.3.5 | Implement invariants | Model checks its own membership, FIFO, aggregation, sorting, identity and best-price invariants |
-| M0.3.6 | Create semantic test vectors | Directed event sequences, expected state after each event, invalid cases and reproducible randomized sequences created |
+| Step | Task | Required outcome | Current status |
+|---|---|---|---|
+| M0.3.1 | Define the reference-model contract in `software/reference_engine/` | Inputs, outputs, state representation, event semantics, rejection behaviour and comparison checkpoints documented | **Implemented** — contract and architecture are documented |
+| M0.3.2 | Implement the basic book state | Orders, price levels, FIFO priority, best bid/ask and derived aggregates represented and independently checkable | **Implemented** — independently represented and directed-tested |
+| M0.3.3 | Implement displayed-book event processing | `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE` applied atomically according to the contract | **Implemented** — six book-changing operations have directed coverage |
+| M0.3.4 | Define the trade-event boundary | `TRADE` and `TRADE_REVERSAL` remain separate from displayed-book mutation; trade statistics/ledger/S2MM processing are deferred to their later milestone | **Partially covered** — the book-only API rejects codes `0x07`/`0x08` without changing the snapshot; end-to-end statistics processing is out of scope |
+| M0.3.5 | Implement invariants | Model checks its own membership, FIFO, aggregation, sorting, identity and best-price invariants | **Implemented** — invariant checker and directed tests exist |
+| M0.3.6 | Create semantic test vectors | Directed event sequences, expected state after each event, invalid cases and reproducible randomized sequences created | **Partially implemented** — directed Python test sequences exist; versioned JSON vectors and seeded randomized replay remain outstanding |
 
-For each step, implementation status and test evidence must be reported separately. Completing a Python model does not establish that the FPGA implements the same behaviour; it establishes the independent expected result against which the FPGA can later be checked.
+Current implementation audit: the contract is documented; basic book state, the six displayed-book operations and invariant checks are implemented; directed event-sequence tests exist; and the 56-test REF suite passes. Trade-statistics processing for `TRADE`/`TRADE_REVERSAL` is explicitly outside this model. The book-only model now rejects `TRADE` (`0x07`) and `TRADE_REVERSAL` (`0x08`) without changing displayed-book state; this checks the REF-011 model boundary but does not implement the downstream trade-statistics path. The catalogue still needs full case-to-test traceability, versioned JSON semantic vectors and seeded randomized replay. Completing a Python model does not establish that the FPGA implements the same behaviour; it establishes the independent expected result against which the FPGA can later be checked.
 
 ## 4.3 Comparison Boundary
 
@@ -299,15 +300,16 @@ Test IDs below are stable identifiers intended for traceability. Detailed vector
 
 ### 5.1.1 Current protocol verification baseline
 
-The following execution results are recorded as the current project baseline:
+The following host-side execution results are recorded as the current Python verification baseline (12 December 2026):
 
 - Golden-vector regression: `GV-001` through `GV-007` — 7/7 passed.
 - Negative-test regression: `NT-001` through `NT-007` — 7/7 passed.
 - The GV and NT suites therefore report **14 tests passed, 0 failed**.
 - Python protocol/reference scripts `PROT-001` through `PROT-008` — 8/8 scripts passed.
+- Independent Python order-book reference model — 56/56 directed unit tests passed under REF.
 - The PROT execution log reports ten valid normalized-event examples in PROT-001 and eleven byte-for-byte canonical vectors in PROT-002.
 
-The counts are different kinds of units: GV counts golden vectors, NT counts negative test cases, and PROT counts scripts. The combined **22 reported suite entries** are not 22 assertions and do not measure all semantic or hardware coverage.
+The counts are different kinds of units: GV counts golden vectors, NT counts negative test cases, PROT counts scripts and REF counts Python unit tests. The **22 GV/NT/PROT reported entries** and the **54 REF unit tests** are separate evidence counts, not a total assertion count; they do not measure all semantic or hardware coverage.
 
 The PROT-001 evidence below supersedes the earlier “not yet demonstrated” entry found in the initial M0 status table. The execution log demonstrates one valid supplied example for each listed event category. It does not exhaustively cover every possible field-validity combination.
 
@@ -360,7 +362,7 @@ These tests verify the Python oracle itself before it is used to judge RTL. They
 | REF-014 | Mixed directed sequence | Multiple event types on both sides; compare complete expected state after every event |
 | REF-015 | Deterministic randomized sequence | Fixed seed, saved event sequence, invariant checks after each event and reproducible expected-state output |
 
-`REF-*` tests are to be implemented as part of M0.3. A `REF` test is not passed merely because the model can process one happy-path example; each listed edge case must be represented in an executable test or explicitly waived with rationale.
+The initial `REF` suite is implemented and has passed 56 directed Python unit tests. Two tests partially demonstrate REF-011 by confirming that event codes `0x07` and `0x08` are rejected by the book-only API without changing the displayed-book snapshot; this does not test downstream trade-statistics processing or stream-progress handling. This is partial evidence against the catalogue, not blanket acceptance of all `REF-*` minimum stimuli. Each listed edge case must be mapped to one or more executable tests or explicitly waived with rationale. Persistent versioned JSON semantic vectors and deterministic randomized replay with a saved seed/input sequence remain outstanding.
 
 ## 5.3 RTL Unit and Data-Structure Tests (`UNIT`, `DS`)
 
@@ -646,9 +648,9 @@ The five milestones have distinct ownership. GV/NT/PROT/REF are test-suite ident
 |---|---|---|---|
 | M0.1 | Golden test-vector specification | Versioned logical event schema, field/validity rules, canonical serialization definition, vector naming and expected-result format | **In progress — closeout**: 465-bit/59-byte contract and ten per-category valid examples are evidenced; formal vector-schema/version review and complete field-rule traceability still need confirmation |
 | M0.2 | Python test-vector generator and protocol reference checks | Repeatable Python event construction/validation, canonical serialization, and reference representations for staging/AXI/batches/session rules | **In progress — core operational**: GV 7/7, NT 7/7 and PROT 8/8 scripts pass; exhaustive field/unused-field coverage and a consolidated deterministic generation/re-run audit remain open |
-| M0.3 | Independent Python reference model | Independent book state, event semantics, invariants and semantic sequence tests; complete according to Section 4.2.2 | **Planned — next active work package**: design discussion exists, but no executable independent model or REF regression evidence has been supplied in the current audit |
+| M0.3 | Independent Python reference model | Independent book state, six event operations, invariants and semantic sequence tests; complete according to Section 4.2.2 | **Core implemented — acceptance open**: independent model and 56 directed tests exist and pass; full REF catalogue traceability, versioned JSON semantic vectors and seeded randomized replay remain incomplete |
 | M0.4 | C/SystemVerilog shared interface definitions | Shared constants, field offsets/widths, event encodings and framing definitions; consistency checks against the authoritative protocol document | **Planned** |
-| M0.5 | Automated verification infrastructure | Repeatable test runner, suite organization, deterministic inputs, result/evidence capture and regression procedure | **In progress**: a unified M0 runner now invokes GV/NT/PROT and writes combined evidence with design/source/vector manifest identity; it captures Git HEAD and dirty-tree state when run inside the working Git repository. Formal suite/status registry and report-generation acceptance remain open |
+| M0.5 | Automated verification infrastructure | Repeatable test runner, suite organization, deterministic inputs, result/evidence capture and regression procedure | **Core implemented — acceptance review open**: registry-driven runner invokes GV/NT/PROT/REF, applies per-suite timeouts, distinguishes PASS/FAIL/BLOCKED/NOT RUN, preserves child-runner logs, and records Git/source provenance; clean commit-bound repeatability and report stability still require review |
 
 ### M0.1 — Golden test-vector specification
 
@@ -709,10 +711,9 @@ The current evidence supports the following execution order:
 
 1. **Close M0.1:** reconcile the ten PROT-001 examples with the authoritative event inventory; freeze/review the vector file schema, naming/version rules and field-validity traceability.
 2. **Close M0.2:** retain the passing GV/NT/PROT regressions; add only the missing field-by-field and unused/reserved-field cases; record one clean combined run with source revision, vector versions and evidence hashes. Do not repeat already-passing cases merely to increase test counts.
-3. **Execute M0.3.1:** write and review the independent Python reference-model contract before implementing order-book state or event handlers.
-4. **Complete M0.3.2–M0.3.6:** implement basic state, event semantics, trade-event separation, invariants and semantic event sequences. Track each `REF-*` case separately.
-5. **Complete M0.4:** define and consistency-check the C/SystemVerilog ABI definitions against the approved protocol contract.
-6. **Complete M0.5:** validate the unified runner in the working Git repository; add an explicit suite/status registry including blocked and not-run states; and complete deterministic cross-suite report generation. M0.5 is infrastructure around the tests; it is not a replacement for the tests themselves.
+3. **Close M0.3:** retain the working model and 56 passing directed tests; map every `REF-001`–`REF-015` minimum stimulus to tests; add versioned semantic JSON vectors and deterministic randomized sequences with saved seeds/inputs. Do not claim full M0.3 acceptance until the catalogue is covered or formally waived.
+4. **Complete M0.4:** define and consistency-check the C/SystemVerilog ABI definitions against the approved protocol contract.
+5. **Close M0.5:** validate the registry-driven four-suite runner in the working Git repository; confirm PASS/FAIL/BLOCKED/NOT RUN handling, timeout and evidence ownership, then capture a clean commit-bound run. M0.5 is infrastructure around the tests; it is not a replacement for the tests themselves.
 
 Do not start M1/M2 hardware acceptance by relabelling Python reference results as hardware results. The Python checks are the expected-behaviour foundation; RTL simulation and board acceptance are separate later gates.
 
@@ -720,13 +721,13 @@ M0 is complete only when M0.1 through M0.5 meet their acceptance criteria. Until
 
 ### M0 regression command
 
-Run the current serializer and protocol-reference regression suites from the repository root with:
+Run all active host-side Python suites (GV, NT, PROT and REF) from the repository root with:
 
 ```bash
 python3 verification/python/run_m0_regression.py
 ```
 
-The runner records the UTC timestamp, Python executable/version, Git HEAD when available, tracked working-tree state/diff digest, design/source/vector manifest digest, individual suite exit codes and a combined evidence log. When run from an exported source archive without `.git`, Git provenance is explicitly reported as unavailable; do not treat that run as commit-bound evidence.
+The registry-driven runner records the UTC timestamp, Python executable/version, platform, Git HEAD and working-tree state, tracked-diff and untracked-content hashes, source/design/vector manifest digest, suite exit codes, per-suite evidence hashes and a combined log. Each suite has a timeout. Native child-runner evidence is preserved rather than overwritten. With `--only`, omitted active suites are recorded as NOT RUN and the overall result is PARTIAL. When run from a source export without `.git`, Git provenance is explicitly unavailable; do not treat that run as commit-bound evidence.
 
 ## 8.2 M1 — PS/PL Control and DMA Bring-Up
 

@@ -43,3 +43,7 @@ for drawing in diagrams/*.svg; do xmllint --noout "$drawing" || exit 1; done
 ```
 
 For diagrams using orthogonal splines, edge annotations use Graphviz `xlabel` where required to avoid unsupported edge-label placement warnings. Inspect generated SVG output after any layout-affecting change.
+
+## ARM-controlled DMA clarification
+
+The PS AXI GP master provides the ARM software's memory-mapped access to both the AXI DMA control/status interface and the accelerator's separate AXI4-Lite register bank. DMA is configured and started through its `S_AXI_LITE` interface; after start, the DMA hardware autonomously moves data between DDR and AXI4-Stream. These logical control/data boundaries are shown in diagrams 01, 03 and 12. They are not Vivado block-design exports or implementation evidence.

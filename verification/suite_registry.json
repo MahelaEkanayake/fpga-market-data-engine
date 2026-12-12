@@ -7,7 +7,7 @@
     "BLOCKED",
     "NOT RUN"
   ],
-  "note": "M0.1-M0.5 are development milestones. GV/NT/PROT/REF are verification suites. The inactive REF entry is explicitly NOT RUN until the M0.3 reference model and tests exist.",
+  "note": "M0.1-M0.5 are development milestones. GV/NT/PROT/REF are verification suites. REF is active because the independent order-book reference engine and its directed test runner are implemented; its passing result is Python-level evidence and does not close the full M0.3 acceptance catalogue.",
   "suites": [
     {
       "id": "GV",
@@ -45,13 +45,13 @@
     {
       "id": "REF",
       "name": "Independent order-book reference-model regression",
-      "active": false,
-      "runner": null,
-      "evidence": null,
-      "reported_unit": "directed/randomized semantic test cases",
-      "purpose": "Will compare logical order-book state after normalized event sequences.",
-      "verification_layer": "Python reference model",
-      "not_run_reason": "M0.3 reference model and REF test suite have not yet been implemented."
+      "active": true,
+      "runner": "verification/python/reference_model_tests/run_reference_model_tests.py",
+      "evidence": "reference_model.log",
+      "reported_unit": "directed Python unit tests",
+      "purpose": "Checks independent logical order-book state and six displayed-book operations, including directed sequences and invariants.",
+      "verification_layer": "Python order-book reference model",
+      "evidence_capture": "child_runner"
     }
   ],
   "status_semantics": {
@@ -60,5 +60,5 @@
     "BLOCKED": "The runner or a prerequisite is missing or cannot be executed in the current environment.",
     "NOT RUN": "The suite was not selected or is registered but not active/implemented."
   },
-  "regression_scope_note": "The unified command reports the three currently active Python suites. A PASSED active-suite run is not completion of all M0 milestones; REF remains NOT RUN and M0 remains OPEN until all milestone acceptance criteria are closed."
+  "regression_scope_note": "The unified command runs all active host-side suites: GV, NT, PROT and REF. A PASSED Python regression does not mean all M0 milestones are complete; M0 remains OPEN until the M0.1-M0.5 acceptance criteria are satisfied. RTL, DMA, integration and board-level verification are outside these Python suites."
 }

@@ -6,9 +6,9 @@
 **Status:** Initial ARM PS software design — Phase 1 execution model proposed; live-feed platform and network-stack choices open  
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)  
 **Processor:** Dual-core ARM Cortex-A9  
-**Date:** 11 December 2026
+**Date:** 12 December 2026
 
-**Maintenance note:** Version 0.3 retained; cross-document verification references were checked against Verification Plan v0.3. Runtime and network-stack choices remain open.
+**Maintenance note:** Version 0.3 retained; cross-document verification references were checked against Verification Plan v0.4. Runtime and network-stack choices remain open.
 
 **Aligned documents:** `system_requirements.md` v0.7; `market_data_protocol.md` v1.0; `hardware_architecture.md` v0.7; `data_flow.md` v0.4; `order_book_design.md` v0.4; `arm_fpga_interface.md` v0.2
 
@@ -38,7 +38,7 @@ The following labels distinguish the strength of each statement:
 
 ## Diagram references
 
-Software-specific test cases, execution evidence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.3.
+Software-specific test cases, execution evidence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.4.
 
 ![ARM PS software architecture](../../diagrams/10_software_architecture.svg)
 
@@ -641,7 +641,7 @@ The software and SystemVerilog implementation must share golden serialized event
 
 # 11. Verification Responsibilities
 
-The software components are verified through the `SW-*`, `DMA-*`, `IF-*`, `SYS-*` and later `FEED-*` test groups in `../verification/verification_plan.md` v0.3. In particular, tests must cover complete test-container validation, source-validity ownership, staging-slot serialization, cache maintenance, DMA buffer ownership, bounded waits, progress snapshots and recovery decisions. A software test is not considered passed solely because a DMA interrupt occurred; the submitted event range must be reconciled with FPGA acceptance/publication/retirement progress.
+The software components are verified through the `SW-*`, `DMA-*`, `IF-*`, `SYS-*` and later `FEED-*` test groups in `../verification/verification_plan.md` v0.4. In particular, tests must cover complete test-container validation, source-validity ownership, staging-slot serialization, cache maintenance, DMA buffer ownership, bounded waits, progress snapshots and recovery decisions. A software test is not considered passed solely because a DMA interrupt occurred; the submitted event range must be reconciled with FPGA acceptance/publication/retirement progress.
 
 # 12. Open Decisions
 
@@ -684,7 +684,7 @@ The recommended implementation order is:
 
 # References and Related Documents
 
-Software module, DMA ownership, source validation and end-to-end functional tests are coordinated by `../verification/verification_plan.md` v0.3.
+Software module, DMA ownership, source validation and end-to-end functional tests are coordinated by `../verification/verification_plan.md` v0.4.
 
 1. `system_requirements.md` v0.7 — system scope, operating modes, functional requirements, recovery and performance targets.
 2. `market_data_protocol.md` v1.0 — MoldUDP64/ITCH semantics, message routing, normalized event fields and serialization.

@@ -129,7 +129,7 @@ Engine throughput must be distinguished from PS/DMA transfer overhead and end-to
 ### Phase 3 — Functional order-book engine
 
 - Implement the six book operations: `ADD`, `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE`.
-- Develop an independent Python reference model.
+- Maintain the independent Python reference model as the functional oracle for RTL comparison.
 - Compare order state, price levels, aggregates, FIFO ordering and best prices after each event.
 - Add directed and randomized tests.
 
@@ -172,8 +172,9 @@ Engineering documentation is organized by subject under `docs/`. All diagrams ar
 .
 ├── README.md
 ├── PACKAGE_MANIFEST.md
+├── UPDATE_INSTRUCTIONS.md
 ├── .gitignore
-├── diagrams/                         # 18 root-level SVG + editable Graphviz DOT pairs
+├── diagrams/                         # 18 root-level Graphviz DOT/SVG pairs
 │   ├── README.md
 │   ├── 01_system_context.dot/.svg
 │   ├── ...
@@ -192,21 +193,29 @@ Engineering documentation is organized by subject under `docs/`. All diagrams ar
 │   ├── performance/performance_report.md
 │   └── verification/
 │       ├── verification_plan.md
-│       └── m0_progress_dashboard.md
+│       ├── m0_progress_dashboard.md
+│       └── m0_3_reference_model.md
 ├── software/
 │   ├── python/event_serializer.py
-│   └── reference_engine/README.md
+│   └── reference_engine/
+│       ├── README.md
+│       ├── ARCHITECTURE.md
+│       ├── events.py
+│       ├── model.py
+│       └── invariants.py
 └── verification/
     ├── suite_registry.json
     ├── python/
     │   ├── run_m0_regression.py
     │   ├── golden_vector_tests/
     │   ├── negative_tests/
-    │   └── protocol_tests/
+    │   ├── protocol_tests/
+    │   └── reference_model_tests/
     ├── vectors/
     │   ├── golden_vectors/
     │   ├── negative_test_vectors/
-    │   └── protocol_test_vectors/
+    │   ├── protocol_test_vectors/
+    │   └── reference_model_vectors/
     └── reports/
         ├── evidence/
         └── m0_serializer_verification.md
@@ -227,13 +236,13 @@ For the document index, reading order and document ownership rules, see the [Doc
 
 ## 9. Project Status
 
-**Current stage: documentation baseline established; Python serializer and protocol-reference suites passed; M0.1/M0.2 acceptance closeout, independent order-book reference model and hardware implementation remain pending.**
+**Current stage: Python-side verification foundation implemented; M0 remains open.** The independent Python order-book reference engine is implemented and its initial 56-test directed regression has passed. GV, NT and PROT cover serializer/input validation and Python protocol-reference behaviour. The unified regression runs GV + NT + PROT + REF.
 
-The current documentation baseline includes System Requirements v0.7, Market Data Protocol v1.0, Hardware Architecture v0.7, Software Architecture v0.3, Order Book Design v0.4, Data Flow Design v0.4, ARM–FPGA Interface v0.2 and Verification Plan v0.3.
+The current documentation baseline includes System Requirements v0.7, Market Data Protocol v1.0, Hardware Architecture v0.7, Software Architecture v0.3, Order Book Design v0.4, Data Flow Design v0.4, ARM–FPGA Interface v0.2 and Verification Plan v0.4.
 
-The current Python verification baseline includes GV-001 to GV-007 (7/7), NT-001 to NT-007 (7/7), and PROT-001 to PROT-008 (8/8). These represent 22 reported suite entries, not 22 individual assertions. The results establish Python-level serializer and protocol-reference behaviour; they do not demonstrate RTL correctness, AXI hardware behaviour, DMA operation, Zynq integration or board-level correctness. See `verification/reports/m0_serializer_verification.md` for detailed execution results and `docs/verification/m0_progress_dashboard.md` for milestone progress and the next development task.
+The recorded host-side baseline is GV 7/7 golden vectors, NT 7/7 negative cases, PROT 8/8 Python test scripts and REF 56/56 Python reference-model unit tests. These counts use different reporting units and must not be summed as if they were individual assertions. The results establish only the tested Python behaviour; they do not demonstrate RTL correctness, AXI hardware behaviour, DMA operation, Zynq integration or board-level correctness. See `verification/reports/m0_serializer_verification.md`, `docs/verification/m0_3_reference_model.md` and `docs/verification/m0_progress_dashboard.md` for scope and evidence.
 
-M0.1 and M0.2 have substantial documented progress but remain open pending formal acceptance closeout. The next active development task is M0.3.1: define the independent Python order-book reference-model contract. The canonical future model location is `software/reference_engine/`; no executable order-book model exists yet. Subsequent work will address M0.3 implementation, shared software/RTL interface definitions, automated verification infrastructure, RTL implementation, DMA integration and board-level validation.
+M0.1 and M0.2 remain open pending field-validity, unused-field and vector-schema closeout. M0.3 has a working independent model and directed tests, but its full acceptance remains open: complete `REF-001`–`REF-015` traceability, add versioned semantic JSON vectors and deterministic randomized-sequence evidence. M0.4 (shared C/SystemVerilog interface definitions) remains planned; M0.5 (regression automation and evidence) is implemented in core form and still requires closeout review. Hardware RTL, DMA integration and board-level verification have not yet been demonstrated.
 
 No throughput, latency, timing-closure or FPGA resource result should be reported as achieved until it has been measured and documented with its test conditions.
 
