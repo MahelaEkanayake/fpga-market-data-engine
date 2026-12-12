@@ -1,0 +1,71 @@
+M0.3 Python reference-model verification
+Timestamp UTC: 2026-12-12T14:31:03.227493+00:00
+Python: 3.14.4
+Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
+Git HEAD at test time: 34d40944e347908e1665af5dd9c53f3b9c77cb01
+Source SHA-256: eeb219f5b30a0bce9311d78c8d5e037d0c5b14caffa910e541ef6b20c7b80b37
+Scope: six displayed-book operations; no trade-statistics engine
+test_add_buy_and_sell (reference_model_tests.test_add.TestAdd.test_add_buy_and_sell) ... ok
+test_boolean_field_rejected (reference_model_tests.test_add.TestAdd.test_boolean_field_rejected) ... ok
+test_duplicate_active_order_id_rejected_atomically (reference_model_tests.test_add.TestAdd.test_duplicate_active_order_id_rejected_atomically) ... ok
+test_invalid_book_rejects_subsequent_events_until_reset (reference_model_tests.test_add.TestAdd.test_invalid_book_rejects_subsequent_events_until_reset) ... ok
+test_invalid_side_rejected (reference_model_tests.test_add.TestAdd.test_invalid_side_rejected) ... ok
+test_nonzero_unused_field_rejected (reference_model_tests.test_add.TestAdd.test_nonzero_unused_field_rejected) ... ok
+test_order_capacity_fault_invalidates_book (reference_model_tests.test_add.TestAdd.test_order_capacity_fault_invalidates_book) ... ok
+test_price_level_capacity_fault_invalidates_book (reference_model_tests.test_add.TestAdd.test_price_level_capacity_fault_invalidates_book) ... ok
+test_same_price_add_appends_fifo (reference_model_tests.test_add.TestAdd.test_same_price_add_appends_fifo) ... ok
+test_same_price_opposite_sides_are_distinct_levels (reference_model_tests.test_add.TestAdd.test_same_price_opposite_sides_are_distinct_levels) ... ok
+test_zero_price_rejected (reference_model_tests.test_add.TestAdd.test_zero_price_rejected) ... ok
+test_zero_quantity_rejected (reference_model_tests.test_add.TestAdd.test_zero_quantity_rejected) ... ok
+test_derived_aggregates_and_sorted_levels (reference_model_tests.test_book_state.TestBookState.test_derived_aggregates_and_sorted_levels) ... ok
+test_empty_book (reference_model_tests.test_book_state.TestBookState.test_empty_book) ... ok
+test_expected_session_configuration (reference_model_tests.test_book_state.TestBookState.test_expected_session_configuration) ... ok
+test_one_side_can_be_empty (reference_model_tests.test_book_state.TestBookState.test_one_side_can_be_empty) ... ok
+test_reset_clears_state_and_restores_validity (reference_model_tests.test_book_state.TestBookState.test_reset_clears_state_and_restores_validity) ... ok
+test_snapshot_is_deterministic (reference_model_tests.test_book_state.TestBookState.test_snapshot_is_deterministic) ... ok
+test_cancel_last_order_removes_price_level (reference_model_tests.test_cancel.TestCancel.test_cancel_last_order_removes_price_level) ... ok
+test_excessive_cancel_rejected_without_mutation (reference_model_tests.test_cancel.TestCancel.test_excessive_cancel_rejected_without_mutation) ... ok
+test_full_cancel_removes_order_and_preserves_other_ordering (reference_model_tests.test_cancel.TestCancel.test_full_cancel_removes_order_and_preserves_other_ordering) ... ok
+test_partial_cancel_preserves_fifo_and_adjusts_aggregate (reference_model_tests.test_cancel.TestCancel.test_partial_cancel_preserves_fifo_and_adjusts_aggregate) ... ok
+test_unknown_order_rejected_without_mutation (reference_model_tests.test_cancel.TestCancel.test_unknown_order_rejected_without_mutation) ... ok
+test_zero_cancel_rejected (reference_model_tests.test_cancel.TestCancel.test_zero_cancel_rejected) ... ok
+test_delete_middle_order_unlinks_only_that_order (reference_model_tests.test_delete.TestDelete.test_delete_middle_order_unlinks_only_that_order) ... ok
+test_delete_only_order_removes_level (reference_model_tests.test_delete.TestDelete.test_delete_only_order_removes_level) ... ok
+test_delete_requires_zero_quantity (reference_model_tests.test_delete.TestDelete.test_delete_requires_zero_quantity) ... ok
+test_unknown_delete_rejected_atomically (reference_model_tests.test_delete.TestDelete.test_unknown_delete_rejected_atomically) ... ok
+test_execution_larger_than_remaining_rejected (reference_model_tests.test_execute.TestExecute.test_execution_larger_than_remaining_rejected) ... ok
+test_full_execute_of_only_order_removes_level (reference_model_tests.test_execute.TestExecute.test_full_execute_of_only_order_removes_level) ... ok
+test_full_execute_removes_order (reference_model_tests.test_execute.TestExecute.test_full_execute_removes_order) ... ok
+test_partial_execute_preserves_fifo_and_updates_quantity (reference_model_tests.test_execute.TestExecute.test_partial_execute_preserves_fifo_and_updates_quantity) ... ok
+test_unknown_order_rejected_without_mutation (reference_model_tests.test_execute.TestExecute.test_unknown_order_rejected_without_mutation) ... ok
+test_execution_price_does_not_change_resting_price (reference_model_tests.test_execute_with_price.TestExecuteWithPrice.test_execution_price_does_not_change_resting_price) ... ok
+test_full_execution_removes_order (reference_model_tests.test_execute_with_price.TestExecuteWithPrice.test_full_execution_removes_order) ... ok
+test_inconsistent_printable_flags_rejected (reference_model_tests.test_execute_with_price.TestExecuteWithPrice.test_inconsistent_printable_flags_rejected) ... ok
+test_printable_n_also_reduces_book (reference_model_tests.test_execute_with_price.TestExecuteWithPrice.test_printable_n_also_reduces_book) ... ok
+test_printable_y_reduces_book (reference_model_tests.test_execute_with_price.TestExecuteWithPrice.test_printable_y_reduces_book) ... ok
+test_checker_detects_duplicate_fifo_reference (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_duplicate_fifo_reference) ... ok
+test_checker_detects_orphan_order (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_orphan_order) ... ok
+test_checker_detects_unknown_fifo_reference (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_unknown_fifo_reference) ... ok
+test_invariants_hold_after_mixed_operations (reference_model_tests.test_invariants.TestInvariants.test_invariants_hold_after_mixed_operations) ... ok
+test_duplicate_new_id_rejected_atomically (reference_model_tests.test_replace.TestReplace.test_duplicate_new_id_rejected_atomically) ... ok
+test_level_capacity_fault_when_old_level_will_remain (reference_model_tests.test_replace.TestReplace.test_level_capacity_fault_when_old_level_will_remain) ... ok
+test_old_level_slot_can_be_reused_when_full (reference_model_tests.test_replace.TestReplace.test_old_level_slot_can_be_reused_when_full) ... ok
+test_replacement_creates_new_level_and_removes_empty_old_level (reference_model_tests.test_replace.TestReplace.test_replacement_creates_new_level_and_removes_empty_old_level) ... ok
+test_replacement_moves_to_existing_price_level_tail (reference_model_tests.test_replace.TestReplace.test_replacement_moves_to_existing_price_level_tail) ... ok
+test_replacement_works_at_full_order_capacity (reference_model_tests.test_replace.TestReplace.test_replacement_works_at_full_order_capacity) ... ok
+test_same_price_replacement_moves_to_fifo_tail (reference_model_tests.test_replace.TestReplace.test_same_price_replacement_moves_to_fifo_tail) ... ok
+test_unknown_old_id_rejected_atomically (reference_model_tests.test_replace.TestReplace.test_unknown_old_id_rejected_atomically) ... ok
+test_fifo_survives_multiple_partial_updates (reference_model_tests.test_sequences.TestEventSequences.test_fifo_survives_multiple_partial_updates) ... ok
+test_rejected_event_preserves_entire_logical_snapshot (reference_model_tests.test_sequences.TestEventSequences.test_rejected_event_preserves_entire_logical_snapshot) ... ok
+test_replace_then_old_id_cannot_be_updated (reference_model_tests.test_sequences.TestEventSequences.test_replace_then_old_id_cannot_be_updated) ... ok
+test_two_sided_book_lifecycle (reference_model_tests.test_sequences.TestEventSequences.test_two_sided_book_lifecycle) ... ok
+
+----------------------------------------------------------------------
+Ran 54 tests in 0.003s
+
+OK
+
+RESULT: PASSED
+Tests run: 54
+Failures: 0
+Errors: 0
