@@ -35,12 +35,12 @@ A test may be passed at one verification layer and still be unimplemented at a l
 | Version | Description |
 |---|---|
 | 0.7 | Corrected PROT-002 vector count and PROT-003 scope; clarified simulator selection and lifecycle milestone namespace. |
-| 0.1 | Initial system verification strategy covering protocol vectors, RTL unit/block testing, AXI/DDR and DMA integration, Python reference-model comparison, software tests, board bring-up, fault injection, traceability and evidence recording. |
-| 0.2 | Added the staged M0.1–M0.5 contract/test-infrastructure roadmap, decomposed M0.3 into reference-model development steps, introduced explicit reference-model test IDs, recorded the current Python verification baseline and clarified Python-versus-RTL evidence boundaries. |
-| 0.3 | Audited M0 status against the PROT execution log; corrected the stale PROT-001 coverage statement; separated serializer, transport-reference, order-book-reference and hardware verification; updated M0.1–M0.5 status and defined the M0 closeout sequence. |
-| 0.4 | Recorded the implemented independent Python order-book engine and its initial 54 passing directed tests; activated REF in the suite registry; updated the four-suite regression and clarified remaining semantic-vector/randomized coverage gaps. |
-| 0.5 | Updated the M0 verification baseline to the six-operation normalized-event contract and the 57-test directed reference-model suite; added normalized-event schema references and PROT-009/010 scope. |
 | 0.6 | Added PROT-011 with 30 event-specific invalid vectors across all six operations; traced each required/unused field to its tests; recorded reference-model no-mutation checks and remaining schema/session/metadata closeout work. |
+| 0.5 | Updated the M0 verification baseline to the six-operation normalized-event contract and the 57-test directed reference-model suite; added normalized-event schema references and PROT-009/010 scope. |
+| 0.4 | Recorded the implemented independent Python order-book engine and its initial 54 passing directed tests; activated REF in the suite registry; updated the four-suite regression and clarified remaining semantic-vector/randomized coverage gaps. |
+| 0.3 | Audited M0 status against the PROT execution log; corrected the stale PROT-001 coverage statement; separated serializer, transport-reference, order-book-reference and hardware verification; updated M0.1–M0.5 status and defined the M0 closeout sequence. |
+| 0.2 | Added the staged M0.1–M0.5 contract/test-infrastructure roadmap, decomposed M0.3 into reference-model development steps, introduced explicit reference-model test IDs, recorded the current Python verification baseline and clarified Python-versus-RTL evidence boundaries. |
+| 0.1 | Initial system verification strategy covering protocol vectors, RTL unit/block testing, AXI/DDR and DMA integration, Python reference-model comparison, software tests, board bring-up, fault injection, traceability and evidence recording. |
 
 ## Embedded diagrams
 
@@ -306,7 +306,7 @@ Test IDs below are stable identifiers intended for traceability. Detailed vector
 
 ### 5.1.1 Current protocol verification baseline
 
-The following host-side execution results are recorded as the current Python verification baseline (12 December 2026):
+The following host-side execution results are recorded as the current Python verification baseline (13 December 2026):
 
 - Golden-vector regression: `GV-001` through `GV-007` — 7/7 passed.
 - Negative-test regression: `NT-001` through `NT-007` — 7/7 passed.

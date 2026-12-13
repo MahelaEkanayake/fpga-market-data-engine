@@ -34,6 +34,7 @@ The following labels distinguish the strength of each statement:
 | Version | Description |
 |---|---|
 | 0.5 | Corrected trade-statistics terminology, incomplete diagnostics text and duplicate verification heading; aligned references with current contract documents. |
+| 0.4 | Aligned ARM feed routing, semantic validation and normalization with the six-operation book-only profile (`market_data_protocol.md` v1.1); removed trade-statistics, Match Number ledger and reversal paths. |
 | 0.3 | Added verification-plan traceability for test-container validation, golden vectors, DMA buffer ownership/cache tests, control/status services, feed sequencing/recovery and host-to-FPGA functional acceptance; runtime choices remain open as previously stated. |
 | 0.2 | Added `arm_fpga_interface.md` v0.1 as the owner of the proposed register ABI, DMA/accelerator separation, snapshot and progress interface; retained runtime, network-stack and S2MM implementation choices as open. |
 | 0.1 | Initial software architecture for functional-test and later live-feed modes; defines ARM software components, execution responsibilities, buffer ownership, DMA/control interaction, recovery and open platform decisions. |

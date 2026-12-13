@@ -10,7 +10,6 @@
 ### Project and documentation
 
 - `README.md` — project overview, architecture boundaries, project status and navigation.
-- `UPDATE_INSTRUCTIONS.md` — safe replacement procedure, verification commands and staged commit messages.
 - `docs/README.md` — documentation index, reading order and ownership.
 - `docs/requirements/system_requirements.md` — system objectives, functional requirements, capacities and constraints.
 - `docs/protocol/market_data_protocol.md` — ITCH/MoldUDP64 semantics and normalized-event contract.
@@ -65,7 +64,7 @@ This package does not claim an RTL implementation, SystemVerilog testbench, Viva
 
 The downloadable source package excludes `.git/`, Python bytecode/cache directories and temporary files. This preserves the user's existing Git history when the package is overlaid onto the current working repository. Do not replace or delete the existing `.git` directory.
 
-For an exact source-file replacement procedure, execute the commands in `UPDATE_INSTRUCTIONS.md`. The package's evidence logs are generated host-side evidence; rerun the unified regression after installation in the user's working Git repository so Git provenance reflects that repository.
+The package's evidence logs are generated host-side evidence; rerun the unified regression after installation in the user's working Git repository so Git provenance reflects that repository.
 
 ## 5. Validation performed for this package
 

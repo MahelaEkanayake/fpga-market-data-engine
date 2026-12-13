@@ -34,6 +34,7 @@ The document owns cross-component data flow and operational lifecycle. Board top
 | Version | Description |
 |---|---|
 | 0.6 | Removed obsolete ARM ledger/report dependencies; corrected truncated diagnostic text and aligned status delivery with the initial book-only interface. |
+| 0.5 | Aligned end-to-end normalized-event flow and validity domains with the six-operation book-only profile (`market_data_protocol.md` v1.1). |
 | 0.4 | Added explicit verification-plan authority and cross-links for end-to-end test sequencing, DMA/event accounting, source-mode isolation, backpressure, validity, reset and recovery acceptance tests. |
 | 0.3 | Added software-architecture ownership and explicit feed-sequencing boundary; updated embedded diagrams to distinguish TCP test flow, UDP feed recovery, DMA/staging framing, PL admission/backpressure and validity ownership; added the ARM–FPGA interface specification reference and aligned snapshot, DMA ownership and quiesce/drain vocabulary with interface ABI draft v0.1. |
 | 0.2 | Added source-mode/session identity, progress watermarks, test-source validity, DDR staging-slot distinction and operational reset/recovery lifecycle. |
@@ -635,12 +636,12 @@ For a feed sequence gap:
 1. Clear `FEED_VALID`.
 2. Request invalidation of the current live `BOOK_VALID` state through the control interface; the FPGA remains the owner that clears the flag because the displayed book no longer represents the current feed position.
 3. Stop forwarding later selected-instrument events.
-3. Buffer later messages within bounded capacity.
-4. Request missing messages from the configured re-request service when available.
-5. Validate recovered session, sequence range, framing and message order.
-6. Apply recovered messages exactly once and in order.
-7. Reconcile buffered messages.
-8. Re-establish feed continuity and coordinate FPGA catch-up before the current book is reported valid.
+4. Buffer later messages within bounded capacity.
+5. Request missing messages from the configured re-request service when available.
+6. Validate recovered session, sequence range, framing and message order.
+7. Apply recovered messages exactly once and in order.
+8. Reconcile buffered messages.
+9. Re-establish feed continuity and coordinate FPGA catch-up before the current book is reported valid.
 
 A duplicate message must not generate a second normalized event. An out-of-order later message may be buffered but must not be forwarded before the missing earlier messages are resolved.
 

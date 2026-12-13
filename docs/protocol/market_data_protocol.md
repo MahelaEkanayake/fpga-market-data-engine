@@ -80,12 +80,6 @@ Engine
 - Aligned initial progress/status delivery with the AXI4-Lite coherent snapshot/status interface; bulk S2MM status export is optional future scope.
 - Reconciled cross-document references and table formatting without changing the 465-bit / 59-byte wire ABI or 256-bit AXI framing.
 
-- Freeze the active normalized event profile to `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE` only.
-- Reject normalized codes `0x07` (`TRADE`), `0x08` (`TRADE_REVERSAL`) and all other unsupported codes.
-- Keep the 465-bit / 59-byte interface unchanged; `execution_price`, `match_number` and `event_flags` are reserved-zero fields for the book-only capability profile.
-- ITCH `P` and `B` messages remain subject to feed-wide sequence accounting and message framing validation, but are not normalized or forwarded to the FPGA.
-- Remove trade-statistics, Match Number ledger and reversal responsibilities from the project architecture; retain displayed-book validity, progress and diagnostic status reporting.
-
 ### Status conventions
 
 This document distinguishes three kinds of statements:

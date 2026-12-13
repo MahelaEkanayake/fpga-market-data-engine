@@ -34,6 +34,7 @@ Engine\
 | Version | Description |
 | --- | --- |
 | 0.9 | Reconciled deterministic pre-mutation semantic rejection with fail-stop capacity/internal/memory faults; clarified simulator status, SRM milestone namespace and current-baseline versus future-extension scope. |
+| 0.8 | Narrowed the normalized-event scope to the six displayed-book operations (`market_data_protocol.md` v1.1) and removed trade-statistics, Match Number ledger and trade-reversal requirements from project scope. |
 | 0.7 | Added `verification_plan.md` v0.3 as the system verification authority; aligned functional, protocol, interface, software, recovery and performance requirements with explicit test suites, evidence and milestone acceptance criteria. |
 | 0.6 | Added the proposed ARM–FPGA register/snapshot/DMA-buffer interface baseline reference; system requirements remain authoritative for externally visible behaviour. |
 | 0.5 | Added explicit ARM software requirements and ownership boundaries; aligned the requirements baseline with software architecture v0.1, protocol v0.8, hardware architecture v0.5 and data-flow design v0.2; added authoritative software-platform and network-stack open decisions |

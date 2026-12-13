@@ -35,6 +35,7 @@ The labels below distinguish current project behaviour from proposed interface d
 | Version | Description |
 |---|---|
 | 0.4 | Corrected STATUS bit 8 reservation and BOOK_VALID statement; removed obsolete trade-ledger report semantics from the initial interface baseline. |
+| 0.3 | Aligned proposed event, validity and progress ABI with the six-operation book-only contract (`market_data_protocol.md` v1.1). |
 | 0.2 | Aligned the proposed register, DMA, status-snapshot, interrupt, buffer-ownership and recovery ABI tests with `verification_plan.md` v0.3; verification of the proposed ABI remains pending, and report-path tests remain conditional on implementation of the report ABI. |
 | 0.1 | Initial ARM–FPGA interface specification; separates accelerator AXI4-Lite control from AXI DMA control, proposes register map and command semantics, defines coherent snapshots, progress identity, DMA buffer ownership, interrupt classes and recovery handshakes. |
 

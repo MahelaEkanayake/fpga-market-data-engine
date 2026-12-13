@@ -36,8 +36,8 @@ The project uses the Zynq-7000 SoC, which integrates an ARM Processing System an
 | ITCH 5.0 message parsing | Order-ID and price-level lookup |
 | Feed-wide sequence management | Order and price-level updates |
 | Selected-instrument filtering | Best bid, best ask and spread |
-| Event normalization | Selected book analytics |
-| Feed sequence tracking and event normalization | Ordered processing progress and error reporting |
+| Event normalization and semantic validation | Selected book analytics |
+| DDR3 event staging and DMA control | Ordered processing progress and error reporting |
 | Feed recovery coordination | Book-validity management |
 
 The ARM prepares normalized events and transfers them to the FPGA. The FPGA maintains the displayed order book and reports processing progress, errors and book analytics to the ARM.
@@ -174,7 +174,6 @@ Engineering documentation is organized by subject under `docs/`. All diagrams ar
 .
 ├── README.md
 ├── PACKAGE_MANIFEST.md
-├── UPDATE_INSTRUCTIONS.md
 ├── .gitignore
 ├── diagrams/                         # 18 root-level Graphviz DOT/SVG pairs
 │   ├── README.md
@@ -277,7 +276,7 @@ The following items require detailed specification, implementation or verificati
 - AXI transaction IDs, burst limits, response ordering and timeout/error handling.
 - Hash distribution and linked-list performance under representative and adversarial workloads.
 - Feed-provider multicast, retransmission, snapshot and snapshot-cutover behaviour.
-- Final S2MM processing-report byte format and acknowledgement semantics.
+- Optional future S2MM status-export format and acknowledgement semantics, only if separately approved.
 
 These open items do not prevent starting the functional baseline; they should be resolved at the appropriate implementation stage.
 

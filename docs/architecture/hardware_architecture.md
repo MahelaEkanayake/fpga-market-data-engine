@@ -24,6 +24,10 @@
 - Aligned initial progress/error/book-status delivery with the AXI4-Lite snapshot/status interface; S2MM export is optional future scope.
 - Corrected memory terminology, current document references and revision metadata.
 
+### Revision 0.8 changes
+
+- Aligned hardware interfaces and responsibilities with the six-operation book-only normalized-event profile (`market_data_protocol.md` v1.1); removed trade-statistics, Match Number ledger and reversal paths from scope.
+
 ### Revision 0.7 changes
 
 - Added `verification_plan.md` v0.4 as the cross-layer authority for AXI/DDR memory-model tests, DMA integration checks, PS/PL bring-up, reset/fault injection and board acceptance evidence.
@@ -182,8 +186,6 @@ Separate event decoding, order lookup, order-book updates, analytics, interfaces
 | S2MM | Stream to Memory-Mapped; DMA consumes a stream and writes memory |
 | SoC | System on Chip |
 | RTL | Register-Transfer Level |
-| TREADY | AXI4-Stream receiver-ready signal |
-| TVALID | AXI4-Stream producer-valid signal |
 | WNS | Worst Negative Slack; worst setup slack reported for the analyzed paths |
 | TNS | Total Negative Slack; sum of negative setup slack across violating paths |
 
@@ -410,7 +412,7 @@ The ARM processor is suited to software-oriented feed handling, protocol parsing
 | Current-day Stock Locate mapping and selected-instrument filtering | Order lookup and displayed order-book updates |
 | Normalize ITCH messages into the 465-bit logical event contract | Price-level aggregation, best bid/ask and selected analytics |
 | Maintain feed/test-source state and DDR event buffers | Maintain the displayed book; produce book status and ordered processing-progress indications |
-| Coordinate re-request, snapshot/recovery and runtime instrument switching | Request PL-owned `BOOK_VALID` transitions; consume processing errors, progress and book status |
+| Coordinate re-request, snapshot/recovery, runtime instrument switching and `BOOK_VALID` invalidation requests | Maintain and report PL-owned `BOOK_VALID`; expose processing errors, ordered progress and coherent book status |
 | Host communication, configuration, logging and performance reporting | Expose control/status registers and performance counters |
 
 ### Development-stage interpretation
@@ -1750,8 +1752,8 @@ Hardware and board-level verification criteria are coordinated by `../verificati
 
 1. Project `system_requirements.md`, version 0.9 — single-instrument scope, initial/stretched order capacity, performance targets and verification requirements.
 2. Project `market_data_protocol.md`, version 1.2 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 selection, normalized event fields, 256-bit AXI4-Stream serialization, event ordering and ordered progress and snapshot/status requirements.
-3. Project `software_architecture.md`, version 0.3 — ARM-side responsibilities, execution proposal, feed processing, DMA/buffer ownership and recovery coordination.
-4. Project `order_book_design.md`, version 0.4 — order/price-level record layouts, lookup structures, FIFO/sorted lists, forwarding, event tracking and error handling.
+3. Project `software_architecture.md`, version 0.5 — ARM-side responsibilities, execution proposal, feed processing, DMA/buffer ownership and recovery coordination.
+4. Project `order_book_design.md`, version 0.6 — order/price-level record layouts, lookup structures, FIFO/sorted lists, forwarding, event tracking and error handling.
 5. AMD, [AXI DMA Product Guide PG021 — Feature Summary](https://docs.amd.com/r/en-US/pg021_axi_dma/Feature-Summary) — supported AXI4 memory-map and AXI4-Stream widths, including 256-bit configurations.
 6. AMD, [AXI DMA Product Guide PG021 — User Parameters](https://docs.amd.com/r/en-US/pg021_axi_dma/User-Parameters) — independent memory-map and AXI4-Stream width configuration parameters.
 7. AMD, [AXI DMA Product Guide PG021 — Field Descriptions](https://docs.amd.com/r/en-US/pg021_axi_dma/Field-Descriptions) — width compatibility constraints between the memory-mapped and streaming interfaces.
