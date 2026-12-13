@@ -69,4 +69,4 @@ verified in RTL, not simulated as Python capacity faults.
 This package is a software reference model, not the FPGA implementation. It
 does not model cycle timing, concurrent AXI operations, event tracking,
 forwarding, DDR hazards, DMA, trade-statistics, trade-contribution reports
-or Match Number ledger processing. Those remain separate verification stages.
+or Match Number ledger processing. Those features are outside this project scope, not separate verification stages.

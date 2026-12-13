@@ -23,10 +23,10 @@ digraph G {
     common -> sw;
     sw -> gp [style=dashed, label="DMA / accelerator driver calls"];
   }
-  ddr [shape=cylinder, label="External DDR3\nEvent staging buffers\nOrder / price-level record pools\nARM ledger and report buffers"];
+  ddr [shape=cylinder, label="External DDR3\nEvent staging buffers\nOrder / price-level record pools\nARM feed-recovery and test buffers"];
   subgraph cluster_pl {
     label="Programmable Logic (PL)"; style="rounded"; color="#526477";
-    dma [label="AXI DMA\nMM2S event stream\nS2MM reports (proposed)"];
+    dma [label="AXI DMA\nMM2S event stream\noptional future S2MM status export"];
     dma_regs [label="AXI DMA S_AXI_LITE\nDMA control / status registers"];
     adapt [label="MM2S stream adapter\nslot padding removal + event framing"];
     ingress [label="256-bit AXI4-Stream\nevent ingress"];
@@ -36,12 +36,13 @@ digraph G {
     dma -> adapt [label="MM2S AXI4-Stream"];
     adapt -> ingress -> engine -> bookout;
     engine -> accel_regs [style=dashed, label="status / progress"];
-    bookout -> dma [style=dashed, label="report stream (later/proposed)"];
+    bookout -> dma [style=dashed, label="optional future bulk status export"];
   }
   pc -> test [label="Ethernet TCP\ntest-vector container"];
   feed -> live [label="Ethernet UDP multicast"];
   sw -> ddr [label="CPU writes / buffer management", dir=both];
-  ddr -> dma [label="MM2S / S2MM memory path\nvia PS HP interface", dir=both];
+  ddr -> dma [label="MM2S event reads (initial baseline)\nvia PS HP interface"];
+  dma -> ddr [style=dashed, label="optional future S2MM status writes"];
   engine -> ddr [label="Dedicated PL AXI record master\nvia PS HP interface", dir=both];
   gp -> dma_regs [style=dashed, label="AXI4-Lite DMA configuration / start / status"];
   gp -> accel_regs [style=dashed, label="AXI4-Lite accelerator configuration / status"];

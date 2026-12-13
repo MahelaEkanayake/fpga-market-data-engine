@@ -2,22 +2,31 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `order_book_design.md`  
-**Version:** 0.5
+**Version:** 0.6
 
 **Status:** Initial Detailed Design — Architecture Decisions Selected; RTL Verification Pending  
 **Target Hardware:** Digilent Arty Z7-20, Zynq-7020 (`XC7Z020-1CLG400C`)  
 **RTL Language:** SystemVerilog
 
 
-**Aligned documents:** `system_requirements.md` v0.8; `market_data_protocol.md` v1.1; `hardware_architecture.md` v0.8; `data_flow.md` v0.5; `software_architecture.md` v0.4; `arm_fpga_interface.md` v0.3
+**Aligned documents:** `system_requirements.md` v0.9; `market_data_protocol.md` v1.2; `hardware_architecture.md` v0.9; `data_flow.md` v0.6; `software_architecture.md` v0.5; `arm_fpga_interface.md` v0.4
 
-**Date:** 12 December 2026
+**Date:** 13 December 2026
 
-**Maintenance note:** Version 0.5 aligns the event semantics with protocol v1.1. The fixed 465-bit / 59-byte ABI is unchanged; execution price, Match Number and event flags are reserved-zero in the book-only profile.
+**Maintenance note:** Version 0.6 reconciles pre-mutation rejection and fail-stop validity wording and corrects cross-document references. Version 0.5 aligned the event semantics with the six-operation book-only contract. The fixed 465-bit / 59-byte ABI is unchanged; execution price, Match Number and event flags are reserved-zero in the book-only profile.
 
 ---
 
 ## Document Status and Conventions
+
+### Revision 0.6 changes
+
+- Reconciled deterministic pre-mutation semantic rejection with fail-stop capacity/internal/memory faults; confirmed `BOOK_VALID` is preserved for pre-mutation semantic rejection and cleared for faults that can compromise reconstructed state.
+- Aligned current cross-document references with the six-operation book-only contract and AXI4-Lite progress/status snapshot interface.
+
+### Revision 0.5 changes
+
+- Froze the six-operation event profile and made trade-statistics, Match Number ledger and reversal functionality explicitly out of scope.
 
 ### Revision 0.4 changes
 
@@ -32,7 +41,7 @@
 - Aligned document references with SRD v0.4, protocol v0.7 and hardware architecture v0.4.
 - Added `data_flow.md` v0.1 as the authority for cross-component event lifecycle, operating modes, reset/shutdown and monitoring flow.
 - Clarified that progress watermark identity is scoped by the internal stream-session ID and associated with event-tag and source feed-sequence context; feed-sequence gaps caused by instrument filtering do not define FPGA event order.
-- Reaffirmed that watermark semantics, event publication and retirement remain owned by this design and the protocol contract, while software-visible register/report encoding is owned by the ARM–FPGA interface document.
+- Reaffirmed that watermark semantics, event publication and retirement remain owned by this design and the protocol contract, while software-visible register and coherent snapshot encoding is owned by the ARM–FPGA interface document.
 
 This document specifies the internal FPGA design of the displayed order-book engine. It records selected design directions and provisional implementation parameters. It does not claim that the RTL has already been implemented, synthesized, timing-closed or measured.
 
@@ -53,7 +62,7 @@ forwarding, event publication/retirement and structural invariants.
 
 ## Diagram references
 
-The detailed PL unit/event/pipeline/AXI-memory verification sections below are coordinated with the cross-layer [Verification Plan](../verification/verification_plan.md) v0.5. This document remains authoritative for the internal invariants and event algorithms.
+The detailed PL unit/event/pipeline/AXI-memory verification sections below are coordinated with the cross-layer [Verification Plan](../verification/verification_plan.md) v0.7. This document remains authoritative for the internal invariants and event algorithms.
 
 See [order-book data structures](../../diagrams/05_orderbook_structures.svg) and [event processing pipeline](../../diagrams/06_event_pipeline.svg). These diagrams summarize the selected logical organization; they do not replace the record layouts, pointer rules or event algorithms specified below.
 
@@ -142,9 +151,13 @@ but `execution_price`, `match_number` and `event_flags` are reserved-zero
 fields. No trade-statistics or broken-trade processing is part of this
 project.
 
+# 2. Interface and Event Representation
+
+This section records the event-frame and numeric representation assumptions used by the internal book design. The wire-level authority remains `market_data_protocol.md` v1.2.
+
 ## 2.1 Normalized Event Interface
 
-The interface is defined by `market_data_protocol.md` v1.1:
+The interface is defined by `market_data_protocol.md` v1.2:
 
 - 465-bit logical event payload.
 - 59-byte canonical MSB-first serialized event image.
@@ -166,11 +179,11 @@ The FPGA must validate the complete event frame and its field-validity rules bef
 - `TOTAL_QTY` in each price-level record.
 - Related aggregate arithmetic and overflow/underflow checks.
 
-The normalized event's `Quantity` field remains 32 bits as specified by `market_data_protocol.md` v1.1. The FPGA zero-extends that field to 64 bits before storing or using it in internal arithmetic.
+The normalized event's `Quantity` field remains 32 bits as specified by `market_data_protocol.md` v1.2. The FPGA zero-extends that field to 64 bits before storing or using it in internal arithmetic.
 
 This does not change the ARM–FPGA event payload or serialized interface.
 
-All aggregate additions must detect 64-bit overflow. All subtractions must detect underflow. A detected arithmetic inconsistency is a book-state fault.
+All aggregate additions must detect 64-bit overflow. All subtractions must detect underflow. A detected arithmetic inconsistency is a book-state fault and clears `BOOK_VALID`. Deterministic pre-mutation semantic rejections preserve the existing snapshot and validity; capacity exhaustion and internal consistency/memory faults use the fail-stop path.
 
 ## 2.3 Price and Identifier Representation
 
@@ -763,7 +776,7 @@ Procedure:
 11. Insert the order into the order-ID hash chain.
 12. Publish the complete logical update.
 
-If the record pools are temporarily busy because of outstanding reservations or forwarding pressure, apply backpressure. If the configured active capacity is genuinely exhausted and the event cannot be represented, report a capacity fault and invalidate the book rather than silently dropping the event.
+If the record pools are temporarily busy because of outstanding reservations or forwarding pressure, apply backpressure. A deterministic semantic rejection detected during read-only preflight (for example, duplicate active order ID, unknown referenced order, or quantity greater than the known remaining quantity) must not mutate the book and is reported as `REJECTED`; the reference-model policy leaves the prior snapshot and `BOOK_VALID` unchanged for this pre-mutation rejection. If configured active capacity is genuinely exhausted, or an internal pointer/list/aggregate/AXI-memory consistency fault means the reconstructed state can no longer be trusted, report a fault, clear `BOOK_VALID` and initiate recovery.
 
 ## 12.2 CANCEL
 
@@ -865,7 +878,7 @@ If the old price level becomes empty and a new level must be created while the p
 ## 12.7 Unsupported normalized event codes
 
 The order-book engine supports only codes `0x01` through `0x06` as defined
-in `market_data_protocol.md` v1.1. Codes `0x07`, `0x08` and all other
+in `market_data_protocol.md` v1.2. Codes `0x07`, `0x08` and all other
 unknown values are rejected before state mutation. Trade-statistics,
 trade-reversal and trade-contribution reporting are outside this project's
 scope and are not implemented.
@@ -916,7 +929,7 @@ Expose three ordered progress watermarks:
 | `LAST_PUBLISHED` | Latest contiguous event whose complete logical state update is visible to younger dependent events |
 | `LAST_RETIRED` | Latest contiguous event whose required memory writes and internal completion conditions have succeeded |
 
-Each watermark must be associated with the current stream-session ID and the corresponding event tag/feed sequence context. The proposed software-visible snapshot-register encoding is defined in `arm_fpga_interface.md` v0.3. The final RTL implementation, capture atomicity and tag-rollover behaviour remain to be verified.
+Each watermark must be associated with the current stream-session ID and the corresponding event tag/feed sequence context. The proposed software-visible snapshot-register encoding is defined in `arm_fpga_interface.md` v0.4. The final RTL implementation, capture atomicity and tag-rollover behaviour remain to be verified.
 
 A younger event may execute independent preparatory work while an older event is active, but must not use an inconsistent state view. Publication and retirement move forward in acceptance order.
 
@@ -1231,7 +1244,7 @@ Also:
 
 # 18. Verification Strategy
 
-Cross-layer test IDs and system acceptance gates are coordinated by `../verification/verification_plan.md` v0.5. This section remains the detailed authority for PL data-structure, event, pipeline and AXI-memory verification.
+Cross-layer test IDs and system acceptance gates are coordinated by `../verification/verification_plan.md` v0.7. This section remains the detailed authority for PL data-structure, event, pipeline and AXI-memory verification.
 
 
 Verification should progress from individual structures to event operations, pipeline behaviour and hardware integration.
@@ -1404,7 +1417,7 @@ The single-event baseline is a verification milestone. The selected final design
 | OI-OB-01 | Exact BRAM primitive/banking and port configuration for bucket tables | Select and verify in Vivado |
 | OI-OB-02 | Exact base addresses and AXI address width | Assign from implemented PS/PL memory map |
 | OI-OB-03 | Detailed global metadata journal and reservation-state RTL | Define fields, update rules and hazards |
-| OI-OB-04 | Event-tag wrap/age comparison | Proposed drain-and-new-session rollover rule is in `arm_fpga_interface.md` v0.3; implement and verify wrap-safe RTL behaviour |
+| OI-OB-04 | Event-tag wrap/age comparison | Proposed drain-and-new-session rollover rule is in `arm_fpga_interface.md` v0.4; implement and verify wrap-safe RTL behaviour |
 | OI-OB-05 | Forwarding-buffer exact entry format and release logic | Specify valid/published/writeback/dependency states |
 | OI-OB-06 | Maximum updates per event and preflight reservation counts | Derive for every event, including REPLACE |
 | OI-OB-07 | Read-after-write handling for a DDR request already in flight | Specify stall/forward/reissue state machine |
@@ -1417,16 +1430,16 @@ The single-event baseline is a verification milestone. The selected final design
 
 # References
 
-The system-wide test identifiers, shared vectors, pass/fail evidence and milestone gates are coordinated by `../verification/verification_plan.md` v0.5.
+The system-wide test identifiers, shared vectors, pass/fail evidence and milestone gates are coordinated by `../verification/verification_plan.md` v0.7.
 
-1. Project `system_requirements.md` v0.8 — capacity, functional requirements, data integrity, backpressure, recovery and performance goals.
-2. Project `market_data_protocol.md` v1.1 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 mapping, normalized event contract, field widths, serialization and progress semantics.
-3. Project `hardware_architecture.md` v0.8 — Zynq PS/PL partition, AXI interfaces, DDR3/BRAM placement, DMA and system recovery.
-4. Project `data_flow.md` v0.5 — end-to-end event lifecycle, startup, backpressure, recovery, reset, operational modes and monitoring boundaries.
-5. Project `software_architecture.md` v0.4 — ARM-side software responsibilities, feed processing, DMA/buffer ownership and recovery coordination.
+1. Project `system_requirements.md` v0.9 — capacity, functional requirements, data integrity, backpressure, recovery and performance goals.
+2. Project `market_data_protocol.md` v1.2 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 mapping, normalized event contract, field widths, serialization and progress semantics.
+3. Project `hardware_architecture.md` v0.9 — Zynq PS/PL partition, AXI interfaces, DDR3/BRAM placement, DMA and system recovery.
+4. Project `data_flow.md` v0.6 — end-to-end event lifecycle, startup, backpressure, recovery, reset, operational modes and monitoring boundaries.
+5. Project `software_architecture.md` v0.5 — ARM-side software responsibilities, feed processing, DMA/buffer ownership and recovery coordination.
 6. AMD, Zynq-7000 SoC Technical Reference Manual (UG585) — PS DDR and PS–PL HP interfaces.
 7. AMD, AXI Interconnect and AXI protocol documentation — memory-mapped transaction and data-width implementation details.
 
 ---
 
-**End of document — Version 0.5**
+**End of document — Version 0.6**

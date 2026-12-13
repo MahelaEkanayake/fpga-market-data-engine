@@ -3,7 +3,7 @@
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing
 Engine\
 **Document:** `system_requirements.md`\
-**Version:** 0.8\
+**Version:** 0.9\
 **Status:** Architecture-Aligned Requirements Baseline --- Implementation Pending\
 **Target Hardware:** Digilent Arty Z7-20 (Xilinx Zynq-7020)\
 **RTL Language:** SystemVerilog
@@ -21,18 +21,19 @@ Engine\
 | Initial order capacity | 1,024 outstanding orders |
 | Initial price-level capacity | 1,024 active price levels |
 | Requirements status | Architecture baseline established; Python serializer, protocol-reference and independent order-book reference suites pass; M0 acceptance closeout and hardware implementation pending |
-| Protocol baseline | `market_data_protocol.md` v1.1 |
-| Hardware architecture baseline | `hardware_architecture.md` v0.7 |
-| Data-flow baseline | `data_flow.md` v0.4 |
-| Software architecture baseline | `software_architecture.md` v0.3 |
-| Order-book design baseline | `order_book_design.md` v0.4 |
-| ARM–FPGA interface baseline | `arm_fpga_interface.md` v0.2 (proposed ABI; implementation pending) |
-| Verification plan baseline | `../verification/verification_plan.md` v0.5 (latest host-side results recorded in the M0 dashboard; hardware verification pending) |
+| Protocol baseline | `market_data_protocol.md` v1.2 |
+| Hardware architecture baseline | `hardware_architecture.md` v0.9 |
+| Data-flow baseline | `data_flow.md` v0.6 |
+| Software architecture baseline | `software_architecture.md` v0.5 |
+| Order-book design baseline | `order_book_design.md` v0.6 |
+| ARM–FPGA interface baseline | `arm_fpga_interface.md` v0.4 (proposed ABI; implementation pending) |
+| Verification plan baseline | `../verification/verification_plan.md` v0.7 (latest host-side results recorded in the M0 dashboard; hardware verification pending) |
 
 ### Revision History
 
 | Version | Description |
 | --- | --- |
+| 0.9 | Reconciled deterministic pre-mutation semantic rejection with fail-stop capacity/internal/memory faults; clarified simulator status, SRM milestone namespace and current-baseline versus future-extension scope. |
 | 0.7 | Added `verification_plan.md` v0.3 as the system verification authority; aligned functional, protocol, interface, software, recovery and performance requirements with explicit test suites, evidence and milestone acceptance criteria. |
 | 0.6 | Added the proposed ARM–FPGA register/snapshot/DMA-buffer interface baseline reference; system requirements remain authoritative for externally visible behaviour. |
 | 0.5 | Added explicit ARM software requirements and ownership boundaries; aligned the requirements baseline with software architecture v0.1, protocol v0.8, hardware architecture v0.5 and data-flow design v0.2; added authoritative software-platform and network-stack open decisions |
@@ -42,11 +43,11 @@ Engine\
 | 0.1 | Initial engineering requirements |
 | --- | --- |
 
-**Maintenance alignment (12 December 2026; version 0.7 unchanged):** Updated current verification-plan references and recorded the independent Python reference-model evidence. Historical version references in earlier revision entries are intentionally retained.
+**Maintenance alignment (13 December 2026; version 0.9):** Reconciled the six-operation contract, pre-mutation rejection versus fail-stop validity policy, development-environment selection status and cross-document references. Historical version references in earlier revision entries are intentionally retained.
 
 ## Embedded diagram
 
-The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.5. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
+The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.7. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
 
 ![System context and operating modes](../../diagrams/01_system_context.svg)
 
@@ -145,7 +146,7 @@ The initial system supports:
 - Initial capacity of 1,024 simultaneously active orders.
 - Initial capacity of 1,024 simultaneously active price levels.
 - A normalized event contract defined by
-  `market_data_protocol.md` v1.1: six supported book event types, a 465-bit
+  `market_data_protocol.md` v1.2: six supported book event types, a 465-bit
   logical payload and a 59-byte canonical serialized image.
 - Six initial displayed-book operations: `ADD`, `CANCEL`, `DELETE`,
   `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE`.
@@ -234,7 +235,7 @@ source messages that do not change this displayed book.
 ## 3.2 Normalized Event Fields
 
 The logical payload and its field widths are defined by
-`market_data_protocol.md` v1.1. The 465-bit logical payload includes
+`market_data_protocol.md` v1.2. The 465-bit logical payload includes
 event type, 64-bit old/new order identifiers, side, 32-bit price,
 32-bit quantity, three reserved-zero fields (`execution_price`, `match_number`, and
 `event_flags`), 64-bit feed sequence, zero-extended 48-bit ITCH timestamp
@@ -317,7 +318,7 @@ confirmation in the Market Data Protocol Specification.
 | --- | --- |
 | FR-10 | The system shall maintain separate BUY and SELL sides. |
 | FR-11 | The system shall maintain individual active orders identified by 64-bit order reference numbers. |
-| FR-12 | The system shall support `ADD`, `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE` according to `market_data_protocol.md` v1.1. |
+| FR-12 | The system shall support `ADD`, `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE` according to `market_data_protocol.md` v1.2. |
 | FR-13 | The system shall locate active orders using an order-ID hash table. |
 | FR-14 | The system shall maintain a separate price-level lookup structure keyed by side and price. |
 | FR-15 | The system shall maintain each price level's aggregate quantity, active-order count and FIFO head/tail. |
@@ -390,14 +391,14 @@ functional-test, live-market-data or maintenance mode.
 | FR-47 | A source-mode transition shall stop or quiesce the old source, account for accepted work, establish a new stream epoch and initialize or reconstruct the book before normal processing resumes. |
 | FR-48 | The system shall distinguish graceful reset, emergency reset, DMA-channel reset and full platform restart. Resetting one component shall not be assumed to reset all other components or preserve book validity. |
 | FR-49 | The system shall expose active mode, readiness, initialization, reset, quiesce and recovery status to the ARM/host. |
-| FR-50 | The system shall prevent stale events, DMA descriptors and reports from a prior stream epoch from being accepted as current-session data. |
+| FR-50 | The system shall prevent stale events, DMA descriptors and status snapshots from a prior stream epoch from being accepted as current-session data. |
 | FR-51 | The system shall expose current and high-water occupancy for bounded event/forwarding resources and separate stall/resource-exhaustion diagnostics where practical. |
 | FR-52 | The system shall report DMA transfer completion separately from event acceptance, publication and retirement. |
 | FR-53 | Related multiword status values and progress watermarks shall be readable as a consistent status snapshot or through an equivalent coherent read protocol. |
 | FR-54 | A controlled shutdown shall stop new input, drain or safely account for accepted work and outstanding transactions, preserve required diagnostics, and mark an unpersisted book unavailable. |
 
-The detailed end-to-end sequence is defined in `data_flow.md` v0.4.
-The proposed register map, status/command semantics, snapshot protocol and DMA-buffer contract are specified in `arm_fpga_interface.md` v0.2. Absolute PS addresses, RTL instantiation and the later report byte ABI remain implementation items.
+The detailed end-to-end sequence is defined in `data_flow.md` v0.6.
+The proposed register map, status/command semantics, snapshot protocol and MM2S buffer contract are specified in `arm_fpga_interface.md` v0.4. Absolute PS addresses and RTL instantiation remain implementation items; a bulk S2MM status-export ABI is optional future scope.
 ## 5.7 Software and Host Requirements
 
 | ID | Requirement |
@@ -409,7 +410,7 @@ The proposed register map, status/command semantics, snapshot protocol and DMA-b
 | SWR-05 | The ARM software shall distinguish DMA transfer completion from FPGA event acceptance, publication and retirement. |
 | SWR-06 | In live-feed mode, the ARM shall validate MoldUDP64 feed-wide sequence continuity before selected-instrument filtering. |
 | SWR-07 | The ARM shall stop forwarding later selected-instrument events when feed continuity is uncertain and coordinate re-request, replay or trusted snapshot recovery. |
-| SWR-08 | The ARM shall coordinate source-mode transitions, internal stream-session IDs, reset and recovery so stale events or reports cannot enter a new stream epoch. |
+| SWR-08 | The ARM shall coordinate source-mode transitions, internal stream-session IDs, reset and recovery so stale events or status snapshots cannot be mistaken for data from a new stream epoch. |
 | SWR-09 | The ARM shall expose source validity, accelerator status, progress, errors and performance measurements to the host application. |
 | SWR-10 | The software shall perform the cache synchronization and memory barriers required by the implemented PS–PL DMA path. |
 
@@ -484,25 +485,20 @@ The FPGA shall validate an event and reserve its required resources
 before state mutation. A transient lack of buffer/transaction capacity
 causes backpressure; it is not by itself an invalid event.
 
-If an event is semantically invalid or a fatal internal consistency
-error occurs, the FPGA shall:
-1. Prevent the event from being published as a valid state transition.
-2. Preserve the last safely available state for diagnostics where
-   possible.
-3. Capture the event tag, feed sequence and error code.
-4. Clear `BOOK_VALID` when the reconstructed state can no longer be
-   trusted.
-5. Stop accepting new events and coordinate recovery under the
-   fail-stop policy.
+A deterministic semantic rejection detected during read-only preflight (including duplicate active order ID, unknown referenced order, or an update quantity greater than the known remaining quantity) shall not mutate the book. It is reported as `REJECTED`; the prior snapshot and `BOOK_VALID` remain unchanged in the reference-model contract. The integration controller must separately decide whether the source stream can safely continue; a feed-continuity or parser-integrity failure is handled by clearing ARM-owned `FEED_VALID` and requesting PL book invalidation.
 
-The initial implementation does not attempt rollback of partially
-issued DDR writes. Once a fatal state/memory failure is detected, the
-book is invalidated, outstanding transactions are drained/accounted
-for, and the state is rebuilt.
+A configured-capacity fault, detected pointer/list/aggregate inconsistency, partial state-mutation failure or AXI memory error means the reconstructed state may no longer be trusted. The FPGA shall:
+1. Prevent the event from being published as a valid state transition.
+2. Preserve the last safely available state for diagnostics where possible.
+3. Capture the event tag, feed sequence and error code.
+4. Clear `BOOK_VALID` and stop accepting unsafe work.
+5. Drain/account for outstanding transactions and coordinate reconstruction.
+
+The initial implementation does not attempt rollback of partially issued DDR writes. Once a fatal state/memory failure is detected, the book is invalidated, outstanding transactions are drained/accounted for, and the state is rebuilt.
 ## 7.2 FIFO and Backpressure
 
 The normalized-event ingress shall use AXI4-Stream valid/ready
-handshaking as defined in `market_data_protocol.md` v1.1.
+handshaking as defined in `market_data_protocol.md` v1.2.
 
 The design shall:
 
@@ -666,8 +662,9 @@ The monitoring interface shall also distinguish:
   recovery state.
 - `TEST_SOURCE_VALID` in functional-test mode, separately from live
   `FEED_VALID`.
-- MM2S/S2MM channel completion and errors separately from FPGA event
-  processing completion.
+- MM2S channel completion and errors separately from FPGA event
+  processing completion; any future S2MM status-export completion is an
+  optional interface, not an initial-baseline dependency.
 - Current occupancy, high-water marks and stall cycles for the event
   tracker and four forwarding structures.
 - Outstanding DDR reads/writes, successful completions and AXI errors.
@@ -683,15 +680,15 @@ addresses will be defined in the hardware/interface specification.
 | FPGA board | Digilent Arty Z7-20 |
 | FPGA device | Xilinx Zynq-7020 (`XC7Z020-1CLG400C`) |
 | RTL language | SystemVerilog |
-| RTL simulation | Verilator |
-| Waveform analysis | GTKWave |
+| Preferred RTL simulation candidate | Verilator (not yet frozen; see VP-02) |
+| Preferred waveform viewer candidate | GTKWave (not yet frozen; see VP-02) |
 | Synthesis and implementation | Xilinx Vivado |
 | Host processor | ARM Cortex-A9 Processing System |
 | On-chip memory | BRAM for hash bucket tables, stream buffers and local state |
 | Record memory | DDR3 order/price-level pools through a dedicated 64-bit PL AXI master via a PS HP interface |
 | Event ingress | Protocol-defined 256-bit AXI4-Stream, two beats per event |
 | Control/status | AXI4-Lite |
-| Bulk event/report movement | AXI DMA proposed for normalized-event batches and PL reports |
+| Bulk event movement | AXI DMA MM2S proposed for normalized-event batches from DDR3 to PL |
 
 The ARM PS handles feed reception, MoldUDP64 sequencing, ITCH parsing,
 selected-instrument filtering, six-operation event normalization and
@@ -701,7 +698,7 @@ live feed reception is a later integration stage.
 
 The FPGA PL validates normalized event frames, maintains the displayed
 order book, calculates selected book analytics, manages book validity
-and reports ordered processing progress and errors. The order and
+and exposes ordered processing progress, errors and coherent book status through the AXI4-Lite snapshot/status interface. The order and
 price-level record pools reside in DDR3; the hash bucket tables reside
 in BRAM; global book metadata resides in PL registers.
 
@@ -751,7 +748,7 @@ Verification shall include:
    transactions are outstanding.
 10. Invalid operation, pointer-range, invariant and capacity errors.
 11. Independent `FEED_VALID`, `TEST_SOURCE_VALID` and `BOOK_VALID` transitions.
-12. Ordered accepted/published/retired watermarks and report delivery.
+12. Ordered accepted/published/retired watermarks and coherent AXI4-Lite progress/status snapshot readout.
 ## 11.3 Performance Verification
 
 The design shall be tested for:
@@ -780,7 +777,7 @@ semantics as the hardware design.
 
 ## 11.5 Verification Plan Traceability
 
-`verification_plan.md` v0.5 is the cross-layer authority for verification levels, stable test IDs, golden-vector usage, assertions, pass/fail evidence and milestone acceptance criteria. This SRD remains authoritative for what the system is required to do; the verification plan defines how those requirements are tested. Requirement changes must be reflected in the traceability table before the related test is considered complete.
+`verification_plan.md` v0.7 is the cross-layer authority for verification levels, stable test IDs, golden-vector usage, assertions, pass/fail evidence and milestone acceptance criteria. This SRD remains authoritative for what the system is required to do; the verification plan defines how those requirements are tested. Requirement changes must be reflected in the traceability table before the related test is considered complete.
 
 ------------------------------------------------------------------------
 
@@ -807,54 +804,51 @@ Potential future extensions include:
 
 -   Multiple financial instruments.
 -   Multiple market-data feeds.
--   Mapping to a real exchange market-data protocol.
--   Ethernet-based event reception.
--   Snapshot and replay recovery.
 -   Multi-feed normalization and sequencing.
 -   More advanced order-book data structures.
 -   Multiple parallel order-book processing engines.
--   External DDR memory integration.
 -   Additional hardware-accelerated analytics.
 -   Comparison of CPU-only, FPGA-only, and heterogeneous CPU-FPGA
     implementations.
 -   More extensive performance and reliability testing.
 
-These extensions are not part of the initial implementation unless
-formally added through a requirements revision.
+Ethernet PC-to-ARM functional-test upload, UDP/MoldUDP64 feed reception, ITCH 5.0 mapping, DDR3 record pools and AXI DMA staging are already part of the current system baseline; they are not future extensions. Provider-specific snapshot/replay cutover remains an open integration dependency, not a claim of completed implementation. The items listed above remain future extensions unless formally added through a requirements revision.
 
 ------------------------------------------------------------------------
 
 # 14. Development Milestones
 
+These SRD lifecycle milestones use the `SRM-xx` namespace. They are distinct from the verification-plan `M0.1`–`M0.5` development submilestones.
+
 | Milestone | Description | Expected output |
 | --- | --- | --- |
-| M1 | Requirements refinement | Approved system requirements |
-| M2 | Market-data protocol investigation | Protocol and internal event specification |
-| M3 | Hardware architecture design | Block diagram and interface definitions |
-| M4 | Order-book data structure design | Data-structure and memory-access design |
-| M5 | Software reference model | Executable model and test vectors |
-| M6 | RTL implementation | Synthesizable SystemVerilog modules |
-| M7 | Functional verification | Self-checking testbenches and comparison results |
-| M8 | AXI and PS-PL integration | Host-accessible FPGA subsystem |
-| M9 | FPGA deployment | Working implementation on Arty Z7-20 |
-| M10 | Performance optimization | Measured throughput, latency, and resource report |
+| SRM-01 | Requirements refinement | Approved system requirements |
+| SRM-02 | Market-data protocol investigation | Protocol and internal event specification |
+| SRM-03 | Hardware architecture design | Block diagram and interface definitions |
+| SRM-04 | Order-book data structure design | Data-structure and memory-access design |
+| SRM-05 | Software reference model | Executable model and test vectors |
+| SRM-06 | RTL implementation | Synthesizable SystemVerilog modules |
+| SRM-07 | Functional verification | Self-checking testbenches and comparison results |
+| SRM-08 | AXI and PS-PL integration | Host-accessible FPGA subsystem |
+| SRM-09 | FPGA deployment | Working implementation on Arty Z7-20 |
+| SRM-10 | Performance optimization | Measured throughput, latency, and resource report |
 
 ------------------------------------------------------------------------
 
 # 15. Open Decisions and Items to Resolve
 
 The major protocol and architecture choices are recorded in
-`market_data_protocol.md` v1.1, `hardware_architecture.md` v0.7,
-`software_architecture.md` v0.3, `order_book_design.md` v0.4,
-`data_flow.md` v0.4 and `arm_fpga_interface.md` v0.2.
-The remaining items are implementation or measurement tasks. Trade-statistics and trade-reversal processing are not roadmap items for this project.
+`market_data_protocol.md` v1.2, `hardware_architecture.md` v0.9,
+`software_architecture.md` v0.5, `order_book_design.md` v0.6,
+`data_flow.md` v0.6 and `arm_fpga_interface.md` v0.4.
+The remaining items are implementation or measurement tasks. Trade-statistics and trade-reversal processing are outside project scope, not roadmap items.
 
 | ID | Open item | Required follow-up |
 |---|---|---|
 | OD-01 | Exact feed provider/service configuration | Confirm multicast groups, re-request service, entitlement, retention and snapshot/recovery details with the selected provider. |
 | OD-02 | DMA batch framing and width topology | Verify event `TLAST` generation, any 64-byte staging adapter, DMA-side width conversion and HP connection in Vivado. |
-| OD-03 | Processing-report transport | Define report encoding, queue depth, overflow handling, acknowledgement and progress-watermark transport. |
-| OD-04 | AXI4-Lite register implementation and physical address segment | Proposed relative offsets/access semantics and validity ownership are in `arm_fpga_interface.md` v0.2; freeze the absolute Vivado segment and verify RTL. |
+| OD-03 | Progress/status delivery | Freeze AXI4-Lite snapshot/status semantics and verify coherent watermark/error reads; bulk S2MM status export is optional future scope requiring a separate requirement revision. |
+| OD-04 | AXI4-Lite register implementation and physical address segment | Proposed relative offsets/access semantics and validity ownership are in `arm_fpga_interface.md` v0.4; freeze the absolute Vivado segment and verify RTL. |
 | OD-05 | Clock and CDC plan | Select actual clock sources/frequencies and verify asynchronous crossings/reset release. |
 | OD-06 | Hash distribution and worst-case chain length | Measure selected XOR-fold hash functions over representative and adversarial data. |
 | OD-07 | Forwarding/event queue sizing | Validate the provisional 16-entry depths under realistic event mixes and dependency stress. |
@@ -863,12 +857,12 @@ The remaining items are implementation or measurement tasks. Trade-statistics an
 | OD-10 | Snapshot/replay implementation | Confirm provider cutover semantics and design the separate snapshot transfer/checksum interface. |
 | OD-11 | Normalized-event contract/schema closeout | Freeze the six-operation profile, reserved-zero fields, versioned schema and field-to-test traceability before RTL interface implementation. |
 | OD-12 | Performance | Measure throughput, initiation interval, latency, DDR traffic, buffer occupancy, timing slack and FPGA resources. |
-| OD-13 | Status snapshot/register implementation | Proposed coherent snapshot handshake and register widths are in `arm_fpga_interface.md` v0.2; finalize counter policy and verify atomic capture in RTL. |
-| OD-14 | Operational-mode interface implementation | Proposed mode codes, active-mode readback and stream-session programming are in `arm_fpga_interface.md` v0.2; verify command acknowledgement and epoch transitions. `TEST_SOURCE_VALID` remains ARM-owned software state. |
+| OD-13 | Status snapshot/register implementation | Proposed coherent snapshot handshake and register widths are in `arm_fpga_interface.md` v0.4; finalize counter policy and verify atomic capture in RTL. |
+| OD-14 | Operational-mode interface implementation | Proposed mode codes, active-mode readback and stream-session programming are in `arm_fpga_interface.md` v0.4; verify command acknowledgement and epoch transitions. `TEST_SOURCE_VALID` remains ARM-owned software state. |
 | OD-15 | Reset and shutdown sequencing | Verify component reset scopes, DMA termination, transaction drain and safe software restart. |
 | OD-16 | Phase 1 bare-metal TCP/IP stack and Ethernet driver | Select and verify the supported BSP/network stack for the PC test-upload path. |
 | OD-17 | Live-feed ARM runtime and concurrency model | Compare bare-metal and embedded Linux using receive rate, burst handling, recovery, DMA integration, memory use and measured latency. |
 | OD-18 | Test-container format and result-return transport | Define framing, version, integrity algorithm, acknowledgement and host result protocol in `software_architecture.md`. |
 
 
-The verification methods, test IDs, pass criteria and milestone gates are defined in `../verification/verification_plan.md` v0.5.
+The verification methods, test IDs, pass criteria and milestone gates are defined in `../verification/verification_plan.md` v0.7.

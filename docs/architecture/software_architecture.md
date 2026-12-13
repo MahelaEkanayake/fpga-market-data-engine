@@ -2,16 +2,16 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `software_architecture.md`  
-**Version:** 0.4
+**Version:** 0.5
 
 **Status:** Initial ARM PS software design — Phase 1 execution model proposed; live-feed platform and network-stack choices open  
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)  
 **Processor:** Dual-core ARM Cortex-A9  
-**Date:** 12 December 2026
+**Date:** 13 December 2026
 
-**Maintenance note:** Version 0.4 aligns ARM normalization and feed routing with protocol v1.1. The FPGA receives only six normalized book operations; trade-only source messages are sequence-accounted and skipped. Runtime and network-stack choices remain open.
+**Maintenance note:** Version 0.5 removes obsolete trade-statistics diagnostics and resolves the duplicate section heading. Version 0.4 aligned ARM normalization and feed routing with the six-operation normalized-event contract. The FPGA receives only six normalized book operations; trade-only source messages are sequence-accounted and skipped. Runtime and network-stack choices remain open.
 
-**Aligned documents:** `system_requirements.md` v0.8; `market_data_protocol.md` v1.1; `hardware_architecture.md` v0.8; `data_flow.md` v0.5; `order_book_design.md` v0.5; `arm_fpga_interface.md` v0.3
+**Aligned documents:** `system_requirements.md` v0.9; `market_data_protocol.md` v1.2; `hardware_architecture.md` v0.9; `data_flow.md` v0.6; `order_book_design.md` v0.6; `arm_fpga_interface.md` v0.4
 
 ---
 
@@ -33,13 +33,14 @@ The following labels distinguish the strength of each statement:
 
 | Version | Description |
 |---|---|
+| 0.5 | Corrected trade-statistics terminology, incomplete diagnostics text and duplicate verification heading; aligned references with current contract documents. |
 | 0.3 | Added verification-plan traceability for test-container validation, golden vectors, DMA buffer ownership/cache tests, control/status services, feed sequencing/recovery and host-to-FPGA functional acceptance; runtime choices remain open as previously stated. |
 | 0.2 | Added `arm_fpga_interface.md` v0.1 as the owner of the proposed register ABI, DMA/accelerator separation, snapshot and progress interface; retained runtime, network-stack and S2MM implementation choices as open. |
 | 0.1 | Initial software architecture for functional-test and later live-feed modes; defines ARM software components, execution responsibilities, buffer ownership, DMA/control interaction, recovery and open platform decisions. |
 
 ## Diagram references
 
-Software-specific test cases, execution evidence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.5.
+Software-specific test cases, execution evidence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.7.
 
 ![ARM PS software architecture](../../diagrams/10_software_architecture.svg)
 
@@ -102,13 +103,12 @@ The initial software does not claim production-feed entitlement, exchange-grade 
 | Stock Locate directory and instrument filtering | Owns | — |
 | Normalized event construction and serialization | Owns | Checks event framing and field validity |
 | DDR staging and buffer scheduling | Owns | Reads/writes records through its memory master |
-| MM2S/S2MM DMA channel control | Owns/control | Produces or consumes stream data |
+| MM2S DMA channel control | Owns/control | Produces the normalized-event stream; optional future S2MM is separately approved |
 | Order-book records, hash tables and update pipeline | — | Owns |
 | `FEED_VALID` | Owns | Observes/receives relevant state |
 | `TEST_SOURCE_VALID` | Owns | Observes/receives relevant state |
 | `BOOK_VALID` | Requests invalidation when necessary; observes state | Owns |
-
-| Processing reports/status | Reads PL progress and diagnostic status | Produces ordered book-processing progress and errors |
+| Progress/status snapshots | Reads coherent PL progress, book validity and diagnostic status over AXI4-Lite | Produces ordered watermarks, book validity and error context |
 | `LAST_ACCEPTED`, `LAST_PUBLISHED`, `LAST_RETIRED` | Reads and interprets | Owns and advances |
 | Global operating mode and stream epoch | Coordinates | Validates active session context |
 | Host logging and result comparison | Coordinates | Supplies status, counters and results |
@@ -124,7 +124,7 @@ The ARM maintains two distinct source-validity indicators:
 
 The FPGA owns `BOOK_VALID`. It indicates that the displayed order book represents a trustworthy state for the current mode and stream epoch.
 
-No book-analytics validity domain is defined. The FPGA exposes only displayed-book validity for this project.
+No trade-statistics validity domain is defined. The FPGA exposes only displayed-book validity for this project.
 
 `INIT_DONE` means PL initialization completed. It does not prove that a live market book has been synchronized.
 
@@ -207,10 +207,9 @@ No RTOS is selected for Phase 1. An RTOS may be evaluated later if independently
 | Event serializer | Pack the fixed-width fields and produce the canonical 59-byte MSB-first image | Field-width-valid normalized logical event | Serialized event bytes |
 | Normalized-event semantic validator | Enforce the six-operation book-only profile and event-specific field rules before staging/acceptance | Candidate normalized event | Accepted event or explicit validation error |
 | Staging manager | Allocate, populate and reclaim DDR event slots | Serialized events | DMA-ready buffers |
-| DMA manager | Configure MM2S/S2MM, submit batches and track ownership/completion | DMA-ready buffers / report buffers | DMA transfer status |
+| DMA manager | Configure MM2S, submit batches and track ownership/completion; optional future S2MM status export is separate | DMA-ready event buffers | DMA transfer status |
 | PL control/status service | Configure the accelerator, handle status/interrupts and take coherent snapshots | Host/mode-manager requests | PL control operations and status |
-| Report manager | Consume progress and book-processing status | PL status/report path | Software progress and diagnostic events |
-
+| Status-snapshot service | Capture/read/release coherent progress and diagnostic snapshots | PL AXI4-Lite status/snapshot bank | Software progress and diagnostic state |
 | Recovery coordinator | Coordinate source recovery, PL invalidation, replay and rebuild | Fault/event notifications | Recovery sequence |
 | Diagnostics/performance monitor | Capture counters, timing, occupancy and errors | Software/PL telemetry | Logs and benchmark records |
 | Host result interface | Return results and diagnostics for Python comparison | Book summary/status/report data | Test results to PC |
@@ -245,7 +244,6 @@ The low-level `pack_event_payload()` and `serialize_event()` functions enforce f
 | Staging manager → DMA manager | Buffer address, byte count, slot count and ownership token |
 | DMA manager → PL | Versioned AXI4-Stream framing specified by the protocol |
 | PL status service → application | Coherent status snapshot, error context and progress watermarks |
-
 | Application → host | Book snapshot, status and test comparison result |
 
 Exact C structure definitions, buffer descriptors, register offsets, interrupt IDs and ABI field widths belong in the ARM–FPGA interface specification, not in this logical architecture.
@@ -398,11 +396,9 @@ The proposed shared DDR3 usage includes:
 
 | Region | Primary owner | Purpose |
 |---|---|---|
-| Test/live event staging | ARM while preparing; DMA while transferring | Canonical normalized events in aligned staging slots |
+| Test/live event staging | ARM while preparing; MM2S DMA while transferring | Canonical normalized events in aligned staging slots |
 | Order-record pool | PL | Fixed-size order records |
 | Price-level-record pool | PL | Fixed-size price-level records |
-
-| Report buffers | DMA/ARM according to transfer direction | PL reports and progress records when implemented |
 | Recovery buffer | ARM | Bounded retention of later feed messages during recovery |
 
 Base addresses, sizes, alignment, cache policy and access permissions are implementation/interface parameters. The ARM must not allocate buffers that overlap PL record pools or other reserved regions.
@@ -435,7 +431,7 @@ The MM2S source buffer can be reclaimed when the DMA no longer reads it and the 
 
 The actual cache-maintenance requirements depend on the selected PS–PL memory path and software platform.
 
-If the implementation uses a non-coherent HP path, software must clean/flush CPU-written event buffers before MM2S reads them and invalidate DMA-written report buffers before the CPU reads them. The exact APIs, memory attributes and barrier requirements must be taken from the selected bare-metal BSP or Linux DMA framework.
+If the implementation uses a non-coherent HP path, software must clean/flush CPU-written event buffers before MM2S reads them. If optional future S2MM status export is approved, DMA-written status buffers must be invalidated before the CPU reads them. The exact APIs, memory attributes and barrier requirements must be taken from the selected bare-metal BSP or Linux DMA framework.
 
 Do not assume cache coherency merely because the PS and PL share DDR3. The chosen topology and cache policy must be tested with patterns that expose stale cache lines and partial-line ownership errors.
 
@@ -473,7 +469,7 @@ The service is responsible for:
 - Reading validity, progress, error and performance state.
 - Capturing coherent status snapshots.
 
-The proposed register map, write-one-pulse/write-one-to-clear semantics, snapshot protocol, multiword register access and interrupt-source classes are specified in `arm_fpga_interface.md` v0.3. Absolute PS addresses, GIC IDs, final DMA IP settings and the S2MM report ABI remain open until integration.
+The proposed register map, write-one-pulse/write-one-to-clear semantics, snapshot protocol, multiword register access and interrupt-source classes are specified in `arm_fpga_interface.md` v0.4. Absolute PS addresses, GIC IDs and final DMA IP settings remain open until integration. A bulk S2MM status-export ABI is optional future scope and is not part of the initial baseline.
 
 ## 8.2 Progress semantics
 
@@ -483,7 +479,7 @@ The software must interpret the PL watermarks as separate milestones:
 |---|---|---|
 | `LAST_ACCEPTED` | Latest complete event accepted at PL ingress | Input frame entered FPGA processing |
 | `LAST_PUBLISHED` | Latest contiguous complete logical update visible to eligible younger events | Book update is logically published |
-| `LAST_RETIRED` | Latest contiguous event whose required writes and completion/report conditions succeeded | Event processing is complete under the defined PL contract |
+| `LAST_RETIRED` | Latest contiguous event whose required book-state writes and event-specific internal completion conditions succeeded | Event processing is complete under the defined PL contract |
 
 The ordering is evaluated within the active stream epoch and by accepted-event order/event tag. It does not require consecutive feed sequence values.
 
@@ -492,7 +488,7 @@ The software must not equate:
 - DMA MM2S completion with FPGA event retirement.
 - `LAST_ACCEPTED` with a complete book update.
 - `LAST_PUBLISHED` with completed DDR writeback.
-- S2MM report transfer completion with PL event retirement.
+- Optional future S2MM status-export completion is tracked separately and is never treated as proof of PL event retirement.
 
 ## 8.3 Coherent status collection
 
@@ -529,7 +525,7 @@ A live recovery can require all of the following:
 2. Recovery buffer reconciled without duplicates or omissions.
 3. FPGA accepted/published/retired positions known.
 4. Book state rebuilt or replayed from a trusted point.
-5. Required PL memory writes and reports completed.
+5. Required PL memory writes and event-specific internal completion conditions completed.
 6. `BOOK_VALID` re-established by the PL.
 
 ## 9.2 Graceful reset
@@ -540,7 +536,7 @@ For a graceful reset:
 2. Stop accepting new source events; the live receiver may continue bounded buffering.
 3. Request PL quiescence.
 4. Drain accepted events and outstanding AXI transactions where safe.
-5. Confirm tracker, DMA, forwarding and report state are accounted for; watermark equality alone is insufficient.
+5. Confirm event tracker, DMA source-buffer ownership, forwarding and record-memory transaction state are accounted for; watermark equality alone is insufficient.
 6. Clear book validity before destructive reinitialization.
 7. Reset the required accelerator/DMA components in the defined sequence.
 8. Initialize the PL structures and wait for `INIT_DONE`.
@@ -574,7 +570,7 @@ trade-reversal operation or trade-contribution report path is implemented.
 
 A new internal stream-session ID is required when the source mode changes or when reset/reconstruction makes prior event identity unsafe.
 
-Events, DMA completions, status snapshots and reports must be associated with the correct stream epoch. A stale event or report from an earlier epoch must be rejected rather than applied to the new book.
+Events, DMA completions, status snapshots and any optional future status-export records must be associated with the correct stream epoch. A stale event or status-export record from an earlier epoch must be rejected rather than associated with the new book.
 
 ---
 
@@ -595,7 +591,7 @@ The ARM should record:
 - PL `LAST_ACCEPTED`, `LAST_PUBLISHED`, `LAST_RETIRED` snapshots.
 - `FEED_VALID`, `TEST_SOURCE_VALID` and `BOOK_VALID`.
 - Recovery attempts, success/failure and elapsed time.
--  size, lookup outcomes and reversal errors when enabled.
+- Order-book operation counts, lookup outcomes, rejected-event counts and invariant/capacity errors.
 
 Error records should include timestamp, active mode, stream-session ID, feed session/sequence where relevant, event tag where available, DMA context and PL error information.
 
@@ -608,7 +604,7 @@ Measurements must separate:
 3. Event serialization and DDR staging.
 4. DMA MM2S transfer and stream framing.
 5. PL event acceptance-to-retirement performance.
-6. Report/S2MM return path.
+6. AXI4-Lite snapshot/status readout; optional future S2MM status-export performance only if approved.
 7. Host result collection and Python comparison.
 
 The PL engine's retired-event throughput must not be reported as end-to-end live feed throughput unless the complete receive-to-retire path was measured.
@@ -637,16 +633,15 @@ The software must be verified independently before full PS–PL integration.
 | DMA manager | Buffer ownership, alignment, cache maintenance, timeout, channel error, partial transfer and reset |
 | PL control service | Version/capability check, initialization, mode, coherent snapshot, validity and reset handshakes |
 | Recovery coordinator | Feed gap, PL fault, DMA error, reset during transfer, stale epoch and safe replay boundary |
-
 | End-to-end | Compare FPGA result snapshots to Python reference at known event checkpoints |
 
 The software and SystemVerilog implementation must share golden serialized event vectors. The independent Python model must not reuse the RTL's update logic as its only correctness oracle.
 
 ---
 
-# 11. Verification Responsibilities
+### 11.1 Verification Responsibilities
 
-The software components are verified through the `SW-*`, `DMA-*`, `IF-*`, `SYS-*` and later `FEED-*` test groups in `../verification/verification_plan.md` v0.5. In particular, tests must cover complete test-container validation, source-validity ownership, staging-slot serialization, cache maintenance, DMA buffer ownership, bounded waits, progress snapshots and recovery decisions. A software test is not considered passed solely because a DMA interrupt occurred; the submitted event range must be reconciled with FPGA acceptance/publication/retirement progress.
+The software components are verified through the `SW-*`, `DMA-*`, `IF-*`, `SYS-*` and later `FEED-*` test groups in `../verification/verification_plan.md` v0.7. In particular, tests must cover complete test-container validation, source-validity ownership, staging-slot serialization, cache maintenance, DMA buffer ownership, bounded waits, progress snapshots and recovery decisions. A software test is not considered passed solely because a DMA interrupt occurred; the submitted event range must be reconciled with FPGA acceptance/publication/retirement progress.
 
 # 12. Open Decisions
 
@@ -662,7 +657,7 @@ The software components are verified through the `SW-*`, `DMA-*`, `IF-*`, `SYS-*
 | SW-08 | Snapshot service, format, entitlement and sequence cutover | Confirm actual feed-provider implementation |
 | SW-09 | Exact DMA driver/API and Simple mode configuration | Vivado design, selected software platform and DMA test |
 | SW-10 | Cache maintenance and DDR region attributes | Verify actual HP/ACP topology and memory mappings |
-| SW-11 | Proposed PL register map and snapshot handshake defined; absolute addresses, exact register constants and interrupt IDs remain to be frozen | `arm_fpga_interface.md` v0.3 / Vivado integration |
+| SW-11 | Proposed PL register map and snapshot handshake defined; absolute addresses, exact register constants and interrupt IDs remain to be frozen | `arm_fpga_interface.md` v0.4 / Vivado integration |
 | SW-12 | PL progress/status return path | Define and verify ordered book-progress/status transport and diagnostic ownership |
 | SW-13 | Host result-return transport and test report container | Functional-test integration design |
 | SW-14 | Logging destination, persistence and counter rollover policy | Runtime/observability implementation |
@@ -689,16 +684,16 @@ The recommended implementation order is:
 
 # References and Related Documents
 
-Software module, DMA ownership, source validation and end-to-end functional tests are coordinated by `../verification/verification_plan.md` v0.5.
+Software module, DMA ownership, source validation and end-to-end functional tests are coordinated by `../verification/verification_plan.md` v0.7.
 
-1. `system_requirements.md` v0.8 — system scope, operating modes, functional requirements, recovery and performance targets.
-2. `market_data_protocol.md` v1.1 — MoldUDP64/ITCH semantics, message routing, normalized event fields and serialization.
-3. `hardware_architecture.md` v0.8 — Zynq PS/PL topology, DDR3, AXI DMA, record-memory master, clocks and reset.
-4. `arm_fpga_interface.md` v0.3 — proposed register ABI, buffer ownership, snapshots, progress and interrupt semantics.
-5. `data_flow.md` v0.5 — end-to-end data movement, initialization, backpressure, recovery and lifecycle.
-6. `order_book_design.md` v0.5 — internal PL data structures, event processing, forwarding, publication and retirement.
+1. `system_requirements.md` v0.9 — system scope, operating modes, functional requirements, recovery and performance targets.
+2. `market_data_protocol.md` v1.2 — MoldUDP64/ITCH semantics, message routing, normalized event fields and serialization.
+3. `hardware_architecture.md` v0.9 — Zynq PS/PL topology, DDR3, AXI DMA, record-memory master, clocks and reset.
+4. `arm_fpga_interface.md` v0.4 — proposed register ABI, buffer ownership, snapshots, progress and interrupt semantics.
+5. `data_flow.md` v0.6 — end-to-end data movement, initialization, backpressure, recovery and lifecycle.
+6. `order_book_design.md` v0.6 — internal PL data structures, event processing, forwarding, publication and retirement.
 7. `verification_plan.md` — planned software, RTL and system-level verification approach.
 
 ---
 
-**End of document — Version 0.4**
+**End of document — Version 0.5**

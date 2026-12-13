@@ -10,7 +10,7 @@ digraph G {
   gp [label="PS AXI GP master\ncontrol-register access", fillcolor="#EAF2FA"];
   ctrl [label="Accelerator AXI4-Lite slave\nmode / configuration / status", fillcolor="#EAF5EF"];
   dma_ctrl [label="AXI DMA S_AXI_LITE slave\nDMA control / status registers", fillcolor="#EAF5EF"];
-  dma [label="AXI DMA (PL)\nMM2S event source\nS2MM report sink (proposed)", fillcolor="#EAF5EF"];
+  dma [label="AXI DMA (PL)\nMM2S event source\noptional future S2MM status-export sink", fillcolor="#EAF5EF"];
   adapter [label="Event framing adapter (PL)\n256-bit AXI4-Stream event frames", fillcolor="#EAF5EF"];
   engine [label="Order-book engine (PL)", fillcolor="#EAF5EF"];
   bram [shape=cylinder, label="PL BRAM\n2 × 2,048 bucket-head tables\nplus local buffers", fillcolor="#EAF5EF"];
@@ -19,7 +19,7 @@ digraph G {
   memx [label="PL AXI memory interconnect / width converter\nDMA memory width >= 256-bit → HP 64-bit\nrecord master = 64-bit; arbitration TBD", fillcolor="#EAF5EF"];
   hp [label="PS S_AXI_HP0–HP3 slave ports\nfour ports, each configurable 32 / 64-bit\nselected port(s) targeted at 64-bit; TBD", fillcolor="#EAF2FA"];
   ddrctl [label="PS DDR controller", fillcolor="#EAF2FA"];
-  ddr [shape=cylinder, label="Board DDR3\nShared PS-managed memory\nEvent staging / order records / price records\nARM ledger / report buffers", fillcolor="#F1F3F6"];
+  ddr [shape=cylinder, label="Board DDR3\nShared PS-managed memory\nEvent staging / order records / price records\nARM feed-recovery / test buffers", fillcolor="#F1F3F6"];
 
   cpu -> gp [label="ARM software MMIO / driver access"];
   gp -> ctrl [dir=both, style=dashed, label="AXI4-Lite accelerator control / status"];
@@ -30,9 +30,10 @@ digraph G {
   engine -> bram [dir=both, label="bucket heads / local state"];
   engine -> recmaster [dir=both, label="record requests"];
   engine -> stats;
-  stats -> dma [style=dashed, label="report stream (later / proposed)"];
+  stats -> dma [style=dashed, label="optional future bulk status export"];
 
-  dma -> memx [dir=both, label="MM2S / S2MM memory-mapped port"];
+  dma -> memx [label="MM2S event reads (initial baseline)"];
+  memx -> dma [style=dashed, label="optional future S2MM status writes"];
   recmaster -> memx [dir=both, label="order / price-level reads and writes"];
   memx -> hp [dir=both, label="AXI memory path"];
   hp -> ddrctl [dir=both, label="PS–DDR path"];

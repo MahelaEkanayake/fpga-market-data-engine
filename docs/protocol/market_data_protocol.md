@@ -4,12 +4,12 @@
 Engine
 
 **Document:** `market_data_protocol.md`
-**Version:** 1.1 (Six-Operation Book-Only Contract)
+**Version:** 1.2 (Six-Operation Book-Only Contract; Consistency Cleanup)
 
 **Status:** External feed semantics, normalized event contract and serialization specified; FPGA publication/retirement semantics aligned with the order-book architecture; provider-specific recovery and implementation verification remain open  
 **Date:** 13 December 2026
 
-**Maintenance note:** Version 1.1 narrows the active normalized-event capability profile to six displayed-book operations. The 465-bit payload, field order, 59-byte canonical image, padding and AXI lane mapping are unchanged. Trade-only payload fields are reserved-zero in this project profile.
+**Maintenance note:** Version 1.2 corrects serialization-padding prose and cross-document references; the active normalized-event capability profile remains the six displayed-book operations frozen in version 1.1. The 465-bit payload, field order, 59-byte canonical image, padding and AXI lane mapping are unchanged. Trade-only payload fields are reserved-zero in this project profile.
 
 ------------------------------------------------------------------------
 
@@ -27,7 +27,7 @@ Engine
 ### Revision 0.5 changes
 
 - Added historical compatibility handling for the `P` Buy/Sell Indicator (`B` or legacy `S`) without treating it as an order side.
-- Specified message-type-aware routing for global `S` System Event and instrument-specific `B` Broken Trade messages, including Stock Locate validation against the ARM ledger.
+- Specified message-type-aware routing for global `S` System Event and instrument-specific `B` Broken Trade messages, including the applicable message-type routing and Stock Locate checks; no trade ledger is maintained.
 - Defined the canonical 59-byte MSB-first logical event serialization and its mapping to ascending 256-bit AXI4-Stream byte lanes.
 - Retained the 465-bit logical payload and two-beat 256-bit transfer; deferred width compression until measured resource/performance results justify a versioned interface change.
 - Updated parser and ARM–FPGA verification requirements and refined OI-04 as an implementation-conformance task.
@@ -67,6 +67,19 @@ Engine
 
 ### Revision 1.1 changes
 
+- Froze the active normalized event profile to `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE` only.
+- Reject normalized codes `0x07` (`TRADE`), `0x08` (`TRADE_REVERSAL`) and all other unsupported codes.
+- Kept the 465-bit / 59-byte interface unchanged; `execution_price`, `match_number` and `event_flags` are reserved-zero fields for the book-only capability profile.
+- ITCH `P` and `B` messages remain subject to feed-wide sequence accounting and message framing validation, but are not normalized or forwarded to the FPGA.
+- Removed trade-statistics, Match Number ledger and reversal responsibilities from the project architecture; retained displayed-book validity, progress and diagnostic status reporting.
+
+### Revision 1.2 changes
+
+- Corrected the final-byte description: the 465-bit payload leaves one payload bit in the final byte followed by seven zero padding bits.
+- Removed stale references to an ARM Match Number ledger; non-book ITCH messages are sequence-accounted and skipped.
+- Aligned initial progress/status delivery with the AXI4-Lite coherent snapshot/status interface; bulk S2MM status export is optional future scope.
+- Reconciled cross-document references and table formatting without changing the 465-bit / 59-byte wire ABI or 256-bit AXI framing.
+
 - Freeze the active normalized event profile to `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE` only.
 - Reject normalized codes `0x07` (`TRADE`), `0x08` (`TRADE_REVERSAL`) and all other unsupported codes.
 - Keep the 465-bit / 59-byte interface unchanged; `execution_price`, `match_number` and `event_flags` are reserved-zero fields for the book-only capability profile.
@@ -87,7 +100,7 @@ documentation supplied by a market-data provider.
 
 ## Embedded diagrams
 
-The protocol-specific golden-vector and parser test requirements are collected in [Verification Plan](../verification/verification_plan.md) v0.5. The wire format and protocol rules below remain authoritative.
+The protocol-specific golden-vector and parser test requirements are collected in [Verification Plan](../verification/verification_plan.md) v0.7. The wire format and protocol rules below remain authoritative.
 
 ![Live-feed sequencing before instrument filtering](../../diagrams/11_feed_sequence.svg)
 
@@ -516,7 +529,7 @@ MoldUDP64 message sequence number.
 | Tracking Number | Unsigned 16-bit integer | Big-endian; feed-internal tracking only. |
 | Timestamp | Unsigned 48-bit integer | Big-endian nanoseconds since midnight. |
 | Order Reference Number | Unsigned 64-bit integer | Big-endian. |
-| Match Number | Unsigned 64-bit integer | Big-endian; uniqueness scope differs by message type as noted in Section 6.6. |
+| Match Number | Unsigned 64-bit integer | Big-endian source-message field; validate according to the applicable ITCH message definition, then discard where the six-operation normalized profile does not use it. |
 | Shares / quantity | Unsigned 32-bit or 64-bit integer | Width is defined by the individual message field. Big-endian. |
 | Price (4) | Unsigned 32-bit integer | Big-endian integer with four implied decimal places. |
 
@@ -952,6 +965,8 @@ This includes `P` Trade, `B` Broken Trade and `Q` Cross Trade messages.
 The ARM must not create Match Number ledger entries or submit normalized
 trade/reversal events.
 
+# 7. Feed Sequencing and Recovery
+
 ## 7.1 Expected sequence tracking
 
 The ARM maintains: - Active MoldUDP64 session identifier. - Next
@@ -1312,9 +1327,9 @@ serialized_byte[i] = event_image[471 - 8*i -: 8];
 
 Therefore, byte 0 contains `event_payload[464:457]`, and bytes proceed
 from the most-significant end of the logical payload toward the least-
-significant end. The final serialized byte contains the remaining seven
-payload bits followed by the single least-significant padding bit. The
-padding bit must be zero.
+significant end. Because 465 = 58 × 8 + 1, the final serialized byte contains the one
+remaining payload bit in its most-significant position, followed by seven
+least-significant zero-padding bits. All seven padding bits must be zero.
 
 This is a project serialization convention. It is deliberately distinct
 from the numeric byte order used by the ITCH parser: ITCH multi-byte
@@ -1371,7 +1386,7 @@ normalized event. In functional-test mode, the ARM sets
 `FEED_VALID` is not applicable to that source mode. In live-feed mode,
 `FEED_VALID` remains the ARM-owned feed-continuity indicator.
 
-## 9.7 Event ordering and processing reports
+## 9.7 Event ordering and processing progress
 
 The ARM forwards selected-instrument normalized events in feed order.
 The FPGA may overlap internal lookup and preparation work for multiple
@@ -1385,8 +1400,9 @@ The processing model distinguishes:
   belonging to that event are prepared and become visible as one
   logical transition to eligible younger events.
 - **Retirement:** the event has satisfied its required completion
-  conditions, including successful required memory writes and delivery
-  of any required processing/book-processing status.
+  conditions, including successful required book-state memory writes and
+  event-specific internal completion conditions. Retirement does not wait
+  for status delivery or an S2MM report transfer.
 
 A younger event must not consume a partially published update from an
 older event. Publication and retirement advance in acceptance order.
@@ -1401,16 +1417,16 @@ The FPGA exposes three ordered progress watermarks:
 |---|---|
 | `LAST_ACCEPTED` | Latest event accepted from the normalized stream |
 | `LAST_PUBLISHED` | Latest contiguous event whose complete logical update is visible |
-| `LAST_RETIRED` | Latest contiguous event whose required write and report/completion conditions have succeeded |
+| `LAST_RETIRED` | Latest contiguous event whose required book-state writes and event-specific internal completion conditions have succeeded |
 
 Each watermark is associated with the current 32-bit internal stream
 session ID and event-tag/feed-sequence context. The detailed AXI4-Lite
-register encoding, report framing and event-tag tracking are owned by
-`hardware_architecture.md` and `order_book_design.md`.
+register/snapshot encoding and event-tag tracking are owned by
+`arm_fpga_interface.md`, `hardware_architecture.md` and `order_book_design.md`.
 
 AXI4-Stream acceptance and MM2S DMA completion are not proof that an
 event has been applied or retired. The ARM must use the FPGA progress
-and report interface for completion.
+and coherent AXI4-Lite snapshot/status interface to observe completion.
 
 The normalized event stream carries no trade-statistics payload. The PL progress/status path communicates book-processing completion, error context and validity. An ARM source message that does not map to one of the six book operations is sequence-accounted and skipped; it does not create a barrier for an absent FPGA event or require a PL trade report.
 
@@ -1428,7 +1444,7 @@ require consecutive feed sequence values when checking FPGA progress.
 They must use the stream-session context and event-tag/acceptance order
 to establish watermark advancement. The event-tag wraparound and stale-
 reference policy must prevent a tag from being reused while any event,
-transaction or report still refers to it.
+transaction or forwarding entry still refers to it. If optional future bulk status-export records are introduced, their references must also be released before reuse.
 
 ### 9.7.2 Development test-vector transport boundary
 
@@ -1445,7 +1461,7 @@ operation continues to use UDP multicast with MoldUDP64 sequencing and
 ITCH parsing on the ARM.
 
 The complete mode-transition, reset, backpressure, recovery and
-monitoring sequences are defined in `data_flow.md` v0.4.
+monitoring sequences are defined in `data_flow.md` v0.6.
 
 # 10. Error Handling
 
@@ -1478,24 +1494,35 @@ For an unknown message type, stop forwarding later events, record the type and s
 
 If any message boundary or length is not trustworthy, reject the entire malformed MoldUDP64 datagram before forwarding any message from it. Do not parse beyond validated packet boundaries. Enter recovery if continuity or message integrity can no longer be established.
 
-## 10.4 Invalid order-book operation
+## 10.4 Invalid order-book operation and fault policy
 
-Examples include: - ADD for an order reference that already exists. -
-CANCEL for an unknown order. - EXECUTE for an unknown order. -
-Cancellation or execution quantity greater than the known remaining
-quantity. - REPLACE for an unknown original order.
+Deterministic semantic rejections include an `ADD` for an already-active
+order ID, an operation that references an unknown required order, or a
+`CANCEL`/`EXECUTE` quantity greater than the order's known remaining
+quantity. The FPGA must detect these conditions during read-only
+preflight, before any book-state mutation.
 
-The FPGA must not perform a state update that would create an invalid
-quantity or corrupt the book.
+For a deterministic pre-mutation semantic rejection, the initial
+book-only policy is:
 
-The initial policy is: 1. Reject the invalid state transition. 2.
-Preserve the current order-book contents. 3. Report the error and
-associated event context. 4. Determine whether the event indicates
-feed/parser corruption, lost event history, or an FPGA implementation
-defect. 5. Mark the book invalid and initiate recovery if the
-correctness of the reconstructed state can no longer be guaranteed.
+1. Reject the event and record its event context as `REJECTED`.
+2. Do not modify any order, price-level, hash-bucket or global-book state.
+3. Preserve the previous displayed-book snapshot and `BOOK_VALID`.
+4. Let the ARM independently determine whether feed continuity and
+   parser integrity remain trustworthy.
 
-An invalid order-book transition is not automatically a network sequence gap. The FPGA rejects the state transition, preserves the last known state for diagnostics, reports the event context, and clears `BOOK_VALID` whenever correctness of the reconstructed state can no longer be guaranteed. The ARM then coordinates recovery. The implementation must classify errors rather than treating every unknown-order condition as packet loss.
+This rejection is not, by itself, evidence of a feed sequence gap or
+book-state corruption. A source-integrity failure, loss of event history,
+configured active-capacity exhaustion, internal pointer/list/aggregate
+inconsistency, partial state-mutation failure or AXI memory error is a
+separate fault class. If such a fault means the reconstructed state can
+no longer be trusted, the PL must stop unsafe acceptance/publication,
+clear `BOOK_VALID`, capture diagnostics and coordinate recovery.
+
+The policy therefore does not clear `BOOK_VALID` for every semantic
+rejection. The distinction between a safe pre-mutation rejection and a
+fault that compromises state integrity must be preserved by the
+reference model and the eventual RTL implementation.
 
 ## 10.5 Error reporting
 
@@ -1616,8 +1643,7 @@ implementation or feed-provider verification tasks.
 | OI-02 | Snapshot/recovery service | Confirm whether GLIMPSE or another service is available, its snapshot format, synchronization marker semantics and cutover procedure. |
 | OI-03 | Recovery buffering and timeout parameters | Select bounded buffer capacity, reorder window, timeout, retry policy and snapshot escalation behaviour from measured traffic and service limits. |
 | OI-04 | AXI4-Stream packing conformance | Implement and verify the canonical MSB-first serialized-byte mapping, `TDATA` lanes, `TKEEP`, `TLAST`, padding and shared ARM/RTL golden vectors. |
-| OI-05 | Progress/report transport | Watermark semantics are defined in Section 9.7; implement report encoding, queue depth, acknowledgement, timeout and delivery verification in the hardware/interface design. |
-
+| OI-05 | Progress/status interface implementation | Watermark semantics are defined in Section 9.7; implement and verify the coherent AXI4-Lite snapshot/status interface. A bulk S2MM status-export path is optional future scope and requires a separate approved interface revision. |
 | OI-07 | Snapshot transfer interface | Define snapshot entry layout, loading protocol, checksum algorithm/coverage, completion signalling and interaction with normal event ingress. |
 | OI-08 | Timestamp and latency measurement | Define ARM monotonic clock source, timestamp capture point, clock synchronization assumptions and how exchange/local timestamps are compared. |
 | OI-09 | Unknown message policy | Maintain an explicit versioned list of recognized-but-skipped message types and update it when the selected feed specification changes. |
