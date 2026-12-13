@@ -1,0 +1,22 @@
+{
+  "test_id": "PROT-011-004",
+  "description": "Reject ADD with zero Quantity",
+  "input": {
+    "event_type": 1,
+    "order_reference_number": 1001,
+    "new_order_reference_number": 0,
+    "side": 0,
+    "price": 2500,
+    "quantity": 0,
+    "execution_price": 0,
+    "match_number": 0,
+    "event_flags": 0,
+    "feed_sequence_number": 11,
+    "exchange_timestamp": 1000000000,
+    "internal_stream_session_id": 1
+  },
+  "mutated_field": "quantity",
+  "expected_oracle_error_fragment": "ADD quantity must be non-zero",
+  "expected_production_error_fragment": "quantity must be non-zero",
+  "expected_model_error": "INVALID_QUANTITY"
+}

@@ -38,7 +38,7 @@
       "runner": "verification/python/protocol_tests/run_all_prot_tests.py",
       "evidence": "protocol_tests.log",
       "reported_unit": "test scripts",
-      "purpose": "Checks normalized-event, serialization, staging, AXI mapping, batch framing, reference backpressure and session rules.",
+      "purpose": "Checks normalized-event semantics, event-specific negative cases, serialization, staging, AXI mapping, batch framing, reference backpressure and session rules.",
       "verification_layer": "Python protocol/reference checks only",
       "evidence_capture": "child_runner"
     },

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared helpers for PROT-001 through PROT-010."""
+"""Shared helpers for PROT-001 through PROT-011."""
 
 from __future__ import annotations
 

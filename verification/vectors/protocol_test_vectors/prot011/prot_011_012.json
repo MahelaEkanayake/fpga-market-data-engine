@@ -1,0 +1,22 @@
+{
+  "test_id": "PROT-011-012",
+  "description": "Reject EXECUTE_WITH_PRICE with non-zero unused New Order Reference Number",
+  "input": {
+    "event_type": 3,
+    "order_reference_number": 1001,
+    "new_order_reference_number": 77,
+    "side": 0,
+    "price": 0,
+    "quantity": 25,
+    "execution_price": 0,
+    "match_number": 0,
+    "event_flags": 0,
+    "feed_sequence_number": 13,
+    "exchange_timestamp": 1000000002,
+    "internal_stream_session_id": 1
+  },
+  "mutated_field": "new_order_reference_number",
+  "expected_oracle_error_fragment": "new_order_reference_number must be zero",
+  "expected_production_error_fragment": "new_order_reference_number must be zero",
+  "expected_model_error": "UNUSED_FIELD_NONZERO"
+}

@@ -1,0 +1,22 @@
+{
+  "test_id": "PROT-011-009",
+  "description": "Reject EXECUTE with non-zero unused Price",
+  "input": {
+    "event_type": 2,
+    "order_reference_number": 1001,
+    "new_order_reference_number": 0,
+    "side": 0,
+    "price": 99,
+    "quantity": 25,
+    "execution_price": 0,
+    "match_number": 0,
+    "event_flags": 0,
+    "feed_sequence_number": 12,
+    "exchange_timestamp": 1000000001,
+    "internal_stream_session_id": 1
+  },
+  "mutated_field": "price",
+  "expected_oracle_error_fragment": "price must be zero",
+  "expected_production_error_fragment": "price must be zero",
+  "expected_model_error": "UNUSED_FIELD_NONZERO"
+}

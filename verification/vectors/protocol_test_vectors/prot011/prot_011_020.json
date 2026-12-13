@@ -1,0 +1,22 @@
+{
+  "test_id": "PROT-011-020",
+  "description": "Reject DELETE with zero Order Reference Number",
+  "input": {
+    "event_type": 5,
+    "order_reference_number": 0,
+    "new_order_reference_number": 0,
+    "side": 0,
+    "price": 0,
+    "quantity": 0,
+    "execution_price": 0,
+    "match_number": 0,
+    "event_flags": 0,
+    "feed_sequence_number": 15,
+    "exchange_timestamp": 1000000004,
+    "internal_stream_session_id": 1
+  },
+  "mutated_field": "order_reference_number",
+  "expected_oracle_error_fragment": "DELETE order_reference_number must be non-zero",
+  "expected_production_error_fragment": "order_reference_number must be non-zero",
+  "expected_model_error": "INVALID_ORDER_ID"
+}

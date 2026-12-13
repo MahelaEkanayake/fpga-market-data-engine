@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run PROT-001..PROT-010, preserve native evidence and refresh only its report block.
+"""Run PROT-001..PROT-011, preserve native evidence and refresh only its report block.
 
 Run from any working directory:
     python3 verification/python/protocol_tests/run_all_prot_tests.py
@@ -20,7 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 DEFAULT_REPORT = REPO_ROOT / "verification" / "reports" / "m0_serializer_verification.md"
 DEFAULT_EVIDENCE_DIR = REPO_ROOT / "verification" / "reports" / "evidence"
-TESTS = [f"test_prot{i:03d}.py" for i in range(1, 11)]
+TESTS = [f"test_prot{i:03d}.py" for i in range(1, 12)]
 START_MARKER = "<!-- PROT_RUN_RESULTS_START -->"
 END_MARKER = "<!-- PROT_RUN_RESULTS_END -->"
 
@@ -84,6 +84,7 @@ def render_dynamic_results(results: list[dict], log_path: Path, log_hash: str,
         "Internal stream-session validation reference check",
         "Unsupported normalized event-code rejection (0x07/0x08 and unknown codes)",
         "Book-only reserved fields and 48-bit ITCH timestamp boundary",
+        "Event-specific required/unused fields across all six operations; reject without book mutation",
     ]
     for i, description in enumerate(descriptions):
         lines.append(f"| PROT-{i + 1:03d} | {description} | **{results[i]['status']}** |")
@@ -151,7 +152,7 @@ def main() -> int:
         f"Repository root: {REPO_ROOT}",
         f"Python executable: {sys.executable}",
         f"Python version: {sys.version.split()[0]}",
-        "Scope: ten Python protocol/reference scripts; no RTL/DMA/board verification",
+        "Scope: eleven Python protocol/reference scripts; no RTL/DMA/board verification",
         "=" * 72,
     ]
     for result in results:

@@ -1,9 +1,9 @@
 M0 PROTOCOL TEST REGRESSION
-Run timestamp (UTC): 2026-12-13T09:33:45+00:00
+Run timestamp (UTC): 2026-12-13T10:55:04+00:00
 Repository root: /home/mahela-ekanayake/Desktop/fpga-market-data-engine
 Python executable: /usr/bin/python3
 Python version: 3.14.4
-Scope: ten Python protocol/reference scripts; no RTL/DMA/board verification
+Scope: eleven Python protocol/reference scripts; no RTL/DMA/board verification
 ========================================================================
 
 ### test_prot001.py — PASS
@@ -103,6 +103,43 @@ PROT-010: PASS — 5 reserved-field/timestamp/object-shape cases rejected
 --- STDERR ---
 (no standard error)
 
+### test_prot011.py — PASS
+Exit code: 0
+--- STDOUT ---
+PROT-011-001: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-002: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-003: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-004: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-005: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-006: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-007: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-008: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-009: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-010: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-011: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-012: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-013: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-014: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-015: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-016: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-017: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-018: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-019: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-020: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-021: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-022: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-023: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-024: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-025: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-026: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-027: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-028: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-029: PASS — oracle, semantic validator and no-mutation model check
+PROT-011-030: PASS — oracle, semantic validator and no-mutation model check
+PROT-011: PASS — 30 event-specific invalid cases rejected; reference book unchanged for every case
+--- STDERR ---
+(no standard error)
+
 ========================================================================
-SUMMARY: 10 passed, 0 failed, 0 blocked, 10 total
+SUMMARY: 11 passed, 0 failed, 0 blocked, 11 total
 PROTOCOL SUITE: PASSED

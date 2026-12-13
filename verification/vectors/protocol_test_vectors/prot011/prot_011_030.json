@@ -1,0 +1,22 @@
+{
+  "test_id": "PROT-011-030",
+  "description": "Reject REPLACE with non-zero Side instead of inheriting original side",
+  "input": {
+    "event_type": 6,
+    "order_reference_number": 1001,
+    "new_order_reference_number": 1002,
+    "side": 1,
+    "price": 2500,
+    "quantity": 50,
+    "execution_price": 0,
+    "match_number": 0,
+    "event_flags": 0,
+    "feed_sequence_number": 16,
+    "exchange_timestamp": 1000000005,
+    "internal_stream_session_id": 1
+  },
+  "mutated_field": "side",
+  "expected_oracle_error_fragment": "side must be zero",
+  "expected_production_error_fragment": "side must be zero",
+  "expected_model_error": "UNUSED_FIELD_NONZERO"
+}

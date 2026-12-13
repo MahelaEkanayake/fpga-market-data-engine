@@ -2,8 +2,8 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `verification_plan.md`  
-**Version:** 0.5
-**Status:** Updated after implementation of the independent Python order-book reference model and its initial 57-test directed regression. M0.1/M0.2 remain open for contract and coverage closeout; M0.3 has a working core but its full `REF-001`–`REF-015` acceptance remains open; M0.4 is planned; M0.5 has a registry-driven four-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
+**Version:** 0.6
+**Status:** Updated after implementation of the independent Python order-book reference model and PROT-011 30-case event-specific negative matrix. M0.1/M0.2 remain open for schema, runtime-session, metadata-boundary and repeatability closeout; M0.3 has a working core but its full `REF-001`–`REF-015` acceptance remains open; M0.4 is planned; M0.5 has a registry-driven four-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 **Primary implementation languages:** SystemVerilog, C and Python  
 **Date:** 13 December 2026
@@ -38,6 +38,8 @@ A test may be passed at one verification layer and still be unimplemented at a l
 | 0.2 | Added the staged M0.1–M0.5 contract/test-infrastructure roadmap, decomposed M0.3 into reference-model development steps, introduced explicit reference-model test IDs, recorded the current Python verification baseline and clarified Python-versus-RTL evidence boundaries. |
 | 0.3 | Audited M0 status against the PROT execution log; corrected the stale PROT-001 coverage statement; separated serializer, transport-reference, order-book-reference and hardware verification; updated M0.1–M0.5 status and defined the M0 closeout sequence. |
 | 0.4 | Recorded the implemented independent Python order-book engine and its initial 54 passing directed tests; activated REF in the suite registry; updated the four-suite regression and clarified remaining semantic-vector/randomized coverage gaps. |
+| 0.5 | Updated the M0 verification baseline to the six-operation normalized-event contract and the 57-test directed reference-model suite; added normalized-event schema references and PROT-009/010 scope. |
+| 0.6 | Added PROT-011 with 30 event-specific invalid vectors across all six operations; traced each required/unused field to its tests; recorded reference-model no-mutation checks and remaining schema/session/metadata closeout work. |
 
 ## Embedded diagrams
 
@@ -299,6 +301,7 @@ Test IDs below are stable identifiers intended for traceability. Detailed vector
 | PROT-008 | Event/session validation | Correct active stream-session accepted; stale or unexpected session rejected/handled as specified |
 | PROT-009 | Unsupported event-code rejection | Reject `0x07`, `0x08`, zero, and other unsupported normalized event codes without book mutation |
 | PROT-010 | Reserved-zero and timestamp bounds | Reject non-zero execution-price, Match Number or event-flag fields; reject timestamps with non-zero upper 16 bits |
+| PROT-011 | Event-specific field validity matrix | For all six operations, reject zero required values and non-zero unused values; reject equal REPLACE IDs; prove no mutation in the reference model |
 
 ### 5.1.1 Current protocol verification baseline
 
@@ -307,9 +310,9 @@ The following host-side execution results are recorded as the current Python ver
 - Golden-vector regression: `GV-001` through `GV-007` — 7/7 passed.
 - Negative-test regression: `NT-001` through `NT-007` — 7/7 passed.
 - The GV and NT suites therefore report **14 tests passed, 0 failed**.
-- Python protocol/reference scripts `PROT-001` through `PROT-010` — 10/10 scripts passed.
+- Python protocol/reference scripts `PROT-001` through `PROT-011` — 11/11 scripts passed; PROT-011 covers 30 event-specific negative cases.
 - Independent Python order-book reference model — 57/57 directed unit tests passed under REF.
-- The updated PROT execution log reports eight valid normalized book-event examples in PROT-001 and nine byte-for-byte canonical vectors in PROT-002. Unsupported codes `0x07`/`0x08` are covered by PROT-009; reserved-zero fields and the 48-bit timestamp bound are covered by PROT-010.
+- The updated PROT execution log reports eight valid normalized book-event examples in PROT-001 and nine byte-for-byte canonical vectors in PROT-002. Unsupported codes `0x07`/`0x08` are covered by PROT-009; reserved-zero fields and the 48-bit timestamp bound are covered by PROT-010; event-specific invalid field combinations across the six operations are covered by 30 PROT-011 vectors.
 
 The counts are different kinds of units: GV counts golden vectors, NT counts negative test cases, PROT counts executable protocol scripts and REF counts Python unit tests. These figures must not be added and presented as one total test count. They also do not measure complete semantic or hardware coverage.
 
@@ -644,12 +647,13 @@ The five milestones have distinct ownership. GV/NT/PROT/REF are test-suite ident
 | PROT-001/002 | M0.1/M0.2 | Supplied valid event-category examples and canonical serialization vectors pass |
 | PROT-003 | M0.1/M0.2 | Canonical padding is checked and non-zero padding/reserved-field mutations are rejected by Python reference checks |
 | PROT-004/005/006/007/008/009/010 | M0.2 reference-contract work; later hardware counterparts belong to M1/M2 and RTL verification | Python reference mapping for AXI beats, staging slots, batches, backpressure, sessions, unsupported codes and reserved-zero/timestamp rules; not actual RTL/DMA behaviour |
+| PROT-011 | M0.1/M0.2 | Thirty event-specific invalid cases across six operations; independent protocol oracle, semantic serializer rejection and reference-book no-mutation checks |
 | REF | M0.3 | Logical order-book state transitions, invariants and expected state after event sequences |
 
 | Submilestone | Activity | Required deliverable / exit condition | Current status |
 |---|---|---|---|
-| M0.1 | Golden test-vector specification | Versioned logical event schema, field/validity rules, canonical serialization definition, vector naming and expected-result format | **In progress — closeout**: 465-bit/59-byte contract and eight valid examples across six supported operations are evidenced; formal vector-schema/version review and complete field-rule traceability still need confirmation |
-| M0.2 | Python test-vector generator and protocol reference checks | Repeatable Python event construction/validation, canonical serialization, and reference representations for staging/AXI/batches/session rules | **In progress — core operational**: GV 7/7, NT 7/7 and PROT 10/10 scripts pass; exhaustive field/unused-field coverage and a consolidated deterministic generation/re-run audit remain open |
+| M0.1 | Golden test-vector specification | Versioned logical event schema, field/validity rules, canonical serialization definition, vector naming and expected-result format | **In progress — closeout**: 465-bit/59-byte contract, eight valid examples and 30 PROT-011 event-specific rejects across six operations are evidenced; automated schema regression, runtime-session API and metadata-boundary/round-trip traceability remain open |
+| M0.2 | Python test-vector generator and protocol reference checks | Repeatable Python event construction/validation, canonical serialization, and reference representations for staging/AXI/batches/session rules | **In progress — core operational**: GV 7/7, NT 7/7 and PROT 11/11 scripts pass; PROT-011 now covers the six-operation event-specific negative matrix, while schema automation and deterministic generation/re-run audit remain open |
 | M0.3 | Independent Python reference model | Independent book state, six event operations, invariants and semantic sequence tests; complete according to Section 4.2.2 | **Core implemented — acceptance open**: independent model and 57 directed tests exist and pass; full REF catalogue traceability, versioned JSON semantic vectors and seeded randomized replay remain incomplete |
 | M0.4 | C/SystemVerilog shared interface definitions | Shared constants, field offsets/widths, event encodings and framing definitions; consistency checks against the authoritative protocol document | **Planned** |
 | M0.5 | Automated verification infrastructure | Repeatable test runner, suite organization, deterministic inputs, result/evidence capture and regression procedure | **Core implemented — acceptance review open**: registry-driven runner invokes GV/NT/PROT/REF, applies per-suite timeouts, distinguishes PASS/FAIL/BLOCKED/NOT RUN, preserves child-runner logs, and records Git/source provenance; clean commit-bound repeatability and report stability still require review |

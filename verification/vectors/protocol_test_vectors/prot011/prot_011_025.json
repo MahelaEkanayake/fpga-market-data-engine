@@ -1,0 +1,22 @@
+{
+  "test_id": "PROT-011-025",
+  "description": "Reject REPLACE with zero original Order Reference Number",
+  "input": {
+    "event_type": 6,
+    "order_reference_number": 0,
+    "new_order_reference_number": 1002,
+    "side": 0,
+    "price": 2500,
+    "quantity": 50,
+    "execution_price": 0,
+    "match_number": 0,
+    "event_flags": 0,
+    "feed_sequence_number": 16,
+    "exchange_timestamp": 1000000005,
+    "internal_stream_session_id": 1
+  },
+  "mutated_field": "order_reference_number",
+  "expected_oracle_error_fragment": "REPLACE old order_reference_number must be non-zero",
+  "expected_production_error_fragment": "order_reference_number must be non-zero",
+  "expected_model_error": "INVALID_ORDER_ID"
+}
