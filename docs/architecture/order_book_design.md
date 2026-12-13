@@ -2,15 +2,18 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `order_book_design.md`  
-**Version:** 0.4  
+**Version:** 0.5
+
 **Status:** Initial Detailed Design — Architecture Decisions Selected; RTL Verification Pending  
 **Target Hardware:** Digilent Arty Z7-20, Zynq-7020 (`XC7Z020-1CLG400C`)  
-**RTL Language:** SystemVerilog  
+**RTL Language:** SystemVerilog
 
-**Aligned documents:** `system_requirements.md` v0.7; `market_data_protocol.md` v1.0; `hardware_architecture.md` v0.7; `data_flow.md` v0.4; `software_architecture.md` v0.3; `arm_fpga_interface.md` v0.2  
+
+**Aligned documents:** `system_requirements.md` v0.8; `market_data_protocol.md` v1.1; `hardware_architecture.md` v0.8; `data_flow.md` v0.5; `software_architecture.md` v0.4; `arm_fpga_interface.md` v0.3
+
 **Date:** 12 December 2026
 
-**Maintenance note:** Version 0.4 retained; current cross-document verification references are aligned to Verification Plan v0.4. The `Quantity` reference points to protocol v1.0; the 32-bit field width and zero-extension behaviour are unchanged.
+**Maintenance note:** Version 0.5 aligns the event semantics with protocol v1.1. The fixed 465-bit / 59-byte ABI is unchanged; execution price, Match Number and event flags are reserved-zero in the book-only profile.
 
 ---
 
@@ -50,7 +53,7 @@ forwarding, event publication/retirement and structural invariants.
 
 ## Diagram references
 
-The detailed PL unit/event/pipeline/AXI-memory verification sections below are coordinated with the cross-layer [Verification Plan](../verification/verification_plan.md) v0.4. This document remains authoritative for the internal invariants and event algorithms.
+The detailed PL unit/event/pipeline/AXI-memory verification sections below are coordinated with the cross-layer [Verification Plan](../verification/verification_plan.md) v0.5. This document remains authoritative for the internal invariants and event algorithms.
 
 See [order-book data structures](../../diagrams/05_orderbook_structures.svg) and [event processing pipeline](../../diagrams/06_event_pipeline.svg). These diagrams summarize the selected logical organization; they do not replace the record layouts, pointer rules or event algorithms specified below.
 
@@ -108,7 +111,6 @@ The FPGA receives normalized events from the ARM Processing System (PS). The ARM
 - ITCH parsing and message-length validation.
 - Instrument filtering and normalized-event construction.
 - Feed recovery coordination.
-- Match Number ledger management.
 
 The FPGA is responsible for:
 
@@ -117,34 +119,32 @@ The FPGA is responsible for:
 - Best bid, best ask, spread and selected book analytics.
 - Book-validity reporting.
 - Ordered processing progress and event-error reporting.
-- Later-stage trade-statistics processing and contribution reports.
 
 The design is a **market-data consumer**. It does not accept customer orders, perform exchange-side matching or execute trades.
 
 ## 1.4 Initial Event Scope
 
-The normalized interface defines eight event types. The first book-focused RTL milestone implements six:
+The normalized interface and reference model support exactly six
+book-changing operations:
 
-| Event | Displayed-book action | Initial book milestone |
-|---|---|---|
-| `ADD` | Create an order | Included |
-| `CANCEL` | Reduce remaining quantity | Included |
-| `DELETE` | Remove all remaining quantity | Included |
-| `EXECUTE` | Reduce remaining quantity | Included |
-| `EXECUTE_WITH_PRICE` | Reduce remaining quantity | Included |
-| `REPLACE` | Replace old order ID with new order ID | Included |
-| `TRADE` | Trade statistics only; no book update | Later stage |
-| `TRADE_REVERSAL` | Reverse prior eligible trade contribution; no book update | Later stage |
+| Event | Displayed-book action |
+|---|---|
+| `ADD` | Create an order |
+| `CANCEL` | Reduce remaining quantity |
+| `DELETE` | Remove all remaining quantity |
+| `EXECUTE` | Reduce remaining quantity |
+| `EXECUTE_WITH_PRICE` | Reduce remaining quantity |
+| `REPLACE` | Replace old order ID with new order ID |
 
-`EXECUTE_WITH_PRICE` changes the displayed book regardless of the Printable flag. The flag controls only whether its execution contribution is included in trade statistics.
-
----
-
-# 2. Design Constraints and Protocol Contract
+Normalized codes `0x07`, `0x08` and all other unsupported values are
+rejected. The normalized payload retains its 465-bit / 59-byte layout,
+but `execution_price`, `match_number` and `event_flags` are reserved-zero
+fields. No trade-statistics or broken-trade processing is part of this
+project.
 
 ## 2.1 Normalized Event Interface
 
-The interface is defined by `market_data_protocol.md` v1.0:
+The interface is defined by `market_data_protocol.md` v1.1:
 
 - 465-bit logical event payload.
 - 59-byte canonical MSB-first serialized event image.
@@ -166,7 +166,7 @@ The FPGA must validate the complete event frame and its field-validity rules bef
 - `TOTAL_QTY` in each price-level record.
 - Related aggregate arithmetic and overflow/underflow checks.
 
-The normalized event's `Quantity` field remains 32 bits as specified by `market_data_protocol.md` v1.0. The FPGA zero-extends that field to 64 bits before storing or using it in internal arithmetic.
+The normalized event's `Quantity` field remains 32 bits as specified by `market_data_protocol.md` v1.1. The FPGA zero-extends that field to 64 bits before storing or using it in internal arithmetic.
 
 This does not change the ARM–FPGA event payload or serialized interface.
 
@@ -372,7 +372,7 @@ The valid record index is 0–1,023. One record is 32 bytes and uses four 64-bit
 | Price-level bucket table | BRAM | 2,048 × 11 bits | Small, local bucket-head lookup |
 | Global book metadata | PL registers/flip-flops | Small fixed set | Immediate control and list/free-list metadata |
 | Event and forwarding buffers | BRAM/registers | Provisional depths | Local pipeline state and pending versions |
-| ARM Match Number ledger | PS DDR3 | ARM-managed | Separate from the PL displayed-order data structures |
+
 
 The two DDR record pools consume 64 KiB in total:
 
@@ -782,14 +782,14 @@ Procedure:
 8. If the price level becomes empty, remove it from its hash chain and sorted list and mark it for safe release.
 9. Publish the complete logical update.
 
-A cancellation is not a trade and does not change trade statistics.
+A cancellation reduces the displayed remaining quantity; it does not represent an execution event.
 
 ## 12.3 EXECUTE
 
 Input fields:
 - Existing Order ID.
 - Executed quantity.
-- Match Number and source metadata.
+- Source feed sequence and stream-session metadata; execution-price/Match Number/event-flag fields are zero in the normalized book-only contract.
 
 Procedure:
 1. Look up the order.
@@ -797,7 +797,7 @@ Procedure:
 3. Validate that executed quantity is non-zero and no greater than remaining quantity.
 4. Apply the same displayed-book quantity reduction and removal procedure as `CANCEL`.
 5. Publish the book update.
-6. In the later trade-statistics stage, emit the eligible trade-contribution report using the captured effective price and executed quantity.
+6. Complete the order-book state update and report progress through the event-tracking mechanism.
 
 `EXECUTE` does not carry an execution price in the normalized ingress contract. The FPGA obtains it from the resting order record.
 
@@ -806,18 +806,16 @@ Procedure:
 Input fields:
 - Existing Order ID.
 - Executed quantity.
-- Explicit execution price.
-- Match Number.
-- Printable / statistics flags.
+- Executed quantity only. Source execution price, Match Number and Printable metadata are validated by the ARM parser where required, then discarded before normalized-event construction.
 
 Procedure:
 1. Look up the order and its price level.
 2. Validate executed quantity.
 3. Apply the same displayed-book reduction as `EXECUTE`.
 4. Publish the book update.
-5. In the later trade-statistics stage, include a trade contribution only when the normalized flags indicate that it is eligible.
+5. Complete the order-book quantity update; execution metadata is not part of the normalized book-only profile.
 
-The `PRINTABLE` flag does not control whether the displayed resting order is reduced. It only controls trade-statistics eligibility.
+Source Printable metadata is validated by the ARM parser where present, but it is not forwarded to the FPGA and has no effect on displayed-book semantics.
 
 ## 12.5 DELETE
 
@@ -864,33 +862,13 @@ If the old price level becomes empty and a new level must be created while the p
 
 ---
 
-## 12.7 TRADE and TRADE_REVERSAL — Later Trade-Statistics Stage
+## 12.7 Unsupported normalized event codes
 
-These normalized event types do not modify the displayed order book.
-
-In the first book-focused RTL milestone:
-- Recognize the event codes as stats-only events if they are included in
-  the test stream.
-- Do not modify order records, price levels, hash tables, FIFO queues or
-  sorted price lists.
-- Do not claim that trade statistics are valid or complete while the
-  trade-statistics stage is disabled.
-- Preserve event acceptance, publication/progress and retirement
-  ordering so these events do not cause later book events to be
-  reordered.
-
-In the later trade-statistics stage:
-- `TRADE` adds its eligible price/quantity contribution.
-- `TRADE_REVERSAL` subtracts the original included contribution supplied
-  by the ARM ledger.
-- The ARM Match Number ledger and the report/barrier rules in
-  `market_data_protocol.md` must be implemented.
-- A trade-statistics error may clear `TRADE_STATS_VALID` without
-  necessarily clearing `BOOK_VALID` when the displayed book itself is
-  unaffected.
-
-The first book-focused implementation must not silently drop these
-event frames or present disabled trade statistics as valid.
+The order-book engine supports only codes `0x01` through `0x06` as defined
+in `market_data_protocol.md` v1.1. Codes `0x07`, `0x08` and all other
+unknown values are rejected before state mutation. Trade-statistics,
+trade-reversal and trade-contribution reporting are outside this project's
+scope and are not implemented.
 
 # 13. Multi-Event Pipeline and Event Tracking
 
@@ -927,8 +905,6 @@ Each tracking entry holds at least:
 - Outstanding write count.
 - Resource reservation state.
 - Error status.
-- Whether a trade-contribution report is required.
-- Whether required reports have been delivered/acknowledged.
 
 ## 13.3 Progress Watermarks
 
@@ -938,9 +914,9 @@ Expose three ordered progress watermarks:
 |---|---|
 | `LAST_ACCEPTED` | Latest event accepted from the normalized stream |
 | `LAST_PUBLISHED` | Latest contiguous event whose complete logical state update is visible to younger dependent events |
-| `LAST_RETIRED` | Latest contiguous event whose required memory writes and completion/report conditions have succeeded |
+| `LAST_RETIRED` | Latest contiguous event whose required memory writes and internal completion conditions have succeeded |
 
-Each watermark must be associated with the current stream-session ID and the corresponding event tag/feed sequence context. The proposed software-visible snapshot-register encoding is defined in `arm_fpga_interface.md` v0.2. The final RTL implementation, capture atomicity and tag-rollover behaviour remain to be verified.
+Each watermark must be associated with the current stream-session ID and the corresponding event tag/feed sequence context. The proposed software-visible snapshot-register encoding is defined in `arm_fpga_interface.md` v0.3. The final RTL implementation, capture atomicity and tag-rollover behaviour remain to be verified.
 
 A younger event may execute independent preparatory work while an older event is active, but must not use an inconsistent state view. Publication and retirement move forward in acceptance order.
 
@@ -950,7 +926,7 @@ retained as event context, but selected-instrument events may have
 sequence gaps because the ARM filters other instruments after feed-wide
 sequencing. Software must not require numerically consecutive feed
 sequence values when checking FPGA progress. An event tag must not be
-reused while any pending event, memory transaction or report retains a
+reused while any pending event, memory transaction or forwarding entry retains a
 reference to it.
 
 ## 13.4 Publication and Retirement
@@ -958,22 +934,13 @@ reference to it.
 Publication and retirement are distinct:
 
 - **Publication** means every update belonging to an event is prepared and made visible as one logical state transition.
-- **Retirement** means all required completion conditions for that event are satisfied, including successful write responses and required report delivery/acknowledgement.
+- **Retirement** means all required completion conditions for that event are satisfied, including successful write responses and required internal completion conditions.
 
 DDR writes may remain outstanding after publication. The event must not retire merely because its input AXI-Stream frame was accepted or because its changes became visible through forwarding.
 
-## 13.5 Broken-Trade Barrier
+## 13.5 Non-book source-message boundary
 
-The later trade-statistics stage uses the ARM-owned Match Number ledger.
-
-When the ARM receives a selected-instrument ITCH `B`:
-1. It holds the correction.
-2. It waits for the FPGA's ordered retired watermark to confirm that preceding selected-instrument events and required trade-contribution reports have completed.
-3. It resolves the Match Number and validates the original instrument context.
-4. It sends `TRADE_REVERSAL` only if the original contribution was included.
-5. It waits for the reversal's processing result before resuming later selected-instrument events.
-
-This procedure is defined in greater detail by `market_data_protocol.md`.
+The ARM accounts for ITCH `P`, `B` and `Q` source-message sequence positions but does not convert them into FPGA events. The order-book pipeline has no trade-statistics accumulator, Match Number ledger, trade-reversal operation or trade-contribution report dependency.
 
 ---
 
@@ -1209,7 +1176,7 @@ The initial design does not implement rollback of partially issued DDR updates. 
 
 - `FEED_VALID`: ARM-owned; indicates feed/session sequence continuity.
 - `BOOK_VALID`: FPGA-owned; indicates that the displayed book is a trustworthy reconstruction.
-- `TRADE_STATS_VALID`: tracked separately; trade-ledger or reversal faults may invalidate it without invalidating the displayed book.
+
 
 The FPGA must not set `FEED_VALID`. The ARM must not infer `BOOK_VALID` from DMA completion or stream acceptance.
 
@@ -1264,7 +1231,7 @@ Also:
 
 # 18. Verification Strategy
 
-Cross-layer test IDs and system acceptance gates are coordinated by `../verification/verification_plan.md` v0.4. This section remains the detailed authority for PL data-structure, event, pipeline and AXI-memory verification.
+Cross-layer test IDs and system acceptance gates are coordinated by `../verification/verification_plan.md` v0.5. This section remains the detailed authority for PL data-structure, event, pipeline and AXI-memory verification.
 
 
 Verification should progress from individual structures to event operations, pipeline behaviour and hardware integration.
@@ -1294,7 +1261,7 @@ Directed tests must include:
 - Partial and full CANCEL.
 - Partial and full EXECUTE.
 - EXECUTE using stored order price.
-- EXECUTE_WITH_PRICE with Printable `Y` and `N`.
+- EXECUTE_WITH_PRICE with source Printable `Y` and `N` both produces the same normalized book operation and displayed-quantity effect; the source metadata is not forwarded.
 - DELETE after partial quantity changes.
 - REPLACE to same price and to a different price.
 - REPLACE when old level becomes empty.
@@ -1437,30 +1404,29 @@ The single-event baseline is a verification milestone. The selected final design
 | OI-OB-01 | Exact BRAM primitive/banking and port configuration for bucket tables | Select and verify in Vivado |
 | OI-OB-02 | Exact base addresses and AXI address width | Assign from implemented PS/PL memory map |
 | OI-OB-03 | Detailed global metadata journal and reservation-state RTL | Define fields, update rules and hazards |
-| OI-OB-04 | Event-tag wrap/age comparison | Proposed drain-and-new-session rollover rule is in `arm_fpga_interface.md` v0.2; implement and verify wrap-safe RTL behaviour |
+| OI-OB-04 | Event-tag wrap/age comparison | Proposed drain-and-new-session rollover rule is in `arm_fpga_interface.md` v0.3; implement and verify wrap-safe RTL behaviour |
 | OI-OB-05 | Forwarding-buffer exact entry format and release logic | Specify valid/published/writeback/dependency states |
 | OI-OB-06 | Maximum updates per event and preflight reservation counts | Derive for every event, including REPLACE |
 | OI-OB-07 | Read-after-write handling for a DDR request already in flight | Specify stall/forward/reissue state machine |
 | OI-OB-08 | AXI burst limits, IDs, response ordering and timeout policy | Freeze with the selected AXI master implementation |
-| OI-OB-09 | S2MM report transport and acknowledgement details | `arm_fpga_interface.md` v0.2 defines semantic requirements; final report ABI remains open |
+| OI-OB-09 | Status/error output transport details | Define the initial progress/status path and defer bulk report ABI until a concrete non-trade use case requires it |
 | OI-OB-10 | 4,096-order stretch architecture | Revisit record count, pointer width, buckets and storage |
-| OI-OB-11 | Trade-statistics implementation | Add `TRADE` and `TRADE_REVERSAL` after the book-focused milestone |
 | OI-OB-12 | Snapshot loader | Define only after provider recovery semantics are confirmed |
 
 ---
 
 # References
 
-The system-wide test identifiers, shared vectors, pass/fail evidence and milestone gates are coordinated by `../verification/verification_plan.md` v0.4.
+The system-wide test identifiers, shared vectors, pass/fail evidence and milestone gates are coordinated by `../verification/verification_plan.md` v0.5.
 
-1. Project `system_requirements.md` v0.7 — capacity, functional requirements, data integrity, backpressure, recovery and performance goals.
-2. Project `market_data_protocol.md` v1.0 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 mapping, normalized event contract, field widths, serialization and progress semantics.
-3. Project `hardware_architecture.md` v0.7 — Zynq PS/PL partition, AXI interfaces, DDR3/BRAM placement, DMA and system recovery.
-4. Project `data_flow.md` v0.4 — end-to-end event lifecycle, startup, backpressure, recovery, reset, operational modes and monitoring boundaries.
-5. Project `software_architecture.md` v0.3 — ARM-side software responsibilities, feed processing, DMA/buffer ownership and recovery coordination.
+1. Project `system_requirements.md` v0.8 — capacity, functional requirements, data integrity, backpressure, recovery and performance goals.
+2. Project `market_data_protocol.md` v1.1 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 mapping, normalized event contract, field widths, serialization and progress semantics.
+3. Project `hardware_architecture.md` v0.8 — Zynq PS/PL partition, AXI interfaces, DDR3/BRAM placement, DMA and system recovery.
+4. Project `data_flow.md` v0.5 — end-to-end event lifecycle, startup, backpressure, recovery, reset, operational modes and monitoring boundaries.
+5. Project `software_architecture.md` v0.4 — ARM-side software responsibilities, feed processing, DMA/buffer ownership and recovery coordination.
 6. AMD, Zynq-7000 SoC Technical Reference Manual (UG585) — PS DDR and PS–PL HP interfaces.
 7. AMD, AXI Interconnect and AXI protocol documentation — memory-mapped transaction and data-width implementation details.
 
 ---
 
-**End of document — Version 0.4**
+**End of document — Version 0.5**

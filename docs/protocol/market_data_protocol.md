@@ -1,13 +1,15 @@
 # Market Data Protocol Specification
 
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing
-Engine\
-**Document:** `market_data_protocol.md`\
-**Version:** 1.0 (Verification Traceability Alignment)  
-**Status:** External feed semantics, normalized event contract and serialization specified; FPGA publication/retirement semantics aligned with the order-book architecture; provider-specific recovery and implementation verification remain open  
-**Date:** 12 December 2026
+Engine
 
-**Maintenance note:** Version 1.0 retained; current cross-document verification references are aligned to Verification Plan v0.4. No normalized-event fields, widths, serialization or AXI lane mappings changed.
+**Document:** `market_data_protocol.md`
+**Version:** 1.1 (Six-Operation Book-Only Contract)
+
+**Status:** External feed semantics, normalized event contract and serialization specified; FPGA publication/retirement semantics aligned with the order-book architecture; provider-specific recovery and implementation verification remain open  
+**Date:** 13 December 2026
+
+**Maintenance note:** Version 1.1 narrows the active normalized-event capability profile to six displayed-book operations. The 465-bit payload, field order, 59-byte canonical image, padding and AXI lane mapping are unchanged. Trade-only payload fields are reserved-zero in this project profile.
 
 ------------------------------------------------------------------------
 
@@ -63,6 +65,14 @@ Engine\
 - Added `verification_plan.md` v0.3 as the cross-layer verification authority for golden vectors, canonical serialization, AXI4-Stream framing, source-feed sequencing and protocol test evidence; no normalized-event wire fields or byte mappings are changed by this revision.
 - Linked the protocol-specific `PROT-*` and later live-feed `FEED-*` test suites while retaining this document as the authority for wire-level semantics.
 
+### Revision 1.1 changes
+
+- Freeze the active normalized event profile to `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE` only.
+- Reject normalized codes `0x07` (`TRADE`), `0x08` (`TRADE_REVERSAL`) and all other unsupported codes.
+- Keep the 465-bit / 59-byte interface unchanged; `execution_price`, `match_number` and `event_flags` are reserved-zero fields for the book-only capability profile.
+- ITCH `P` and `B` messages remain subject to feed-wide sequence accounting and message framing validation, but are not normalized or forwarded to the FPGA.
+- Remove trade-statistics, Match Number ledger and reversal responsibilities from the project architecture; retain displayed-book validity, progress and diagnostic status reporting.
+
 ### Status conventions
 
 This document distinguishes three kinds of statements:
@@ -77,7 +87,7 @@ documentation supplied by a market-data provider.
 
 ## Embedded diagrams
 
-The protocol-specific golden-vector and parser test requirements are collected in [Verification Plan](../verification/verification_plan.md) v0.4. The wire format and protocol rules below remain authoritative.
+The protocol-specific golden-vector and parser test requirements are collected in [Verification Plan](../verification/verification_plan.md) v0.5. The wire format and protocol rules below remain authoritative.
 
 ![Live-feed sequencing before instrument filtering](../../diagrams/11_feed_sequence.svg)
 
@@ -96,8 +106,8 @@ by the FPGA-Accelerated Real-Time Financial Market Data Processing
 Engine.
 
 The system receives exchange-published market-data messages, interprets
-order and trade events, reconstructs the displayed order book for a
-selected instrument, and calculates market analytics.
+the supported displayed-order events, reconstructs the displayed order
+book for a selected instrument, and calculates book analytics.
 
 This document describes the selected feed protocol, packet framing,
 message formats, data encoding, message interpretation, sequence
@@ -142,11 +152,11 @@ The initial architecture assigns feed and network responsibilities to the ARM PS
 
 | Component | Primary responsibilities |
 |---|---|
-| ARM PS | UDP reception, MoldUDP64 decoding, feed-session and sequence handling, ITCH parsing, instrument filtering, event normalization, recovery coordination, Match Number ledger in DDR, host communication |
-| FPGA PL | Normalized-event acceptance, order-book reconstruction, best bid/ask and selected analytics, book-validity reporting, trade-contribution reports and processing progress reporting |
+| ARM PS | UDP reception, MoldUDP64 decoding, feed-session and sequence handling, ITCH parsing, instrument filtering, event normalization, recovery coordination, host communication |
+| FPGA PL | Normalized-event acceptance, order-book reconstruction, best bid/ask and selected book analytics, book-validity reporting and processing progress reporting |
 | Host application | Configuration, monitoring, visualization, logging and performance measurement |
 
-For eligible `E` executions, the FPGA obtains the effective execution price from the referenced resting order and reports the accepted trade contribution to the ARM. The ARM maintains the Match Number ledger required to process later `B` messages. The ordering barrier required before a broken-trade correction is described in Sections 6 and 9.
+The FPGA applies `E` and `C` message effects only to the referenced resting order quantity. Source execution metadata that is not required by the displayed-book update is validated by the ARM as part of ITCH parsing and is not carried into the book-only normalized event. ITCH `P` and `B` messages are not forwarded as normalized events.
 
 This split is a project architecture decision, not a requirement imposed by ITCH.
 
@@ -452,14 +462,14 @@ The initial implementation supports the following messages:
 | `R` | Stock Directory | Build the current-day Stock Locate-to-symbol mapping. |
 | `H` | Stock Trading Action | Track the selected instrument's trading state. |
 | `A` / `F` | Add Order / Add Order with MPID | Add a displayed order. |
-| `E` | Order Executed | Reduce displayed quantity and contribute to trade statistics. |
-| `C` | Order Executed With Price | Reduce displayed quantity; include in trade statistics only when Printable=`Y`. |
+| `E` | Order Executed | Reduce displayed quantity; source Match Number is validated then discarded for this project. |
+| `C` | Order Executed With Price | Reduce displayed quantity; source execution price, Match Number and Printable are validated as required then discarded for this project. |
 | `X` | Order Cancel | Reduce displayed quantity; not a trade. |
 | `D` | Order Delete | Remove the remaining displayed quantity. |
 | `U` | Order Replace | Remove the old order reference and add the replacement under the new reference. |
-| `P` | Trade (Non-Cross) | Update trade statistics; no displayed-book update. |
-| `Q` | Cross Trade | Recognize and sequence; exclude from initial trade analytics and do not treat as a displayed-order update. |
-| `B` | Broken Trade | Reverse a previously included `E`, `C`, or `P` trade contribution by Match Number; no book update. |
+| `P` | Trade (Non-Cross) | Recognize, validate framing and sequence-account; skip without normalized FPGA event. |
+| `Q` | Cross Trade | Recognize, validate framing and sequence-account; skip without normalized FPGA event. |
+| `B` | Broken Trade | Recognize, validate framing and sequence-account; skip without normalized FPGA event or ledger lookup. |
 
 The following known non-core message types are recognized and skipped by the initial application logic when their message framing and lengths are valid. They still consume their normal MoldUDP64 sequence positions.
 
@@ -586,8 +596,8 @@ represented in the displayed book.
 
 Processing: 1. Find the referenced order. 2. Subtract Executed Shares
 from its remaining displayed quantity. 3. Remove the order if its
-remaining quantity becomes zero. 4. Update execution statistics
-according to the project's defined trade-statistics policy.
+remaining quantity becomes zero. No separate execution or trade
+statistics are maintained by this project.
 
 The same order may receive multiple execution messages; the effects are
 cumulative.
@@ -620,10 +630,10 @@ Printable flag values:
 The order-book quantity must be reduced for the execution in either
 case.
 
-For time-and-sales or volume statistics, Nasdaq specifies that
-non-printable executions should be excluded to avoid double counting
-when the shares are represented in a later bulk print. The project must
-apply this rule consistently.
+The source `Printable` value is validated by the ARM parser where required,
+but it is not carried into the normalized FPGA event. Both source values
+therefore produce the same displayed-book quantity reduction. This project
+does not calculate time-and-sales, volume or other trade statistics.
 
 ## 5.7 Order Cancel --- `X`
 
@@ -723,10 +733,7 @@ is invalid. The compatibility rule does not change the 44-byte message
 length and must not cause the parser to reject an otherwise valid `P`
 message solely because offset 19 contains `S`.
 
-`P` messages contribute to trade statistics according to the project's
-market-statistics policy. The ARM should retain the raw indicator in
-parser diagnostics when useful, but the normalized `TRADE` event carries
-no meaningful side.
+`P` messages are recognized source-feed messages but are outside the displayed-book event scope. The ARM validates framing and message length, consumes the feed sequence position, and skips them without generating a normalized event.
 
 ## 5.11 Cross Trade --- `Q`
 
@@ -736,7 +743,7 @@ shares, cross price, match number and cross type.
 It does not represent an ordinary add, cancel or execution against an
 order reference in the displayed order book.
 
-The initial project explicitly excludes `Q` cross-trade volume from its trade analytics. The ARM still recognizes and sequences the 40-byte message. It is not forwarded as a displayed-order update. The message has no effect on the current order book.
+This project recognizes and sequence-accounts the 40-byte message after validating its framing and length. It is not forwarded as a displayed-order update and has no effect on the current order book.
 
 | Field | Offset | Length | Encoding / meaning |
 |---|---:|---:|---|
@@ -755,7 +762,7 @@ The initial project explicitly excludes `Q` cross-trade volume from its trade an
 
 A `B` message is 19 bytes long and identifies a previously reported execution that has been broken. Its Match Number refers to a previously transmitted `E`, `C`, or `P` message. Its Stock Locate identifies the security associated with the broken execution; unlike the global `S` System Event message, `B` is instrument-specific. A trade break is final and cannot be reinstated.
 
-It does not change the current displayed order book. This project processes it through the ARM-owned Match Number ledger described in Section 6.6, and reverses trade statistics only when the original contribution was included. The ARM must validate the `B` message's Stock Locate against the instrument/locate recorded with the matched ledger entry before issuing a reversal.
+It does not change the displayed order book. This project validates its source-message framing and sequence position, then skips it. No Match Number ledger lookup or reversal is performed.
 
 | Field | Offset | Length | Encoding / meaning |
 |---|---:|---:|---|
@@ -877,102 +884,73 @@ instruments appear to be missing sequence numbers.
 
 ## 6.2 Selected-instrument filtering
 
-The initial project supports one active instrument.
+The initial project supports one active instrument. The ARM uses the
+current-day Stock Locate mapping to determine whether an instrument-specific
+message belongs to the selected instrument. Filtering occurs only after
+feed-wide MoldUDP64 sequence accounting and message framing/length checks.
+Messages for other instruments still consume their normal feed sequence
+positions.
 
-The ARM uses the current-day Stock Locate mapping to determine whether a
-parsed message belongs to the selected instrument.
+Message routing is type-aware:
 
-Messages for other instruments are not forwarded to the FPGA, but they
-still count as received feed messages for sequence tracking.
+- `S` updates ARM-owned feed/day lifecycle state.
+- `R` updates the current-day Stock Locate directory.
+- `H` updates the selected instrument's trading-status state.
+- `A`, `F`, `E`, `C`, `X`, `D` and `U` may become one of the six normalized
+  book operations after the selected-instrument check.
+- `P`, `B` and `Q` are recognized, framing/length-validated and sequence-
+  accounted, but are skipped. They do not create normalized FPGA events.
 
-Message routing is message-type-aware; the ARM must not apply a single
-Stock Locate filter blindly to every message:
-
-- `S` (System Event) has Stock Locate `0` by definition. It is a global
-  feed/day lifecycle message and must be processed by the ARM control
-  path regardless of the selected instrument. It is not forwarded as an
-  ordinary order-book event.
-- `B` (Broken Trade) is instrument-specific and carries the Stock Locate
-  of the security whose execution was broken. After feed-wide sequence
-  accounting, the ARM checks this locate against the active instrument.
-  For the selected instrument, the ARM routes the message to the broken-
-  trade path and looks up its Match Number in the ledger. Before issuing a
-  reversal, it verifies that the ledger entry identifies the same
-  instrument/Stock Locate. A `B` with Stock Locate `0`, an unknown Match
-  Number, or a locate/ledger mismatch must not cause a guessed reversal;
-  record the error and invalidate `TRADE_STATS_VALID` as appropriate.
-  A `B` for another instrument is not sent to the selected instrument's
-  FPGA path, but it still consumes its normal feed sequence position.
-- Other messages with Stock Locate `0`, or messages that are not
-  instrument-specific, are handled according to their documented
-  semantics and the explicit ARM control/skip policy. They must not be
-  mistaken for selected-instrument order events.
+The ARM must not perform Match Number ledger lookup or create a trade-reversal
+operation for `B`. A non-book message must never be silently converted into a
+book operation.
 
 ## 6.3 Order state transitions
 
-The core displayed-order operations are:
+The six normalized book operations have these source mappings:
 
-| ITCH message | Order-book effect |
-|---|---|
-| `A` / `F` | Create a new order |
-| `E` | Reduce remaining quantity due to execution |
-| `C` | Reduce remaining quantity due to execution at a specified price |
-| `X` | Reduce remaining quantity due to partial cancellation |
-| `D` | Remove all remaining quantity |
-| `U` | Remove old order and create replacement under new reference number |
-| `P` | No displayed-book update |
-| `Q` | No ordinary displayed-order update |
-| `B` | No current displayed-book update |
-
-The order-book engine must preserve the distinction between cancellation
-and execution. Cancellations do not contribute to executed volume.
-
-## 6.4 Trade-statistics policy
-
-The initial trade-statistics inclusion policy is:
-
-| Message | Displayed-book effect | Trade-statistics treatment |
+| ITCH message | Normalized operation | Displayed-book effect |
 |---|---|---|
-| `E` | Reduce the referenced resting order | Include the execution. Effective price is obtained from the resting order's stored display price. |
-| `C` with Printable=`Y` | Reduce the referenced resting order | Include using the explicit execution price. |
-| `C` with Printable=`N` | Reduce the referenced resting order | Exclude from ordinary volume/VWAP; the shares are represented in a later bulk print. Retain its Match Number as an excluded ledger entry so a later `B` is recognized. |
-| `P` | No displayed-book update | Include using its explicit price and shares. The Order Reference Number is zero in the documented feed format. Current feeds are expected to carry `B` at the Buy/Sell Indicator; historical compatibility accepts `B` or `S`. Neither value is interpreted as the selected instrument's displayed resting-order side. |
-| `Q` | No displayed-order update | Exclude from the initial analytics scope. Recognize and sequence the message. |
-| `B` | No displayed-book update | Reverse the original included contribution for the referenced Match Number, if one exists and was included. |
+| `A` / `F` | `ADD` | Create a new order |
+| `E` | `EXECUTE` | Reduce remaining quantity |
+| `C` | `EXECUTE_WITH_PRICE` | Reduce remaining quantity |
+| `X` | `CANCEL` | Reduce remaining quantity |
+| `D` | `DELETE` | Remove all remaining quantity |
+| `U` | `REPLACE` | Replace the original order reference with a new reference |
 
-A `B` message refers to a previously transmitted `E`, `C`, or `P` message. It does not refer to a `Q` cross-trade message. A trade break is final and must not be applied twice.
+The ARM validates the full source ITCH message before normalization. For
+`E` and `C`, source Match Number and execution-specific metadata are not
+carried to the FPGA because they are not needed to update displayed-book
+state. The FPGA applies the executed quantity to the referenced resting
+order. `P`, `B` and `Q` do not appear in this table because they do not
+produce normalized book operations.
 
-For `P`, the parser accepts ASCII `B` and legacy ASCII `S` in the Buy/Sell Indicator field for historical-capture compatibility. In a current-feed conformance profile, `S` is recorded as a non-fatal deviation from the post-14-July-2014 expectation; it is not grounds by itself to reject the message or to infer a resting-order side.
+## 6.4 Book-only event policy
 
-For VWAP, maintain integer accumulators:
+The FPGA receives only the six displayed-book operations described in
+Section 9.4. `EXECUTE` and `EXECUTE_WITH_PRICE` reduce the referenced
+resting order by the normalized `Quantity`; the source ITCH Match Number,
+execution price and Printable metadata are not forwarded. `P` and `B`
+messages do not generate FPGA events. They still consume their normal
+MoldUDP64 sequence positions and must not cause a false feed-gap error.
 
-- `notional_sum = Σ(price_integer × quantity)` for included trades;
-- `volume_sum = Σ(quantity)` for included trades;
-- `VWAP = notional_sum / volume_sum`, converted to display format only at the host boundary.
-
-A broken trade subtracts the original trade's `price × quantity` and quantity from the corresponding accumulators. Define zero-volume behaviour explicitly in the analytics implementation (for example, report VWAP as unavailable rather than divide by zero).
+No trade volume, VWAP, Match Number ledger or broken-trade correction
+functionality is implemented in this project. Book-processing status,
+validity and progress reporting remain in scope.
 
 ## 6.5 Integer arithmetic
 
 Prices and quantities must remain integer values in the protocol and FPGA processing path. Any conversion to decimal text or floating-point display values should occur at the host/display boundary, not in the order-book comparison or accumulator logic.
 
-## 6.6 Match Number ledger and broken-trade ordering
+## 6.6 Non-book ITCH message handling
 
-The ARM owns a Match Number ledger in DDR. Each entry records at least the Match Number, trading-day/feed context, originating MoldUDP64 session, source ITCH type, feed sequence, Stock Locate (and the resolved instrument identity), effective price when known, quantity, whether the trade was included in statistics, and whether it has already been broken.
-
-The ITCH 5.0 specification describes Match Numbers for `E` and `C` executions as day-unique, and Match Numbers for `P` trades as session-unique. `Q` also carries a day-unique Match Number, but `Q` is excluded from this project's initial analytics. A `B` message carries the Stock Locate and Match Number of the broken execution, but does not identify the original message type or its session. Therefore, the implementation must not assume that a bare 64-bit Match Number is globally unique across all event types and sessions. The selected feed's assignment behaviour and the practical relationship between these namespaces must be confirmed. Until then, the ledger must retain day, session, message type, sequence, and instrument context; lookup must detect ambiguous candidates rather than silently choosing one.
-
-For included `E` executions, the FPGA resolves the effective price from the referenced resting order and returns a trade-contribution report to the ARM. For included `C` and `P` messages, the price is present in the ITCH message, but the ARM must still associate the ledger entry with successful FPGA processing before treating the contribution as committed. `C` with Printable=`N` is recorded as excluded and does not require an FPGA statistics contribution.
-
-Because AXI4-Stream acceptance (`TVALID && TREADY`) is not proof that the FPGA has completed an event, the ARM must not process a later `B` correction against an incomplete ledger entry. When a `B` is received, the ARM holds that correction until the FPGA's ordered processing-progress indication confirms that all earlier selected-instrument events have been applied and their trade-contribution reports have been delivered. The ARM then looks up the Match Number and, if the original contribution was included, sends a `TRADE_REVERSAL` normalized event containing the original price and quantity. The FPGA subtracts that contribution from the trade accumulators.
-
-If a `B` references a known excluded contribution (for example, `C` with Printable=`N`), mark the ledger entry broken without changing statistics. If the Match Number is unknown, or if an expected contribution report is missing or inconsistent, set `TRADE_STATS_VALID=0`, record the error, and do not invent a reversal amount. `BOOK_VALID` may remain asserted if the order book itself is unaffected. A duplicate `B` must not reverse a contribution twice.
-
-Retain the ledger through the ITCH `S` event code `C` (End of Messages), not merely `E` (End of System Hours). Nasdaq specifies that Broken Trade and Order Delete messages may still arrive after End of System Hours; End of Messages is the final daily message. Archive or persist the ledger before clearing it for the next trading day.
-
-------------------------------------------------------------------------
-
-# 7. Sequence Management
+ITCH message types that do not modify the selected displayed order book
+must still be handled safely at the feed boundary. The ARM must validate
+their message framing and lengths, consume their normal MoldUDP64 sequence
+positions, and then skip them without producing a normalized FPGA event.
+This includes `P` Trade, `B` Broken Trade and `Q` Cross Trade messages.
+The ARM must not create Match Number ledger entries or submit normalized
+trade/reversal events.
 
 ## 7.1 Expected sequence tracking
 
@@ -1158,17 +1136,19 @@ ARM: feed-wide sequence management and recovery
      v
 ARM: ITCH parsing and instrument filtering
      |
+     +---- non-book message: sequence-account and skip
+     |
      v
-ARM: normalized event generation + Match Number ledger
+ARM: six-operation normalized book-event generation
      |
      | AXI4-Stream
      v
-FPGA: order-book engine + trade statistics
+FPGA: displayed order-book engine
      |
-     +---- trade-contribution reports / processing progress ----> ARM
+     +---- processing progress / errors / book analytics ----> ARM
 ```
 
-The ARM performs transport framing, feed sequencing, ITCH parsing, instrument filtering, and normalization. The FPGA does not parse UDP, MoldUDP64, or raw ITCH messages in the initial architecture. The FPGA reports accepted trade contributions so the ARM can maintain the Match Number ledger and process later trade breaks safely.
+The ARM performs transport framing, feed sequencing, ITCH parsing, instrument filtering, and normalization. The FPGA does not parse UDP, MoldUDP64, or raw ITCH messages. Only the six supported book operations cross the normalized-event interface.
 
 ## 9.3 Normalized event fields and logical bit layout
 
@@ -1182,9 +1162,9 @@ The ARM parses raw ITCH messages and produces a project-defined logical event. T
 | Side | 1 bit | `[328]` | `0` = BUY, `1` = SELL; valid only for `ADD`, zero otherwise. |
 | Price | 32 bits | `[327:296]` | Display price for `ADD` or replacement display price for `REPLACE`; zero otherwise. |
 | Quantity | 32 bits | `[295:264]` | Event quantity according to the validity table below. |
-| Execution Price | 32 bits | `[263:232]` | Explicit match price for `EXECUTE_WITH_PRICE` and `TRADE`; original match price for `TRADE_REVERSAL`; zero for `EXECUTE` input. |
-| Match Number | 64 bits | `[231:168]` | Match correlation for execution/trade events and reversal. Zero otherwise. |
-| Event Flags | 8 bits | `[167:160]` | Bit definitions in Section 9.3.2. |
+| Execution Price | 32 bits | `[263:232]` | Reserved for this book-only profile; must be zero. |
+| Match Number | 64 bits | `[231:168]` | Reserved for this book-only profile; must be zero. |
+| Event Flags | 8 bits | `[167:160]` | Reserved for this book-only profile; must be zero. |
 | Feed Sequence Number | 64 bits | `[159:96]` | MoldUDP64 message sequence assigned to the source ITCH message. |
 | Exchange Timestamp | 64 bits | `[95:32]` | Original 48-bit ITCH timestamp zero-extended to 64 bits; nanoseconds since midnight. |
 | Internal Stream Session ID | 32 bits | `[31:0]` | ARM-owned identifier for the current ARM-to-FPGA stream epoch; distinct from the 10-byte MoldUDP64 session. |
@@ -1208,76 +1188,88 @@ The detailed record bit layout and memory organization are defined in
 
 ### 9.3.2 Event flag definitions
 
-| Bit | Name | Meaning |
-|---:|---|---|
-| 0 | `PRINTABLE` | Used only by `EXECUTE_WITH_PRICE`: `1` means ITCH Printable=`Y`; `0` means Printable=`N`. Must be zero for all other event types. |
-| 1 | `TRADE_STATS_UPDATE` | `1` means this event changes trade-statistics accumulators. It is set for `EXECUTE`, printable `EXECUTE_WITH_PRICE`, `TRADE`, and `TRADE_REVERSAL`. It is zero for non-printable `EXECUTE_WITH_PRICE` and all book-only events. The event type determines whether the arithmetic adds or subtracts. |
-| 7:2 | Reserved | Must be transmitted as zero; receivers must reject non-zero reserved bits until a versioned interface extension defines them. |
+All eight bits of `Event Flags` are reserved in the current book-only
+profile and must be transmitted as zero. The FPGA must reject a normalized
+event with any non-zero `Event Flags` value. No Printable or trade-statistics
+semantics are part of this project's normalized-event interface.
 
 ### 9.3.3 Event field-validity rules
 
-Fields marked unused must be set to zero by the ARM. The FPGA must not infer meaning from a non-zero value in an unused field.
+Fields marked zero must be transmitted as zero by the ARM and rejected by
+the FPGA if non-zero. The same rules are independently enforced by the
+Python protocol oracle and represented in
+`verification/schemas/normalized_event_v1.schema.json`.
 
-| Event type | Order ID | New order ID | Side | Price | Quantity | Execution price | Match Number | Required flags |
+| Event type | Order ID | New order ID | Side | Price | Quantity | Execution price | Match Number | Event flags |
 |---|---|---|---|---|---|---|---|---|
-| `ADD` | Valid | Zero | Valid | Display price | Added shares | Zero | Zero | All zero |
-| `EXECUTE` | Valid | Zero | Zero | Zero | Executed shares | Zero on ingress; FPGA resolves from stored order | Valid | `TRADE_STATS_UPDATE=1` |
-| `EXECUTE_WITH_PRICE` | Valid | Zero | Zero | Zero | Executed shares | Explicit ITCH execution price | Valid | `PRINTABLE` reflects `Y`/`N`; `TRADE_STATS_UPDATE=1` only for `Y` |
-| `CANCEL` | Valid | Zero | Zero | Zero | Canceled shares | Zero | Zero | All zero |
-| `DELETE` | Valid | Zero | Zero | Zero | Zero; FPGA removes all remaining shares | Zero | Zero | All zero |
-| `REPLACE` | Original ID | New ID | Zero; side inherited from original FPGA order entry | New display price | New displayed shares | Zero | Zero | All zero |
-| `TRADE` | Zero | Zero | Zero | Zero | Matched shares | Explicit ITCH `P` price | Valid | `TRADE_STATS_UPDATE=1` |
-| `TRADE_REVERSAL` | Zero | Zero | Zero | Zero | Original trade quantity | Original trade price from ARM ledger | Valid | `TRADE_STATS_UPDATE=1`; `PRINTABLE=0` |
+| `ADD` | Non-zero | Zero | `0` or `1` | Non-zero display price | Non-zero added shares | Zero | Zero | Zero |
+| `EXECUTE` | Non-zero | Zero | Zero | Zero | Non-zero executed shares | Zero | Zero | Zero |
+| `EXECUTE_WITH_PRICE` | Non-zero | Zero | Zero | Zero | Non-zero executed shares | Zero | Zero | Zero |
+| `CANCEL` | Non-zero | Zero | Zero | Zero | Non-zero canceled shares | Zero | Zero | Zero |
+| `DELETE` | Non-zero | Zero | Zero | Zero | Zero | Zero | Zero | Zero |
+| `REPLACE` | Non-zero original ID | Non-zero, different new ID | Zero (side inherited from original order) | Non-zero new display price | Non-zero replacement shares | Zero | Zero | Zero |
 
-For `EXECUTE`, the FPGA must find the referenced resting order, capture its stored display price as the effective execution price, then apply the quantity reduction and issue the trade-contribution report to the ARM. The inbound execution-price field remains zero so that an absent source field cannot be mistaken for a zero-priced trade.
+`Feed Sequence Number` carries the source MoldUDP64 message sequence and
+is treated as 64-bit unsigned metadata. `Exchange Timestamp` carries the
+48-bit ITCH nanoseconds-since-midnight value zero-extended into 64 bits;
+the upper 16 bits must be zero. `Internal Stream Session ID` is a 32-bit
+ARM-owned processing-epoch identifier.
 
-For `P` Trade (Non-Cross), Nasdaq specifies an Order Reference Number of zero in the binary feed and a Buy/Sell Indicator of `B` from the stated effective date. The parser also accepts historical `S` values as described in Section 5.10. Neither value describes a displayed resting order. Both are parsed/validated on the ARM and the normalized `TRADE` event carries no order ID and no meaningful side.
-
-Instrument identifier is omitted because the initial design supports one selected instrument and ARM filters before forwarding. Runtime switching invalidates/reinitializes the stream and assigns a new internal stream session ID. If multiple instruments are later supported concurrently, the event format must be extended with an instrument identifier.
-
-The local ARM receive timestamp is captured separately using the ARM's monotonic clock. It is not included in this logical event payload; it is retained in ARM-side receive/latency telemetry. The exchange timestamp remains the original ITCH nanoseconds-since-midnight value and must not be substituted with local time.
-
-The external MoldUDP64 session identifier is 10 bytes and is owned by the feed protocol. The internal stream session ID is 32 bits and is owned by the ARM–FPGA interface. They are not interchangeable.
-
-**Payload-width decision:** Revision 0.5 retains the 465-bit logical event format. The project does not narrow the native 48-bit timestamp, pack Side into Event Flags, or reduce the 32-bit internal stream session ID in this revision. Width optimization is deferred until synthesis, timing, buffering, and end-to-end throughput measurements demonstrate a meaningful benefit. Any future field-width or field-layout change requires an explicit normalized-interface version change and updated ARM/RTL golden vectors.
+The source ITCH `E` and `C` messages contain Match Number and, for `C`,
+execution-price/Printable metadata. The ARM validates the source message
+format and values as required by the feed parser, but discards those fields
+when building the book-only normalized event. The FPGA requires only the
+order reference and executed quantity to update the displayed book.
 
 ## 9.4 Project-defined event codes
 
-| Code | Event | Source / effect |
+The normalized interface defines exactly six supported event codes:
+
+| Code | Event | Source / displayed-book effect |
 |---:|---|---|
 | `0x01` | `ADD` | ITCH `A` or `F`; insert displayed order. |
-| `0x02` | `EXECUTE` | ITCH `E`; reduce order and include trade contribution. |
-| `0x03` | `EXECUTE_WITH_PRICE` | ITCH `C`; reduce order, with Printable flag controlling statistics inclusion. |
+| `0x02` | `EXECUTE` | ITCH `E`; reduce resting-order quantity. |
+| `0x03` | `EXECUTE_WITH_PRICE` | ITCH `C`; reduce resting-order quantity. |
 | `0x04` | `CANCEL` | ITCH `X`; reduce remaining displayed quantity. |
 | `0x05` | `DELETE` | ITCH `D`; remove remaining displayed quantity. |
 | `0x06` | `REPLACE` | ITCH `U`; replace old order ID with new order ID. |
-| `0x07` | `TRADE` | ITCH `P`; update trade statistics only. |
-| `0x08` | `TRADE_REVERSAL` | Project event generated from ITCH `B`; reverse a previously included trade contribution. |
 
-These values are project-defined and are not the ASCII ITCH message-type bytes. `Q` is recognized and sequenced by the ARM but is not forwarded as a normal book/trade-statistics event in the initial scope. `S`, `R`, and `H` are handled by the ARM control/state path and host status, not as ordinary order-book events.
+Codes `0x07`, `0x08` and all other values are unsupported by this project's
+normalized-event capability profile and must be rejected. There is no
+normalized `TRADE` or `TRADE_REVERSAL` operation.
+
+These values are project-defined and are not the ASCII ITCH message-type
+bytes. ITCH `P` and `B` messages are recognized and sequence-accounted by
+the ARM, but are not converted into normalized FPGA events. `Q` is also
+recognized and sequence-accounted but is not a displayed-book operation.
+`S`, `R` and `H` are handled by the ARM control/directory path, not as
+ordinary FPGA order-book events.
 
 ### 9.4.1 ITCH-to-normalized-event mapping
 
-The ARM assigns the MoldUDP64 sequence number to each ITCH message before instrument filtering. The source fields below are mapped only after the message has passed framing, length, encoding, and selected-instrument validation.
+The ARM assigns the MoldUDP64 sequence number to each ITCH message before
+instrument filtering. Applicable source fields are mapped only after
+framing, length, encoding and instrument checks have passed.
 
 | Source message | Project event | Source-to-normalized mapping | FPGA effect / special handling |
 |---|---|---|---|
-| `A` | `ADD` (`0x01`) | Order Reference Number → Order ID; Buy/Sell Indicator → Side (`B`→0, `S`→1); Shares → Quantity; Price → Price; Timestamp → Exchange Timestamp; MoldUDP64 sequence → Feed Sequence Number. | Insert displayed order. |
-| `F` | `ADD` (`0x01`) | Same mapping as `A`; parse the four-byte Attribution field but omit it from the initial normalized payload because participant analytics are out of scope. | Insert displayed order. |
-| `E` | `EXECUTE` (`0x02`) | Order Reference Number → Order ID; Executed Shares → Quantity; Match Number → Match Number; Timestamp and MoldUDP64 sequence → event metadata. Execution Price is zero on ingress. | Reduce resting quantity; resolve effective price from the FPGA order entry; report applied trade contribution to ARM. |
-| `C` Printable=`Y` | `EXECUTE_WITH_PRICE` (`0x03`) | Order Reference Number → Order ID; Executed Shares → Quantity; Execution Price → Execution Price; Match Number → Match Number; Printable=`Y` → `PRINTABLE=1`; set `TRADE_STATS_UPDATE=1`. | Reduce resting quantity and include explicit-price trade contribution. |
-| `C` Printable=`N` | `EXECUTE_WITH_PRICE` (`0x03`) | Same order fields as `C(Y)`; Printable=`N` → `PRINTABLE=0`; set `TRADE_STATS_UPDATE=0`. | Reduce resting quantity but do not add volume/VWAP contribution. Keep an excluded Match Number ledger entry so a later `B` is recognized. |
-| `X` | `CANCEL` (`0x04`) | Order Reference Number → Order ID; Canceled Shares → Quantity; timestamp and feed sequence → metadata. | Subtract canceled quantity; no trade statistics. |
-| `D` | `DELETE` (`0x05`) | Order Reference Number → Order ID; all other operation fields zero. | Remove the order's entire remaining quantity. |
-| `U` | `REPLACE` (`0x06`) | Original Order Reference Number → Order ID; New Order Reference Number → New Order ID; Shares → Quantity; Price → Price. | Replace old order with new ID, preserving the original side and inherited attributes. |
-| `P` | `TRADE` (`0x07`) | Shares → Quantity; Price → Execution Price; Match Number → Match Number; Order Reference Number → zero/unused; Buy/Sell Indicator is parsed as `B` or historical `S` for compatibility but is not mapped; order ID and side set to zero. | Update trade statistics only; no displayed-book operation. |
-| `B` | Conditional `TRADE_REVERSAL` (`0x08`) | Stock Locate → selected-instrument check and ledger sanity check; Match Number → ledger lookup. If the original contribution was included, ledger price/quantity → Execution Price/Quantity; preserve Match Number. | Subtract the original contribution only after the ledger instrument/Stock Locate matches the `B` message. If the original was excluded (for example `C(N)`), mark it broken in ARM ledger without sending a reversal event. |
-| `Q` | No normalized event | Validate its full 40-byte format, instrument identity, sequence position, and cross type. | Recognize/sequence only; excluded from initial book and trade-statistics path. |
-| `S` | ARM control event only | Event Code and Timestamp update feed/day lifecycle state. | Not sent to the ordinary FPGA order-book event stream. |
-| `R` | ARM instrument-directory update | Stock Locate and Stock, plus any retained attributes, update current-day instrument map. | Not sent as an order-book event. |
-| `H` | ARM instrument-status update | Stock Locate, Trading State, Reason, and Timestamp update the selected instrument's trading state. | Not sent as an order-book event. |
+| `A` | `ADD` (`0x01`) | Order Reference Number → Order ID; Buy/Sell Indicator → Side (`B`→0, `S`→1); Shares → Quantity; Price → Price; timestamp and feed sequence → metadata. | Insert displayed order. |
+| `F` | `ADD` (`0x01`) | Same book fields as `A`; parse Attribution but omit it from the initial normalized payload. | Insert displayed order. |
+| `E` | `EXECUTE` (`0x02`) | Order Reference Number → Order ID; Executed Shares → Quantity; timestamp and feed sequence → metadata. Match Number is not forwarded. | Reduce resting-order quantity. |
+| `C` | `EXECUTE_WITH_PRICE` (`0x03`) | Order Reference Number → Order ID; Executed Shares → Quantity; timestamp and feed sequence → metadata. Execution Price, Match Number and Printable are not forwarded. | Reduce resting-order quantity; source-only fields do not affect book state. |
+| `X` | `CANCEL` (`0x04`) | Order Reference Number → Order ID; Canceled Shares → Quantity; timestamp and feed sequence → metadata. | Subtract canceled quantity. |
+| `D` | `DELETE` (`0x05`) | Order Reference Number → Order ID; timestamp and feed sequence → metadata; operation fields otherwise zero. | Remove the order's entire remaining quantity. |
+| `U` | `REPLACE` (`0x06`) | Original Order Reference Number → Order ID; New Order Reference Number → New Order ID; Shares → Quantity; Price → Price; timestamp and feed sequence → metadata. | Replace old order ID, inheriting side from the original order. |
+| `P` | No normalized event | Validate framing/length and account for its feed sequence position. | Skip; no FPGA book event. |
+| `B` | No normalized event | Validate framing/length and account for its feed sequence position. | Skip; no FPGA book event or ledger lookup. |
+| `Q` | No normalized event | Validate its documented format and account for its feed sequence position. | Skip; no FPGA book event. |
+| `S` / `R` / `H` | ARM control/state handling | Process lifecycle, directory and instrument-status fields as defined by ITCH. | Not sent to the FPGA book stream. |
 
-The ITCH Tracking Number is not mapped into the 465-bit payload. The ARM may retain it in diagnostic metadata, but it must never be substituted for the MoldUDP64 Feed Sequence Number. The Stock Locate and Stock fields are consumed by ARM-side instrument selection and are omitted from the initial single-instrument event payload.
+The ITCH Tracking Number is not mapped into the 465-bit payload. The
+ARM may retain it in diagnostics, but it must not be substituted for the
+MoldUDP64 Feed Sequence Number. Stock Locate and Stock fields are consumed
+by ARM-side instrument selection and omitted from the initial single-
+instrument event payload.
 
 ## 9.5 AXI4-Stream transfer semantics and canonical byte serialization
 
@@ -1353,8 +1345,7 @@ The transfer uses two beats:
 | 1 | 32–58 | 27 | `0x07FFFFFF` | `1` |
 
 On beat 1, `TKEEP[26:0]` is asserted and `TKEEP[31:27]` is deasserted.
-The five unused byte lanes must be driven to zero. All seven padding
-bits in the final serialized byte must also be zero. The AXI lane mapping
+The five unused byte lanes must be driven to zero. All seven padding bits in the final serialized byte must also be zero. The AXI lane mapping
 is not native little-endian integer serialization: it is the explicitly
 defined mapping of the first serialized byte to `TDATA[7:0]`.
 
@@ -1369,7 +1360,7 @@ specification and include shared golden test vectors for ARM and RTL.
 
 The accelerator AXI4-Lite interface is used for PL configuration and status, including `BOOK_VALID`, initialization/recovery state, error context, progress and performance counters. The proposed software-visible register map and snapshot protocol are specified in `arm_fpga_interface.md`; physical PS/PL connectivity, interrupt routing and Vivado integration remain in `hardware_architecture.md`.
 
-`FEED_VALID` and `TEST_SOURCE_VALID` are ARM-software-owned source states, not authoritative PL-owned registers. `BOOK_VALID` is owned by the FPGA because it knows whether all accepted events have been applied consistently. `TRADE_STATS_VALID` is tracked as a separate trade-statistics validity domain and is exposed by its owning subsystem when implemented. The ARM may report all validity domains together to the host without changing their ownership.
+`FEED_VALID` and `TEST_SOURCE_VALID` are ARM-software-owned source states, not authoritative PL-owned registers. `BOOK_VALID` is owned by the FPGA because it knows whether all accepted events have been applied consistently. These are the only validity domains defined by this project.
 
 
 `TEST_SOURCE_VALID` and `ACTIVE_MODE` are operational-control statuses
@@ -1395,7 +1386,7 @@ The processing model distinguishes:
   logical transition to eligible younger events.
 - **Retirement:** the event has satisfied its required completion
   conditions, including successful required memory writes and delivery
-  of any required processing/trade-contribution reports.
+  of any required processing/book-processing status.
 
 A younger event must not consume a partially published update from an
 older event. Publication and retirement advance in acceptance order.
@@ -1421,22 +1412,7 @@ AXI4-Stream acceptance and MM2S DMA completion are not proof that an
 event has been applied or retired. The ARM must use the FPGA progress
 and report interface for completion.
 
-A trade-contribution report includes at least feed sequence, Match
-Number, effective price, quantity and processing result. For an `E`
-event, the FPGA obtains the effective price from the resting order
-before applying the execution.
-
-When the ARM receives an ITCH `B` for the selected instrument, it holds
-the correction and stops forwarding later selected-instrument events
-until `LAST_RETIRED` and the associated report-delivery state prove that
-all preceding events and their required trade reports are complete. It
-then resolves the Match Number and sends `TRADE_REVERSAL` only when the
-original contribution was included. Later selected-instrument events
-resume only after the reversal's processing result is known.
-
-The exact report transport, report acknowledgement mechanism, queue
-depth and timeout policy remain implementation details; they must
-preserve the watermark semantics above.
+The normalized event stream carries no trade-statistics payload. The PL progress/status path communicates book-processing completion, error context and validity. An ARM source message that does not map to one of the six book operations is sequence-accounted and skipped; it does not create a barrier for an absent FPGA event or require a PL trade report.
 
 ### 9.7.1 Watermark identity and ordering
 
@@ -1526,7 +1502,7 @@ An invalid order-book transition is not automatically a network sequence gap. Th
 At minimum, the system should make it possible to identify: - Error
 category and code. - Associated feed sequence number, when available. -
 Associated order reference number, when available. - Whether the feed is
-valid. - Whether the book is valid. - Whether trade statistics are valid. - Whether recovery is in progress.
+valid. - Whether the book is valid. - Whether recovery is in progress.
 
 The physical diagnostic transport, interrupt structure and register
 allocation are implementation details for the hardware architecture
@@ -1587,12 +1563,19 @@ and order reference fields.
 
 ## 12.3 Order-book event test cases
 
-At minimum, test: - Add buy order. - Add sell order. - Partial cancel. -
-Full delete. - Partial execution. - Full execution. - Execution with a
-different execution price. - Non-printable execution handling. - Order
-replacement and new order reference number. - Non-displayed `P` trade that must not modify the displayed book but must update eligible statistics. - `Q` recognition without inclusion in initial statistics. - `B` reversal for prior `E`, printable `C`, and `P` contributions. - `B` for excluded non-printable `C`, duplicate `B`, unknown Match Number, and `B` arriving before the FPGA trade report is committed. - Unknown order
-reference. - Duplicate add. - Quantity underflow attempt. - Correct best
-bid and best ask after each event.
+At minimum, test the six supported normalized book operations:
+
+- `ADD`: BUY and SELL orders, duplicate active ID, invalid side, zero price and zero quantity.
+- `EXECUTE`: partial and full quantity reduction, unknown order and quantity underflow.
+- `EXECUTE_WITH_PRICE`: partial and full quantity reduction; source execution-price and Printable metadata do not enter the normalized event or change the displayed-book result.
+- `CANCEL`: partial and full cancellation, unknown order and excessive quantity.
+- `DELETE`: removal of the complete remaining order, including head, tail, middle and only-order FIFO cases.
+- `REPLACE`: new order ID, inherited side, new price/quantity, duplicate new ID, unchanged-price replacement and FIFO-tail priority.
+- Verify best bid, best ask, spread and price-level aggregates after every accepted operation.
+- Verify invalid events are rejected atomically without partial displayed-book mutation.
+- Verify unsupported normalized codes `0x07`, `0x08` and other unknown values are rejected without book mutation.
+
+Raw ITCH `P`, `B` and `Q` messages are tested at the ARM parser/feed boundary only for message framing, length, instrument identification where applicable and feed-sequence accounting. They are skipped and must not produce normalized FPGA events. No trade-statistics, Match Number ledger or reversal tests belong to the order-book acceptance scope.
 
 ## 12.4 Sequence and recovery test cases
 
@@ -1605,7 +1588,7 @@ until synchronization is complete.
 
 ## 12.5 ARM--FPGA interface test cases
 
-At minimum, test: - Correct normalized event encoding and padding. - Canonical MSB-first 59-byte serialization. - First serialized byte placed on `TDATA[7:0]`; subsequent bytes placed on ascending byte lanes. - Correct two-beat 256-bit AXI4-Stream framing, `TKEEP`, and `TLAST`. - ARM and RTL agree on shared golden vectors. - Correct sequence and internal stream-session preservation. - `TVALID`/`TREADY` handshake and stable payload during backpressure. - No event reordering. - Invalid event code. - FPGA processing error reporting. - Ordered processing-progress reporting. - Trade-contribution reports for `E`, `C(Y)`, and `P`. - `B` barrier and reversal ordering. - Independent `FEED_VALID`, `BOOK_VALID`, and `TRADE_STATS_VALID` transitions.
+At minimum, test: - Correct normalized event encoding and seven-bit padding. - Canonical MSB-first 59-byte serialization. - First serialized byte placed on `TDATA[7:0]`; subsequent bytes placed on ascending byte lanes. - Correct two-beat 256-bit AXI4-Stream framing, `TKEEP` and `TLAST`. - ARM and RTL agreement on shared golden vectors. - Correct feed-sequence and internal stream-session preservation. - `TVALID`/`TREADY` handshake and stable payload during backpressure. - No event reordering. - Rejection of unsupported normalized event codes. - Reserved-zero fields and source timestamp bounds. - FPGA processing error reporting. - Ordered book-processing progress reporting. - Independent `FEED_VALID`, `TEST_SOURCE_VALID` and `BOOK_VALID` transitions.
 
 ## 12.6 Reference-model comparison
 
@@ -1614,8 +1597,7 @@ normalized-event stream as the FPGA.
 
 After each event or selected checkpoint, compare: - Active order
 count. - Per-order remaining quantity. - Best bid. - Best ask. -
-Spread. - Selected market-depth values. - Trade statistics, if
-enabled. - Book-validity state.
+Spread. - Selected market-depth values. - Book-validity state.
 
 The software model is a verification reference, not the production
 source of truth.
@@ -1635,11 +1617,10 @@ implementation or feed-provider verification tasks.
 | OI-03 | Recovery buffering and timeout parameters | Select bounded buffer capacity, reorder window, timeout, retry policy and snapshot escalation behaviour from measured traffic and service limits. |
 | OI-04 | AXI4-Stream packing conformance | Implement and verify the canonical MSB-first serialized-byte mapping, `TDATA` lanes, `TKEEP`, `TLAST`, padding and shared ARM/RTL golden vectors. |
 | OI-05 | Progress/report transport | Watermark semantics are defined in Section 9.7; implement report encoding, queue depth, acknowledgement, timeout and delivery verification in the hardware/interface design. |
-| OI-06 | Match Number ledger identity and persistence | Confirm provider-specific Match Number namespace behaviour (especially `P` session-unique versus `E`/`C` day-unique); define ledger identity, ambiguity detection, retention, archival, restart persistence and daily rollover. |
+
 | OI-07 | Snapshot transfer interface | Define snapshot entry layout, loading protocol, checksum algorithm/coverage, completion signalling and interaction with normal event ingress. |
-| OI-08 | Trade-statistics scope | Confirm whether additional analytics beyond cumulative volume and VWAP are required, including rolling windows and separate cross-volume metrics. |
-| OI-09 | Timestamp and latency measurement | Define ARM monotonic clock source, timestamp capture point, clock synchronization assumptions and how exchange/local timestamps are compared. |
-| OI-10 | Unknown message policy | Maintain an explicit versioned list of recognized-but-skipped message types and update it when the selected feed specification changes. |
+| OI-08 | Timestamp and latency measurement | Define ARM monotonic clock source, timestamp capture point, clock synchronization assumptions and how exchange/local timestamps are compared. |
+| OI-09 | Unknown message policy | Maintain an explicit versioned list of recognized-but-skipped message types and update it when the selected feed specification changes. |
 # 14. References
 
 The official specifications take precedence over this project's summaries if a discrepancy is found.
@@ -1786,52 +1767,18 @@ Assume the order from Example C.1 is still present with 1,000 shares at `100.000
 | Price | `0` | Unused |
 | Quantity | `250` | Executed shares |
 | Execution Price | `0` on ingress | The ITCH `E` message contains no execution price |
-| Match Number | `0x1122334455667788` | From ITCH message |
-| Event Flags | `0x02` | `TRADE_STATS_UPDATE=1` |
+| Match Number | `0` | Reserved-zero in the book-only normalized event |
+| Event Flags | `0x00` | Reserved-zero in the book-only normalized event |
 | Feed Sequence Number | `501` | MoldUDP64 sequence |
 | Exchange Timestamp | `2,000,000,000` | Zero-extended ITCH timestamp |
 | Internal Stream Session ID | `1` | Same stream epoch as Example C.1 |
 
-The FPGA looks up the order and resolves the effective execution price from its stored display price: `1,000,000` (`100.0000`). It reduces the remaining order quantity to 750 and sends the ARM a trade-contribution report containing the feed sequence, Match Number, effective price, quantity, and processing result. The ARM commits this information to its Match Number ledger only after the report confirms successful processing.
+The FPGA looks up the order and reduces its remaining quantity to 750. The execution price and Match Number from the source ITCH `E` message are not included in the normalized book-only event. Completion is communicated through the book-processing progress/status mechanism.
 
-## C.3 Example 3: Broken Trade (`B`) and normalized reversal
+## C.3 Example 3: Non-book ITCH messages are sequence-accounted and skipped
 
-Assume the ARM has received and committed the successful trade-contribution report from Example C.2. A later `B` message references the same Match Number. The ARM waits for its ordered processing barrier, looks up the committed ledger entry, and constructs a reversal. The MoldUDP64 sequence is 502.
-
-### ITCH `B` message bytes
-
-| Offset | Field | Bytes (hex) | Decoded value |
-|---:|---|---|---|
-| 0 | Message Type | `42` | `B` |
-| 1 | Stock Locate | `00 07` | 7 |
-| 3 | Tracking Number | `12 36` | `0x1236` |
-| 5 | Timestamp | `00 00 B2 D0 5E 00` | 3,000,000,000 ns since midnight |
-| 11 | Match Number | `11 22 33 44 55 66 77 88` | `0x1122334455667788` |
-| — | **Total** | **19 bytes** | — |
-
-### Resulting normalized `TRADE_REVERSAL` event
-
-| Normalized field | Value | Explanation |
-|---|---|---|
-| Event type | `0x08` | `TRADE_REVERSAL` |
-| Order Reference Number | `0` | A trade reversal does not modify the current displayed order |
-| New Order Reference Number | `0` | Unused |
-| Side | `0` | Unused |
-| Price | `0` | Unused |
-| Quantity | `250` | Original trade quantity from ARM ledger |
-| Execution Price | `1,000,000` | Original effective execution price from ARM ledger (`100.0000`) |
-| Match Number | `0x1122334455667788` | Match being reversed |
-| Event Flags | `0x02` | `TRADE_STATS_UPDATE=1`; event code defines subtraction |
-| Feed Sequence Number | `502` | Sequence of the `B` message |
-| Exchange Timestamp | `3,000,000,000` | Timestamp of the `B` message, zero-extended |
-| Internal Stream Session ID | `1` | Same stream epoch |
-
-The FPGA subtracts `250` from the trade volume accumulator and `1,000,000 × 250` from the notional accumulator. The order book remains unchanged by the reversal. The ARM marks the ledger entry broken so a duplicate `B` cannot reverse it twice. If the original ledger entry were for an excluded `C` message with Printable=`N`, the ARM would mark it broken without sending a `TRADE_REVERSAL` event.
-
-
-------------------------------------------------------------------------
-
-**End of document — Version 1.0**
-
-
-Protocol conformance tests and golden-vector requirements are coordinated by `../verification/verification_plan.md` v0.4.
+ITCH `P` Trade and `B` Broken Trade messages do not become normalized
+FPGA events in this project. The ARM validates the message framing and
+length, accounts for the source message's MoldUDP64 sequence position,
+and skips the message for the selected displayed-order book. No Match
+Number ledger, trade reversal, or trade-statistics update is performed.

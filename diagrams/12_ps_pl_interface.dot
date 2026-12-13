@@ -7,7 +7,7 @@ digraph InterfaceTopology {
     label="Zynq Processing System (PS)"; color="#6B879E"; style="rounded"; penwidth=1.4;
     sw [label="ARM Cortex-A9 software\nDMA manager • accelerator control service\nsource/feed processing • diagnostics", fillcolor="#EAF2F8"];
     gp [label="PS AXI GP master\nAXI4-Lite control interconnect", fillcolor="#EAF2F8"];
-    ddr [shape=cylinder, label="Shared DDR3\nevent slots • order/price pools\nreports • ARM ledger/recovery", fillcolor="#FFF4DE", color="#9B7432"];
+    ddr [shape=cylinder, label="Shared DDR3\nevent slots • order/price pools\nstatus buffers • recovery state", fillcolor="#FFF4DE", color="#9B7432"];
     irq [label="PS interrupt controller / GIC\nPL IRQ + DMA IRQs", fillcolor="#F0ECF8", color="#75618F"];
   }
   subgraph cluster_pl {
@@ -20,7 +20,7 @@ digraph InterfaceTopology {
     ob [label="Order-book engine\nlookup • update • publish • retire", fillcolor="#E8F4EE", color="#3B7758"];
     rec [label="Dedicated PL record-memory master\n64-bit AXI read/write", fillcolor="#FCEFE8", color="#A65E3A"];
     s2mm [label="AXI DMA S2MM\nreport stream → DDR\noptional / later stage", fillcolor="#FCEFE8", color="#A65E3A", style="rounded,filled,dashed"];
-    report [label="PL report producer\ntrade contributions / reports", fillcolor="#FCEFE8", color="#A65E3A", style="rounded,filled,dashed"];
+    report [label="PL status producer\nordered watermarks / book status / errors", fillcolor="#FCEFE8", color="#A65E3A", style="rounded,filled,dashed"];
   }
 
   sw -> gp [xlabel="ARM driver / MMIO operations", style=dashed];
@@ -36,12 +36,12 @@ digraph InterfaceTopology {
   rec -> ddr [xlabel="M_AXI record path\nvia PS HP interface", dir=both, color="#A65E3A"];
   ob -> regs [xlabel="status / progress", style=dashed];
   regs -> sw [xlabel="coherent AXI4-Lite readback", style=dashed];
-  ob -> report [xlabel="later report events", style=dashed, color="#A65E3A"];
-  report -> s2mm [xlabel="report AXI4-Stream", style=dashed, color="#A65E3A"];
+  ob -> report [xlabel="book status / diagnostic events", style=dashed, color="#A65E3A"];
+  report -> s2mm [xlabel="status AXI4-Stream", style=dashed, color="#A65E3A"];
   s2mm -> ddr [xlabel="M_AXI_S2MM\nvia PS HP path", dir=both, style=dashed, color="#A65E3A"];
   regs -> irq [xlabel="PL IRQ", style=dashed, color="#75618F"];
   mm2s -> irq [xlabel="DMA MM2S IRQ", style=dashed, color="#75618F"];
-  s2mm -> irq [xlabel="DMA S2MM IRQ (later)", style=dashed, color="#75618F"];
+  s2mm -> irq [xlabel="DMA S2MM IRQ (if status return uses DMA)", style=dashed, color="#75618F"];
   irq -> sw [xlabel="ISR / deferred work", style=dashed, color="#75618F"];
 
   note [shape=note, label="Control ownership and data movement are distinct:\n• ARM software configures/starts/stops AXI DMA through DMA S_AXI_LITE.\n• ARM software accesses accelerator registers through a separate AXI4-Lite slave.\n• After start, DMA hardware autonomously moves data between DDR and AXI4-Stream.\n• MM2S completion means DMA finished reading the source buffer; it does not mean FPGA events retired.\n• DMA and the dedicated record-memory master share DDR-controller bandwidth.\n• Exact HP ports, clocking and width converters remain open.", fillcolor="#FFFBEA", color="#A28A43", fontsize=9];

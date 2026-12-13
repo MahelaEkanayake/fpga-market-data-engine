@@ -18,7 +18,7 @@ class TestEventSequences(unittest.TestCase):
             cancel(2002, 200),
             replace(1002, 1102, 2510, 350),
             delete(2001),
-            execute_with_price(1102, 50, 2505, True),
+            execute_with_price(1102, 50),
         ]
         for item in events:
             self.assertTrue(book.apply_event(item).accepted)
@@ -42,7 +42,7 @@ class TestEventSequences(unittest.TestCase):
             book.apply_event(add(oid, Side.SELL, 2600, 100))
         book.apply_event(cancel(2, 10))
         book.apply_event(execute(3, 20))
-        book.apply_event(execute_with_price(1, 30, 2590, False))
+        book.apply_event(execute_with_price(1, 30))
         self.assertEqual(book.get_level(Side.SELL, 2600).order_ids, (1, 2, 3, 4))
 
     def test_replace_then_old_id_cannot_be_updated(self):
@@ -57,8 +57,7 @@ class TestEventSequences(unittest.TestCase):
         book = OrderBook()
         book.apply_event(add(1, Side.BUY, 2500, 100))
         before = book.get_snapshot()
-        trade = NormalizedEvent(event_type=0x07, execution_price=2500, quantity=25,
-                                match_number=9001, event_flags=0x02)
+        trade = NormalizedEvent(event_type=0x07)
         result = book.apply_event(trade)
         self.assertEqual(result.status, EventStatus.REJECTED)
         self.assertEqual(result.error_code, EventError.INVALID_EVENT_TYPE)
@@ -69,8 +68,7 @@ class TestEventSequences(unittest.TestCase):
         book = OrderBook()
         book.apply_event(add(1, Side.SELL, 2600, 80))
         before = book.get_snapshot()
-        reversal = NormalizedEvent(event_type=0x08, quantity=25, execution_price=2500,
-                                   match_number=9001, event_flags=0x02)
+        reversal = NormalizedEvent(event_type=0x08)
         result = book.apply_event(reversal)
         self.assertEqual(result.status, EventStatus.REJECTED)
         self.assertEqual(result.error_code, EventError.INVALID_EVENT_TYPE)

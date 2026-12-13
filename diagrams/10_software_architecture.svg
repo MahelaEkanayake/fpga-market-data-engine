@@ -95,15 +95,15 @@
 <!-- common -->
 <g id="node12" class="node">
 <title>common</title>
-<path fill="#f7f9fc" stroke="#526477" d="M527.5,-650.5C527.5,-650.5 296.5,-650.5 296.5,-650.5 290.5,-650.5 284.5,-644.5 284.5,-638.5 284.5,-638.5 284.5,-626.5 284.5,-626.5 284.5,-620.5 290.5,-614.5 296.5,-614.5 296.5,-614.5 527.5,-614.5 527.5,-614.5 533.5,-614.5 539.5,-620.5 539.5,-626.5 539.5,-626.5 539.5,-638.5 539.5,-638.5 539.5,-644.5 533.5,-650.5 527.5,-650.5"/>
-<text text-anchor="middle" x="412" y="-635.5" font-family="DejaVu Sans" font-size="10.00">Common event producer</text>
-<text text-anchor="middle" x="412" y="-624.5" font-family="DejaVu Sans" font-size="10.00">normalizer + field validator + 59&#45;byte serializer</text>
+<path fill="#f7f9fc" stroke="#526477" d="M526.5,-650.5C526.5,-650.5 295.5,-650.5 295.5,-650.5 289.5,-650.5 283.5,-644.5 283.5,-638.5 283.5,-638.5 283.5,-626.5 283.5,-626.5 283.5,-620.5 289.5,-614.5 295.5,-614.5 295.5,-614.5 526.5,-614.5 526.5,-614.5 532.5,-614.5 538.5,-620.5 538.5,-626.5 538.5,-626.5 538.5,-638.5 538.5,-638.5 538.5,-644.5 532.5,-650.5 526.5,-650.5"/>
+<text text-anchor="middle" x="411" y="-635.5" font-family="DejaVu Sans" font-size="10.00">Common event producer</text>
+<text text-anchor="middle" x="411" y="-624.5" font-family="DejaVu Sans" font-size="10.00">normalizer + field validator + 59&#45;byte serializer</text>
 </g>
 <!-- validate&#45;&gt;common -->
 <g id="edge10" class="edge">
 <title>validate&#45;&gt;common</title>
-<path fill="none" stroke="#48596a" d="M570.94,-687.49C540.27,-677.08 500.93,-663.71 469.06,-652.88"/>
-<polygon fill="#48596a" stroke="#48596a" points="469.79,-650.55 462.38,-650.61 468.22,-655.19 469.79,-650.55"/>
+<path fill="none" stroke="#48596a" d="M570.7,-687.49C539.89,-677.08 500.35,-663.71 468.33,-652.88"/>
+<polygon fill="#48596a" stroke="#48596a" points="469.03,-650.53 461.62,-650.61 467.46,-655.18 469.03,-650.53"/>
 </g>
 <!-- udp -->
 <g id="node6" class="node">
@@ -194,89 +194,88 @@
 <!-- filter&#45;&gt;common -->
 <g id="edge11" class="edge">
 <title>filter&#45;&gt;common</title>
-<path fill="none" stroke="#48596a" d="M411.24,-687.31C411.37,-678.42 411.52,-667.41 411.66,-657.67"/>
-<polygon fill="#48596a" stroke="#48596a" points="414.11,-657.56 411.76,-650.53 409.21,-657.49 414.11,-657.56"/>
+<path fill="none" stroke="#48596a" d="M411,-687.31C411,-678.42 411,-667.41 411,-657.67"/>
+<polygon fill="#48596a" stroke="#48596a" points="413.45,-657.53 411,-650.53 408.55,-657.53 413.45,-657.53"/>
 </g>
 <!-- buffers -->
 <g id="node13" class="node">
 <title>buffers</title>
-<path fill="#f7f9fc" stroke="#526477" d="M508.5,-572.8C508.5,-575.26 465.25,-577.25 412,-577.25 358.75,-577.25 315.5,-575.26 315.5,-572.8 315.5,-572.8 315.5,-532.7 315.5,-532.7 315.5,-530.24 358.75,-528.25 412,-528.25 465.25,-528.25 508.5,-530.24 508.5,-532.7 508.5,-532.7 508.5,-572.8 508.5,-572.8"/>
-<path fill="none" stroke="#526477" d="M508.5,-572.8C508.5,-570.34 465.25,-568.34 412,-568.34 358.75,-568.34 315.5,-570.34 315.5,-572.8"/>
-<text text-anchor="middle" x="412" y="-555.75" font-family="DejaVu Sans" font-size="10.00">PS&#45;managed DDR3</text>
-<text text-anchor="middle" x="412" y="-544.75" font-family="DejaVu Sans" font-size="10.00">staging ring / ledger / report buffers</text>
+<path fill="#f7f9fc" stroke="#526477" d="M527,-572.8C527,-575.26 475.01,-577.25 411,-577.25 346.99,-577.25 295,-575.26 295,-572.8 295,-572.8 295,-532.7 295,-532.7 295,-530.24 346.99,-528.25 411,-528.25 475.01,-528.25 527,-530.24 527,-532.7 527,-532.7 527,-572.8 527,-572.8"/>
+<path fill="none" stroke="#526477" d="M527,-572.8C527,-570.34 475.01,-568.34 411,-568.34 346.99,-568.34 295,-570.34 295,-572.8"/>
+<text text-anchor="middle" x="411" y="-555.75" font-family="DejaVu Sans" font-size="10.00">PS&#45;managed DDR3</text>
+<text text-anchor="middle" x="411" y="-544.75" font-family="DejaVu Sans" font-size="10.00">event staging / record pools / status buffers</text>
 </g>
 <!-- common&#45;&gt;buffers -->
 <g id="edge12" class="edge">
 <title>common&#45;&gt;buffers</title>
-<path fill="none" stroke="#48596a" d="M412,-614.24C412,-605.53 412,-594.7 412,-584.61"/>
-<polygon fill="#48596a" stroke="#48596a" points="414.45,-584.44 412,-577.44 409.55,-584.44 414.45,-584.44"/>
+<path fill="none" stroke="#48596a" d="M411,-614.24C411,-605.53 411,-594.7 411,-584.61"/>
+<polygon fill="#48596a" stroke="#48596a" points="413.45,-584.44 411,-577.44 408.55,-584.44 413.45,-584.44"/>
 </g>
 <!-- dma -->
 <g id="node14" class="node">
 <title>dma</title>
-<path fill="#f7f9fc" stroke="#526477" d="M513,-482C513,-482 313,-482 313,-482 307,-482 301,-476 301,-470 301,-470 301,-458 301,-458 301,-452 307,-446 313,-446 313,-446 513,-446 513,-446 519,-446 525,-452 525,-458 525,-458 525,-470 525,-470 525,-476 519,-482 513,-482"/>
-<text text-anchor="middle" x="413" y="-467" font-family="DejaVu Sans" font-size="10.00">DMA manager</text>
-<text text-anchor="middle" x="413" y="-456" font-family="DejaVu Sans" font-size="10.00">MM2S batches / S2MM reports (proposed)</text>
+<path fill="#f7f9fc" stroke="#526477" d="M517.5,-482C517.5,-482 304.5,-482 304.5,-482 298.5,-482 292.5,-476 292.5,-470 292.5,-470 292.5,-458 292.5,-458 292.5,-452 298.5,-446 304.5,-446 304.5,-446 517.5,-446 517.5,-446 523.5,-446 529.5,-452 529.5,-458 529.5,-458 529.5,-470 529.5,-470 529.5,-476 523.5,-482 517.5,-482"/>
+<text text-anchor="middle" x="411" y="-467" font-family="DejaVu Sans" font-size="10.00">DMA manager</text>
+<text text-anchor="middle" x="411" y="-456" font-family="DejaVu Sans" font-size="10.00">MM2S event batches / optional status return</text>
 </g>
 <!-- buffers&#45;&gt;dma -->
 <g id="edge13" class="edge">
 <title>buffers&#45;&gt;dma</title>
-<path fill="none" stroke="#48596a" d="M412.27,-528.05C412.41,-516 412.58,-501.38 412.72,-489.26"/>
-<polygon fill="#48596a" stroke="#48596a" points="415.17,-489.1 412.8,-482.07 410.27,-489.05 415.17,-489.1"/>
+<path fill="none" stroke="#48596a" d="M411,-528.05C411,-516 411,-501.38 411,-489.26"/>
+<polygon fill="#48596a" stroke="#48596a" points="413.45,-489.07 411,-482.07 408.55,-489.07 413.45,-489.07"/>
 </g>
 <!-- reports -->
 <g id="node16" class="node">
 <title>reports</title>
-<path fill="#f7f9fc" stroke="#526477" d="M347,-318C347,-318 187,-318 187,-318 181,-318 175,-312 175,-306 175,-306 175,-283 175,-283 175,-277 181,-271 187,-271 187,-271 347,-271 347,-271 353,-271 359,-277 359,-283 359,-283 359,-306 359,-306 359,-312 353,-318 347,-318"/>
-<text text-anchor="middle" x="267" y="-303" font-family="DejaVu Sans" font-size="10.00">Report manager</text>
-<text text-anchor="middle" x="267" y="-292" font-family="DejaVu Sans" font-size="10.00">watermarks / book summaries /</text>
-<text text-anchor="middle" x="267" y="-281" font-family="DejaVu Sans" font-size="10.00">trade contributions when enabled</text>
+<path fill="#f7f9fc" stroke="#526477" d="M346.5,-312.5C346.5,-312.5 163.5,-312.5 163.5,-312.5 157.5,-312.5 151.5,-306.5 151.5,-300.5 151.5,-300.5 151.5,-288.5 151.5,-288.5 151.5,-282.5 157.5,-276.5 163.5,-276.5 163.5,-276.5 346.5,-276.5 346.5,-276.5 352.5,-276.5 358.5,-282.5 358.5,-288.5 358.5,-288.5 358.5,-300.5 358.5,-300.5 358.5,-306.5 352.5,-312.5 346.5,-312.5"/>
+<text text-anchor="middle" x="255" y="-297.5" font-family="DejaVu Sans" font-size="10.00">Status manager</text>
+<text text-anchor="middle" x="255" y="-286.5" font-family="DejaVu Sans" font-size="10.00">watermarks / book summaries / errors</text>
 </g>
 <!-- buffers&#45;&gt;reports -->
 <g id="edge19" class="edge">
 <title>buffers&#45;&gt;reports</title>
-<path fill="none" stroke="#48596a" stroke-dasharray="5,2" d="M370.36,-528.14C334.67,-507.9 289,-482 289,-482 289,-482 276.75,-378.17 270.53,-325.45"/>
-<polygon fill="#48596a" stroke="#48596a" points="272.95,-325.03 269.7,-318.37 268.08,-325.61 272.95,-325.03"/>
-<text text-anchor="middle" x="329.5" y="-420.8" font-family="DejaVu Sans" font-size="9.00">S2MM report buffers</text>
+<path fill="none" stroke="#48596a" stroke-dasharray="5,2" d="M366.65,-528.14C328.65,-507.9 280,-482 280,-482 280,-482 265.01,-370.15 258.24,-319.69"/>
+<polygon fill="#48596a" stroke="#48596a" points="260.67,-319.32 257.31,-312.71 255.81,-319.97 260.67,-319.32"/>
+<text text-anchor="middle" x="319.5" y="-420.8" font-family="DejaVu Sans" font-size="9.00">S2MM report buffers</text>
 </g>
 <!-- ctrl -->
 <g id="node15" class="node">
 <title>ctrl</title>
-<path fill="#f7f9fc" stroke="#526477" d="M472,-400C472,-400 330,-400 330,-400 324,-400 318,-394 318,-388 318,-388 318,-376 318,-376 318,-370 324,-364 330,-364 330,-364 472,-364 472,-364 478,-364 484,-370 484,-376 484,-376 484,-388 484,-388 484,-394 478,-400 472,-400"/>
-<text text-anchor="middle" x="401" y="-385" font-family="DejaVu Sans" font-size="10.00">PL control/status service</text>
-<text text-anchor="middle" x="401" y="-374" font-family="DejaVu Sans" font-size="10.00">AXI4&#45;Lite + interrupt handling</text>
+<path fill="#f7f9fc" stroke="#526477" d="M471,-400C471,-400 329,-400 329,-400 323,-400 317,-394 317,-388 317,-388 317,-376 317,-376 317,-370 323,-364 329,-364 329,-364 471,-364 471,-364 477,-364 483,-370 483,-376 483,-376 483,-388 483,-388 483,-394 477,-400 471,-400"/>
+<text text-anchor="middle" x="400" y="-385" font-family="DejaVu Sans" font-size="10.00">PL control/status service</text>
+<text text-anchor="middle" x="400" y="-374" font-family="DejaVu Sans" font-size="10.00">AXI4&#45;Lite + interrupt handling</text>
 </g>
 <!-- dma&#45;&gt;ctrl -->
 <g id="edge14" class="edge">
 <title>dma&#45;&gt;ctrl</title>
-<path fill="none" stroke="#48596a" stroke-dasharray="1,5" d="M410.4,-445.64C408.7,-434.35 406.47,-419.46 404.61,-407.04"/>
-<polygon fill="#48596a" stroke="#48596a" points="407.02,-406.61 403.56,-400.05 402.17,-407.34 407.02,-406.61"/>
-<text text-anchor="middle" x="468.5" y="-420.8" font-family="DejaVu Sans" font-size="9.00">channel state / completion</text>
+<path fill="none" stroke="#48596a" stroke-dasharray="1,5" d="M408.61,-445.64C407.06,-434.35 405.01,-419.46 403.31,-407.04"/>
+<polygon fill="#48596a" stroke="#48596a" points="405.73,-406.65 402.34,-400.05 400.87,-407.32 405.73,-406.65"/>
+<text text-anchor="middle" x="467.5" y="-420.8" font-family="DejaVu Sans" font-size="9.00">channel state / completion</text>
 </g>
 <!-- ctrl&#45;&gt;recovery -->
 <g id="edge15" class="edge">
 <title>ctrl&#45;&gt;recovery</title>
-<path fill="none" stroke="#48596a" stroke-dasharray="5,2" d="M484.05,-366.78C592.58,-348.2 769,-318 769,-318 769,-318 769,-271 769,-271 769,-271 729,-173 729,-173 729,-173 691.89,-154.61 660.98,-139.3"/>
+<path fill="none" stroke="#48596a" stroke-dasharray="5,2" d="M483.27,-366.78C592.1,-348.2 769,-318 769,-318 769,-318 769,-271 769,-271 769,-271 729,-173 729,-173 729,-173 691.89,-154.61 660.98,-139.3"/>
 <polygon fill="#48596a" stroke="#48596a" points="661.85,-137 654.49,-136.09 659.67,-141.39 661.85,-137"/>
 </g>
 <!-- ctrl&#45;&gt;telemetry -->
 <g id="edge16" class="edge">
 <title>ctrl&#45;&gt;telemetry</title>
-<path fill="none" stroke="#48596a" stroke-dasharray="5,2" d="M400.55,-363.89C399.66,-330.24 397.68,-255.35 396.65,-216.48"/>
-<polygon fill="#48596a" stroke="#48596a" points="399.09,-216.14 396.46,-209.2 394.19,-216.27 399.09,-216.14"/>
+<path fill="none" stroke="#48596a" stroke-dasharray="5,2" d="M399.64,-363.89C398.93,-330.24 397.34,-255.35 396.52,-216.48"/>
+<polygon fill="#48596a" stroke="#48596a" points="398.96,-216.15 396.36,-209.2 394.06,-216.25 398.96,-216.15"/>
 </g>
 <!-- ctrl&#45;&gt;reports -->
 <g id="edge18" class="edge">
 <title>ctrl&#45;&gt;reports</title>
-<path fill="none" stroke="#48596a" stroke-dasharray="5,2" d="M354.12,-363.91C329.76,-355.03 305,-346 305,-346 305,-346 296.96,-335.32 288.28,-323.78"/>
-<polygon fill="#48596a" stroke="#48596a" points="290.17,-322.21 284,-318.09 286.25,-325.16 290.17,-322.21"/>
+<path fill="none" stroke="#48596a" stroke-dasharray="5,2" d="M353.61,-363.91C329.5,-355.03 305,-346 305,-346 305,-346 290.53,-331.39 277.16,-317.88"/>
+<polygon fill="#48596a" stroke="#48596a" points="278.59,-315.85 271.93,-312.6 275.11,-319.3 278.59,-315.85"/>
 <text text-anchor="middle" x="341" y="-338.8" font-family="DejaVu Sans" font-size="9.00">coherent status</text>
 </g>
 <!-- reports&#45;&gt;telemetry -->
 <g id="edge20" class="edge">
 <title>reports&#45;&gt;telemetry</title>
-<path fill="none" stroke="#48596a" stroke-dasharray="5,2" d="M295.63,-270.97C317.43,-253.82 347.26,-230.35 368.72,-213.46"/>
-<polygon fill="#48596a" stroke="#48596a" points="370.28,-215.36 374.26,-209.1 367.25,-211.51 370.28,-215.36"/>
+<path fill="none" stroke="#48596a" stroke-dasharray="5,2" d="M278.92,-276.28C303.02,-258.93 340.28,-232.11 366.27,-213.4"/>
+<polygon fill="#48596a" stroke="#48596a" points="367.71,-215.38 371.96,-209.3 364.85,-211.4 367.71,-215.38"/>
 </g>
 <!-- note -->
 <g id="node18" class="node">

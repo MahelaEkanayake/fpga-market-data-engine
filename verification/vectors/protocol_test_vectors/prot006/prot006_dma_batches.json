@@ -36,8 +36,8 @@
                     "price": 0,
                     "quantity": 250,
                     "execution_price": 0,
-                    "match_number": 1234605616436508552,
-                    "event_flags": 2,
+                    "match_number": 0,
+                    "event_flags": 0,
                     "feed_sequence_number": 502,
                     "exchange_timestamp": 2000000000,
                     "internal_stream_session_id": 1
@@ -57,15 +57,15 @@
                     "internal_stream_session_id": 1
                 },
                 {
-                    "event_type": 7,
-                    "order_reference_number": 0,
+                    "event_type": 4,
+                    "order_reference_number": 72623859790382856,
                     "new_order_reference_number": 0,
                     "side": 0,
                     "price": 0,
                     "quantity": 100,
-                    "execution_price": 1002500,
-                    "match_number": 4693370130257049480,
-                    "event_flags": 2,
+                    "execution_price": 0,
+                    "match_number": 0,
+                    "event_flags": 0,
                     "feed_sequence_number": 508,
                     "exchange_timestamp": 2500000000,
                     "internal_stream_session_id": 1

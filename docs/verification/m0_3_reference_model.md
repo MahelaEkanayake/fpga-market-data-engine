@@ -1,6 +1,6 @@
 # M0.3 — Independent Python Reference Model
 
-**Status:** Core implementation present. The initial directed Python regression passed 56/56 tests on 12 December 2026. M0.3 acceptance remains open pending full `REF-001`–`REF-015` traceability, versioned semantic JSON vectors and deterministic randomized-sequence evidence.
+**Status:** Core implementation present. The current directed Python reference-model regression contains 57 tests. The latest execution result is recorded in `m0_progress_dashboard.md` and `verification/reports/evidence/reference_model.log`. M0.3 acceptance remains open pending full `REF-001`–`REF-015` traceability, versioned semantic JSON vectors and deterministic randomized-sequence evidence.
 
 ## Scope
 
@@ -14,10 +14,9 @@ This milestone provides an independent oracle for the first six
 - `DELETE` (`0x05`)
 - `REPLACE` (`0x06`)
 
-The trade-statistics calculations for `TRADE` and `TRADE_REVERSAL`, the ARM
-Match Number ledger, contribution-report transport and S2MM reporting are not
-implemented here. Those belong to the later trade-statistics stage. The book
-model does not silently interpret those event codes as book mutations.
+Normalized codes `0x07` and `0x08` are unsupported and are rejected without
+changing the displayed-book state. This project does not implement trade
+statistics, a Match Number ledger, trade reversals or contribution reporting.
 
 ## Representation
 
@@ -43,7 +42,7 @@ individual order records. The model does not duplicate aggregate state.
 - EXECUTE uses the stored resting price as its effective book-side reference.
 - EXECUTE_WITH_PRICE reduces the resting order at its stored display price;
   its explicit execution price does not move the order to another price level.
-  Printable flags do not change the displayed-book quantity effect.
+  Source Printable metadata does not enter the normalized event; source values do not change the displayed-book quantity effect.
 
 ## Capacity policy
 
@@ -75,7 +74,7 @@ historical time priority.
 
 ## Current verification evidence
 
-The executed test suite contains 56 directed Python unit tests covering book state, the six displayed-book operations, rejection atomicity, event sequences, trade-event boundary rejection and invariants. The suite is registered as `REF` in `verification/suite_registry.json` and is included in the unified M0 regression. The 56 passing tests are not a claim that every minimum stimulus in `REF-001`–`REF-015` has been covered; the verification plan remains the acceptance checklist.
+The updated executed test suite contains 57 directed Python unit tests covering book state, the six displayed-book operations, rejection atomicity, event sequences, trade-event boundary rejection and invariants. The suite is registered as `REF` in `verification/suite_registry.json` and is included in the unified M0 regression. The 57 passing tests are not a claim that every minimum stimulus in `REF-001`–`REF-015` has been covered; the verification plan remains the acceptance checklist.
 
 ## Verification command
 

@@ -1,23 +1,40 @@
-# Repository Update, Test and Commit Instructions
+# Repository Replacement, Verification and Commit Instructions
 
-This package is intended to replace the repository's source/documentation files while preserving its existing Git history.
+This update is a complete source-tree replacement package for the current `fpga-market-data-engine` repository. It intentionally excludes `.git/` so your existing repository history and remote configuration are preserved.
 
-## 1. Back up and replace the working files
+## 1. Download and verify the package
 
-The commands below assume the repository is `~/Desktop/fpga-market-data-engine` and the downloaded ZIP is in `~/Downloads`.
+Download `fpga-market-data-engine-updated.zip` and its `.sha256` file into `~/Downloads`.
+
+```bash
+cd ~/Downloads
+sha256sum -c fpga-market-data-engine-updated.zip.sha256
+```
+
+Expected result:
+
+```text
+fpga-market-data-engine-updated.zip: OK
+```
+
+## 2. Back up the current repository and replace its files
+
+The commands below assume the current repository is `~/Desktop/fpga-market-data-engine`. Change that path if yours is elsewhere.
 
 ```bash
 cd ~/Desktop
 
-# Keep a full safety copy of the current repository, including its .git history.
-cp -a fpga-market-data-engine "fpga-market-data-engine.backup-$(date +%Y%m%d-%H%M%S)"
+# Preserve a complete backup, including the current .git directory.
+BACKUP="fpga-market-data-engine.backup-$(date +%Y%m%d-%H%M%S)"
+cp -a fpga-market-data-engine "$BACKUP"
+echo "Backup created: $BACKUP"
 
-# Extract the update to a temporary directory.
+# Extract the package outside the working repository.
 rm -rf /tmp/fpga-market-data-engine-update
 mkdir -p /tmp/fpga-market-data-engine-update
 unzip -q ~/Downloads/fpga-market-data-engine-updated.zip -d /tmp/fpga-market-data-engine-update
 
-# Replace repository source files exactly, but preserve the existing .git directory.
+# Replace all repository files while explicitly preserving the existing Git metadata.
 rsync -a --delete --exclude='.git/' \
   /tmp/fpga-market-data-engine-update/fpga-market-data-engine/ \
   ~/Desktop/fpga-market-data-engine/
@@ -25,30 +42,17 @@ rsync -a --delete --exclude='.git/' \
 cd ~/Desktop/fpga-market-data-engine
 ```
 
-Do not run `rm -rf .git`, and do not copy a `.git` directory from the package. The ZIP intentionally does not contain one.
+The ZIP does not contain `.git/`. The `rsync` exclusion preserves your existing `.git/` directory, commit history, branches and remote configuration. The backup allows full restoration if needed.
 
-## 2. Confirm the repository and inspect the changes
-
-```bash
-git status --short
-git log -1 --oneline
-
-# The expected existing reference-model implementation commit should remain in history.
-git show --stat --oneline HEAD
-```
-
-The updated working tree should contain the coordinated documentation, diagram, regression-runner and evidence changes. Review the status before staging.
-
-## 3. Run the complete Python regression
-
-Use the system Python 3 interpreter. The project regression uses only the Python standard library.
+## 3. Run the full regression
 
 ```bash
 python3 --version
-python3 verification/python/run_m0_regression.py
+python3 -m compileall -q software verification/python
+python3 verification/python/run_m0_regression.py --timeout 120
 ```
 
-Expected suite output when all tests pass:
+Expected result:
 
 ```text
 GV: PASS (exit 0)
@@ -57,128 +61,87 @@ PROT: PASS (exit 0)
 REF: PASS (exit 0)
 ```
 
-The REF runner currently contains 56 directed unit tests. The runner also writes/refreshes:
+Current host-side evidence represented by this package:
 
-```text
-verification/reports/evidence/golden_vectors.log
-verification/reports/evidence/negative_tests.log
-verification/reports/evidence/protocol_tests.log
-verification/reports/evidence/reference_model.log
-verification/reports/evidence/m0_regression.log
-```
+- GV: 7/7 golden vectors.
+- NT: 7/7 negative cases.
+- PROT: 10/10 protocol scripts.
+- REF: 57/57 directed reference-model tests.
 
-The unified runner updates the latest execution section in:
+The evidence units differ and must not be summed as a single assertion count. These results do not establish RTL, AXI/DMA integration, Vivado implementation or board-level correctness.
 
-```text
-docs/verification/m0_progress_dashboard.md
-```
-
-Exit codes from the unified runner:
-
-- `0` — all active suites passed.
-- `1` — one or more suites failed.
-- `2` — one or more suites were blocked and none failed.
-- `3` — partial run; one or more active suites were not selected.
-
-A focused run, for example `--only REF PROT`, is useful for development but is deliberately reported as PARTIAL:
+## 4. Run repository-integrity checks
 
 ```bash
-python3 verification/python/run_m0_regression.py --only REF PROT
-```
-
-Individual suites can also be run directly:
-
-```bash
-python3 verification/python/golden_vector_tests/run_golden_vectors.py
-python3 verification/python/negative_tests/run_negative_test_vectors.py
-python3 verification/python/protocol_tests/run_all_prot_tests.py
-python3 verification/python/reference_model_tests/run_reference_model_tests.py
-```
-
-## 4. Run repository integrity checks
-
-```bash
-# Compile every Python source file without executing it.
-python3 -m compileall -q software verification/python
-
-# Parse the suite registry and all JSON vectors.
+# Parse every JSON vector and the suite registry.
 python3 - <<'PY'
 import json
 from pathlib import Path
-for path in [Path('verification/suite_registry.json'), *Path('verification/vectors').rglob('*.json')]:
+paths = [Path('verification/suite_registry.json'), *Path('verification/vectors').rglob('*.json')]
+for path in paths:
     json.loads(path.read_text(encoding='utf-8'))
-print('JSON validation: PASS')
+print(f'JSON parsing: PASS ({len(paths)} files)')
 PY
 
-# Validate all Graphviz sources and regenerate SVG files from their DOT sources.
+# Check the normalized-event schema itself (requires the jsonschema package).
+python3 - <<'PY'
+import json
+from pathlib import Path
+from jsonschema import Draft202012Validator
+schema = json.loads(Path('verification/schemas/normalized_event_v1.schema.json').read_text())
+Draft202012Validator.check_schema(schema)
+print('Normalized-event JSON Schema: PASS')
+PY
+
+# Validate DOT sources and regenerate corresponding SVG files.
 for f in diagrams/*.dot; do
   dot -Tsvg "$f" -o "${f%.dot}.svg" || exit 1
 done
 
-# Check for whitespace errors and review the final diff.
+# Validate all generated/check-in SVG XML and whitespace integrity.
+python3 - <<'PY'
+import xml.etree.ElementTree as ET
+from pathlib import Path
+files = sorted(Path('diagrams').glob('*.svg'))
+for path in files:
+    ET.parse(path)
+print(f'SVG XML parsing: PASS ({len(files)} files)')
+PY
+
 git diff --check
+```
+
+If Graphviz is missing, install it with `sudo apt install graphviz`. If `jsonschema` is missing, install it into your Python environment with `python3 -m pip install jsonschema`; this dependency is only needed for the optional schema meta-validation command, not for the four-suite regression.
+
+## 5. Review and stage the replacement
+
+```bash
 git status --short
 git diff --stat
-```
 
-If Graphviz is not installed, install it on Ubuntu with `sudo apt install graphviz` before running the diagram check.
-
-## 5. Review evidence and stage the update
-
-```bash
-# Confirm all four suites are present in the latest combined evidence.
-grep -E '^### (GV|NT|PROT|REF) — ' verification/reports/evidence/m0_regression.log
-
-tail -n 12 verification/reports/evidence/m0_regression.log
-
-# Inspect updated docs, source and generated diagrams before staging.
-git diff -- README.md PACKAGE_MANIFEST.md UPDATE_INSTRUCTIONS.md
-git diff -- docs/ verification/ diagrams/ software/
-```
-
-If the regression passed and the evidence/logs are satisfactory:
-
-```bash
 git add -A
 git diff --cached --check
 git diff --cached --stat
 ```
 
-Review the staged file list. Do not stage Python `__pycache__` or `.pyc` files; `.gitignore` excludes them.
+Review the staged file list before committing. Python bytecode/cache directories are ignored by `.gitignore`.
 
-## 6. Commit message
+## 6. Recommended commit
 
-Recommended commit subject:
-
-```text
-feat(verification): integrate REF into unified M0 regression
-```
-
-Recommended full commit message:
+Commit subject:
 
 ```text
-feat(verification): integrate REF into unified M0 regression
-
-- Activate the independent order-book reference-model suite.
-- Make the M0 runner registry-driven with suite selection and timeouts.
-- Preserve child-runner evidence and record PASS, FAIL, BLOCKED and NOT RUN.
-- Capture Git, tracked-diff, untracked-content and source-manifest provenance.
-- Restore the detailed serializer verification report and protect its sections.
-- Update the M0 dashboard, verification plan and package documentation.
-- Align project status with the implemented six-operation Python oracle.
-- Add REF-011 boundary tests rejecting TRADE and TRADE_REVERSAL without book mutation.
-- Retain explicit limits for semantic-vector coverage and hardware verification.
-
-Host-side verification: GV, NT, PROT and REF.
-No RTL, DMA or board-level verification is claimed by this change.
+Freeze six-operation book-only event contract
 ```
 
-Commit:
+Full commit command:
 
 ```bash
-git commit -m "feat(verification): integrate REF into unified M0 regression" \
-  -m "Activate the independent order-book reference-model suite. Make the M0 runner registry-driven with suite selection, per-suite timeouts, evidence preservation, explicit statuses and Git/source provenance. Restore the detailed serializer report and align project documentation with the implemented six-operation Python oracle. Add REF-011 boundary tests confirming TRADE and TRADE_REVERSAL are rejected without displayed-book mutation; do not add trade-statistics processing. Preserve open acceptance items for semantic vectors, randomized replay, shared C/SystemVerilog definitions and hardware verification." \
-  -m "Host-side verification: GV, NT, PROT and REF. No RTL, DMA or board-level verification is claimed."
+git commit \
+  -m "Freeze six-operation book-only event contract" \
+  -m "Restrict the normalized FPGA event profile to ADD, EXECUTE, EXECUTE_WITH_PRICE, CANCEL, DELETE and REPLACE. Reject unsupported normalized event codes, require execution_price, match_number and event_flags to be zero, and enforce the zero-extended 48-bit ITCH timestamp boundary while preserving the 465-bit logical payload and 59-byte canonical serialization." \
+  -m "Align the protocol, system requirements, software, hardware, data-flow, order-book, ARM-FPGA interface and verification documents. Remove trade-statistics, Match Number ledger, trade-reversal and trade-contribution functionality from the project roadmap. Add the normalized-event JSON Schema and PROT-009/PROT-010 coverage; correct the staging-slot and DMA-batch fixtures; extend the Python reference-model tests." \
+  -m "Host-side verification: GV 7/7, NT 7/7, PROT 10/10 and REF 57/57 passed. No RTL, Vivado, DMA integration or board-level verification is claimed."
 ```
 
 After committing:
@@ -188,7 +151,7 @@ git status --short
 git log -1 --oneline
 ```
 
-The working tree should be clean. Push only when you are ready to publish the commit to your remote:
+The working tree should be clean. Push only when you are ready to publish the commit:
 
 ```bash
 git push

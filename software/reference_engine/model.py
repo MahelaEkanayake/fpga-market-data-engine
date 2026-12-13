@@ -10,7 +10,6 @@ from typing import Dict, Iterable, Optional, Tuple
 
 from .events import (
     EventError,
-    EventFlag,
     EventResult,
     EventStatus,
     EventType,
@@ -21,6 +20,7 @@ from .events import (
 _U1_MAX = (1 << 1) - 1
 _U8_MAX = (1 << 8) - 1
 _U32_MAX = (1 << 32) - 1
+_U48_MAX = (1 << 48) - 1
 _U64_MAX = (1 << 64) - 1
 
 
@@ -147,10 +147,10 @@ class OrderBook:
         except ValueError:
             return EventError.INVALID_EVENT_TYPE, f"Unsupported book event type: {event.event_type}"
 
-        if self.expected_session_id is not None and event.session_id != self.expected_session_id:
-            return EventError.SESSION_MISMATCH, (
-                f"Expected session {self.expected_session_id}, received {event.session_id}"
-            )
+        # ITCH timestamps are 48-bit nanoseconds-since-midnight values,
+        # zero-extended into the 64-bit normalized-event field.
+        if event.exchange_timestamp > _U48_MAX:
+            return EventError.FIELD_OUT_OF_RANGE, "exchange_timestamp exceeds the 48-bit ITCH source range"
 
         def unused_zero(**values: int) -> Optional[Tuple[EventError, str]]:
             for field_name, value in values.items():
@@ -160,6 +160,23 @@ class OrderBook:
                     )
             return None
 
+        # The book-only profile carries the legacy 465-bit layout unchanged,
+        # but these fields are not part of any of the six book operations.
+        # They are reserved and must be zero until a separately approved ABI
+        # revision assigns them a book-engine purpose.
+        reserved_check = unused_zero(
+            execution_price=event.execution_price,
+            match_number=event.match_number,
+            event_flags=event.event_flags,
+        )
+        if reserved_check:
+            return reserved_check
+
+        if self.expected_session_id is not None and event.session_id != self.expected_session_id:
+            return EventError.SESSION_MISMATCH, (
+                f"Expected session {self.expected_session_id}, received {event.session_id}"
+            )
+
         def positive(name: str, value: int) -> Optional[Tuple[EventError, str]]:
             if value == 0:
                 code = EventError.INVALID_ORDER_ID if name == "order_id" else EventError.INVALID_QUANTITY
@@ -167,8 +184,6 @@ class OrderBook:
                     code = EventError.INVALID_PRICE
                 elif name == "new_order_id":
                     code = EventError.INVALID_NEW_ORDER_ID
-                elif name == "match_number":
-                    code = EventError.INVALID_MATCH_NUMBER
                 return code, f"{name} must be non-zero"
             return None
 
@@ -182,10 +197,7 @@ class OrderBook:
                 positive("quantity", event.quantity),
                 unused_zero(
                     new_order_id=event.new_order_id,
-                    execution_price=event.execution_price,
-                    match_number=event.match_number,
-                    event_flags=event.event_flags,
-                ),
+                    ),
             ):
                 if check:
                     return check
@@ -195,28 +207,19 @@ class OrderBook:
                 return EventError.INVALID_ORDER_ID, "EXECUTE requires a non-zero order ID"
             if event.quantity == 0:
                 return EventError.INVALID_QUANTITY, "EXECUTE quantity must be non-zero"
-            if event.match_number == 0:
-                return EventError.INVALID_MATCH_NUMBER, "EXECUTE requires a non-zero Match Number"
             check = unused_zero(
                 new_order_id=event.new_order_id,
                 side=event.side,
                 price=event.price,
-                execution_price=event.execution_price,
             )
             if check:
                 return check
-            if event.event_flags != int(EventFlag.TRADE_STATS_UPDATE):
-                return EventError.INVALID_EVENT_FLAGS, "EXECUTE requires TRADE_STATS_UPDATE=1 and PRINTABLE=0"
 
         elif event_type is EventType.EXECUTE_WITH_PRICE:
             if event.order_id == 0:
                 return EventError.INVALID_ORDER_ID, "EXECUTE_WITH_PRICE requires a non-zero order ID"
             if event.quantity == 0:
                 return EventError.INVALID_QUANTITY, "EXECUTE_WITH_PRICE quantity must be non-zero"
-            if event.match_number == 0:
-                return EventError.INVALID_MATCH_NUMBER, "EXECUTE_WITH_PRICE requires a non-zero Match Number"
-            if event.execution_price == 0:
-                return EventError.INVALID_PRICE, "EXECUTE_WITH_PRICE requires a non-zero execution price"
             check = unused_zero(
                 new_order_id=event.new_order_id,
                 side=event.side,
@@ -224,10 +227,6 @@ class OrderBook:
             )
             if check:
                 return check
-            if event.event_flags not in (0, int(EventFlag.PRINTABLE | EventFlag.TRADE_STATS_UPDATE)):
-                return EventError.INVALID_EVENT_FLAGS, (
-                    "EXECUTE_WITH_PRICE flags must be 0 for Printable=N or 0x03 for Printable=Y"
-                )
 
         elif event_type is EventType.CANCEL:
             if event.order_id == 0:
@@ -238,9 +237,6 @@ class OrderBook:
                 new_order_id=event.new_order_id,
                 side=event.side,
                 price=event.price,
-                execution_price=event.execution_price,
-                match_number=event.match_number,
-                event_flags=event.event_flags,
             )
             if check:
                 return check
@@ -253,9 +249,6 @@ class OrderBook:
                 side=event.side,
                 price=event.price,
                 quantity=event.quantity,
-                execution_price=event.execution_price,
-                match_number=event.match_number,
-                event_flags=event.event_flags,
             )
             if check:
                 return check
@@ -273,9 +266,6 @@ class OrderBook:
                 return EventError.INVALID_QUANTITY, "REPLACE quantity must be non-zero"
             check = unused_zero(
                 side=event.side,
-                execution_price=event.execution_price,
-                match_number=event.match_number,
-                event_flags=event.event_flags,
             )
             if check:
                 return check

@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fpga-market-data-engine:schema:normalized-event-v1",
+  "title": "FPGA Market Data Engine normalized book event v1",
+  "description": "Fixed 465-bit normalized event contract for the six supported displayed-order-book operations. The REPLACE old/new identifier inequality is additionally enforced by the normative Python/RTL semantic validator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_type",
+    "order_reference_number",
+    "new_order_reference_number",
+    "side",
+    "price",
+    "quantity",
+    "execution_price",
+    "match_number",
+    "event_flags",
+    "feed_sequence_number",
+    "exchange_timestamp",
+    "internal_stream_session_id"
+  ],
+  "properties": {
+    "event_type": {
+      "type": "integer",
+      "enum": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "order_reference_number": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "new_order_reference_number": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "side": {
+      "type": "integer",
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "price": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "execution_price": {
+      "type": "integer",
+      "const": 0
+    },
+    "match_number": {
+      "type": "integer",
+      "const": 0
+    },
+    "event_flags": {
+      "type": "integer",
+      "const": 0
+    },
+    "feed_sequence_number": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "exchange_timestamp": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 281474976710655
+    },
+    "internal_stream_session_id": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "order_reference_number": {
+            "minimum": 1
+          },
+          "new_order_reference_number": {
+            "const": 0
+          },
+          "price": {
+            "minimum": 1
+          },
+          "quantity": {
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              2,
+              3
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "order_reference_number": {
+            "minimum": 1
+          },
+          "new_order_reference_number": {
+            "const": 0
+          },
+          "side": {
+            "const": 0
+          },
+          "price": {
+            "const": 0
+          },
+          "quantity": {
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": 4
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "order_reference_number": {
+            "minimum": 1
+          },
+          "new_order_reference_number": {
+            "const": 0
+          },
+          "side": {
+            "const": 0
+          },
+          "price": {
+            "const": 0
+          },
+          "quantity": {
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": 5
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "order_reference_number": {
+            "minimum": 1
+          },
+          "new_order_reference_number": {
+            "const": 0
+          },
+          "side": {
+            "const": 0
+          },
+          "price": {
+            "const": 0
+          },
+          "quantity": {
+            "const": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": 6
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "order_reference_number": {
+            "minimum": 1
+          },
+          "new_order_reference_number": {
+            "minimum": 1
+          },
+          "side": {
+            "const": 0
+          },
+          "price": {
+            "minimum": 1
+          },
+          "quantity": {
+            "minimum": 1
+          }
+        }
+      }
+    }
+  ]
+}

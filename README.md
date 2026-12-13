@@ -1,23 +1,25 @@
 # FPGA-Accelerated Real-Time Financial Market Data Processing Engine
 
-An FPGA-accelerated system for real-time financial market-data processing, displayed order-book reconstruction and market analytics, developed for the AMD/Xilinx Zynq-7000 SoC platform.
+An FPGA-accelerated system for real-time financial market-data processing, displayed order-book reconstruction and book analytics, developed for the AMD/Xilinx Zynq-7000 SoC platform.
 
 ## 1. Project Overview
 
-Financial markets generate continuous streams of market-data messages describing displayed orders, executions, cancellations, replacements and trades. Reconstructing the displayed market state requires applying these messages in the correct sequence while maintaining consistent order-level and price-level data.
+Financial markets generate continuous streams of market-data messages describing displayed orders, executions, cancellations and replacements. Reconstructing the displayed market state requires applying these messages in the correct sequence while maintaining consistent order-level and price-level data.
 
-This project explores FPGA hardware acceleration for market-data processing. The ARM Processing System (PS) performs network and feed-protocol processing, while the FPGA Programmable Logic (PL) reconstructs the displayed order book and calculates selected analytics.
+This project explores FPGA hardware acceleration for market-data processing. The ARM Processing System (PS) performs network and feed-protocol processing, while the FPGA Programmable Logic (PL) reconstructs the displayed order book and calculates selected book analytics.
 
 The initial implementation targets one selected instrument using Nasdaq TotalView-ITCH 5.0 message semantics and MoldUDP64 delivery framing.
 
 The system is a **market-data consumer**. It reconstructs the displayed book from exchange-published events; it is not an exchange-side matching engine and does not accept or execute customer orders.
+
+**Project event scope:** the FPGA normalized-event interface supports exactly six book operations: `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE`. ITCH `P` Trade and `B` Broken Trade messages are outside this project: the ARM accounts for their feed sequence positions, validates message framing as required, and does not normalize or forward them to the FPGA. No trade-statistics engine, Match Number ledger, trade-reversal path or trade-contribution reporting is implemented.
 
 ## 2. Project Objectives
 
 - Develop an FPGA-based market-data processing engine.
 - Reconstruct a displayed order book from normalized market-data events.
 - Maintain individual orders, price levels, price-time priority and best bid/ask.
-- Calculate spread, market depth and selected trade statistics.
+- Calculate best bid, best ask, spread and selected displayed-book depth.
 - Explore FPGA memory organization, DDR access patterns and data movement.
 - Investigate pipelining, hazard detection, forwarding and concurrent processing.
 - Evaluate throughput, event latency, timing closure and FPGA resource utilization.
@@ -35,10 +37,10 @@ The project uses the Zynq-7000 SoC, which integrates an ARM Processing System an
 | Feed-wide sequence management | Order and price-level updates |
 | Selected-instrument filtering | Best bid, best ask and spread |
 | Event normalization | Selected book analytics |
-| Match Number ledger and correction coordination | Ordered processing progress and error reporting |
+| Feed sequence tracking and event normalization | Ordered processing progress and error reporting |
 | Feed recovery coordination | Book-validity management |
 
-The ARM prepares normalized events and transfers them to the FPGA. The FPGA maintains the displayed order book and reports processing progress and applicable trade contributions to the ARM.
+The ARM prepares normalized events and transfers them to the FPGA. The FPGA maintains the displayed order book and reports processing progress, errors and book analytics to the ARM.
 
 For functional development, an Ubuntu PC transfers test-vector files to
 the ARM test application over Ethernet TCP. The ARM validates and stages
@@ -155,7 +157,7 @@ The single-event engine is an intermediate verification milestone; it does not r
 - Integrate UDP multicast, MoldUDP64 sequencing and ITCH parsing.
 - Implement selected-instrument filtering and event normalization.
 - Confirm provider-specific retransmission and snapshot recovery behaviour.
-- Integrate the ARM Match Number ledger and trade-statistics correction path.
+- Ensure non-book ITCH message types are sequenced correctly but never converted into unsupported FPGA book events.
 
 ### Phase 7 — Performance evaluation
 
@@ -204,6 +206,9 @@ Engineering documentation is organized by subject under `docs/`. All diagrams ar
 │       ├── model.py
 │       └── invariants.py
 └── verification/
+    ├── schemas/
+    │   ├── README.md
+    │   └── normalized_event_v1.schema.json
     ├── suite_registry.json
     ├── python/
     │   ├── run_m0_regression.py
@@ -236,11 +241,11 @@ For the document index, reading order and document ownership rules, see the [Doc
 
 ## 9. Project Status
 
-**Current stage: Python-side verification foundation implemented; M0 remains open.** The independent Python order-book reference engine is implemented and its initial 56-test directed regression has passed. GV, NT and PROT cover serializer/input validation and Python protocol-reference behaviour. The unified regression runs GV + NT + PROT + REF.
+**Current stage: Python-side verification foundation implemented; M0 remains open.** The independent Python order-book reference engine is implemented; the current directed regression is 57 tests. See the M0 dashboard and evidence files for the latest execution record. GV, NT and PROT cover serializer/input validation and Python protocol-reference behaviour. The unified regression runs GV + NT + PROT + REF.
 
-The current documentation baseline includes System Requirements v0.7, Market Data Protocol v1.0, Hardware Architecture v0.7, Software Architecture v0.3, Order Book Design v0.4, Data Flow Design v0.4, ARM–FPGA Interface v0.2 and Verification Plan v0.4.
+The current documentation baseline includes System Requirements v0.8, Market Data Protocol v1.1, Hardware Architecture v0.8, Software Architecture v0.4, Order Book Design v0.5, Data Flow Design v0.5, ARM–FPGA Interface v0.3 and Verification Plan v0.5.
 
-The recorded host-side baseline is GV 7/7 golden vectors, NT 7/7 negative cases, PROT 8/8 Python test scripts and REF 56/56 Python reference-model unit tests. These counts use different reporting units and must not be summed as if they were individual assertions. The results establish only the tested Python behaviour; they do not demonstrate RTL correctness, AXI hardware behaviour, DMA operation, Zynq integration or board-level correctness. See `verification/reports/m0_serializer_verification.md`, `docs/verification/m0_3_reference_model.md` and `docs/verification/m0_progress_dashboard.md` for scope and evidence.
+The updated host-side baseline is recorded by the included regression evidence after running the documented command. GV, NT, PROT and REF report different units; consult the M0 dashboard rather than treating suite totals as equivalent assertions. These counts use different reporting units and must not be summed as if they were individual assertions. The results establish only the tested Python behaviour; they do not demonstrate RTL correctness, AXI hardware behaviour, DMA operation, Zynq integration or board-level correctness. See `verification/reports/m0_serializer_verification.md`, `docs/verification/m0_3_reference_model.md` and `docs/verification/m0_progress_dashboard.md` for scope and evidence.
 
 M0.1 and M0.2 remain open pending field-validity, unused-field and vector-schema closeout. M0.3 has a working independent model and directed tests, but its full acceptance remains open: complete `REF-001`–`REF-015` traceability, add versioned semantic JSON vectors and deterministic randomized-sequence evidence. M0.4 (shared C/SystemVerilog interface definitions) remains planned; M0.5 (regression automation and evidence) is implemented in core form and still requires closeout review. Hardware RTL, DMA integration and board-level verification have not yet been demonstrated.
 
@@ -256,7 +261,7 @@ The project reconstructs displayed market state from exchange-published market-d
 - Execute exchange trades.
 - Provide brokerage or exchange infrastructure.
 
-The initial FPGA book-processing scope supports six book-changing event types. Trade-statistics events and broken-trade corrections are defined at the protocol boundary but are introduced in a later processing stage.
+The project supports exactly six normalized displayed-book operations: `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE`. Normalized codes `0x07`, `0x08` and all other unsupported codes are rejected. Raw ITCH `P`/`B`/`Q` messages may be parsed and sequence-accounted by the ARM but do not generate FPGA events. No trade-statistics, Match Number ledger, reversal or trade-contribution subsystem is part of this project.
 
 ## 11. Design Dependencies and Open Items
 

@@ -2,15 +2,16 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `software_architecture.md`  
-**Version:** 0.3  
+**Version:** 0.4
+
 **Status:** Initial ARM PS software design — Phase 1 execution model proposed; live-feed platform and network-stack choices open  
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)  
 **Processor:** Dual-core ARM Cortex-A9  
 **Date:** 12 December 2026
 
-**Maintenance note:** Version 0.3 retained; cross-document verification references were checked against Verification Plan v0.4. Runtime and network-stack choices remain open.
+**Maintenance note:** Version 0.4 aligns ARM normalization and feed routing with protocol v1.1. The FPGA receives only six normalized book operations; trade-only source messages are sequence-accounted and skipped. Runtime and network-stack choices remain open.
 
-**Aligned documents:** `system_requirements.md` v0.7; `market_data_protocol.md` v1.0; `hardware_architecture.md` v0.7; `data_flow.md` v0.4; `order_book_design.md` v0.4; `arm_fpga_interface.md` v0.2
+**Aligned documents:** `system_requirements.md` v0.8; `market_data_protocol.md` v1.1; `hardware_architecture.md` v0.8; `data_flow.md` v0.5; `order_book_design.md` v0.5; `arm_fpga_interface.md` v0.3
 
 ---
 
@@ -38,7 +39,7 @@ The following labels distinguish the strength of each statement:
 
 ## Diagram references
 
-Software-specific test cases, execution evidence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.4.
+Software-specific test cases, execution evidence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.5.
 
 ![ARM PS software architecture](../../diagrams/10_software_architecture.svg)
 
@@ -106,8 +107,8 @@ The initial software does not claim production-feed entitlement, exchange-grade 
 | `FEED_VALID` | Owns | Observes/receives relevant state |
 | `TEST_SOURCE_VALID` | Owns | Observes/receives relevant state |
 | `BOOK_VALID` | Requests invalidation when necessary; observes state | Owns |
-| `TRADE_STATS_VALID` | Coordinates with trade-statistics subsystem | Trade-statistics state owner |
-| Match Number ledger | Owns in DDR3 | Produces required contribution reports in later stage |
+
+| Processing reports/status | Reads PL progress and diagnostic status | Produces ordered book-processing progress and errors |
 | `LAST_ACCEPTED`, `LAST_PUBLISHED`, `LAST_RETIRED` | Reads and interprets | Owns and advances |
 | Global operating mode and stream epoch | Coordinates | Validates active session context |
 | Host logging and result comparison | Coordinates | Supplies status, counters and results |
@@ -123,7 +124,7 @@ The ARM maintains two distinct source-validity indicators:
 
 The FPGA owns `BOOK_VALID`. It indicates that the displayed order book represents a trustworthy state for the current mode and stream epoch.
 
-`TRADE_STATS_VALID` is separate from displayed-book validity. A Match Number ledger or trade-report/reversal fault may invalidate trade statistics without necessarily invalidating the displayed order book.
+No book-analytics validity domain is defined. The FPGA exposes only displayed-book validity for this project.
 
 `INIT_DONE` means PL initialization completed. It does not prove that a live market book has been synchronized.
 
@@ -199,21 +200,22 @@ No RTOS is selected for Phase 1. An RTOS may be evaluated later if independently
 | MoldUDP64 processor | Validate packet framing, session, sequence and message-block boundaries | Datagram queue | Ordered ITCH message stream |
 | Sequence/recovery manager | Detect gap, duplicate and out-of-order arrival; coordinate retransmission and snapshot recovery | MoldUDP64 messages and provider configuration | Contiguous feed message stream or recovery state |
 | ITCH parser | Validate message type, size, field encoding and message-specific constraints | Ordered ITCH message | Parsed message record |
-| Message-type router | Route book, trade, system and instrument-state messages correctly | Parsed ITCH message | Typed message action |
+| Message-type router | Route book-changing, recognized non-book, system and instrument-state messages correctly | Parsed ITCH message | Typed message action |
 | Instrument directory | Maintain current-day Stock Locate mapping | Stock Directory and configuration events | Stock Locate-to-symbol mapping |
 | Instrument filter | Select the configured instrument after feed-wide sequence accounting | Parsed/routed message | Selected-instrument messages |
 | Event mapper | Translate supported ITCH semantics into project event semantics | Selected ITCH message | Normalized logical event |
-| Event serializer | Produce the canonical 59-byte MSB-first event image | Normalized logical event | Serialized event bytes |
+| Event serializer | Pack the fixed-width fields and produce the canonical 59-byte MSB-first image | Field-width-valid normalized logical event | Serialized event bytes |
+| Normalized-event semantic validator | Enforce the six-operation book-only profile and event-specific field rules before staging/acceptance | Candidate normalized event | Accepted event or explicit validation error |
 | Staging manager | Allocate, populate and reclaim DDR event slots | Serialized events | DMA-ready buffers |
 | DMA manager | Configure MM2S/S2MM, submit batches and track ownership/completion | DMA-ready buffers / report buffers | DMA transfer status |
 | PL control/status service | Configure the accelerator, handle status/interrupts and take coherent snapshots | Host/mode-manager requests | PL control operations and status |
-| Report manager | Consume progress and trade-contribution reports | PL status/report path | Software progress and ledger events |
-| Match Number ledger | Track trade contributions and resolve broken-trade references | ITCH trade messages and PL reports | Ledger entries and reversal instructions |
+| Report manager | Consume progress and book-processing status | PL status/report path | Software progress and diagnostic events |
+
 | Recovery coordinator | Coordinate source recovery, PL invalidation, replay and rebuild | Fault/event notifications | Recovery sequence |
 | Diagnostics/performance monitor | Capture counters, timing, occupancy and errors | Software/PL telemetry | Logs and benchmark records |
 | Host result interface | Return results and diagnostics for Python comparison | Book summary/status/report data | Test results to PC |
 
-The Match Number ledger and trade-contribution path are later-stage functionality. They must not delay the first six displayed-book operation milestone.
+There is no trade-statistics, ledger or broken-trade processing path in this project. Only the six normalized book operations are submitted to the FPGA.
 
 ## 4.2 Component layering
 
@@ -226,6 +228,8 @@ The software is organized into four conceptual layers:
 
 The parser and event-mapping logic should not directly manipulate DMA registers. Similarly, the DMA driver should not interpret ITCH message semantics.
 
+The low-level `pack_event_payload()` and `serialize_event()` functions enforce field presence, integer type and bit-width constraints, then preserve the exact 465-bit/59-byte ABI layout. They intentionally accept arbitrary in-range bit patterns for GV bit-layout testing. They are not semantic acceptance gates. The ARM event-mapping/validation path must apply the active six-operation rules before an event is staged or submitted. The Python verification helper `validate_and_serialize_event()` models that combined boundary by applying `validate_normalized_event()` before calling the low-level serializer. Unsupported normalized event codes and non-zero reserved fields must therefore be rejected before DMA submission, even though the low-level packing primitive can encode arbitrary in-range test patterns.
+
 ## 4.3 Interfaces between modules
 
 | Interface | Contract |
@@ -235,12 +239,13 @@ The parser and event-mapping logic should not directly manipulate DMA registers.
 | Mold processor → sequence manager | Parsed downstream packet header and validated message-block boundaries |
 | Sequence manager → ITCH parser | Complete, contiguous ITCH messages in feed order |
 | ITCH parser → router/directory/filter | Parsed message type and validated fields |
-| Mapper → serializer | One valid project normalized-event object |
+| Mapper → semantic validator | One candidate project normalized-event object |
+| Semantic validator → serializer | One validated six-operation book-event object |
 | Serializer → staging manager | Exactly 59 canonical bytes per event |
 | Staging manager → DMA manager | Buffer address, byte count, slot count and ownership token |
 | DMA manager → PL | Versioned AXI4-Stream framing specified by the protocol |
 | PL status service → application | Coherent status snapshot, error context and progress watermarks |
-| Report manager → ledger | Successfully delivered and validated trade-contribution report |
+
 | Application → host | Book snapshot, status and test comparison result |
 
 Exact C structure definitions, buffer descriptors, register offsets, interrupt IDs and ABI field widths belong in the ARM–FPGA interface specification, not in this logical architecture.
@@ -278,7 +283,7 @@ After validation:
 6. The DMA manager submits a batch to MM2S.
 7. The PL framing adapter produces the two-beat event frame for each event.
 8. The PL processes the events and exposes status/progress.
-9. The ARM collects book summaries and applicable reports.
+9. The ARM collects displayed-book summaries, ordered progress watermarks and diagnostic status.
 10. The host result interface compares the observed state with the Python reference model.
 
 `TEST_SOURCE_VALID` indicates that the uploaded source passed its validation checks. It does not mean every test event has been accepted or retired by the FPGA.
@@ -349,12 +354,12 @@ The router must distinguish messages that create normalized book events from mes
 | `A` / `F` | Validate and map to normalized `ADD` for the selected instrument |
 | `X` | Map to normalized `CANCEL` |
 | `D` | Map to normalized `DELETE` |
-| `E` | Map to normalized `EXECUTE`; later trade-statistics reporting may be required |
-| `C` | Map to normalized `EXECUTE_WITH_PRICE`; preserve Printable semantics for trade-statistics inclusion |
+| `E` | Map to normalized `EXECUTE` using order reference and executed shares; discard Match Number after source validation |
+| `C` | Map to normalized `EXECUTE_WITH_PRICE` using order reference and executed shares; discard execution price, Match Number and Printable metadata after source validation |
 | `U` | Map to normalized `REPLACE`; do not relabel as generic `MODIFY` |
-| `P` | Recognize and route to the later trade-statistics path for the selected instrument |
+| `P` | Validate framing/length and consume the feed sequence position; skip without normalized event |
 | `Q` | Recognize and sequence; do not forward as an ordinary displayed-book event in the initial scope |
-| `B` | Resolve through the Match Number ledger and the required progress/report barrier; may produce `TRADE_REVERSAL` in the later trade-statistics stage |
+| `B` | Validate framing/length and consume the feed sequence position; skip without normalized event or ledger lookup |
 | `S` | Process as feed/session lifecycle state, not an ordinary instrument book event |
 | `R` | Update/validate the current-day Stock Locate directory |
 | `H` | Process instrument trading-state information; do not treat as a normal order-book update |
@@ -373,7 +378,7 @@ The event mapper converts validated selected-instrument ITCH messages into the p
 
 The current contract defines:
 
-- Eight project event types: `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE`, `REPLACE`, `TRADE` and `TRADE_REVERSAL`.
+- Exactly six supported normalized book event types: `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE`.
 - A 465-bit logical event payload.
 - A canonical 59-byte MSB-first serialized image containing the 465 logical bits and seven zero padding bits.
 - A 256-bit AXI4-Stream transfer using two beats per event.
@@ -396,7 +401,7 @@ The proposed shared DDR3 usage includes:
 | Test/live event staging | ARM while preparing; DMA while transferring | Canonical normalized events in aligned staging slots |
 | Order-record pool | PL | Fixed-size order records |
 | Price-level-record pool | PL | Fixed-size price-level records |
-| Match Number ledger | ARM | Trade contribution lookup and broken-trade handling in later phase |
+
 | Report buffers | DMA/ARM according to transfer direction | PL reports and progress records when implemented |
 | Recovery buffer | ARM | Bounded retention of later feed messages during recovery |
 
@@ -448,7 +453,7 @@ The DMA manager must track, per submitted transfer:
 - Buffer ownership transition.
 - Whether the transfer was completed, aborted or requires recovery.
 
-DMA MM2S transfers normalized events from DDR3 to PL. DMA S2MM is a proposed path for PL reports/progress or trade-contribution records back to DDR3; its exact report encoding, buffering, queue depth and acknowledgement policy remain open.
+DMA MM2S transfers normalized events from DDR3 to PL. DMA S2MM is not required by the current baseline. Progress, error and coherent book-status information are initially exposed through the control/status path; any bulk output transport needs a separate approved requirement.
 
 ---
 
@@ -468,7 +473,7 @@ The service is responsible for:
 - Reading validity, progress, error and performance state.
 - Capturing coherent status snapshots.
 
-The proposed register map, write-one-pulse/write-one-to-clear semantics, snapshot protocol, multiword register access and interrupt-source classes are specified in `arm_fpga_interface.md` v0.2. Absolute PS addresses, GIC IDs, final DMA IP settings and the S2MM report ABI remain open until integration.
+The proposed register map, write-one-pulse/write-one-to-clear semantics, snapshot protocol, multiword register access and interrupt-source classes are specified in `arm_fpga_interface.md` v0.3. Absolute PS addresses, GIC IDs, final DMA IP settings and the S2MM report ABI remain open until integration.
 
 ## 8.2 Progress semantics
 
@@ -496,7 +501,7 @@ Related values may change while the ARM reads them. The control service should r
 A status sample should associate, where available:
 
 - `ACTIVE_MODE` and `STREAM_SESSION_ID`.
-- `INIT_DONE`, `BOOK_VALID`, `FEED_VALID`/`TEST_SOURCE_VALID`, and `TRADE_STATS_VALID`.
+- `INIT_DONE`, `BOOK_VALID`, `FEED_VALID` and `TEST_SOURCE_VALID`.
 - `LAST_ACCEPTED`, `LAST_PUBLISHED`, `LAST_RETIRED`.
 - Event counts, queue occupancy and high-water marks.
 - Current error code and diagnostic context.
@@ -557,13 +562,13 @@ For an internal consistency fault, DDR response error, uncertain stream boundary
 
 The ARM must not blindly retransmit an entire DMA batch because some events may already have been accepted by the PL.
 
-## 9.4 Broken Trade handling
+## 9.4 Non-book ITCH messages
 
-The Match Number ledger is a later-stage ARM software component.
-
-The ARM must not process an ITCH `B` Broken Trade message against an incomplete contribution. It must wait until the required earlier selected-instrument events have crossed the specified ordered processing and report-delivery barrier. It then resolves the Match Number in the ledger and submits a `TRADE_REVERSAL` only if the original contribution was eligible and committed.
-
-A missing, ambiguous or inconsistent ledger entry/report invalidates trade statistics. It does not automatically invalidate the displayed order book if the book state remains correct.
+The ARM recognizes, validates and sequence-accounts non-book ITCH messages
+such as `P` Trade, `B` Broken Trade and `Q` Cross Trade, then skips them for
+the selected displayed-order book. These source messages do not generate
+normalized FPGA events. No trade-statistics engine, Match Number ledger,
+trade-reversal operation or trade-contribution report path is implemented.
 
 ## 9.5 Stream-epoch protection
 
@@ -588,9 +593,9 @@ The ARM should record:
 - DMA transfers submitted/completed/failed and buffer high-water marks.
 - AXI DMA channel errors and timeout counts.
 - PL `LAST_ACCEPTED`, `LAST_PUBLISHED`, `LAST_RETIRED` snapshots.
-- `FEED_VALID`, `TEST_SOURCE_VALID`, `BOOK_VALID`, `TRADE_STATS_VALID`.
+- `FEED_VALID`, `TEST_SOURCE_VALID` and `BOOK_VALID`.
 - Recovery attempts, success/failure and elapsed time.
-- Match Number ledger size, lookup outcomes and reversal errors when enabled.
+-  size, lookup outcomes and reversal errors when enabled.
 
 Error records should include timestamp, active mode, stream-session ID, feed session/sequence where relevant, event tag where available, DMA context and PL error information.
 
@@ -628,11 +633,11 @@ The software must be verified independently before full PS–PL integration.
 | Sequence manager | In-sequence stream, gap, duplicate, out-of-order, recovery success/failure, session transition and buffer overflow |
 | ITCH parser/router | Every supported message type, exact message lengths, invalid fields, Stock Locate and message-type routing |
 | Instrument filter | Interleaved symbols, filtered events, directory update and selected-instrument switch |
-| Event mapper | `A/F`, `X`, `D`, `E`, `C`, `U` mapping and later `P/B` trade paths |
+| Event mapper | `A/F`, `X`, `D`, `E`, `C`, `U` mapping to the six normalized book operations; `P/B/Q` are sequence-accounted and skipped |
 | DMA manager | Buffer ownership, alignment, cache maintenance, timeout, channel error, partial transfer and reset |
 | PL control service | Version/capability check, initialization, mode, coherent snapshot, validity and reset handshakes |
 | Recovery coordinator | Feed gap, PL fault, DMA error, reset during transfer, stale epoch and safe replay boundary |
-| Match Number ledger | Eligible/excluded contribution, report ordering, missing/ambiguous match, duplicate broken trade and reversal |
+
 | End-to-end | Compare FPGA result snapshots to Python reference at known event checkpoints |
 
 The software and SystemVerilog implementation must share golden serialized event vectors. The independent Python model must not reuse the RTL's update logic as its only correctness oracle.
@@ -641,7 +646,7 @@ The software and SystemVerilog implementation must share golden serialized event
 
 # 11. Verification Responsibilities
 
-The software components are verified through the `SW-*`, `DMA-*`, `IF-*`, `SYS-*` and later `FEED-*` test groups in `../verification/verification_plan.md` v0.4. In particular, tests must cover complete test-container validation, source-validity ownership, staging-slot serialization, cache maintenance, DMA buffer ownership, bounded waits, progress snapshots and recovery decisions. A software test is not considered passed solely because a DMA interrupt occurred; the submitted event range must be reconciled with FPGA acceptance/publication/retirement progress.
+The software components are verified through the `SW-*`, `DMA-*`, `IF-*`, `SYS-*` and later `FEED-*` test groups in `../verification/verification_plan.md` v0.5. In particular, tests must cover complete test-container validation, source-validity ownership, staging-slot serialization, cache maintenance, DMA buffer ownership, bounded waits, progress snapshots and recovery decisions. A software test is not considered passed solely because a DMA interrupt occurred; the submitted event range must be reconciled with FPGA acceptance/publication/retirement progress.
 
 # 12. Open Decisions
 
@@ -657,8 +662,8 @@ The software components are verified through the `SW-*`, `DMA-*`, `IF-*`, `SYS-*
 | SW-08 | Snapshot service, format, entitlement and sequence cutover | Confirm actual feed-provider implementation |
 | SW-09 | Exact DMA driver/API and Simple mode configuration | Vivado design, selected software platform and DMA test |
 | SW-10 | Cache maintenance and DDR region attributes | Verify actual HP/ACP topology and memory mappings |
-| SW-11 | Proposed PL register map and snapshot handshake defined; absolute addresses, exact register constants and interrupt IDs remain to be frozen | `arm_fpga_interface.md` v0.2 / Vivado integration |
-| SW-12 | S2MM report format, queue policy and acknowledgements | Trade-statistics/report interface design |
+| SW-11 | Proposed PL register map and snapshot handshake defined; absolute addresses, exact register constants and interrupt IDs remain to be frozen | `arm_fpga_interface.md` v0.3 / Vivado integration |
+| SW-12 | PL progress/status return path | Define and verify ordered book-progress/status transport and diagnostic ownership |
 | SW-13 | Host result-return transport and test report container | Functional-test integration design |
 | SW-14 | Logging destination, persistence and counter rollover policy | Runtime/observability implementation |
 | SW-15 | Software watchdog and timeout policy | Fault-injection and recovery tests |
@@ -678,22 +683,22 @@ The recommended implementation order is:
 7. **Reference comparison:** execute deterministic test sets and compare PL book snapshots against the Python model.
 8. **Error/reset tests:** exercise DMA errors, stream stalls, reset and stale epoch rejection.
 9. **Live-feed extension:** add UDP receive, MoldUDP64 sequencing, ITCH parser, directory/filter and live recovery only after the functional test path is stable.
-10. **Trade-statistics extension:** add the Match Number ledger and `TRADE` / `TRADE_REVERSAL` handling after the six displayed-book operations are verified.
+
 
 ---
 
 # References and Related Documents
 
-Software module, DMA ownership, source validation and end-to-end functional tests are coordinated by `../verification/verification_plan.md` v0.4.
+Software module, DMA ownership, source validation and end-to-end functional tests are coordinated by `../verification/verification_plan.md` v0.5.
 
-1. `system_requirements.md` v0.7 — system scope, operating modes, functional requirements, recovery and performance targets.
-2. `market_data_protocol.md` v1.0 — MoldUDP64/ITCH semantics, message routing, normalized event fields and serialization.
-3. `hardware_architecture.md` v0.7 — Zynq PS/PL topology, DDR3, AXI DMA, record-memory master, clocks and reset.
-4. `arm_fpga_interface.md` v0.2 — proposed register ABI, buffer ownership, snapshots, progress and interrupt semantics.
-5. `data_flow.md` v0.4 — end-to-end data movement, initialization, backpressure, recovery and lifecycle.
-6. `order_book_design.md` v0.4 — internal PL data structures, event processing, forwarding, publication and retirement.
+1. `system_requirements.md` v0.8 — system scope, operating modes, functional requirements, recovery and performance targets.
+2. `market_data_protocol.md` v1.1 — MoldUDP64/ITCH semantics, message routing, normalized event fields and serialization.
+3. `hardware_architecture.md` v0.8 — Zynq PS/PL topology, DDR3, AXI DMA, record-memory master, clocks and reset.
+4. `arm_fpga_interface.md` v0.3 — proposed register ABI, buffer ownership, snapshots, progress and interrupt semantics.
+5. `data_flow.md` v0.5 — end-to-end data movement, initialization, backpressure, recovery and lifecycle.
+6. `order_book_design.md` v0.5 — internal PL data structures, event processing, forwarding, publication and retirement.
 7. `verification_plan.md` — planned software, RTL and system-level verification approach.
 
 ---
 
-**End of document — Version 0.3**
+**End of document — Version 0.4**

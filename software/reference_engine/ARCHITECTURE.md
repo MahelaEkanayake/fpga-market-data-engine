@@ -47,8 +47,9 @@ represented by list order, with the oldest order at index zero.
 
 `TRADE` (`0x07`) and `TRADE_REVERSAL` (`0x08`) are rejected by the book-only
 model as unsupported event types; directed tests confirm that the displayed
-book snapshot is unchanged. Trade-statistics calculations and event-progress
-handling are not implemented in this milestone.
+book snapshot is unchanged. Trade-statistics calculations are outside the
+project scope. Event acceptance/publication/retirement is implemented in the
+future FPGA pipeline, not in this single-threaded software oracle.
 
 ## Validation and atomicity
 
@@ -67,5 +68,5 @@ verified in RTL, not simulated as Python capacity faults.
 
 This package is a software reference model, not the FPGA implementation. It
 does not model cycle timing, concurrent AXI operations, event tracking,
-forwarding, DDR hazards, DMA, trade-contribution reports or Match Number
-ledger processing. Those remain separate verification stages.
+forwarding, DDR hazards, DMA, trade-statistics, trade-contribution reports
+or Match Number ledger processing. Those remain separate verification stages.

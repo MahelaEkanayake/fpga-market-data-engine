@@ -32,11 +32,11 @@ digraph G {
           label="Select one source\nfor this stream epoch"];
   common [label="Common normalized-event path\nvalidate event fields / assign stream-session ID"];
   serial [label="Canonical event serializer\n465 logical bits → 59-byte image"];
-  staging [shape=cylinder, label="PS-managed DDR3 staging\nproposed 64-byte slots (59 + 5 pad bytes)"];
+  staging [shape=cylinder, label="PS-managed DDR3 event staging\nproposed 64-byte slots (59 + 5 pad bytes)"];
   dma [label="AXI DMA MM2S\nbatch transfer (batch ≠ event)"];
   adapter [label="PL stream adapter\nremove 5 slot-pad bytes\ncreate per-event TKEEP / TLAST"];
   engine [label="PL event ingress + order-book engine\naccept → validate → lookup / reserve\n→ prepare → publish → writeback → retire"];
-  status [label="PL status / progress / book summary\ntrade-contribution reports in later stage"];
+  status [label="PL status / progress / displayed-book summary\nerrors and diagnostics"];
   report [label="ARM report / status collector\nhost-result interface transport TBD"];
   result [label="PC result comparison\nobserved results vs Python reference model"];
 

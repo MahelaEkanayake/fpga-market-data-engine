@@ -2,16 +2,17 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `arm_fpga_interface.md`  
-**Version:** 0.2  
+**Version:** 0.3
+
 **Status:** Proposed software/RTL ABI baseline — register offsets and handshake semantics proposed; Vivado integration and RTL verification pending  
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)  
 **Control bus:** AXI4-Lite, proposed 32-bit register data width  
 **Event stream:** 256-bit AXI4-Stream, two beats per normalized event  
 **Date:** 12 December 2026
 
-**Maintenance note:** Version 0.2 retained; cross-document verification references were checked against Verification Plan v0.4. The ABI remains proposed and unimplemented.
+**Maintenance note:** Version 0.3 aligns the proposed event and status ABI with protocol v1.1. It defines only the six supported book operations and ordered book-progress/status semantics; it remains proposed and unimplemented.
 
-**Aligned documents:** `system_requirements.md` v0.7; `market_data_protocol.md` v1.0; `hardware_architecture.md` v0.7; `software_architecture.md` v0.3; `data_flow.md` v0.4; `order_book_design.md` v0.4
+**Aligned documents:** `system_requirements.md` v0.8; `market_data_protocol.md` v1.1; `hardware_architecture.md` v0.8; `software_architecture.md` v0.4; `data_flow.md` v0.5; `order_book_design.md` v0.5
 
 ---
 
@@ -38,7 +39,7 @@ The labels below distinguish current project behaviour from proposed interface d
 
 ## Diagram references
 
-Register, command, snapshot, interrupt and DMA-interface verification is coordinated by [Verification Plan](../verification/verification_plan.md) v0.4. The interface-specific test requirements remain listed in Section 11 of this document.
+Register, command, snapshot, interrupt and DMA-interface verification is coordinated by [Verification Plan](../verification/verification_plan.md) v0.5. The interface-specific test requirements remain listed in Section 11 of this document.
 
 - ![PS–PL software and hardware interface topology](../../diagrams/12_ps_pl_interface.svg)
 - ![DMA staging-slot and buffer ownership lifecycle](../../diagrams/13_dma_buffer_ownership.svg)
@@ -98,7 +99,7 @@ The proposed interface uses the following distinct paths:
 | MM2S AXI4-Stream output | DMA → PL framing adapter | Deliver fixed-width staging-slot bytes | DMA produces; PL adapter consumes |
 | PL event AXI4-Stream ingress | Adapter → order-book engine | Deliver canonical two-beat normalized events | PL owns `TREADY` and event acceptance |
 | PL record-memory AXI master | PL → PS HP path → DDR3 | Random access to order and price-level records | PL owns transactions; PS DDR controller owns external memory access |
-| PL report AXI4-Stream → S2MM | PL → DMA → DDR3 | Later-stage progress/report/trade-contribution records | PL produces; S2MM DMA writes; ARM consumes after completion/cache sync |
+| PL progress/status return path | PL → PS or DMA-backed buffer | Ordered book progress, book validity and diagnostics | Exact transport is open; no trade-contribution report exists |
 | PL interrupt request | PL → PS interrupt controller/GIC | Significant accelerator events and fault notification | PL asserts source; ARM ISR acknowledges/services |
 | DMA interrupts | DMA → PS interrupt controller/GIC | MM2S/S2MM completion and error notification | DMA IP asserts; ARM DMA service handles |
 
@@ -124,7 +125,7 @@ The final Vivado block design must confirm the data widths, address widths, burs
 | `TEST_SOURCE_VALID` | ARM software | Maintained by the test application after whole-file validation; not a PL-owned register and not an event field |
 | `FEED_VALID` | ARM software | Maintained by the live-feed receiver after feed-wide sequence/session checks; not written by the PL |
 | `BOOK_VALID` | FPGA PL | Read-only to software; software may request invalidation, but only PL changes the authoritative state |
-| `TRADE_STATS_VALID` | Trade-statistics subsystem / coordinated ARM ledger | Separate from `BOOK_VALID`; exposed only when the later trade-statistics capability is implemented |
+
 | `LAST_ACCEPTED` | FPGA PL | Read-only progress watermark |
 | `LAST_PUBLISHED` | FPGA PL | Read-only progress watermark |
 | `LAST_RETIRED` | FPGA PL | Read-only progress watermark |
@@ -198,7 +199,7 @@ The ARM memory map must reserve non-overlapping DDR regions for at least:
 | Order-record pool | PL record-memory master | Initial logical capacity 1,024 × 32 bytes |
 | Price-level-record pool | PL record-memory master | Initial logical capacity 1,024 × 32 bytes |
 | Report buffers | S2MM writes; ARM reads | Later-stage; exact format and count open |
-| Match Number ledger | ARM software | Later trade-statistics stage |
+
 | Live-feed recovery buffer | ARM software | Bounded capacity; size/overflow policy open |
 | Software/diagnostic buffers | ARM software | Must not overlap PL pools or active DMA regions |
 
@@ -303,10 +304,9 @@ Proposed `CAPABILITY` bits:
 | 1 | Coherent status-snapshot bank present |
 | 2 | Book-summary registers present |
 | 3 | S2MM report path implemented |
-| 4 | Trade-statistics/report functionality implemented |
-| 5–31 | Reserved; read zero |
+| 4–31 | Reserved; read zero |
 
-Capability bits report what the synthesized hardware actually implements. Software must not infer S2MM or trade-statistics functionality merely because related registers are reserved in this specification.
+Capability bits report what the synthesized hardware actually implements. Software must not infer S2MM or functionality outside the six book operations merely because related registers are reserved in this specification.
 
 ## 5.3 Configuration registers
 
@@ -382,7 +382,7 @@ Proposed `STATUS` bit definitions:
 | 5 | `BOOK_VALID` | PL-owned displayed-book validity |
 | 6 | `SNAPSHOT_VALID` | A coherent status snapshot is available for reading |
 | 7 | `CONFIG_VALID` | Active configuration passed validation and was applied |
-| 8 | `TRADE_STATS_VALID` | Optional later capability; valid only when trade-statistics implementation is present |
+
 | 9–31 | Reserved | Read zero |
 
 `QUIESCED` and `DRAINED` are deliberately separate. `QUIESCED=1` proves the input side has stopped accepting new event frames; it does not prove existing work has completed. `DRAINED=1` is stronger and must include all in-flight event contexts, DDR transaction responses and required reports. Watermark equality by itself is not sufficient if transaction or report bookkeeping remains outstanding.
@@ -538,7 +538,7 @@ Software should capture the complete error context and a coherent status snapsho
 - On a live feed gap, ARM clears its own `FEED_VALID`, stops scheduling later normalized events, requests PL quiescence and requests book invalidation.
 - On invalid test data, ARM leaves `TEST_SOURCE_VALID=0` and must not submit the file.
 - On PL internal consistency/memory fault, PL sets `FAULT`, clears `BOOK_VALID`, stops accepting unsafe work and records diagnostic context.
-- A trade-ledger/report/reversal issue may clear `TRADE_STATS_VALID` without changing displayed-book validity if the book state itself remains known correct.
+- No book-only validity state is defined by this interface.
 - Recovery is complete only after source continuity/trusted starting state, PL reconstruction and required DMA/report ownership are all re-established.
 
 # 8. Report and S2MM Interface
@@ -547,7 +547,7 @@ Software should capture the complete error context and a coherent status snapsho
 
 The initial six-book-operation functional milestone can use the AXI4-Lite snapshot bank for progress, errors, book summary and selected counters. An S2MM report stream is not required merely to read those status values.
 
-The S2MM channel is reserved for later report payloads where bulk or per-event records are needed. The exact S2MM stream producer, queue depth, output framing and report ABI remain open until the trade-statistics/report use cases are frozen.
+An S2MM output path is not required by the current six-operation book-only baseline. Progress, errors and coherent book status are initially exposed through the defined control/status mechanism. Any future bulk-output path requires a separate approved requirement.
 
 ## 8.2 Later report semantic requirements
 
@@ -557,14 +557,14 @@ A report record that participates in ordered trade-ledger handling must contain 
 - Stream-session ID.
 - Event tag and source feed sequence context.
 - Event/report completion status.
-- For a trade contribution: Match Number, effective execution price, eligible executed quantity and inclusion/exclusion outcome as required by the protocol mapping.
+
 - Explicit framing/length and a rule for matching the report to S2MM transfer completion.
 
 This list defines semantic requirements only. It does not freeze report field widths, byte order, record length, `TKEEP`, `TLAST`, queue depth, acknowledgement or retry semantics.
 
 ## 8.3 Report retention and overflow
 
-A required per-event trade-contribution report must not be silently dropped or overwritten. If report capacity is exhausted, PL must apply backpressure before accepting work whose completion would require an unavailable report resource, or raise a defined fatal report-path fault according to the final report-buffer policy.
+A required per-event book-status report must not be silently dropped or overwritten. If report capacity is exhausted, PL must apply backpressure before accepting work whose completion would require an unavailable report resource, or raise a defined fatal report-path fault according to the final report-buffer policy.
 
 A watermark/status notification may be coalesced only when a later monotonic notification supersedes it and software can still obtain the complete status from the snapshot bank. Per-event ledger contribution records are not freely coalescible.
 
@@ -678,7 +678,7 @@ The interface must be verified at unit, integration and board levels.
 
 The SystemVerilog testbench and ARM software must share golden test vectors for the canonical event image and the 64-byte slot adapter. Every implementation-defined register field and error code must be declared in a shared versioned interface header/package.
 
-The detailed register/command/snapshot/interrupt tests in this section are mapped to the `IF-*` test IDs in `../verification/verification_plan.md` v0.4. The ABI remains proposed until those tests pass against the instantiated RTL and actual Vivado address map.
+The detailed register/command/snapshot/interrupt tests in this section are mapped to the `IF-*` test IDs in `../verification/verification_plan.md` v0.5. The ABI remains proposed until those tests pass against the instantiated RTL and actual Vivado address map.
 
 # 12. Open Decisions and Freeze Criteria
 
@@ -692,7 +692,7 @@ The detailed register/command/snapshot/interrupt tests in this section are mappe
 | IF-06 | AXI DMA memory/stream width, address width, DRE, burst and maximum-length settings | Confirm selected IP configuration and generated driver metadata |
 | IF-07 | Exact DMA driver APIs and transfer completion semantics | Select bare-metal BSP/library; verify against hardware |
 | IF-08 | Whether report S2MM channel is included in initial bitstream | Decide based on the milestone; not required for Phase 1 status snapshots |
-| IF-09 | S2MM report record ABI, queue depth, TLAST/length, acknowledgement and overflow | Define before trade-statistics implementation |
+
 | IF-10 | Snapshot capture latency and whether all summary/counter registers are implemented in first RTL | Freeze during RTL microarchitecture and verify atomicity |
 | IF-11 | Event-tag reset value and stream-session rotation procedure | Implement and verify epoch boundary before wrap |
 | IF-12 | Exact clock-domain crossings for AXI4-Lite, event stream, record master and interrupts | Freeze with clock/reset architecture |
@@ -717,13 +717,13 @@ This document proposes an ABI map to guide implementation; it does not imply eve
 
 # References and Related Documents
 
-The cross-layer test IDs and milestone acceptance criteria are defined in `../verification/verification_plan.md` v0.4.
+The cross-layer test IDs and milestone acceptance criteria are defined in `../verification/verification_plan.md` v0.5.
 
-1. `system_requirements.md` v0.7 — system requirements, operating modes, validity, reset/recovery and observability.
-2. `market_data_protocol.md` v1.0 — ITCH/MoldUDP64 semantics and the normalized-event serialization/AXI4-Stream contract.
-3. `hardware_architecture.md` v0.7 — Zynq PS/PL topology, DDR3, AXI DMA, record-memory master, clocks and resets.
-4. `software_architecture.md` v0.3 — ARM software components, execution model, feed processing, DMA manager and recovery coordinator.
-5. `data_flow.md` v0.4 — end-to-end data movement, progress, validity, reset and recovery lifecycle.
-6. `order_book_design.md` v0.4 — event tracking, publication/retirement, forwarding and PL state invariants.
+1. `system_requirements.md` v0.8 — system requirements, operating modes, validity, reset/recovery and observability.
+2. `market_data_protocol.md` v1.1 — ITCH/MoldUDP64 semantics and the normalized-event serialization/AXI4-Stream contract.
+3. `hardware_architecture.md` v0.8 — Zynq PS/PL topology, DDR3, AXI DMA, record-memory master, clocks and resets.
+4. `software_architecture.md` v0.4 — ARM software components, execution model, feed processing, DMA manager and recovery coordinator.
+5. `data_flow.md` v0.5 — end-to-end data movement, progress, validity, reset and recovery lifecycle.
+6. `order_book_design.md` v0.5 — event tracking, publication/retirement, forwarding and PL state invariants.
 
 ---

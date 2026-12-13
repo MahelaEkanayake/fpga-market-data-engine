@@ -34,10 +34,10 @@ digraph G {
     router -> recovery [style=dashed, label="global feed-state events"];
   }
   common [label="Common event producer\nnormalizer + field validator + 59-byte serializer"];
-  buffers [shape=cylinder, label="PS-managed DDR3\nstaging ring / ledger / report buffers"];
-  dma [label="DMA manager\nMM2S batches / S2MM reports (proposed)"];
+  buffers [shape=cylinder, label="PS-managed DDR3\nevent staging / record pools / status buffers"];
+  dma [label="DMA manager\nMM2S event batches / optional status return"];
   ctrl [label="PL control/status service\nAXI4-Lite + interrupt handling"];
-  reports [label="Report manager\nwatermarks / book summaries /\ntrade contributions when enabled"];
+  reports [label="Status manager\nwatermarks / book summaries / errors"];
   host [label="Host result interface\nPython reference comparison"];
   validate -> common;
   filter -> common;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared helpers for PROT-001 through PROT-008."""
+"""Shared helpers for PROT-001 through PROT-010."""
 
 from __future__ import annotations
 
@@ -56,6 +56,10 @@ def load_vectors(test_id: str) -> list[tuple[Path, dict[str, Any]]]:
 
 def reference_payload(event: dict[str, Any]) -> int:
     """Independent field concatenation reference derived from the protocol table."""
+    expected_fields = {name for name, _width in FIELD_LAYOUT}
+    extra_fields = set(event) - expected_fields
+    if extra_fields:
+        raise TestFailure("unexpected normalized event field(s): " + ", ".join(sorted(extra_fields)))
     payload = 0
     for name, width in FIELD_LAYOUT:
         if name not in event:
@@ -71,7 +75,7 @@ def reference_serialize(event: dict[str, Any]) -> bytes:
     return (payload << 7).to_bytes(SERIALIZED_LENGTH, "big")
 
 def event_contract_errors(event: dict[str, Any]) -> list[str]:
-    """Check project event field-validity and flag rules from protocol v1.0."""
+    """Check the six-event book-only profile and reserved-field rules."""
     errors: list[str] = []
     try:
         reference_payload(event)
@@ -80,20 +84,24 @@ def event_contract_errors(event: dict[str, Any]) -> list[str]:
 
     # The ITCH timestamp is 48 bits and is zero-extended into the 64-bit field.
     if event["exchange_timestamp"] >= (1 << 48):
-        errors.append("exchange_timestamp exceeds the 48-bit source timestamp")
-
-    if event["event_flags"] & 0xFC:
-        errors.append("reserved event flag bits [7:2] must be zero")
+        errors.append("exchange_timestamp exceeds the 48-bit source timestamp range")
 
     code = event["event_type"]
+    if code not in (1, 2, 3, 4, 5, 6):
+        errors.append(f"unsupported normalized book event_type 0x{code:02X}")
+        return errors
+
+    # These fields remain in the fixed-width ABI, but are reserved-zero in
+    # the current displayed-order-book-only capability profile.
+    for name in ("execution_price", "match_number", "event_flags"):
+        if event[name] != 0:
+            errors.append(f"{name} must be zero in the book-only profile")
+
     order_id = event["order_reference_number"]
     new_id = event["new_order_reference_number"]
     side = event["side"]
     price = event["price"]
     qty = event["quantity"]
-    exec_price = event["execution_price"]
-    match_no = event["match_number"]
-    flags = event["event_flags"]
 
     def expect_zero(field: str, value: int) -> None:
         if value != 0:
@@ -104,58 +112,28 @@ def event_contract_errors(event: dict[str, Any]) -> list[str]:
         if side not in (0, 1): errors.append("ADD side must be 0 (BUY) or 1 (SELL)")
         if price == 0: errors.append("ADD price must be non-zero")
         if qty == 0: errors.append("ADD quantity must be non-zero")
-        for n, v in (("new_order_reference_number", new_id), ("execution_price", exec_price),
-                     ("match_number", match_no), ("event_flags", flags)):
-            expect_zero(n, v)
-    elif code == 2:  # EXECUTE
-        if order_id == 0: errors.append("EXECUTE order_reference_number must be non-zero")
-        if qty == 0: errors.append("EXECUTE quantity must be non-zero")
-        if match_no == 0: errors.append("EXECUTE match_number must be non-zero")
-        for n, v in (("new_order_reference_number", new_id), ("side", side), ("price", price),
-                     ("execution_price", exec_price)):
-            expect_zero(n, v)
-        if flags != 0x02: errors.append("EXECUTE event_flags must be 0x02")
-    elif code == 3:  # EXECUTE_WITH_PRICE
-        if order_id == 0: errors.append("EXECUTE_WITH_PRICE order_reference_number must be non-zero")
-        if qty == 0: errors.append("EXECUTE_WITH_PRICE quantity must be non-zero")
-        if exec_price == 0: errors.append("EXECUTE_WITH_PRICE execution_price must be non-zero")
-        if match_no == 0: errors.append("EXECUTE_WITH_PRICE match_number must be non-zero")
-        for n, v in (("new_order_reference_number", new_id), ("side", side), ("price", price)):
-            expect_zero(n, v)
-        if flags not in (0x00, 0x03):
-            errors.append("EXECUTE_WITH_PRICE flags must be 0x03 for printable Y or 0x00 for N")
+        expect_zero("new_order_reference_number", new_id)
+    elif code in (2, 3):  # EXECUTE / EXECUTE_WITH_PRICE
+        if order_id == 0: errors.append("execution order_reference_number must be non-zero")
+        if qty == 0: errors.append("execution quantity must be non-zero")
+        for name, value in (("new_order_reference_number", new_id), ("side", side), ("price", price)):
+            expect_zero(name, value)
     elif code == 4:  # CANCEL
         if order_id == 0: errors.append("CANCEL order_reference_number must be non-zero")
         if qty == 0: errors.append("CANCEL quantity must be non-zero")
-        for n, v in (("new_order_reference_number", new_id), ("side", side), ("price", price),
-                     ("execution_price", exec_price), ("match_number", match_no),
-                     ("event_flags", flags)):
-            expect_zero(n, v)
+        for name, value in (("new_order_reference_number", new_id), ("side", side), ("price", price)):
+            expect_zero(name, value)
     elif code == 5:  # DELETE
         if order_id == 0: errors.append("DELETE order_reference_number must be non-zero")
-        for n, v in (("new_order_reference_number", new_id), ("side", side), ("price", price),
-                     ("quantity", qty), ("execution_price", exec_price), ("match_number", match_no),
-                     ("event_flags", flags)):
-            expect_zero(n, v)
+        for name, value in (("new_order_reference_number", new_id), ("side", side), ("price", price), ("quantity", qty)):
+            expect_zero(name, value)
     elif code == 6:  # REPLACE
         if order_id == 0: errors.append("REPLACE old order_reference_number must be non-zero")
         if new_id == 0: errors.append("REPLACE new_order_reference_number must be non-zero")
+        if order_id == new_id: errors.append("REPLACE new order ID must differ from original order ID")
         if price == 0: errors.append("REPLACE price must be non-zero")
         if qty == 0: errors.append("REPLACE quantity must be non-zero")
-        for n, v in (("side", side), ("execution_price", exec_price), ("match_number", match_no),
-                     ("event_flags", flags)):
-            expect_zero(n, v)
-    elif code in (7, 8):  # TRADE / TRADE_REVERSAL
-        if qty == 0: errors.append("TRADE quantity must be non-zero")
-        if exec_price == 0: errors.append("TRADE execution_price must be non-zero")
-        if match_no == 0: errors.append("TRADE match_number must be non-zero")
-        for n, v in (("order_reference_number", order_id), ("new_order_reference_number", new_id),
-                     ("side", side), ("price", price)):
-            expect_zero(n, v)
-        if flags != 0x02:
-            errors.append("TRADE / TRADE_REVERSAL event_flags must be 0x02")
-    else:
-        errors.append(f"unknown normalized event_type 0x{code:02X}")
+        expect_zero("side", side)
 
     return errors
 
@@ -168,6 +146,15 @@ def serialize_with_project(event: dict[str, Any]) -> bytes:
             "Cannot import software/python/event_serializer.py. "
             f"Expected module at {PYTHON_MODULE_DIR}. Import error: {exc}"
         ) from exc
+
+    if hasattr(event_serializer, "validate_and_serialize_event"):
+        actual = event_serializer.validate_and_serialize_event(event)
+        if not isinstance(actual, (bytes, bytearray)):
+            raise TestFailure(
+                "validate_and_serialize_event must return bytes/bytearray; "
+                f"got {type(actual).__name__}"
+            )
+        return bytes(actual)
 
     if hasattr(event_serializer, "serialize_event"):
         actual = event_serializer.serialize_event(event)

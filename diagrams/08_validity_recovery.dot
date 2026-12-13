@@ -1,5 +1,5 @@
 digraph G {
-  graph [rankdir=TB, labelloc=t, label="Validity Ownership — Source Readiness, Book Trust and Trade Statistics Are Separate",
+  graph [rankdir=TB, labelloc=t, label="Validity Ownership — Source Readiness and Displayed-Book Trust",
          fontname="DejaVu Sans", fontsize=17, pad=0.25, nodesep=0.34, ranksep=0.48,
          splines=polyline, bgcolor="white"];
   node [shape=box, style="rounded,filled", fillcolor="#F7F9FC", color="#526477",
@@ -28,8 +28,6 @@ digraph G {
     init -> engine;
     book -> reportbook;
   }
-  trade [label="TRADE_STATS_VALID\nSeparate trade-statistics state"];
-  tradereport [label="Trade statistics may be presented\nonly when trade stage is enabled and valid"];
   fault [label="Fault detected\nfeed / parser / DMA / AXI / book invariant"];
   quiesce [label="Stop forwarding new source events\nstop PL acceptance / publication as required"];
   capture [label="Capture mode, session, event tag,\nfeed sequence and transaction diagnostics"];
@@ -39,13 +37,12 @@ digraph G {
 
   submit -> engine [label="ordered input"];
   engine -> reportbook [style=dotted, label="validity controls reporting"];
-  trade -> tradereport;
   submit -> fault [style=dashed, label="source/fault notification"];
   engine -> fault [style=dashed, label="PL fault"];
   fault -> quiesce -> capture -> recover -> revalidate -> resume -> sourcegate;
 
   note [shape=note, style="filled", fillcolor="#FFF8E6", color="#B48A35",
-        label="INIT_DONE permits PL processing; it does not assert BOOK_VALID.\nBOOK_VALID gates trust in the displayed-book result, not the ability\nto build/rebuild it. FEED_VALID and TEST_SOURCE_VALID are mode-specific.\nTRADE_STATS_VALID is not required for book-only processing."];
+        label="INIT_DONE permits PL processing; it does not assert BOOK_VALID.\nBOOK_VALID gates trust in the displayed-book result, not the ability\nto build/rebuild it. FEED_VALID and TEST_SOURCE_VALID are mode-specific.\nThese are the only validity domains in this project."];
   note -> engine [style=dotted, arrowhead=none];
 
   arrow_legend [shape=note, style="filled", fillcolor="#F4F7FA", color="#526477",

@@ -1,0 +1,19 @@
+{
+    "test_id": "PROT-009-004",
+    "description": "Unknown event code is unsupported",
+    "input": {
+        "event_type": 9,
+        "order_reference_number": 1001,
+        "new_order_reference_number": 0,
+        "side": 0,
+        "price": 2500,
+        "quantity": 100,
+        "execution_price": 0,
+        "match_number": 0,
+        "event_flags": 0,
+        "feed_sequence_number": 1,
+        "exchange_timestamp": 1000000000,
+        "internal_stream_session_id": 1
+    },
+    "expected_error_fragment": "unsupported normalized book event_type"
+}

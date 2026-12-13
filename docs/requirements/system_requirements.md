@@ -3,7 +3,7 @@
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing
 Engine\
 **Document:** `system_requirements.md`\
-**Version:** 0.7\
+**Version:** 0.8\
 **Status:** Architecture-Aligned Requirements Baseline --- Implementation Pending\
 **Target Hardware:** Digilent Arty Z7-20 (Xilinx Zynq-7020)\
 **RTL Language:** SystemVerilog
@@ -21,13 +21,13 @@ Engine\
 | Initial order capacity | 1,024 outstanding orders |
 | Initial price-level capacity | 1,024 active price levels |
 | Requirements status | Architecture baseline established; Python serializer, protocol-reference and independent order-book reference suites pass; M0 acceptance closeout and hardware implementation pending |
-| Protocol baseline | `market_data_protocol.md` v1.0 |
+| Protocol baseline | `market_data_protocol.md` v1.1 |
 | Hardware architecture baseline | `hardware_architecture.md` v0.7 |
 | Data-flow baseline | `data_flow.md` v0.4 |
 | Software architecture baseline | `software_architecture.md` v0.3 |
 | Order-book design baseline | `order_book_design.md` v0.4 |
 | ARM–FPGA interface baseline | `arm_fpga_interface.md` v0.2 (proposed ABI; implementation pending) |
-| Verification plan baseline | `../verification/verification_plan.md` v0.4 (GV 7/7, NT 7/7, PROT 8/8 and REF 56/56 host-side results; M0 closeout and hardware verification pending) |
+| Verification plan baseline | `../verification/verification_plan.md` v0.5 (latest host-side results recorded in the M0 dashboard; hardware verification pending) |
 
 ### Revision History
 
@@ -46,7 +46,7 @@ Engine\
 
 ## Embedded diagram
 
-The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.4. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
+The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.5. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
 
 ![System context and operating modes](../../diagrams/01_system_context.svg)
 
@@ -69,9 +69,9 @@ order and reconstruct the current market state. For an order-level feed,
 this includes maintaining the outstanding buy and sell orders that form
 an order book.
 
-The reconstructed order book can be used to calculate market information
-such as the best bid, best ask, bid-ask spread, market depth, executed
-volume, volume-weighted average price (VWAP), and order-book imbalance.
+The reconstructed order book can be used to calculate displayed-book
+information such as the best bid, best ask, bid-ask spread, market depth
+and order-book imbalance. Trade volume and VWAP are outside this project.
 
 This project aims to develop an FPGA-based hardware accelerator that
 consumes an ordered stream of market-data events, maintains an
@@ -125,8 +125,8 @@ The system shall:
 3. Maintain price levels with aggregate quantities and feed-defined
    time ordering within each price level.
 4. Calculate best bid, best ask, spread and selected depth values.
-5. Keep trade-statistics processing separate from displayed-book
-   updates, following the selected protocol's inclusion rules.
+5. Reject unsupported normalized event codes and ensure non-book source
+   messages cannot mutate the displayed order book.
 6. Expose status, validity, errors and performance counters to the ARM.
 7. Support simulation, reference-model comparison and deployment on the
    Digilent Arty Z7-20.
@@ -145,12 +145,10 @@ The initial system supports:
 - Initial capacity of 1,024 simultaneously active orders.
 - Initial capacity of 1,024 simultaneously active price levels.
 - A normalized event contract defined by
-  `market_data_protocol.md` v1.0: eight event types, a 465-bit logical
-  payload and a 59-byte canonical serialized image.
+  `market_data_protocol.md` v1.1: six supported book event types, a 465-bit
+  logical payload and a 59-byte canonical serialized image.
 - Six initial displayed-book operations: `ADD`, `CANCEL`, `DELETE`,
   `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE`.
-- Separate later-stage trade-statistics operations: `TRADE` and
-  `TRADE_REVERSAL`.
 - ARM/PL control through AXI4-Lite and normalized-event transport through
   the protocol-defined 256-bit AXI4-Stream interface.
 - DDR3 storage for fixed-size order and price-level record pools;
@@ -159,7 +157,8 @@ The initial system supports:
   and concurrent DDR transactions.
 
 The ARM owns network reception, MoldUDP64 sequencing, ITCH parsing,
-instrument filtering, event normalization and the Match Number ledger.
+instrument filtering and normalized book-event construction. Non-book
+message types are sequence-accounted but are not converted to FPGA events.
 The FPGA owns displayed-book reconstruction and the book-validity state.
 
 The development functional-test path uses Ethernet TCP from the Ubuntu
@@ -186,6 +185,9 @@ The initial implementation will not:
 -   Claim production-level reliability, throughput, or latency.
 -   Support multiple instruments or multiple independent feeds in the
     initial release.
+-   Normalize or process ITCH `P` Trade / `B` Broken Trade as FPGA events.
+-   Implement any trade-statistics, VWAP, Match Number ledger, trade-reversal
+    or trade-contribution processing. These are outside this project.
 
 **Terminology boundary:** The order-book engine reconstructs market
 state from market-data events. It does not match incoming customer
@@ -209,39 +211,34 @@ functionality is outside this project's scope.
 
 ## 3.1 Normalized Event Types
 
-The ARM converts supported Nasdaq TotalView-ITCH 5.0 messages into the
-project-defined normalized event contract. The FPGA does not parse raw
-ITCH messages.
+The normalized FPGA interface supports exactly six displayed-book operations:
 
-| Event | Source | Displayed-book effect | Initial book milestone |
-|---|---|---|---|
-| `ADD` | ITCH `A` / `F` | Create an order at a side and price | Included |
-| `CANCEL` | ITCH `X` | Reduce remaining displayed quantity | Included |
-| `DELETE` | ITCH `D` | Remove the order's entire remaining quantity | Included |
-| `EXECUTE` | ITCH `E` | Reduce remaining quantity | Included |
-| `EXECUTE_WITH_PRICE` | ITCH `C` | Reduce remaining quantity | Included |
-| `REPLACE` | ITCH `U` | Replace old order reference with a new one | Included |
-| `TRADE` | ITCH `P` | No displayed-book change; updates eligible trade statistics | Later trade-statistics stage |
-| `TRADE_REVERSAL` | ARM-normalized ITCH `B` | No displayed-book change; reverses an eligible prior trade contribution | Later trade-statistics stage |
+| Code | Event | Source | Displayed-book effect |
+|---:|---|---|---|
+| `0x01` | `ADD` | ITCH `A` / `F` | Create an order |
+| `0x02` | `EXECUTE` | ITCH `E` | Reduce resting-order quantity |
+| `0x03` | `EXECUTE_WITH_PRICE` | ITCH `C` | Reduce resting-order quantity |
+| `0x04` | `CANCEL` | ITCH `X` | Reduce remaining quantity |
+| `0x05` | `DELETE` | ITCH `D` | Remove the full remaining quantity |
+| `0x06` | `REPLACE` | ITCH `U` | Replace the old order reference with a new reference |
 
-`MODIFY` is not a normalized event in the selected protocol contract.
-ITCH `U` is represented as `REPLACE`; the replacement receives a new
-order reference number and new price/quantity while inheriting the
-original order's side.
+`TRADE` (`0x07`) and `TRADE_REVERSAL` (`0x08`) are not supported normalized
+book events in this project. ITCH `P` and `B` messages remain part of the
+external feed's message stream: the ARM must account for their sequence
+positions and handle framing/length validation, but must not generate a
+normalized FPGA event for them. The same rule applies to other recognized
+source messages that do not change this displayed book.
 
-The FPGA's first book-focused RTL milestone implements the six
-displayed-book operations. The event interface remains aligned with the
-eight-event protocol contract so trade-statistics processing can be
-added without redefining the book-event wire format.
+`MODIFY` is not a normalized event. ITCH `U` is represented as `REPLACE`.
 
 ## 3.2 Normalized Event Fields
 
 The logical payload and its field widths are defined by
-`market_data_protocol.md` v1.0. The 465-bit logical payload includes
+`market_data_protocol.md` v1.1. The 465-bit logical payload includes
 event type, 64-bit old/new order identifiers, side, 32-bit price,
-32-bit quantity, execution price, Match Number, flags, 64-bit feed
-sequence, 64-bit exchange timestamp and 32-bit internal stream-session
-identifier.
+32-bit quantity, three reserved-zero fields (`execution_price`, `match_number`, and
+`event_flags`), 64-bit feed sequence, zero-extended 48-bit ITCH timestamp
+and 32-bit internal stream-session identifier.
 
 The protocol's normalized `Quantity` field remains **32 bits**. The
 FPGA zero-extends it into its **64-bit internal remaining-quantity and
@@ -285,9 +282,7 @@ processor.
 | Best ask | Lowest active sell price |
 | Spread | Best ask minus best bid, when both sides are non-empty |
 | Market depth | Aggregated remaining quantity at selected price levels |
-| Trade information | Trade price, quantity, and derived statistics where supported by the feed mapping |
 | Order imbalance | A defined comparison of bid-side and ask-side quantities |
-| VWAP | Volume-weighted average execution price over a defined measurement interval |
 | Event status | Accepted, rejected, or error status for processed events |
 | Feed status | Sequence continuity and order-book validity status |
 | Performance counters | Event counts, FIFO status, occupancy, and measured processing statistics |
@@ -322,7 +317,7 @@ confirmation in the Market Data Protocol Specification.
 | --- | --- |
 | FR-10 | The system shall maintain separate BUY and SELL sides. |
 | FR-11 | The system shall maintain individual active orders identified by 64-bit order reference numbers. |
-| FR-12 | The system shall support `ADD`, `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE` according to `market_data_protocol.md` v1.0. |
+| FR-12 | The system shall support `ADD`, `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE` according to `market_data_protocol.md` v1.1. |
 | FR-13 | The system shall locate active orders using an order-ID hash table. |
 | FR-14 | The system shall maintain a separate price-level lookup structure keyed by side and price. |
 | FR-15 | The system shall maintain each price level's aggregate quantity, active-order count and FIFO head/tail. |
@@ -344,16 +339,13 @@ records. Data-structure details and record layouts are defined in
 | FR-23 | The system shall calculate the best ask from the SELL-list head when the SELL side is non-empty. |
 | FR-24 | The system shall calculate the bid-ask spread when both sides contain at least one active order. |
 | FR-25 | The system shall calculate market depth by aggregating remaining quantity at price levels. |
-| FR-26 | The later trade-statistics stage shall maintain eligible executed-volume statistics under the authoritative feed mapping. |
-| FR-27 | The later trade-statistics stage shall calculate VWAP over a defined interval using eligible trade contributions, not outstanding order quantities. |
 | FR-28 | The system shall calculate order-book imbalance using a defined set of bid and ask depth levels. |
-| FR-29 | The system shall make selected book analytics and, when enabled, trade analytics available to the host processor. |
+| FR-29 | The system shall make selected displayed-book analytics available to the host processor. |
 
 The formulas, depth window, reset behaviour, numeric precision and
-measurement interval for FR-25 to FR-28 must be finalized in the
+measurement interval for FR-25 and FR-28 must be finalized in the
 analytics/interface implementation. Division-by-zero behaviour must
-be specified. Trade-statistics functionality is a later milestone and
-does not delay verification of the six book operations.
+be specified. Trade statistics and VWAP are outside this project scope.
 ## 5.4 Host Interface and Control
 
 | ID | Requirement |
@@ -372,13 +364,12 @@ does not delay verification of the six book operations.
 | FR-37 | The FPGA shall preserve the order of selected-instrument normalized events. |
 | FR-38 | The FPGA may overlap internal work for multiple events only while preserving dependency-correct state, in-order publication and in-order retirement. |
 | FR-39 | The FPGA shall expose accepted, published and retired progress watermarks. |
-| FR-40 | The system shall distinguish feed validity, displayed-book validity and trade-statistics validity. |
+| FR-40 | The system shall distinguish feed validity, test-source validity and displayed-book validity. |
 | FR-41 | The system shall stop accepting new state-changing work and invalidate the book after a fatal consistency or memory error. |
 | FR-42 | The system shall support reinitialization and reconstruction from a trusted replay or feed-supported snapshot/recovery point. |
 
-The ARM owns `FEED_VALID`. The FPGA owns `BOOK_VALID`. Trade-statistics
-validity is separate because a trade-ledger/report/reversal fault can
-invalidate statistics without invalidating the displayed book.
+The ARM owns `FEED_VALID` and `TEST_SOURCE_VALID`. The FPGA owns
+`BOOK_VALID`. No trade-statistics validity domain is defined.
 
 
 The development test mode uses a separate ARM-owned `TEST_SOURCE_VALID`
@@ -470,8 +461,8 @@ N_{\text{free\_levels}} + N_{\text{active\_levels}} = 1024
 If one side is empty, its best price is unavailable. The spread is
 unavailable unless both best bid and best ask are valid.
 
-Trade-statistics validity is evaluated separately from displayed-book
-validity.
+Only displayed-book validity is defined for this project. There is no
+separate trade-statistics validity domain.
 # 7. Error Handling and Fault Management
 
 ## 7.1 Invalid Events
@@ -511,7 +502,7 @@ for, and the state is rebuilt.
 ## 7.2 FIFO and Backpressure
 
 The normalized-event ingress shall use AXI4-Stream valid/ready
-handshaking as defined in `market_data_protocol.md` v1.0.
+handshaking as defined in `market_data_protocol.md` v1.1.
 
 The design shall:
 
@@ -653,7 +644,7 @@ functional verification, fault diagnosis and performance analysis.
 | Diagnostic | Purpose |
 |---|---|
 | Accepted / published / retired event counts | Distinguish transfer, logical visibility and completion |
-| Event counts by type | `ADD`, `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `REPLACE` and later trade events |
+| Event counts by type | `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE`, `REPLACE` |
 | Event-tracking queue occupancy | Current and maximum in-flight events |
 | Forwarding-buffer occupancy | Current and maximum occupancy for order, price-level and bucket buffers |
 | Outstanding AXI reads/writes | Current transaction concurrency |
@@ -664,7 +655,7 @@ functional verification, fault diagnosis and performance analysis.
 | Free order/price-level counts | Remaining record capacity |
 | Input backpressure cycles | Time producer is stalled by the FPGA |
 | Sequence and invalid-event counters | Feed and state-transition faults |
-| `FEED_VALID` / `BOOK_VALID` / `TRADE_STATS_VALID` | Separate validity domains |
+| `FEED_VALID` / `TEST_SOURCE_VALID` / `BOOK_VALID` | Separate validity domains |
 | `INIT_DONE`, `BUSY`, `ERROR` | Initialization and operating state |
 | Processing latency / throughput | Measured accelerator behaviour |
 
@@ -703,8 +694,8 @@ addresses will be defined in the hardware/interface specification.
 | Bulk event/report movement | AXI DMA proposed for normalized-event batches and PL reports |
 
 The ARM PS handles feed reception, MoldUDP64 sequencing, ITCH parsing,
-selected-instrument filtering, event normalization, Match Number ledger
-management and system control. In the first functional milestone, a
+selected-instrument filtering, six-operation event normalization and
+system control. In the first functional milestone, a
 software test harness supplies protocol-conformant normalized events;
 live feed reception is a later integration stage.
 
@@ -729,7 +720,7 @@ Verification shall include:
 2. Partial and full `CANCEL`.
 3. Full `DELETE`.
 4. Partial and full `EXECUTE`.
-5. `EXECUTE_WITH_PRICE` with both printable and non-printable flags.
+5. `EXECUTE_WITH_PRICE` from either source Printable value; both cases must produce identical displayed-book behaviour because source execution metadata is discarded before normalization.
 6. `REPLACE` with same-price and different-price cases, including a
    replacement that creates or removes a price level.
 7. Duplicate order IDs and unknown order references.
@@ -739,8 +730,7 @@ Verification shall include:
 11. Hash collisions, chain insertion/deletion and bucket-head updates.
 12. Free-list allocation/release and capacity boundaries.
 13. Reference-model comparison after each retired event.
-14. Trade-statistics events and broken-trade handling when that later
-    stage is enabled.
+14. Rejection of unsupported normalized codes `0x07`, `0x08` and unknown values without displayed-book mutation.
 ## 11.2 Interface and Fault Verification
 
 Verification shall include:
@@ -760,8 +750,7 @@ Verification shall include:
 9. Initialization, graceful reset and fatal-error recovery while
    transactions are outstanding.
 10. Invalid operation, pointer-range, invariant and capacity errors.
-11. Independent `FEED_VALID`, `BOOK_VALID` and
-    `TRADE_STATS_VALID` transitions.
+11. Independent `FEED_VALID`, `TEST_SOURCE_VALID` and `BOOK_VALID` transitions.
 12. Ordered accepted/published/retired watermarks and report delivery.
 ## 11.3 Performance Verification
 
@@ -791,7 +780,7 @@ semantics as the hardware design.
 
 ## 11.5 Verification Plan Traceability
 
-`verification_plan.md` v0.4 is the cross-layer authority for verification levels, stable test IDs, golden-vector usage, assertions, pass/fail evidence and milestone acceptance criteria. This SRD remains authoritative for what the system is required to do; the verification plan defines how those requirements are tested. Requirement changes must be reflected in the traceability table before the related test is considered complete.
+`verification_plan.md` v0.5 is the cross-layer authority for verification levels, stable test IDs, golden-vector usage, assertions, pass/fail evidence and milestone acceptance criteria. This SRD remains authoritative for what the system is required to do; the verification plan defines how those requirements are tested. Requirement changes must be reflected in the traceability table before the related test is considered complete.
 
 ------------------------------------------------------------------------
 
@@ -855,10 +844,10 @@ formally added through a requirements revision.
 # 15. Open Decisions and Items to Resolve
 
 The major protocol and architecture choices are recorded in
-`market_data_protocol.md` v1.0, `hardware_architecture.md` v0.7,
+`market_data_protocol.md` v1.1, `hardware_architecture.md` v0.7,
 `software_architecture.md` v0.3, `order_book_design.md` v0.4,
 `data_flow.md` v0.4 and `arm_fpga_interface.md` v0.2.
-The remaining items are implementation or measurement tasks.
+The remaining items are implementation or measurement tasks. Trade-statistics and trade-reversal processing are not roadmap items for this project.
 
 | ID | Open item | Required follow-up |
 |---|---|---|
@@ -872,7 +861,7 @@ The remaining items are implementation or measurement tasks.
 | OD-08 | Record allocation and metadata journaling | Verify all event resource requirements, especially `REPLACE` and new/empty price-level transitions. |
 | OD-09 | 4,096-order stretch design | Re-evaluate record-pool capacities, pointer encodings, bucket counts and BRAM usage. |
 | OD-10 | Snapshot/replay implementation | Confirm provider cutover semantics and design the separate snapshot transfer/checksum interface. |
-| OD-11 | Trade-statistics phase | Implement Match Number report/ledger/reversal processing after the book-only milestone. |
+| OD-11 | Normalized-event contract/schema closeout | Freeze the six-operation profile, reserved-zero fields, versioned schema and field-to-test traceability before RTL interface implementation. |
 | OD-12 | Performance | Measure throughput, initiation interval, latency, DDR traffic, buffer occupancy, timing slack and FPGA resources. |
 | OD-13 | Status snapshot/register implementation | Proposed coherent snapshot handshake and register widths are in `arm_fpga_interface.md` v0.2; finalize counter policy and verify atomic capture in RTL. |
 | OD-14 | Operational-mode interface implementation | Proposed mode codes, active-mode readback and stream-session programming are in `arm_fpga_interface.md` v0.2; verify command acknowledgement and epoch transitions. `TEST_SOURCE_VALID` remains ARM-owned software state. |
@@ -882,4 +871,4 @@ The remaining items are implementation or measurement tasks.
 | OD-18 | Test-container format and result-return transport | Define framing, version, integrity algorithm, acknowledgement and host result protocol in `software_architecture.md`. |
 
 
-The verification methods, test IDs, pass criteria and milestone gates are defined in `../verification/verification_plan.md` v0.4.
+The verification methods, test IDs, pass criteria and milestone gates are defined in `../verification/verification_plan.md` v0.5.

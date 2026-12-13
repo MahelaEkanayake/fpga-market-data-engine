@@ -1,6 +1,6 @@
 {
     "test_id": "PROT-001-EXECUTE-WITH-PRICE-PRINTABLE",
-    "description": "Valid normalized event contract: execute with price printable",
+    "description": "Valid book-only normalized event: execute with price",
     "input": {
         "event_type": 3,
         "order_reference_number": 72623859790382856,
@@ -8,9 +8,9 @@
         "side": 0,
         "price": 0,
         "quantity": 100,
-        "execution_price": 1000025,
-        "match_number": 2387527121043355528,
-        "event_flags": 3,
+        "execution_price": 0,
+        "match_number": 0,
+        "event_flags": 0,
         "feed_sequence_number": 503,
         "exchange_timestamp": 2100000000,
         "internal_stream_session_id": 1

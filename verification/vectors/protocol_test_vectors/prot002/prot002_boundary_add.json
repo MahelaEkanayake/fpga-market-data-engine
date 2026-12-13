@@ -17,6 +17,7 @@
     },
     "expected": {
         "serialized_length_bytes": 59,
-        "serialized_hex": "01FFFFFFFFFFFFFFFF0000000000000000FFFFFFFFFFFFFFFF800000000000000000000000007FFFFFFFFFFFFFFF80007FFFFFFFFFFFFFFFFFFF80"
+        "serialized_hex": "01ffffffffffffffff0000000000000000ffffffffffffffff800000000000000000000000007fffffffffffffff80007fffffffffffffffffff80",
+        "payload_width_bits": 465
     }
 }

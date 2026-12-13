@@ -1,0 +1,19 @@
+{
+    "test_id": "PROT-010-002",
+    "description": "Reject nonconforming match_number",
+    "input": {
+        "event_type": 1,
+        "order_reference_number": 1001,
+        "new_order_reference_number": 0,
+        "side": 0,
+        "price": 2500,
+        "quantity": 100,
+        "execution_price": 0,
+        "match_number": 1,
+        "event_flags": 0,
+        "feed_sequence_number": 1,
+        "exchange_timestamp": 1000000000,
+        "internal_stream_session_id": 1
+    },
+    "expected_error_fragment": "match_number must be zero"
+}

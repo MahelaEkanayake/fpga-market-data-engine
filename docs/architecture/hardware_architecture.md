@@ -4,12 +4,14 @@
 **Target board:** Digilent Arty Z7-20  
 **Target SoC:** AMD/Xilinx Zynq-7020 (`XC7Z020-1CLG400C`)  
 **Implementation language:** SystemVerilog  
-**Version:** 0.7  
+**Version:** 0.8
 
-**Aligned sources:** `system_requirements.md` v0.7; `market_data_protocol.md` v1.0; `order_book_design.md` v0.4; `data_flow.md` v0.4; `software_architecture.md` v0.3; `arm_fpga_interface.md` v0.2  
+
+**Aligned sources:** `system_requirements.md` v0.8; `market_data_protocol.md` v1.1; `order_book_design.md` v0.5; `data_flow.md` v0.5; `software_architecture.md` v0.4; `arm_fpga_interface.md` v0.3
+
 **Design status:** Architecture-aligned design draft — major order-book and memory decisions selected; Vivado integration, RTL verification and performance measurement pending.
 
-**Maintenance date:** 12 December 2026 (version 0.7 unchanged; current protocol references aligned to `market_data_protocol.md` v1.0).
+**Maintenance date:** 13 December 2026. Version 0.8 aligns the architecture with the six-operation book-only normalized-event contract in protocol v1.1; the physical PS/PL topology remains a proposed design pending Vivado integration.
 
 ---
 
@@ -22,11 +24,11 @@
 
 ### Revision 0.6 changes
 
-- Added `arm_fpga_interface.md` v0.2 as the proposed owner of accelerator register offsets/semantics, coherent snapshots, progress exposure and interrupt-source classes. Clarified that accelerator AXI4-Lite and AXI DMA control apertures are distinct.
+- Added `arm_fpga_interface.md` v0.3 as the proposed owner of accelerator register offsets/semantics, coherent snapshots, progress exposure and interrupt-source classes. Clarified that accelerator AXI4-Lite and AXI DMA control apertures are distinct.
 
 ### Revision 0.5 changes
 
-- Added `software_architecture.md` v0.3 as the authority for ARM-side software modules, Phase 1 bare-metal execution proposal, DMA/buffer ownership and live-feed software responsibilities.
+- Added `software_architecture.md` v0.4 as the authority for ARM-side software modules, Phase 1 bare-metal execution proposal, DMA/buffer ownership and live-feed software responsibilities.
 - Clarified that the Phase 1 bare-metal proposal does not select the final runtime or network stack for live-feed operation.
 - Updated the PS–PL/DDR3 diagram to distinguish the event DMA path from the dedicated PL record-memory master and to mark the HP/interconnect topology as implementation-dependent.
 - Clarified the AXI DMA width constraint: a 256-bit AXI4-Stream channel requires a memory-mapped channel width of at least 256 bits; the proposed 64-bit PS HP path therefore requires a memory-mapped width-conversion stage.
@@ -53,7 +55,7 @@ This document records the hardware architecture and the reasoning behind its cur
 
 The following labels are used throughout:
 
-The protocol boundary is based on `market_data_protocol.md` v1.0, which selects Nasdaq TotalView-ITCH 5.0 over MoldUDP64/UDP multicast and defines the normalized ARM–FPGA event contract. Protocol facts and message semantics are owned by that document; this document defines the hardware implementation of the contract.
+The protocol boundary is based on `market_data_protocol.md` v1.1, which selects Nasdaq TotalView-ITCH 5.0 over MoldUDP64/UDP multicast and defines the normalized ARM–FPGA event contract. Protocol facts and message semantics are owned by that document; this document defines the hardware implementation of the contract.
 
 - **Confirmed platform fact** — a property of the selected board or SoC, supported by the manufacturer documentation.
 - **Agreed project direction** — a decision made for the current development plan.
@@ -69,11 +71,11 @@ The project is planned in three stages:
 2. **Embedded-system extension:** add live Ethernet market-data reception and normalization on the Processing System (PS). Phase 1 uses the proposed bare-metal baseline; the live-feed runtime and network stack remain open for evaluation as specified in `software_architecture.md`.
 3. **Pipeline integration and benchmarking:** first validate the single-event functional baseline, then implement the selected multi-event tracker, forwarding and dependency controls. Measure the complete data path and evaluate further lookup concurrency, caching and scatter-gather DMA only where measurements justify them.
 
-The Phase 1 test environment will generate normalized events that conform to the logical event fields and serialization rules in `market_data_protocol.md` v1.0. The first RTL functional baseline will implement the six displayed-book operations; trade-only `TRADE` and `TRADE_REVERSAL` processing is a later stage. The PC-to-board test-data transport is selected as Ethernet TCP to the ARM test application. The ARM validates and stages normalized test data in DDR3 before DMA submission. Phase 1 does not require live UDP multicast or a production feed connection.
+The Phase 1 test environment generates normalized events conforming to `market_data_protocol.md` v1.1. The only normalized event operations in this project are `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE`. The PC-to-board test-data transport is Ethernet TCP to the ARM test application. The ARM validates and stages test data in DDR3 before DMA submission. Phase 1 does not require live UDP multicast or a production feed connection. No trade-statistics, Match Number ledger, trade-reversal or trade-contribution subsystem is planned or implemented.
 
 ## Embedded diagrams
 
-The planned block, memory, DMA and board-level checks are coordinated by [Verification Plan](../verification/verification_plan.md) v0.4.
+The planned block, memory, DMA and board-level checks are coordinated by [Verification Plan](../verification/verification_plan.md) v0.5.
 
 ![System context](../../diagrams/01_system_context.svg)
 
@@ -97,28 +99,16 @@ The design uses the Processing System (PS) of the Zynq-7000 SoC for software-ori
 
 The project consumes Nasdaq TotalView-ITCH 5.0 market-data messages delivered using MoldUDP64 over UDP multicast. The initial scope is one selected instrument. The ARM Processing System (PS) receives and sequences the complete feed, parses ITCH messages, filters the selected instrument, and converts applicable messages into the project's normalized event format. The FPGA Programmable Logic (PL) consumes those normalized events in order, reconstructs the displayed order book, and calculates selected analytics.
 
-The initial normalized event contract is defined in `market_data_protocol.md` v1.0. It contains eight project-defined event types:
+The initial normalized event contract is defined in `market_data_protocol.md` v1.1. It supports exactly six displayed-book operations: `ADD` (`0x01`), `EXECUTE` (`0x02`), `EXECUTE_WITH_PRICE` (`0x03`), `CANCEL` (`0x04`), `DELETE` (`0x05`) and `REPLACE` (`0x06`). Normalized codes `0x07`, `0x08` and all unknown values are unsupported and must be rejected by the PL before state mutation. ITCH `P` and `B` source messages are feed-sequenced and framing-validated by the ARM but are not normalized or forwarded to the FPGA. ITCH `S`, `R` and `H` are handled by ARM feed/instrument-state logic; `Q` is recognized and sequence-accounted but does not create a displayed-book event.
 
-- `ADD`
-- `EXECUTE`
-- `EXECUTE_WITH_PRICE`
-- `CANCEL`
-- `DELETE`
-- `REPLACE`
-- `TRADE`
-- `TRADE_REVERSAL`
-
-These are not a one-to-one copy of ITCH message-type bytes. For example, ITCH `A` and `F` map to `ADD`; ITCH `X` maps to `CANCEL`; ITCH `U` maps to `REPLACE`; and ITCH `B` may produce a `TRADE_REVERSAL` after the ARM resolves the original trade contribution. ITCH `S`, `R`, and `H` are handled by the ARM control/state path, while `Q` is recognized and sequenced but is not forwarded as an ordinary order-book event in the initial scope.
-
-The FPGA maintains the displayed order-level book. It derives best bid, best ask, spread and market depth from that state. Trade statistics are maintained separately from displayed-book state because a broken-trade correction can invalidate trade statistics without changing the current displayed order book.
-
+The FPGA maintains the displayed order-level book and derives best bid, best ask, spread and selected market depth. The 465-bit normalized payload and 59-byte canonical serialization are retained unchanged. `execution_price`, `match_number` and `event_flags` are reserved-zero fields in this book-only profile.
 ## 1.3 Scope
 
 The project is a market-data consumer for one selected instrument. It reconstructs the displayed order book from the selected feed's sequenced messages and calculates the analytics defined in the SRD and protocol specification.
 
 The project is **not** an exchange-side matching engine. It does not accept customer orders, submit orders to an exchange, match incoming customer orders, execute trades, or provide brokerage/exchange infrastructure.
 
-The selected application protocol, delivery framing and normalized event contract are specified in `market_data_protocol.md` v1.0. Feed-specific recovery-service availability, snapshot synchronization details, and implementation conformance remain open items in that protocol document.
+The selected application protocol, delivery framing and normalized event contract are specified in `market_data_protocol.md` v1.1. Feed-specific recovery-service availability, snapshot synchronization details, and implementation conformance remain open items in that protocol document.
 
 ## 1.4 Design Objectives
 
@@ -175,10 +165,9 @@ Separate event decoding, order lookup, order-book updates, analytics, interfaces
 | MoldUDP64 | UDP-based framing and sequencing protocol used by the selected feed |
 | Stock Locate | Feed-provided current-day instrument identifier |
 | Order Reference Number | ITCH identifier for a displayed order |
-| Match Number | Identifier associated with an execution or trade message |
+| Match Number | Reserved-zero field in the normalized book-only event payload; source ITCH Match Numbers are not forwarded to the FPGA |
 | FEED_VALID | ARM-owned status indicating feed/session sequence continuity |
 | BOOK_VALID | PL-owned status indicating whether the displayed order book is trustworthy |
-| TRADE_STATS_VALID | Separate validity status for trade-statistics state |
 | TDATA | AXI4-Stream data bus |
 | TVALID / TREADY | AXI4-Stream source-valid / sink-ready handshake signals |
 | TKEEP | AXI4-Stream byte-lane validity qualifier |
@@ -195,7 +184,7 @@ Separate event decoding, order lookup, order-book updates, analytics, interfaces
 
 ## 1.6 Requirements Baseline and Initial System Limits
 
-This architecture follows `system_requirements.md` v0.7, `market_data_protocol.md` v1.0 and `software_architecture.md` v0.3. The requirements and protocol documents are the authority for scope, event semantics and the logical ARM–FPGA contract.
+This architecture follows `system_requirements.md` v0.8, `market_data_protocol.md` v1.1 and `software_architecture.md` v0.4. The requirements and protocol documents are the authority for scope, event semantics and the logical ARM–FPGA contract.
 
 - One selected financial instrument and one logical displayed order book.
 - Individual-order-level representation with separate BUY and SELL sides.
@@ -415,7 +404,7 @@ The ARM processor is suited to software-oriented feed handling, protocol parsing
 | ITCH 5.0 parsing, message-length and encoding validation | Preserve selected-event order and commit events in that order |
 | Current-day Stock Locate mapping and selected-instrument filtering | Order lookup and displayed order-book updates |
 | Normalize ITCH messages into the 465-bit logical event contract | Price-level aggregation, best bid/ask and selected analytics |
-| Maintain Match Number ledger in DDR and coordinate broken-trade handling | Produce trade-contribution reports and ordered processing-progress indications |
+| Maintain feed/test-source state and DDR event buffers | Maintain the displayed book; produce book status and ordered processing-progress indications |
 | Coordinate re-request, snapshot/recovery and runtime instrument switching | Maintain/report `BOOK_VALID`; report processing errors and status |
 | Host communication, configuration, logging and performance reporting | Expose control/status registers and performance counters |
 
@@ -449,7 +438,7 @@ bucket-head tables in BRAM. Keep global book metadata in PL registers.
 | Price-level bucket table | BRAM | 2,048 × 11 bits |
 | Global list/free-list pointers and counts | PL registers/flip-flops | Small fixed set |
 | Event and forwarding buffers | BRAM/registers | Provisional queue/buffer depths |
-| ARM Match Number ledger | PS-managed DDR3 | Separate from PL order-book pools |
+| ARM  | PS-managed DDR3 | Separate from PL order-book pools |
 
 The selected record pools occupy 64 KiB of logical record storage. Both
 record types use fixed 32-byte slots, aligned to 32-byte boundaries.
@@ -486,7 +475,7 @@ record access.
 AXI DMA is the candidate for moving normalized event batches from DDR3
 to the PL (MM2S) and moving PL reports/progress data back to DDR3
 (S2MM). The 256-bit event stream, its two-beat event frame and exact
-`TKEEP`/`TLAST` rules are defined in `market_data_protocol.md` v1.0.
+`TKEEP`/`TLAST` rules are defined in `market_data_protocol.md` v1.1.
 
 The candidate 64-byte DMA staging slot contains the 59-byte canonical
 event image plus five zero slot-padding bytes. A PL framing adapter
@@ -530,7 +519,7 @@ mode. Scatter-gather may be evaluated later when batch sizes and
 software overhead are measured.
 ## 3.5 FPGA Processing Interface Selection
 
-**Protocol-defined data interface:** AXI4-Stream with 256-bit `TDATA` for normalized events, using the serialization and byte-lane mapping in `market_data_protocol.md` v1.0. AXI4-Lite is proposed for control/status. Memory-mapped AXI is used by DMA to access DDR3 buffers.
+**Protocol-defined data interface:** AXI4-Stream with 256-bit `TDATA` for normalized events, using the serialization and byte-lane mapping in `market_data_protocol.md` v1.1. AXI4-Lite is proposed for control/status. Memory-mapped AXI is used by DMA to access DDR3 buffers.
 
 ### Logical event and serialized image
 
@@ -555,9 +544,9 @@ The protocol defines `TLAST` at the end of every event, but a DMA transfer may c
 
 ### Control and report interfaces
 
-- **AXI4-Lite:** control, status, error codes, counters, `FEED_VALID`, `BOOK_VALID`, `TRADE_STATS_VALID`, recovery state and progress/status access.
+- **AXI4-Lite:** control, status, error codes, counters, `FEED_VALID`, `BOOK_VALID`, ``, recovery state and progress/status access.
   Operational status also includes `ACTIVE_MODE`, `SYSTEM_READY`, `INIT_DONE`, reset/quiesce/recovery state and ARM-owned `TEST_SOURCE_VALID` for functional-test mode. `TEST_SOURCE_VALID` is not a normalized-event field and is not a substitute for live `FEED_VALID`.
-- **PL-to-ARM report path:** trade-contribution reports and ordered processing-progress indications are required by the protocol. S2MM DMA into DDR is the current candidate transport; exact report packet format, watermark semantics and queue depth remain open.
+- **PL-to-ARM report path:** book-status reports and ordered processing-progress indications are required by the protocol. S2MM DMA into DDR is the current candidate transport; exact report packet format, watermark semantics and queue depth remain open.
 
 ### Backpressure and buffering
 
@@ -630,7 +619,7 @@ The actual number of clock domains and their frequencies will be determined from
 | Bulk event/report movement | AXI DMA MM2S/S2MM | Reduce CPU involvement in batched movement | Proposed component |
 | Initial DMA mode | Simple/Direct Register | Easier first bring-up and debugging | Proposed first stage |
 | Control interface | AXI4-Lite | Register-based configuration, validity and status | Agreed direction |
-| Event interface | 256-bit AXI4-Stream; two beats per event | Implements the `market_data_protocol.md` v1.0 normalized frame | Protocol-defined |
+| Event interface | 256-bit AXI4-Stream; two beats per event | Implements the `market_data_protocol.md` v1.1 normalized frame | Protocol-defined |
 | Event pipeline | Multiple events in flight, in-order publication/retirement | Overlap independent work while preserving state order | Selected direction |
 | Forwarding | Separate order/level full-record buffers plus bucket-head buffers | Avoid stale reads and preserve versions | Selected direction; 16 entries each provisional |
 | AXI transaction concurrency | Up to four reads and four writes | Permit outstanding memory operations | Provisional limit |
@@ -660,7 +649,7 @@ The architecture separates feed/protocol handling from the FPGA event-processing
 |  | ITCH parser + sequencing   |                             |
 |  | instrument filtering       |                             |
 |  | normalization              |                             |
-|  | Match Number ledger (DDR)  |                             |
+|  |  (DDR)  |                             |
 |  +--------------+-------------+                             |
 |                 | AXI4-Lite control                         |
 |                 v                                           |
@@ -677,8 +666,8 @@ The architecture separates feed/protocol handling from the FPGA event-processing
 |  +------------------------------------------------------+    |
 |  | Programmable Logic (PL)                              |    |
 |  | Ordered normalized-event processing                  |    |
-|  | Order book + trade statistics + analytics            |    |
-|  | BOOK_VALID + ordered progress / trade reports        |    |
+|  | Displayed order book + book analytics            |    |
+|  | BOOK_VALID + ordered book progress / status        |    |
 |  +-----------------------+------------------------------+    |
 |                          | S2MM/report path                    |
 +--------------------------+-------------------------------------+
@@ -702,13 +691,13 @@ The initial objective is to verify that the PL processes the defined normalized 
 
 ## 4.3 Phase 2: Embedded-System Extension
 
-The embedded-system stage adds live market-data reception through the board's Ethernet interface. The selected application feed is Nasdaq TotalView-ITCH 5.0 over MoldUDP64/UDP multicast, as defined in `market_data_protocol.md` v1.0. The ARM PS is the proposed initial location for packet reception, protocol/session/sequence processing, ITCH parsing, instrument filtering, normalization, Match Number ledger management and recovery coordination. It passes the normalized 465-bit logical events to the PL using the specified 256-bit AXI4-Stream framing.
+The embedded-system stage adds live market-data reception through the board's Ethernet interface. The selected application feed is Nasdaq TotalView-ITCH 5.0 over MoldUDP64/UDP multicast, as defined in `market_data_protocol.md` v1.1. The ARM PS handles packet reception, protocol/session/sequence processing, ITCH parsing, instrument filtering, normalization and recovery coordination. It passes only the six supported normalized book operations (465-bit logical events) to the PL using the specified 256-bit AXI4-Stream framing.
 
 The software platform (bare-metal or Linux), network-stack implementation, provider service configuration and operational recovery endpoints remain to be evaluated or confirmed. The feed protocol itself is no longer an open selection.
 
 ## 4.4 Phase 3: Optimization
 
-Optimization will be based on measurements. Candidate improvements include pipeline restructuring, more efficient DDR access, buffering changes, BRAM-based lookup structures or caching, scatter-gather DMA, and parallel internal operations. Any parallel implementation must preserve in-order event commits, trade reports and progress watermarks as required by `market_data_protocol.md` v1.0.
+Optimization will be based on measurements. Candidate improvements include pipeline restructuring, more efficient DDR access, buffering changes, BRAM-based lookup structures or caching, scatter-gather DMA, and parallel internal operations. Any parallel implementation must preserve in-order event publication and retirement and the progress-watermark semantics required by `market_data_protocol.md` v1.1.
 
 No optimization should compromise event ordering, order-book consistency or recovery correctness.
 
@@ -737,8 +726,8 @@ In the embedded-feed stage, the ARM additionally:
 - Maintain the current-day Stock Locate-to-symbol mapping.
 - Filter the selected instrument only after feed-wide sequence accounting.
 - Convert applicable messages to the normalized event contract.
-- Maintain the Match Number ledger in DDR, including enough feed/day/session/type/instrument context to avoid ambiguous reversal lookup.
-- Coordinate re-request, snapshot synchronization, broken-trade barriers and instrument switching.
+- Maintain the  in DDR, including enough feed/day/session/type/instrument context to avoid ambiguous reversal lookup.
+- Coordinate re-request, snapshot synchronization, non-book message skip boundarys and instrument switching.
 
 The ARM owns `FEED_VALID` because it owns feed/session continuity. The ARM must preserve selected-instrument event order when submitting events to the PL. Filtered events for other instruments can create gaps in the source MoldUDP64 sequence values seen by the PL; those gaps are not, by themselves, evidence of missing selected-instrument events.
 
@@ -752,7 +741,7 @@ This does not establish that bare-metal is the final software platform. Linux ma
 
 The ARM software owns system-level control and buffer scheduling. The FPGA accelerator owns the hardware processing operation while a submitted batch is active. Buffer ownership must be explicit so that software does not modify a buffer while DMA or the accelerator is using it.
 
-The exact software module structure, execution model, DMA buffer lifecycle, cache-synchronization policy and runtime selection are specified or tracked in `software_architecture.md` v0.3.
+The exact software module structure, execution model, DMA buffer lifecycle, cache-synchronization policy and runtime selection are specified or tracked in `software_architecture.md` v0.4.
 
 ---
 
@@ -814,15 +803,14 @@ PL responsibilities:
 - Implement `ADD`, `CANCEL`, `DELETE`, `EXECUTE`,
   `EXECUTE_WITH_PRICE` and `REPLACE` for the first book-focused
   milestone.
-- Add `TRADE` and `TRADE_REVERSAL` in the later trade-statistics stage.
 - Maintain order-ID and price-level hash structures.
 - Maintain FIFO time priority and sorted price levels.
 - Use DDR3 record pools with BRAM bucket tables.
 - Track multiple in-flight events while preserving dependencies.
 - Publish complete logical event updates in acceptance order.
-- Retire events in acceptance order after required writes and reports.
+- Retire events in acceptance order after required DDR writes and internal completion conditions.
 - Apply backpressure rather than dropping events.
-- Report `BOOK_VALID`, progress watermarks, errors, counters and status.
+- Report `BOOK_VALID`, progress watermarks, errors, counters and displayed-book status.
 
 The order-book structures and pipeline semantics are defined in
 `order_book_design.md`.
@@ -1063,7 +1051,7 @@ AXI4-Stream transfers do not use memory addresses. The normalized-event stream a
 
 ## 8.1 AXI DMA Role
 
-The AXI DMA is proposed as the bulk data mover between DDR3 buffers and the PL stream interfaces. Its configuration and status are accessed through AXI4-Lite. The input MM2S channel supplies normalized-event batches. The output S2MM channel is the current candidate for trade-contribution and ordered processing-progress reports from the PL.
+The AXI DMA is proposed as the bulk data mover between DDR3 buffers and the PL stream interfaces. Its configuration and status are accessed through AXI4-Lite. The input MM2S channel supplies normalized-event batches. A PL-to-PS status/report return path may be implemented for ordered book-processing progress and diagnostic information; no trade-contribution reports are defined by this project.
 
 The protocol requires a 256-bit AXI4-Stream event interface. For AXI DMA, the configured memory-mapped data width must be greater than or equal to the associated AXI4-Stream width. Therefore, MM2S requires a memory-mapped width of at least 256 bits for the 256-bit event stream. The selected Zynq HP path is targeted at 64 bits, so the proposed topology places an AXI memory-mapped width-conversion stage between the DMA memory interface and the HP path. The dedicated record-memory master remains a separate 64-bit PL memory master. The exact DMA configuration, converter/interconnect arrangement, and whether traffic is partitioned across one or more HP ports must be confirmed in the generated Vivado design and simulation.
 
@@ -1085,7 +1073,7 @@ Event framing adapter / normalized-event validator
 Ordered FPGA event-processing pipeline
 ```
 
-The ARM serializes the 465-bit logical event according to `market_data_protocol.md` v1.0. The canonical image is 59 bytes. For an efficient batched staging layout, the current candidate is one 64-byte-aligned slot per event: 59 canonical bytes plus five zero slot-padding bytes. A PL adapter can consume two 256-bit beats per 64-byte slot, mask the five slot-padding bytes from the event output, apply `TKEEP=0x07FFFFFF` to the final event beat and generate `TLAST` after every event.
+The ARM serializes the 465-bit logical event according to `market_data_protocol.md` v1.1. The canonical image is 59 bytes. For an efficient batched staging layout, the current candidate is one 64-byte-aligned slot per event: 59 canonical bytes plus five zero slot-padding bytes. A PL adapter can consume two 256-bit beats per 64-byte slot, mask the five slot-padding bytes from the event output, apply `TKEEP=0x07FFFFFF` to the final event beat and generate `TLAST` after every event.
 
 This 64-byte slot is only a proposed DMA memory layout. It must be verified against the ARM serializer and RTL golden vectors. The 59-byte canonical serialized event must remain unchanged. Do not rely on the MM2S DMA's batch transfer boundary to generate per-event `TLAST` automatically.
 
@@ -1093,7 +1081,7 @@ This 64-byte slot is only a proposed DMA memory layout. It must be verified agai
 
 ```text
 FPGA report producer
-  (trade contribution / ordered progress)
+  (ordered book-processing progress / status)
        |
        v
 AXI4-Stream report interface
@@ -1111,12 +1099,12 @@ width conversion / PS HP path
 DDR3 report buffer
        |
        v
-ARM report consumer / Match Number ledger
+ARM book-progress/status consumer
 ```
 
 The protocol requires at least two logical report classes:
-- **Trade-contribution report:** at least feed sequence number, Match Number, effective price, quantity and processing result.
-- **Ordered processing-progress indication:** a watermark proving that all selected-instrument events up to a defined source position have completed and their associated trade-contribution reports have been delivered.
+- **Book-processing status:** ordered progress watermarks, error context, book-validity state and diagnostic counters.
+- **Ordered processing-progress indication:** a watermark proving that all selected-instrument events up to a defined source position have completed and their associated book-status reports have been delivered.
 
 The report encoding, stream width, packet boundaries, queue depth, report ordering, overflow behavior and interrupt/polling strategy remain open interface-design items. In particular, the report packet boundaries and `TLAST` behavior must match the configured S2MM transfer/descriptor scheme; do not assume one S2MM descriptor per small report is an acceptable high-rate design. These reports are not interchangeable with DMA transfer-completion status.
 
@@ -1124,7 +1112,7 @@ The report encoding, stream width, packet boundaries, queue depth, report orderi
 
 The ARM processor accesses DMA control/status registers through AXI4-Lite, typically routed from a PS GP master through the PL interconnect. The accelerator's own control/status registers may use a separate AXI4-Lite slave interface and address region.
 
-Software configures buffer addresses and byte lengths, submits batch transfers, checks DMA completion/errors and manages buffer ownership. The report consumer must also process PL trade-contribution and progress reports before committing Match Number ledger entries or completing a broken-trade barrier.
+Software configures buffer addresses and byte lengths, submits batch transfers, checks DMA completion/errors and manages buffer ownership. It consumes ordered book-progress/status information where that return path is implemented. Feed-sequence accounting for non-book source messages remains an ARM responsibility and does not depend on PL trade reports.
 
 ## 8.5 Simple Mode and Scatter-Gather Mode
 
@@ -1146,7 +1134,7 @@ DMA completion and accelerator event-processing completion are distinct:
 - MM2S completion means the configured input batch has been emitted by the DMA.
 - AXI4-Stream handshake means an individual beat has been accepted.
 - Event-processing completion means the corresponding normalized event has been applied to the PL state machine and its result/status has been determined.
-- A trade-contribution report confirms the processing result needed by the ARM Match Number ledger.
+- A progress/status indication confirms the corresponding book-processing completion state.
 - The accelerator exposes distinct `LAST_ACCEPTED`, `LAST_PUBLISHED` and
 `LAST_RETIRED` watermarks. An ordered progress watermark confirms
 completion of all selected-instrument events through the specified
@@ -1154,7 +1142,7 @@ point; `LAST_RETIRED` advances only after that event's required writes
 and report/completion conditions have succeeded.
 - S2MM completion means the configured report transfer has been written to DDR3.
 
-The ARM must not treat stream acceptance or MM2S completion as proof that the order-book update is committed. It must use the PL progress/report interface for that purpose. For ordinary batched operation, the ARM may continue submitting ordered events while consuming reports, subject to bounded buffering. When an ITCH `B` broken-trade message arrives for the selected instrument, the ARM must hold that correction and stop forwarding later selected-instrument events until the progress watermark confirms all earlier events and their trade reports are committed. It then resolves the Match Number ledger and submits `TRADE_REVERSAL` only if the original contribution was included. Later events resume only after the reversal's processing result is known.
+The ARM must not treat stream acceptance or MM2S completion as proof that an order-book update is committed. It uses the PL progress/status interface for that purpose. The ARM continues feed-wide sequence accounting independently of whether a source message maps to a normalized book event. Recognized non-book source messages are skipped after their framing and sequence position have been handled; no ledger lookup or reversal event is performed.
 
 ## 8.7 Buffer Management and Cache Coherency
 
@@ -1178,7 +1166,7 @@ The detailed interrupt allocation and priority policy will be documented after t
 
 | Memory | Location | Initial role |
 |---|---|---|
-| DDR3 | External board memory via PS DDR controller | 1,024 order records (32 KiB), 1,024 price-level records (32 KiB), DMA event/report buffers, ARM Match Number ledger and test data |
+| DDR3 | External board memory via PS DDR controller | 1,024 order records (32 KiB), 1,024 price-level records (32 KiB), DMA event/report buffers, test data |
 | BRAM | Embedded in PL | Two 2,048-entry × 11-bit hash bucket tables, stream FIFOs, event tracking and forwarding buffers |
 | PL registers/flip-flops | PL | Free-list/list heads and tails, counts, validity, event watermarks and control metadata |
 | OCM | Inside PS | Small PS-side runtime uses where appropriate |
@@ -1187,7 +1175,7 @@ The detailed interrupt allocation and priority policy will be documented after t
 
 The order and price-level pools intentionally use DDR3 from the initial
 implementation. The two hash bucket tables remain in BRAM. The ARM
-Match Number ledger is separate from the PL order-book data structures.
+Non-book ITCH messages are sequence-accounted by the ARM and are not forwarded to the PL.
 
 The 4,096-order stretch goal requires a fresh resource and pointer-width
 review; this initial memory map is sized for 1,024 orders and price
@@ -1203,7 +1191,6 @@ Selected runtime uses include:
 - 1,024 × 32-byte price-level-record pool (32 KiB).
 - Normalized-event DMA staging buffers.
 - PL report/progress DMA buffers.
-- ARM Match Number ledger.
 - Test vectors and diagnostic data.
 
 The two PL order-book record pools are fixed to DDR3 from the initial
@@ -1302,7 +1289,7 @@ The FPGA must keep `BOOK_VALID=0` while the snapshot is incomplete. It may asser
 3. The integrity check succeeds.
 4. All required post-snapshot selected-instrument events have been applied contiguously and in order.
 
-The project convention in `market_data_protocol.md` v1.0 treats the snapshot synchronization sequence as the last feed message already represented in the snapshot; the first subsequently applied message is therefore the next sequence. This must be confirmed against the actual provider recovery service before implementation. The snapshot entry layout, checksum algorithm/coverage, transfer framing, sequence cutover handshake and interruption/retry behavior remain open.
+The project convention in `market_data_protocol.md` v1.1 treats the snapshot synchronization sequence as the last feed message already represented in the snapshot; the first subsequently applied message is therefore the next sequence. This must be confirmed against the actual provider recovery service before implementation. The snapshot entry layout, checksum algorithm/coverage, transfer framing, sequence cutover handshake and interruption/retry behavior remain open.
 
 ## 9.7 QSPI Flash and microSD
 
@@ -1314,7 +1301,7 @@ The microSD card may provide Linux boot files, datasets, logs and persistent con
 
 # 10. Market-Data Processing Data Flow
 
-This section summarizes the hardware-facing flow. The complete end-to-end lifecycle—including PC test-vector upload, live-feed operation, startup, event processing, backpressure, recovery, reset/shutdown, mode switching and monitoring—is specified in `data_flow.md` v0.4. The data-flow document owns the cross-component lifecycle; this hardware architecture remains authoritative for board-level hardware topology and implementation constraints.
+This section summarizes the hardware-facing flow. The complete end-to-end lifecycle—including PC test-vector upload, live-feed operation, startup, event processing, backpressure, recovery, reset/shutdown, mode switching and monitoring—is specified in `data_flow.md` v0.5. The data-flow document owns the cross-component lifecycle; this hardware architecture remains authoritative for board-level hardware topology and implementation constraints.
 
 ## 10.1 Input Event Flow
 
@@ -1365,11 +1352,8 @@ stall the dependent request.
 The system exposes separate validity states:
 - `FEED_VALID`: ARM-owned feed/session continuity.
 - `BOOK_VALID`: PL-owned displayed-book correctness.
-- `TRADE_STATS_VALID`: separately tracked trade-statistics correctness.
 
-A broken-trade ledger/report fault may invalidate trade statistics
-without invalidating the displayed book. A feed gap or fatal state/memory
-fault invalidates the book and requires recovery.
+A feed gap or fatal state/memory fault invalidates the displayed book and requires recovery. The project has no separate trade-statistics validity domain.
 ## 10.3 FIFO and Backpressure
 
 FIFOs and event/forwarding buffers absorb temporary differences
@@ -1395,12 +1379,13 @@ indefinite stall.
 The PL exposes:
 - Displayed order-book state and active-order information as required by the host.
 - Best bid, best ask, spread when both sides are non-empty, and selected market-depth values.
-- Trade statistics, including eligible executed volume and VWAP under the protocol event-inclusion rules.
 - `BOOK_VALID`, processing errors, counters and event-processing status.
-- Trade-contribution reports for eligible `E`, printable `C`, and `P` events.
-- Ordered processing-progress watermarks used by the ARM to commit its Match Number ledger and enforce the `B` broken-trade barrier.
+- Ordered processing-progress watermarks used by the ARM to track accepted, published and retired book events.
 
-The ARM owns the Match Number ledger in DDR. It commits a contribution only after the PL reports successful processing. For a later `B`, the ARM waits until all prior selected-instrument events and trade reports are complete, resolves the original ledger entry and submits a `TRADE_REVERSAL` event only if that contribution was included. `TRADE_REVERSAL` updates trade accumulators but does not modify the displayed order book.
+Trade statistics, Match Number ledgers, trade reversals and trade-contribution
+reports are not implemented or planned in this project.
+
+The ARM sequence-accounts ITCH `P`, `B` and `Q` messages and skips them without generating normalized FPGA events. The PL receives only the six book operations.
 
 The bulk report transport is currently proposed as a PL AXI4-Stream report producer into DMA S2MM/DDR3. The exact report format, queue depth, overflow handling and host register/data layout remain open.
 
@@ -1457,7 +1442,6 @@ Potential interrupt sources include:
 - DMA S2MM completion or error.
 - Accelerator batch completion.
 - Accelerator error or overflow indication.
-- Trade-contribution/report FIFO threshold or error indication, if implemented.
 - Ordered processing-progress notification or watermark update, if interrupt-driven rather than polled.
 
 The exact set of implemented interrupt sources will be confirmed in the Vivado block design.
@@ -1478,7 +1462,7 @@ Interrupt priority assignments are not yet finalized. They should reflect the co
 
 ## 13.1 Error Categories
 
-The architecture distinguishes protocol/feed errors from FPGA book-state errors and trade-statistics errors.
+The architecture distinguishes protocol/feed errors from FPGA book-state errors.
 
 **ARM/feed-side errors:**
 - UDP receive loss or transport error.
@@ -1487,7 +1471,6 @@ The architecture distinguishes protocol/feed errors from FPGA book-state errors 
 - Invalid ITCH length, unsupported/unknown message type or invalid field encoding.
 - Unknown/stale Stock Locate mapping.
 - Re-request, bounded recovery-buffer or snapshot-recovery failure.
-- Unknown/ambiguous Match Number, Stock Locate/ledger mismatch, duplicate `B`, or missing trade-contribution report.
 
 **PL/order-book errors:**
 - `ADD` using an active Order Reference Number.
@@ -1503,18 +1486,11 @@ Known, correctly framed messages that are explicitly in the protocol skip list c
 
 The architecture maintains three distinct validity indicators:
 
-- `FEED_VALID` — ARM-owned; the current feed/session sequence is
-  contiguous and correctly identified.
-- `BOOK_VALID` — PL-owned; the displayed book is a trustworthy
-  reconstruction at the latest retired selected-instrument event.
-- `TRADE_STATS_VALID` — tracked separately; a Match Number ledger,
-  missing contribution report or reversal inconsistency may invalidate
-  statistics without invalidating the displayed book.
+- `FEED_VALID` — ARM-owned; the current feed/session sequence is contiguous and correctly identified.
+- `TEST_SOURCE_VALID` — ARM-owned; the functional-test input file and its integrity metadata passed validation.
+- `BOOK_VALID` — PL-owned; the displayed book is a trustworthy reconstruction at the latest retired selected-instrument event.
 
-The PL must not assert `BOOK_VALID` merely because a DMA transfer or
-AXI4-Stream handshake completed. Initialization completion also does
-not mean the book is current; validity requires a trusted initial state
-or replay/snapshot and contiguous application of subsequent events.
+The PL must not assert `BOOK_VALID` merely because a DMA transfer or AXI4-Stream handshake completed. Initialization completion also does not mean the book is current; validity requires a trusted initial state or a defined rebuild/replay process and contiguous application of subsequent selected-instrument events.
 
 The ARM must not write the PL-owned `BOOK_VALID` state as though it
 were the owner. The detailed clear/restore handshake and status
@@ -1547,7 +1523,7 @@ configuration.
 
 ## 14.1 Provisional Performance Targets
 
-The current targets are taken from `system_requirements.md` v0.7. They are **goals for evaluation, not achieved results or guaranteed capabilities**.
+The current targets are taken from `system_requirements.md` v0.8. They are **goals for evaluation, not achieved results or guaranteed capabilities**.
 
 | Parameter | Initial target | Stretch target |
 |---|---:|---:|
@@ -1645,8 +1621,8 @@ integration or measurement work.
 
 | Item | Current status | Required next action |
 |---|---|---|
-| Initial feed | TotalView-ITCH 5.0 / MoldUDP64 selected in `market_data_protocol.md` v1.0 | Confirm provider multicast/re-request/snapshot configuration |
-| Normalized logical event | 465-bit payload and eight event codes defined | Implement shared ARM/SystemVerilog definitions |
+| Initial feed | TotalView-ITCH 5.0 / MoldUDP64 selected in `market_data_protocol.md` v1.1 | Confirm provider multicast/re-request/snapshot configuration |
+| Normalized logical event | 465-bit payload and six supported book-operation codes defined | Implement shared ARM/SystemVerilog definitions |
 | Canonical serialization | 59-byte MSB-first image; two 256-bit beats per event | Verify shared golden vectors, lane mapping, `TKEEP`, `TLAST` and padding |
 | DMA batch framing | 64-byte staging slot plus PL event-framing adapter is a candidate | Verify MM2S framing and batch boundaries in actual DMA configuration |
 | DMA/HP topology | 256-bit DMA stream and candidate width conversion to HP; record master 64-bit | Choose HP port(s), interconnect and width-converter topology in Vivado |
@@ -1659,14 +1635,14 @@ integration or measurement work.
 | Global metadata versioning | Event-tagged pending metadata or equivalent ordered journal required | Specify and verify allocator/list/counter dependencies |
 | Clock plan | Not frozen | Define clock sources/frequencies and CDC/reset constraints |
 | Snapshot loader | Dedicated loading path required by protocol recovery design | Confirm provider service and define entry/checksum/cutover format |
-| Trade statistics | Later implementation stage | Integrate ARM Match Number ledger and PL contribution/reversal reports |
+
 | Performance | 1M initial / 10M stretch and 100/200 MHz remain goals | Measure throughput, II, latency, DDR traffic, occupancy and resources |
 | Timing closure | Not measured | Capture implementation timing and verify all constraints |
 # 16. Data-Flow, Operational Modes and Monitoring Integration
 
 ## 16.1 Data-Flow Document Boundary
 
-`data_flow.md` v0.4 is the authoritative end-to-end data-flow and
+`data_flow.md` v0.5 is the authoritative end-to-end data-flow and
 operational-lifecycle document. It defines the system-level movement of
 data across the PC, ARM, DDR3, DMA, FPGA processing pipeline and report
 path. It also defines startup, normal processing, backpressure, error
@@ -1722,18 +1698,15 @@ owns displayed-book validity and its processing watermarks.
 The status/monitoring design shall distinguish:
 
 - `LAST_ACCEPTED`: complete event accepted at FPGA ingress.
-- `LAST_PUBLISHED`: latest contiguous logical update visible to eligible
-younger events.
-- `LAST_RETIRED`: latest contiguous event whose required memory and
-report/completion conditions have succeeded.
-- MM2S/S2MM transfer completion from FPGA event completion.
-- `FEED_VALID`, `TEST_SOURCE_VALID`, `BOOK_VALID` and
-`TRADE_STATS_VALID` as separate status domains.
+- `LAST_PUBLISHED`: latest contiguous logical update visible to eligible younger events.
+- `LAST_RETIRED`: latest contiguous event whose required memory writes and internal completion conditions have succeeded.
+- DMA transfer completion from FPGA event completion.
+- `FEED_VALID`, `TEST_SOURCE_VALID` and `BOOK_VALID` as the applicable validity domains.
 
 The monitoring subsystem should expose operational mode/readiness,
 errors, event counters, resource occupancy/high-water marks, backpressure
 and transaction activity. The ARM needs a coherent status-snapshot
-mechanism for related multiword values. The proposed register map, widths, snapshot handshake and interrupt-source classes are defined in `arm_fpga_interface.md` v0.2. Absolute PS address segments, GIC interrupt IDs, report packet formats and final acknowledgement details remain open until Vivado/RTL integration.
+mechanism for related multiword values. The proposed register map, widths, snapshot handshake and interrupt-source classes are defined in `arm_fpga_interface.md` v0.3. Absolute PS address segments, GIC interrupt IDs, report packet formats and final acknowledgement details remain open until Vivado/RTL integration.
 
 ## 16.4 Reset and Mode-Transition Constraints
 
@@ -1753,8 +1726,8 @@ checkpoint mechanism is later specified.
 
 The following hardware/interface items remain open:
 
-- Absolute AXI4-Lite address segment, exact RTL register implementation and clock/reset wiring (proposed register offsets and snapshot semantics are in `arm_fpga_interface.md` v0.2).
-- Verification of watermark snapshot atomicity and event-tag/session rollover in RTL; the proposed software ABI is specified in `arm_fpga_interface.md` v0.2.
+- Absolute AXI4-Lite address segment, exact RTL register implementation and clock/reset wiring (proposed register offsets and snapshot semantics are in `arm_fpga_interface.md` v0.3).
+- Verification of watermark snapshot atomicity and event-tag/session rollover in RTL; the proposed software ABI is specified in `arm_fpga_interface.md` v0.3.
 - S2MM report framing, queueing, overflow and acknowledgement.
 - DMA/record-master interconnect and width conversion to the selected
   HP interface.
@@ -1762,14 +1735,14 @@ The following hardware/interface items remain open:
 - CDC details and clock frequencies in the implemented Vivado design.
 - Snapshot-loader hardware interface and integrity-check implementation.
 
-These items are summarized and tracked in `data_flow.md` v0.4 and the
+These items are summarized and tracked in `data_flow.md` v0.5 and the
 system document open-item tables.
 
 ---
 
 # References
 
-Hardware and board-level verification criteria are coordinated by `../verification/verification_plan.md` v0.4.
+Hardware and board-level verification criteria are coordinated by `../verification/verification_plan.md` v0.5.
 
 1. Project `system_requirements.md`, version 0.7 — single-instrument scope, initial/stretched order capacity, performance targets and verification requirements.
 2. Project `market_data_protocol.md`, version 1.0 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 selection, normalized event fields, 256-bit AXI4-Stream serialization, event ordering and report/barrier requirements.
@@ -1791,4 +1764,4 @@ Hardware and board-level verification criteria are coordinated by `../verificati
 
 ---
 
-**Document note:** This is the architecture-aligned working draft for `system_requirements.md` v0.7, `market_data_protocol.md` v1.0, `data_flow.md` v0.4, `software_architecture.md` v0.3 and `order_book_design.md` v0.4. The SRD is the source of truth for project scope, initial/stretched capacities and provisional performance goals. The protocol specification is the source of truth for normalized event semantics and serialization. The order-book design is the source of truth for internal records, data structures and event-state behaviour. The data-flow document is the source of truth for end-to-end lifecycle and operating-mode transitions. Update status labels, block diagrams, memory map, interface widths, clock plan and performance figures as the Vivado design and verification results become available. Update dependent documents when a shared contract or assumption changes.
+**Document note:** This is the architecture-aligned working draft for `system_requirements.md` v0.8, `market_data_protocol.md` v1.1, `data_flow.md` v0.5, `software_architecture.md` v0.4 and `order_book_design.md` v0.5. The SRD is the source of truth for project scope, initial/stretched capacities and provisional performance goals. The protocol specification is the source of truth for normalized event semantics and serialization. The order-book design is the source of truth for internal records, data structures and event-state behaviour. The data-flow document is the source of truth for end-to-end lifecycle and operating-mode transitions. Update status labels, block diagrams, memory map, interface widths, clock plan and performance figures as the Vivado design and verification results become available. Update dependent documents when a shared contract or assumption changes.

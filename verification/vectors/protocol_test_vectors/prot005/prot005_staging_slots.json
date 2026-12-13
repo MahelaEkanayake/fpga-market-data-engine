@@ -18,7 +18,7 @@
                 "exchange_timestamp": 1000000000,
                 "internal_stream_session_id": 1
             },
-            "expected_slot_hex": "01010203040506070800000000000000000007A120000001F40000000000000000000000000000000000000000FA000000001DCD650000000000800000000000",
+            "expected_slot_hex": "01010203040506070800000000000000000007a120000001f40000000000000000000000000000000000000000fa000000001dcd650000000000800000000000",
             "expected_padding_hex": "0000000000"
         },
         {
@@ -31,32 +31,32 @@
                 "price": 0,
                 "quantity": 250,
                 "execution_price": 0,
-                "match_number": 1234605616436508552,
-                "event_flags": 2,
+                "match_number": 0,
+                "event_flags": 0,
                 "feed_sequence_number": 502,
                 "exchange_timestamp": 2000000000,
                 "internal_stream_session_id": 1
             },
-            "expected_slot_hex": "0201020304050607080000000000000000000000000000007D00000000089119A22AB33BC40100000000000000FB000000003B9ACA0000000000800000000000",
+            "expected_slot_hex": "0201020304050607080000000000000000000000000000007d0000000000000000000000000000000000000000fb000000003b9aca0000000000800000000000",
             "expected_padding_hex": "0000000000"
         },
         {
             "slot_index": 2,
             "input": {
-                "event_type": 7,
-                "order_reference_number": 0,
+                "event_type": 4,
+                "order_reference_number": 72623859790382856,
                 "new_order_reference_number": 0,
                 "side": 0,
                 "price": 0,
                 "quantity": 100,
-                "execution_price": 1002500,
-                "match_number": 4693370130257049480,
-                "event_flags": 2,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
                 "feed_sequence_number": 508,
                 "exchange_timestamp": 2500000000,
                 "internal_stream_session_id": 1
             },
-            "expected_slot_hex": "070000000000000000000000000000000000000000000000320007A602209119A22AB33BC40100000000000000FE000000004A817C8000000000800000000000",
+            "expected_slot_hex": "040102030405060708000000000000000000000000000000320000000000000000000000000000000000000000fe000000004a817c8000000000800000000000",
             "expected_padding_hex": "0000000000"
         }
     ],

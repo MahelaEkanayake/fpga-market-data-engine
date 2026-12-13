@@ -1,0 +1,20 @@
+{
+  "test_id": "PROT-010-005",
+  "description": "Reject an unexpected property outside the fixed normalized-event contract",
+  "input": {
+    "event_type": 1,
+    "order_reference_number": 1001,
+    "new_order_reference_number": 0,
+    "side": 0,
+    "price": 2500,
+    "quantity": 100,
+    "execution_price": 0,
+    "match_number": 0,
+    "event_flags": 0,
+    "feed_sequence_number": 1,
+    "exchange_timestamp": 1000000000,
+    "internal_stream_session_id": 1,
+    "unexpected_field": 7
+  },
+  "expected_error_fragment": "unexpected normalized event field"
+}

@@ -2,7 +2,7 @@
 
 This directory contains the engineering documentation for the **FPGA-Accelerated Real-Time Financial Market Data Processing Engine**.
 
-- **Documentation baseline:** 12 December 2026
+- **Documentation baseline:** 13 December 2026
 - **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 - **RTL language:** SystemVerilog
 
@@ -44,6 +44,9 @@ repository-root/
 │       ├── model.py
 │       └── invariants.py
 └── verification/
+    ├── schemas/
+    │   ├── README.md
+    │   └── normalized_event_v1.schema.json
     ├── python/run_m0_regression.py
     ├── python/{golden_vector_tests,negative_tests,protocol_tests,reference_model_tests}/
     ├── vectors/{golden_vectors,negative_test_vectors,protocol_test_vectors,reference_model_vectors}/
@@ -56,7 +59,7 @@ repository-root/
 
 | Document | Version | Status |
 |---|---:|---|
-| [System Requirements](requirements/system_requirements.md) | 0.7 | Architecture baseline established; Python serializer/protocol-reference suites passed; system implementation and M0 acceptance closeout pending |
+| [System Requirements](requirements/system_requirements.md) | 0.8 | Architecture baseline established; Python serializer/protocol-reference suites passed; system implementation and M0 acceptance closeout pending |
 
 The SRD owns system scope, external behaviour, functional/software requirements, capacities, validity, reset/recovery requirements and provisional performance objectives.
 
@@ -64,7 +67,7 @@ The SRD owns system scope, external behaviour, functional/software requirements,
 
 | Document | Version | Status |
 |---|---:|---|
-| [Market Data Protocol](protocol/market_data_protocol.md) | 1.0 | ITCH/MoldUDP64 semantics and normalized-event contract specified; provider-specific recovery and implementation verification remain open |
+| [Market Data Protocol](protocol/market_data_protocol.md) | 1.1 | ITCH/MoldUDP64 semantics and normalized-event contract specified; provider-specific recovery and implementation verification remain open |
 
 The protocol document owns external feed semantics, message mapping, the 465-bit normalized-event payload, canonical serialization, AXI4-Stream framing and progress semantics.
 
@@ -72,11 +75,11 @@ The protocol document owns external feed semantics, message mapping, the 465-bit
 
 | Document | Version | Status | Authority |
 |---|---:|---|---|
-| [Hardware Architecture](architecture/hardware_architecture.md) | 0.7 | Design draft; Vivado integration and validation pending | Zynq platform, PS/PL partition, AXI/DMA, DDR3/BRAM, clock/reset and hardware topology |
-| [Software Architecture](architecture/software_architecture.md) | 0.3 | Initial ARM software design; runtime and network-stack choices partly open | ARM modules, feed processing, execution model, buffer ownership, DMA/control software and recovery coordination |
-| [Data Flow Design](architecture/data_flow.md) | 0.4 | End-to-end data-flow draft; system integration pending | Cross-component event movement, startup, backpressure, validity, recovery, reset and lifecycle |
-| [Order Book Design](architecture/order_book_design.md) | 0.4 | Detailed PL design; RTL verification pending | Internal records, hashes, queues/lists, forwarding, event semantics, publication/retirement and invariants |
-| [ARM–FPGA Interface](architecture/arm_fpga_interface.md) | 0.2 | Proposed ABI; RTL/Vivado implementation and final report ABI pending | Register map, command/status semantics, snapshots, DMA ownership, progress identity, interrupt classes and recovery handshake |
+| [Hardware Architecture](architecture/hardware_architecture.md) | 0.8 | Design draft; Vivado integration and validation pending | Zynq platform, PS/PL partition, AXI/DMA, DDR3/BRAM, clock/reset and hardware topology |
+| [Software Architecture](architecture/software_architecture.md) | 0.4 | Initial ARM software design; runtime and network-stack choices partly open | ARM modules, feed processing, execution model, buffer ownership, DMA/control software and recovery coordination |
+| [Data Flow Design](architecture/data_flow.md) | 0.5 | End-to-end data-flow draft; system integration pending | Cross-component event movement, startup, backpressure, validity, recovery, reset and lifecycle |
+| [Order Book Design](architecture/order_book_design.md) | 0.5 | Detailed PL design; RTL verification pending | Internal records, hashes, queues/lists, forwarding, event semantics, publication/retirement and invariants |
+| [ARM–FPGA Interface](architecture/arm_fpga_interface.md) | 0.3 | Proposed ABI; RTL/Vivado implementation and final report ABI pending | Register map, command/status semantics, snapshots, DMA ownership, progress identity, interrupt classes and recovery handshake |
 
 ### Architecture diagrams
 
@@ -95,11 +98,11 @@ See the [root-level diagram catalogue](../diagrams/README.md). All 18 diagrams a
 
 | Document | Version | Status |
 |---|---:|---|
-| [Verification Plan](verification/verification_plan.md) | 0.4 | GV 7/7, NT 7/7, PROT 8/8 and REF 56/56 passed at Python level; M0.1/M0.2 and M0.3 acceptance closeout, M0.4/M0.5 and hardware verification remain open |
+| [Verification Plan](verification/verification_plan.md) | 0.5 | See the latest M0 dashboard/evidence for host-side results; M0 acceptance and hardware verification remain open |
 
-The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
+The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. The root-level `verification/schemas/normalized_event_v1.schema.json` defines the versioned JSON shape and field-range contract for normalized book events. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
 
-The independent Python order-book reference model is implemented under `../software/reference_engine/`. Its initial 56-test directed regression passes and is registered as REF in the unified runner. Full M0.3 acceptance remains open pending complete REF catalogue traceability, versioned semantic JSON vectors and deterministic randomized-sequence evidence.
+The independent Python order-book reference model is implemented under `../software/reference_engine/`. Its current directed regression contains 57 tests and is registered as REF in the unified runner. Full M0.3 acceptance remains open pending complete REF catalogue traceability, versioned semantic JSON vectors and deterministic randomized-sequence evidence.
 
 ## 5. Performance Analysis
 

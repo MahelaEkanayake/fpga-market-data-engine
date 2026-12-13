@@ -1,7 +1,7 @@
 """Shared normalized-event builders for reference-model tests."""
 from __future__ import annotations
 
-from software.reference_engine import EventFlag, EventType, NormalizedEvent, Side
+from software.reference_engine import EventType, NormalizedEvent, Side
 
 
 def event(event_type: EventType, **overrides: int) -> NormalizedEvent:
@@ -34,36 +34,14 @@ def add(order_id: int, side: Side, price: int, quantity: int, **metadata: int) -
     )
 
 
-def execute(order_id: int, quantity: int, match_number: int = 9001) -> NormalizedEvent:
-    return event(
-        EventType.EXECUTE,
-        order_id=order_id,
-        quantity=quantity,
-        match_number=match_number,
-        event_flags=int(EventFlag.TRADE_STATS_UPDATE),
-    )
+def execute(order_id: int, quantity: int) -> NormalizedEvent:
+    return event(EventType.EXECUTE, order_id=order_id, quantity=quantity)
 
 
-def execute_with_price(
-    order_id: int,
-    quantity: int,
-    execution_price: int,
-    printable: bool,
-    match_number: int = 9002,
-) -> NormalizedEvent:
-    flags = (
-        int(EventFlag.PRINTABLE | EventFlag.TRADE_STATS_UPDATE)
-        if printable
-        else 0
-    )
-    return event(
-        EventType.EXECUTE_WITH_PRICE,
-        order_id=order_id,
-        quantity=quantity,
-        execution_price=execution_price,
-        match_number=match_number,
-        event_flags=flags,
-    )
+def execute_with_price(order_id: int, quantity: int) -> NormalizedEvent:
+    # The source ITCH message contains execution metadata, but the book-only
+    # normalized event carries only the order ID and executed quantity.
+    return event(EventType.EXECUTE_WITH_PRICE, order_id=order_id, quantity=quantity)
 
 
 def cancel(order_id: int, quantity: int) -> NormalizedEvent:

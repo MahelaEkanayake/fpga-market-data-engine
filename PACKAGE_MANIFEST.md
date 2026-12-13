@@ -1,7 +1,7 @@
 # Repository Package Manifest
 
 **Package:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine
-**Baseline date:** 12 December 2026
+**Baseline date:** 13 December 2026
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 **Purpose:** Coordinated engineering documentation, Python reference software and host-side verification baseline.
 
@@ -26,16 +26,17 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 
 ### Software
 
-- `software/python/event_serializer.py` — normalized-event validation and canonical serializer.
+- `software/python/event_serializer.py` — field-width-safe low-level 465-bit packer/59-byte serializer plus separate six-operation semantic validation and validated serialization.
 - `software/reference_engine/` — independent Python order-book reference implementation, architecture notes and API documentation.
 
 ### Verification
 
 - `verification/suite_registry.json` — authoritative registry for the active regression suites and their evidence ownership.
+- `verification/schemas/normalized_event_v1.schema.json` — Draft 2020-12 schema for the six-operation normalized book-event profile.
 - `verification/python/run_m0_regression.py` — unified registry-driven runner for GV, NT, PROT and REF.
 - `verification/python/golden_vector_tests/` — seven canonical serializer golden vectors and their runner.
 - `verification/python/negative_tests/` — seven invalid-input cases and their runner.
-- `verification/python/protocol_tests/` — eight protocol/reference test scripts and their runner.
+- `verification/python/protocol_tests/` — ten protocol/reference test scripts and their runner.
 - `verification/python/reference_model_tests/` — independent order-book reference-model unit tests and runner.
 - `verification/vectors/` — version-controlled golden, negative, protocol and reference-model vector directories.
 - `verification/reports/` — detailed serializer/input-validation/protocol report and generated execution evidence.
@@ -46,8 +47,8 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 |---|---|---:|---|
 | GV | Golden vectors | 7/7 passed | Python canonical serializer output |
 | NT | Negative cases | 7/7 passed | Python input validation and rejection |
-| PROT | Test scripts | 8/8 passed | Python normalized-event and transport-reference checks |
-| REF | Directed unit tests | 56/56 passed | Independent Python displayed-order-book model |
+| PROT | Test scripts | 10/10 passed | Python normalized-event and transport-reference checks |
+| REF | Directed unit tests | 57/57 passed | Independent Python displayed-order-book model |
 
 The reporting units differ; these results must not be combined as though they were individual assertions. The unified command reruns all four suites and writes a fresh combined log. The most recent run in a user's working copy is the authoritative execution evidence, not the baseline counts in this manifest.
 
@@ -55,7 +56,7 @@ The reporting units differ; these results must not be combined as though they we
 
 The Python-side implementation includes the serializer, protocol/reference checks and an independent displayed-order-book reference engine. The reference engine's current scope is the six book-changing operations: `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE`.
 
-M0 remains OPEN. M0.1/M0.2 need contract and test-coverage closeout. M0.3 has a working core and initial 56-test directed evidence, but full `REF-001`–`REF-015` coverage, persistent JSON semantic vectors and deterministic randomized replay remain outstanding. M0.4 shared C/SystemVerilog interface definitions are planned. M0.5 regression automation is implemented in core form and requires final acceptance review.
+M0 remains OPEN. M0.1/M0.2 need contract and test-coverage closeout. M0.3 has a working core and initial 57-test directed evidence, but full `REF-001`–`REF-015` coverage, persistent JSON semantic vectors and deterministic randomized replay remain outstanding. M0.4 shared C/SystemVerilog interface definitions are planned. M0.5 regression automation is implemented in core form and requires final acceptance review.
 
 This package does not claim an RTL implementation, SystemVerilog testbench, Vivado block design, synthesis/implementation result, timing closure, AXI DMA operation, board-level transfer, live-feed recovery or measured FPGA performance. The repository intentionally does not invent hardware source files that are not present in the supplied source repository.
 

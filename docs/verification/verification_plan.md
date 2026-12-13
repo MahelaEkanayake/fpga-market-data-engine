@@ -2,12 +2,12 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `verification_plan.md`  
-**Version:** 0.4
-**Status:** Updated after implementation of the independent Python order-book reference model and its initial 56-test directed regression. M0.1/M0.2 remain open for contract and coverage closeout; M0.3 has a working core but its full `REF-001`–`REF-015` acceptance remains open; M0.4 is planned; M0.5 has a registry-driven four-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
+**Version:** 0.5
+**Status:** Updated after implementation of the independent Python order-book reference model and its initial 57-test directed regression. M0.1/M0.2 remain open for contract and coverage closeout; M0.3 has a working core but its full `REF-001`–`REF-015` acceptance remains open; M0.4 is planned; M0.5 has a registry-driven four-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 **Primary implementation languages:** SystemVerilog, C and Python  
-**Date:** 12 December 2026
-**Aligned documents:** `system_requirements.md` v0.7; `market_data_protocol.md` v1.0; `hardware_architecture.md` v0.7; `software_architecture.md` v0.3; `data_flow.md` v0.4; `order_book_design.md` v0.4; `arm_fpga_interface.md` v0.2
+**Date:** 13 December 2026
+**Aligned documents:** `system_requirements.md` v0.8; `market_data_protocol.md` v1.1; `hardware_architecture.md` v0.8; `software_architecture.md` v0.4; `data_flow.md` v0.5; `order_book_design.md` v0.5; `arm_fpga_interface.md` v0.3
 
 ---
 
@@ -87,12 +87,12 @@ The initial book-only milestone does not require:
 
 - Production exchange connectivity or feed entitlements.
 - Proof of exchange-grade recovery or production reliability.
-- A complete trade-statistics engine for `TRADE` / `TRADE_REVERSAL` and its final S2MM report ABI.
+- Trade statistics, normalized `TRADE` / `TRADE_REVERSAL` events, Match Number ledgers, trade reversals and their report ABI.
 - Multiple instruments or multiple independent order books.
 - Demonstration of the 4,096-order stretch capacity.
 - A worst-case latency guarantee unless a separate bounded-analysis method is completed.
 
-The live-feed stage is a later acceptance layer. Functional correctness of the book engine can be established first using deterministic normalized test vectors. The Python reference model may define and test the separation between displayed-book effects and trade-statistics effects before the complete trade-statistics subsystem is accepted; this does not bring the S2MM/report path into initial book-only acceptance.
+The live-feed stage is a later acceptance layer. Functional correctness of the book engine can be established first using deterministic normalized test vectors. The Python reference model rejects unsupported normalized codes `0x07` and `0x08` without mutating the displayed book. It does not model trade statistics or a Match Number ledger.
 
 ## 1.4 Authority and Boundaries
 
@@ -137,7 +137,7 @@ A level may be partially applicable when a dependency is not yet implemented. Th
 4. **Deterministic first, randomized second:** every randomized failure must be reproducible from the recorded seed and exact event sequence. Directed edge cases remain mandatory.
 5. **Fault injection:** memory delays, channel stalls, malformed frames, invalid events, reset requests and selected AXI error responses must be introduced deliberately.
 6. **No silent loss:** all submitted event ranges must be accounted for as accepted, not accepted, rejected, retired or explicitly invalidated/replayed.
-7. **Separate validity:** `TEST_SOURCE_VALID`, `FEED_VALID`, `BOOK_VALID` and `TRADE_STATS_VALID` are checked according to their distinct owners and meanings.
+7. **Separate validity:** `TEST_SOURCE_VALID`, `FEED_VALID` and `BOOK_VALID` are checked according to their distinct owners and meanings.
 8. **Evidence over claims:** synthesis, timing, resource and performance results are recorded from the actual build and test environment.
 
 ## 2.3 Verification Pass/Fail Rules
@@ -241,7 +241,7 @@ The Python model is the functional oracle for the displayed order book. It must 
 - Best bid, best ask and spread availability rules.
 - The six initial book-changing operations.
 - Semantic rejection and the expected validity/error outcome where specified.
-- The separation between displayed-book state and any separately defined trade-statistics state.
+- Rejection of unsupported normalized event codes without displayed-book mutation.
 
 The reference model should favour a simple independent representation. A suitable initial representation is an order dictionary keyed by order reference number and a price-level mapping keyed by `(side, price)`, with each level holding order IDs in FIFO order. Aggregate quantities and counts should be derived from active orders during checking, or independently cross-checked if cached in the model. The Python model must not imitate RTL pointer, hash-chain or forwarding implementations merely to make the two implementations look alike.
 
@@ -260,7 +260,7 @@ The model processes the normalized event types according to `market_data_protoco
 
 Invalid events must have a defined outcome. Where the authoritative design specifies rejection, the reference model must preserve the pre-event displayed-book state and report the expected rejection/error classification. The exact invalid-event policy must not be invented in the model; unresolved semantics must be recorded against the owning specification.
 
-`TRADE` and `TRADE_REVERSAL` must be treated as a distinct event category. The model must keep their effects separate from displayed-book mutations and only model trade-statistics changes to the extent that the protocol and trade-statistics contract define them. Full trade-statistics/S2MM acceptance remains outside the initial book-only milestone.
+The model must reject normalized codes `0x07` and `0x08` as unsupported. Rejection must be atomic and must not modify the displayed-book snapshot. No trade-statistics behaviour is modelled.
 
 ### 4.2.2 M0.3 development sequence
 
@@ -269,11 +269,11 @@ Invalid events must have a defined outcome. Where the authoritative design speci
 | M0.3.1 | Define the reference-model contract in `software/reference_engine/` | Inputs, outputs, state representation, event semantics, rejection behaviour and comparison checkpoints documented | **Implemented** — contract and architecture are documented |
 | M0.3.2 | Implement the basic book state | Orders, price levels, FIFO priority, best bid/ask and derived aggregates represented and independently checkable | **Implemented** — independently represented and directed-tested |
 | M0.3.3 | Implement displayed-book event processing | `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE` applied atomically according to the contract | **Implemented** — six book-changing operations have directed coverage |
-| M0.3.4 | Define the trade-event boundary | `TRADE` and `TRADE_REVERSAL` remain separate from displayed-book mutation; trade statistics/ledger/S2MM processing are deferred to their later milestone | **Partially covered** — the book-only API rejects codes `0x07`/`0x08` without changing the snapshot; end-to-end statistics processing is out of scope |
+| M0.3.4 | Reject unsupported normalized event codes | Codes `0x07` and `0x08` are rejected without displayed-book mutation; no trade-statistics or ledger processing exists in this project | **Covered at model boundary** — the book-only API rejects codes `0x07`/`0x08` without changing the snapshot; end-to-end normalized protocol rejection is covered by PROT-009 |
 | M0.3.5 | Implement invariants | Model checks its own membership, FIFO, aggregation, sorting, identity and best-price invariants | **Implemented** — invariant checker and directed tests exist |
 | M0.3.6 | Create semantic test vectors | Directed event sequences, expected state after each event, invalid cases and reproducible randomized sequences created | **Partially implemented** — directed Python test sequences exist; versioned JSON vectors and seeded randomized replay remain outstanding |
 
-Current implementation audit: the contract is documented; basic book state, the six displayed-book operations and invariant checks are implemented; directed event-sequence tests exist; and the 56-test REF suite passes. Trade-statistics processing for `TRADE`/`TRADE_REVERSAL` is explicitly outside this model. The book-only model now rejects `TRADE` (`0x07`) and `TRADE_REVERSAL` (`0x08`) without changing displayed-book state; this checks the REF-011 model boundary but does not implement the downstream trade-statistics path. The catalogue still needs full case-to-test traceability, versioned JSON semantic vectors and seeded randomized replay. Completing a Python model does not establish that the FPGA implements the same behaviour; it establishes the independent expected result against which the FPGA can later be checked.
+Current implementation audit: the contract is documented; basic book state, the six displayed-book operations and invariant checks are implemented; directed event-sequence tests exist; and the 57-test REF suite passes. The model rejects `TRADE` (`0x07`) and `TRADE_REVERSAL` (`0x08`) as unsupported normalized codes without changing displayed-book state. No downstream trade-statistics path exists in this project. The catalogue still needs full case-to-test traceability, versioned JSON semantic vectors and seeded randomized replay. Completing a Python model does not establish that the FPGA implements the same behaviour; it establishes the independent expected result against which the FPGA can later be checked.
 
 ## 4.3 Comparison Boundary
 
@@ -289,7 +289,7 @@ Test IDs below are stable identifiers intended for traceability. Detailed vector
 
 | Test ID | Test objective | Minimum stimuli / checks |
 |---|---|---|
-| PROT-001 | Logical field contract | One valid vector per event type; verify field widths, field-validity rules and unused-field zeroing |
+| PROT-001 | Logical field contract | Valid vectors cover the six supported event types; verify field widths, field-validity rules and unused-field zeroing |
 | PROT-002 | Canonical 59-byte serializer | Check byte-for-byte output for hand-calculated golden vectors, including 64-bit IDs, sequence, timestamp and boundary prices/quantities |
 | PROT-003 | Padding and reserved fields | Seven canonical pad bits and all reserved/unused fields are zero; malformed non-zero padding is rejected |
 | PROT-004 | AXI4-Stream mapping | Verify lane 0 is `TDATA[7:0]`, beat 0/1 byte placement, `TKEEP` and per-event `TLAST` |
@@ -297,6 +297,8 @@ Test IDs below are stable identifiers intended for traceability. Detailed vector
 | PROT-006 | DMA batch framing | One slot, multiple slots, batch boundaries and back-to-back batches; `TLAST` remains per event, not per batch |
 | PROT-007 | Stream backpressure | Random stalls on `TREADY`; source `TVALID`, `TDATA`, `TKEEP` and `TLAST` remain stable until handshake |
 | PROT-008 | Event/session validation | Correct active stream-session accepted; stale or unexpected session rejected/handled as specified |
+| PROT-009 | Unsupported event-code rejection | Reject `0x07`, `0x08`, zero, and other unsupported normalized event codes without book mutation |
+| PROT-010 | Reserved-zero and timestamp bounds | Reject non-zero execution-price, Match Number or event-flag fields; reject timestamps with non-zero upper 16 bits |
 
 ### 5.1.1 Current protocol verification baseline
 
@@ -305,17 +307,17 @@ The following host-side execution results are recorded as the current Python ver
 - Golden-vector regression: `GV-001` through `GV-007` — 7/7 passed.
 - Negative-test regression: `NT-001` through `NT-007` — 7/7 passed.
 - The GV and NT suites therefore report **14 tests passed, 0 failed**.
-- Python protocol/reference scripts `PROT-001` through `PROT-008` — 8/8 scripts passed.
-- Independent Python order-book reference model — 56/56 directed unit tests passed under REF.
-- The PROT execution log reports ten valid normalized-event examples in PROT-001 and eleven byte-for-byte canonical vectors in PROT-002.
+- Python protocol/reference scripts `PROT-001` through `PROT-010` — 10/10 scripts passed.
+- Independent Python order-book reference model — 57/57 directed unit tests passed under REF.
+- The updated PROT execution log reports eight valid normalized book-event examples in PROT-001 and nine byte-for-byte canonical vectors in PROT-002. Unsupported codes `0x07`/`0x08` are covered by PROT-009; reserved-zero fields and the 48-bit timestamp bound are covered by PROT-010.
 
-The counts are different kinds of units: GV counts golden vectors, NT counts negative test cases, PROT counts scripts and REF counts Python unit tests. The **22 GV/NT/PROT reported entries** and the **54 REF unit tests** are separate evidence counts, not a total assertion count; they do not measure all semantic or hardware coverage.
+The counts are different kinds of units: GV counts golden vectors, NT counts negative test cases, PROT counts executable protocol scripts and REF counts Python unit tests. These figures must not be added and presented as one total test count. They also do not measure complete semantic or hardware coverage.
 
 The PROT-001 evidence below supersedes the earlier “not yet demonstrated” entry found in the initial M0 status table. The execution log demonstrates one valid supplied example for each listed event category. It does not exhaustively cover every possible field-validity combination.
 
 | Requirement / behaviour | Test ID | Current evidence and status | Remaining evidence required |
 |---|---|---|---|
-| One valid example for every supported event category | PROT-001 | **Demonstrated at Python level:** ten examples cover ADD BUY/SELL, CANCEL, DELETE, EXECUTE, EXECUTE_WITH_PRICE printable/non-printable, REPLACE, TRADE and TRADE_REVERSAL | Review the vector-to-protocol traceability and confirm that the supported event inventory is complete |
+| One valid example for every supported event category | PROT-001 | **Demonstrated at Python level:** eight examples cover ADD BUY/SELL, CANCEL, DELETE, EXECUTE, EXECUTE_WITH_PRICE variants and REPLACE | Review the vector-to-protocol traceability and confirm that the supported event inventory is complete |
 | Field widths and field-validity rules | PROT-001, NT-001–NT-007 | **Partially demonstrated:** selected width/type/required-field negatives pass; valid examples cover the listed event categories | Add a field-by-field boundary and per-event required/unused-field matrix; test all specified validity constraints |
 | Canonical serialization | GV-001–GV-007, PROT-002 | **Demonstrated for supplied vectors:** 7 GV vectors and 11 PROT canonical images passed byte-for-byte | Preserve hand-calculation/review provenance for each expected image; add any uncovered boundary patterns |
 | Seven canonical padding bits and reserved flags | PROT-003 | **Python reference check passed:** canonical padding checked and non-zero padding/reserved-flag mutations rejected | Extend to every reserved/unused-field rule in the protocol contract and later verify receiver-side rejection in RTL |
@@ -354,15 +356,15 @@ These tests verify the Python oracle itself before it is used to judge RTL. They
 | REF-006 | CANCEL semantics | Partial cancel, exact full cancel, unknown order, zero quantity, over-remaining quantity and empty-level removal |
 | REF-007 | DELETE semantics | Delete sole order and head/middle/tail order; verify order/level removal and unknown-ID rejection |
 | REF-008 | EXECUTE semantics | Partial/full execution, stored order price use, remaining quantity and aggregate updates |
-| REF-009 | EXECUTE_WITH_PRICE semantics | Printable and non-printable flag cases; displayed-book effect and trade-statistics classification kept distinct |
+| REF-009 | EXECUTE_WITH_PRICE semantics | Partial/full quantity reduction; stored display price remains unchanged; no execution-price or Printable metadata enters the book-only contract |
 | REF-010 | REPLACE semantics | Same-price and changed-price replacement, identifier change, empty old level, destination level insertion and invalid replacement cases |
-| REF-011 | Trade-event separation | `TRADE` and `TRADE_REVERSAL` do not accidentally mutate displayed-book state; any statistics effect follows the separately defined contract |
+| REF-011 | Unsupported normalized-code rejection | Codes `0x07`, `0x08` and unknown codes are rejected atomically without displayed-book mutation |
 | REF-012 | Invalid-event atomicity | Rejected semantic event leaves the prior displayed-book state unchanged and returns the specified error/outcome |
 | REF-013 | Invariant checks | Order/level membership, FIFO uniqueness, aggregate quantity/count, side sorting, best prices and spread remain consistent |
 | REF-014 | Mixed directed sequence | Multiple event types on both sides; compare complete expected state after every event |
 | REF-015 | Deterministic randomized sequence | Fixed seed, saved event sequence, invariant checks after each event and reproducible expected-state output |
 
-The initial `REF` suite is implemented and has passed 56 directed Python unit tests. Two tests partially demonstrate REF-011 by confirming that event codes `0x07` and `0x08` are rejected by the book-only API without changing the displayed-book snapshot; this does not test downstream trade-statistics processing or stream-progress handling. This is partial evidence against the catalogue, not blanket acceptance of all `REF-*` minimum stimuli. Each listed edge case must be mapped to one or more executable tests or explicitly waived with rationale. Persistent versioned JSON semantic vectors and deterministic randomized replay with a saved seed/input sequence remain outstanding.
+The initial `REF` suite is implemented and has passed 57 directed Python unit tests after adding book-only reserved-field and source-timestamp boundary coverage. The tests for codes `0x07` and `0x08` demonstrate REF-011 rejection without displayed-book mutation. This is evidence for the unsupported-code boundary, not blanket acceptance of all `REF-*` minimum stimuli. Each listed edge case must be mapped to one or more executable tests or explicitly waived with rationale. Persistent versioned JSON semantic vectors and deterministic randomized replay with a saved seed/input sequence remain outstanding.
 
 ## 5.3 RTL Unit and Data-Structure Tests (`UNIT`, `DS`)
 
@@ -391,13 +393,13 @@ Each operation is tested from controlled starting states and compared against th
 | BOOK-ADD | `ADD` | First order on side; existing price level; new best/middle/worst level; duplicate active ID; full record pool; valid allocation and FIFO append |
 | BOOK-CANCEL | `CANCEL` | Partial reduction; exact full reduction; invalid zero/over-remaining quantity; unknown order; aggregate update; removal when remaining quantity becomes zero |
 | BOOK-DELETE | `DELETE` | Remove sole order at level; head/middle/tail order; remove level when last order disappears; unknown ID |
-| BOOK-EXEC | `EXECUTE` | Partial and full execution; use stored order price; update remaining quantity and price-level aggregate; trade contribution eligibility handled per protocol |
-| BOOK-EXECPRICE | `EXECUTE_WITH_PRICE` | Printable `Y` and `N`; displayed-book update in both cases; trade-statistics eligibility differs according to flag |
+| BOOK-EXEC | `EXECUTE` | Partial and full execution; use stored order price; update remaining quantity and price-level aggregate |
+| BOOK-EXECPRICE | `EXECUTE_WITH_PRICE` | executed quantity updates remaining quantity; source Printable/execution metadata is discarded before normalization |
 | BOOK-REPLACE | `REPLACE` | Same-price replacement; new price; old level becomes empty; new level insertion; identifier change; resource-pool capacity boundary and same-event level reuse if implemented |
 | BOOK-SEQ | Event sequence | Mixed valid event sequence, consecutive operations on same order/level, and repeated best-price changes |
 | BOOK-INVALID | Invalid semantic event | Duplicate ID, unknown order, quantity underflow, invalid type/side/reserved bit; no partial publication |
 
-Initial book-engine acceptance requires the six book operations. `TRADE` and `TRADE_REVERSAL` are tested for the trade-statistics subsystem only when that subsystem and its report contract are implemented. The reference-model separation check in `REF-011` does not constitute full trade-statistics acceptance.
+Initial book-engine acceptance covers only the six supported operations. Normalized codes `0x07`, `0x08` and unknown values are rejected; there is no trade-statistics subsystem or later trade-statistics milestone in this project.
 
 ## 5.5 AXI, DDR and Memory Tests (`MEM`, `AXI`)
 
@@ -474,7 +476,7 @@ S2MM-specific tests are added when the report stream and record ABI are frozen. 
 | SYS-001 | Startup and initialization | PS/DDR readiness, PL initialization, pool initialization, `INIT_DONE`, configuration and source readiness |
 | SYS-002 | Functional test end-to-end | PC TCP upload → ARM validation/staging → MM2S → PL frame adapter → order book → ARM result comparison |
 | SYS-003 | Backpressure under burst | PL deasserts `TREADY`; no accepted-event loss or source instability; TCP test path pauses/continues safely |
-| SYS-004 | Validity ownership | Verify test-source, feed, book and trade-statistics validity transitions by owner and active mode |
+| SYS-004 | Validity ownership | Verify test-source, feed and book validity transitions by owner and active mode |
 | SYS-005 | Graceful quiesce/reset | Stop new submissions, quiesce, drain, capture final snapshot, reset and establish new stream epoch |
 | SYS-006 | Fatal fault recovery | Inject fault while work is active; stop publication/acceptance, resolve outstanding work and reconstruct before resuming |
 | SYS-007 | Mode isolation | Functional-test and live-feed sources are never mixed in one stream epoch; stale session events rejected |
@@ -640,15 +642,15 @@ The five milestones have distinct ownership. GV/NT/PROT/REF are test-suite ident
 | GV | M0.1/M0.2 | Supplied golden inputs serialize to expected canonical bytes |
 | NT | M0.2 | Selected malformed/out-of-range inputs are rejected by the Python serializer |
 | PROT-001/002 | M0.1/M0.2 | Supplied valid event-category examples and canonical serialization vectors pass |
-| PROT-003 | M0.1/M0.2 | Canonical padding and selected reserved-flag rules pass in the Python reference checks |
-| PROT-004/005/006/007/008 | M0.2 reference-contract work; later hardware counterparts belong to M1/M2 and RTL verification | Python reference mapping for AXI beats, staging slots, batches, backpressure and sessions; not actual RTL/DMA behaviour |
+| PROT-003 | M0.1/M0.2 | Canonical padding is checked and non-zero padding/reserved-field mutations are rejected by Python reference checks |
+| PROT-004/005/006/007/008/009/010 | M0.2 reference-contract work; later hardware counterparts belong to M1/M2 and RTL verification | Python reference mapping for AXI beats, staging slots, batches, backpressure, sessions, unsupported codes and reserved-zero/timestamp rules; not actual RTL/DMA behaviour |
 | REF | M0.3 | Logical order-book state transitions, invariants and expected state after event sequences |
 
 | Submilestone | Activity | Required deliverable / exit condition | Current status |
 |---|---|---|---|
-| M0.1 | Golden test-vector specification | Versioned logical event schema, field/validity rules, canonical serialization definition, vector naming and expected-result format | **In progress — closeout**: 465-bit/59-byte contract and ten per-category valid examples are evidenced; formal vector-schema/version review and complete field-rule traceability still need confirmation |
-| M0.2 | Python test-vector generator and protocol reference checks | Repeatable Python event construction/validation, canonical serialization, and reference representations for staging/AXI/batches/session rules | **In progress — core operational**: GV 7/7, NT 7/7 and PROT 8/8 scripts pass; exhaustive field/unused-field coverage and a consolidated deterministic generation/re-run audit remain open |
-| M0.3 | Independent Python reference model | Independent book state, six event operations, invariants and semantic sequence tests; complete according to Section 4.2.2 | **Core implemented — acceptance open**: independent model and 56 directed tests exist and pass; full REF catalogue traceability, versioned JSON semantic vectors and seeded randomized replay remain incomplete |
+| M0.1 | Golden test-vector specification | Versioned logical event schema, field/validity rules, canonical serialization definition, vector naming and expected-result format | **In progress — closeout**: 465-bit/59-byte contract and eight valid examples across six supported operations are evidenced; formal vector-schema/version review and complete field-rule traceability still need confirmation |
+| M0.2 | Python test-vector generator and protocol reference checks | Repeatable Python event construction/validation, canonical serialization, and reference representations for staging/AXI/batches/session rules | **In progress — core operational**: GV 7/7, NT 7/7 and PROT 10/10 scripts pass; exhaustive field/unused-field coverage and a consolidated deterministic generation/re-run audit remain open |
+| M0.3 | Independent Python reference model | Independent book state, six event operations, invariants and semantic sequence tests; complete according to Section 4.2.2 | **Core implemented — acceptance open**: independent model and 57 directed tests exist and pass; full REF catalogue traceability, versioned JSON semantic vectors and seeded randomized replay remain incomplete |
 | M0.4 | C/SystemVerilog shared interface definitions | Shared constants, field offsets/widths, event encodings and framing definitions; consistency checks against the authoritative protocol document | **Planned** |
 | M0.5 | Automated verification infrastructure | Repeatable test runner, suite organization, deterministic inputs, result/evidence capture and regression procedure | **Core implemented — acceptance review open**: registry-driven runner invokes GV/NT/PROT/REF, applies per-suite timeouts, distinguishes PASS/FAIL/BLOCKED/NOT RUN, preserves child-runner logs, and records Git/source provenance; clean commit-bound repeatability and report stability still require review |
 
@@ -679,7 +681,7 @@ Acceptance requires:
 - M0.3.1 through M0.3.6 in Section 4.2.2 are completed.
 - The model represents active orders, price levels, FIFO priority, best bid, best ask and spread.
 - All six displayed-book operations have directed tests, including invalid and boundary cases.
-- Trade-event classification is kept separate from displayed-book mutation; full trade-statistics acceptance remains a later extension.
+- Non-book ITCH messages are sequence-accounted and skipped; unsupported normalized codes are rejected.
 - Model invariants run after each event in directed and randomized sequences.
 - Semantic vectors include expected state after each event or explicitly defined checkpoint.
 - Randomized failures can be reproduced from a recorded seed and exact input sequence.
@@ -709,9 +711,9 @@ M0 is complete only when M0.1 through M0.5 meet their acceptance criteria. Until
 
 The current evidence supports the following execution order:
 
-1. **Close M0.1:** reconcile the ten PROT-001 examples with the authoritative event inventory; freeze/review the vector file schema, naming/version rules and field-validity traceability.
+1. **Close M0.1:** reconcile the eight PROT-001 examples with the authoritative event inventory; freeze/review the vector file schema, naming/version rules and field-validity traceability.
 2. **Close M0.2:** retain the passing GV/NT/PROT regressions; add only the missing field-by-field and unused/reserved-field cases; record one clean combined run with source revision, vector versions and evidence hashes. Do not repeat already-passing cases merely to increase test counts.
-3. **Close M0.3:** retain the working model and 56 passing directed tests; map every `REF-001`–`REF-015` minimum stimulus to tests; add versioned semantic JSON vectors and deterministic randomized sequences with saved seeds/inputs. Do not claim full M0.3 acceptance until the catalogue is covered or formally waived.
+3. **Close M0.3:** retain the working model and 57 passing directed tests; map every `REF-001`–`REF-015` minimum stimulus to tests; add versioned semantic JSON vectors and deterministic randomized sequences with saved seeds/inputs. Do not claim full M0.3 acceptance until the catalogue is covered or formally waived.
 4. **Complete M0.4:** define and consistency-check the C/SystemVerilog ABI definitions against the approved protocol contract.
 5. **Close M0.5:** validate the registry-driven four-suite runner in the working Git repository; confirm PASS/FAIL/BLOCKED/NOT RUN handling, timeout and evidence ownership, then capture a clean commit-bound run. M0.5 is infrastructure around the tests; it is not a replacement for the tests themselves.
 
@@ -772,7 +774,7 @@ The registry-driven runner records the UTC timestamp, Python executable/version,
 - The selected software runtime/network stack is documented and its limits measured.
 - Live `BOOK_VALID` is asserted only after a trusted starting state and continuous event application.
 
-Trade-statistics and S2MM report acceptance is a separate extension milestone with its own frozen report ABI and tests.
+Trade-statistics, Match Number ledger, reversal processing and trade-contribution reporting are outside this project's roadmap. S2MM is relevant only if a book-progress/diagnostic reporting path is selected and specified; it does not imply trade-statistics functionality.
 
 ---
 
@@ -782,7 +784,7 @@ Trade-statistics and S2MM report acceptance is a separate extension milestone wi
 
 Track at least:
 
-- Every normalized event type and every field-validity combination exercised.
+- Every one of the six supported normalized book-event types and required field-validity combinations exercised.
 - Every book operation and boundary case exercised.
 - Both BUY and SELL sides; empty/non-empty side transitions.
 - Existing/new price levels and head/middle/tail list positions.
@@ -794,7 +796,7 @@ Track at least:
 - Quiesce/reset/fault at idle, partial frame, in-flight event and outstanding transaction states.
 - Validity transitions and stream-session changes.
 - Reference-model invalid-event atomicity and invariant checks after every event.
-- Trade-event separation from displayed-book state and, when implemented, separate trade-statistics coverage.
+- Six-operation book semantics and rejection of unsupported normalized event codes.
 
 Coverage closure is not only a percentage. Every required corner case must either be exercised or marked not applicable with a reason. Script execution counts must not be used as a substitute for requirement-level coverage.
 
@@ -827,7 +829,7 @@ The [Performance Report](../performance/performance_report.md) is the authority 
 | VP-06 | Exact test-container header/integrity algorithm | Freeze in software architecture/test harness before file-level acceptance tests |
 | VP-07 | Absolute PS address map, HP ports, clocks and IRQ IDs | Complete Vivado block design and capture generated reports |
 | VP-08 | Final error encodings and register constants | Generate shared RTL/software definitions from approved interface ABI |
-| VP-09 | S2MM report ABI and trade-statistics behaviour | Define before trade contribution/reversal tests |
+| VP-09 | Optional bulk status-output ABI | Define only if a concrete non-trade status/report requirement needs S2MM |
 | VP-10 | Snapshot/replay service and live feed recovery details | Confirm provider/service specifications before live-feed recovery acceptance |
 | VP-11 | Counter widths, saturation and benchmark clear policy | Freeze in interface/performance specifications |
 | VP-12 | Exact board acceptance test procedures and result archive | Define with the first integrated Arty Z7-20 build |
@@ -837,7 +839,7 @@ The [Performance Report](../performance/performance_report.md) is the authority 
 # References and Related Documents
 
 1. `system_requirements.md` v0.7 — scope, functional requirements, recovery and provisional performance objectives.
-2. `market_data_protocol.md` v1.0 — ITCH/MoldUDP64 semantics, normalized event fields, canonical serialization and stream framing.
+2. `market_data_protocol.md` v1.1 — ITCH/MoldUDP64 semantics, normalized event fields, canonical serialization and stream framing.
 3. `hardware_architecture.md` v0.7 — Zynq PS/PL topology, AXI/DMA, DDR3, clocks and reset.
 4. `software_architecture.md` v0.3 — ARM software modules, runtime proposals, feed processing, staging and DMA ownership.
 5. `data_flow.md` v0.4 — end-to-end event movement, operating modes, backpressure and recovery lifecycle.
@@ -846,4 +848,4 @@ The [Performance Report](../performance/performance_report.md) is the authority 
 
 ---
 
-**End of document — Version 0.3**
+**End of document — Version 0.5**
