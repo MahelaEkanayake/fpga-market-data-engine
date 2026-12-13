@@ -1,27 +1,18 @@
 M0 UNIFIED PYTHON REGRESSION
-Run timestamp (UTC): 2026-12-13T14:38:30+00:00
+Run timestamp (UTC): 2026-12-13T14:54:45+00:00
 Repository root: /home/mahela-ekanayake/Desktop/fpga-market-data-engine
-Git HEAD: a987059b38841e2ee8ff192ccb94190bbe8d9f2e
-Working tree before run: dirty
-Tracked diff from HEAD SHA-256: f9921f4212ae9b452f6ad1bc3733fd5a9257d2fa10d69d6496febf8cc61647cb
+Git HEAD: 103ca1c2ebe329fecbdf8f4c1615d8611ac5358c
+Working tree before run: clean
+Tracked diff from HEAD SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 Untracked content SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 Untracked file count: 0
 Git status before run:
- M diagrams/04_event_frame.svg
- M diagrams/05_orderbook_structures.svg
- M diagrams/06_event_pipeline.svg
- M diagrams/07_backpressure.svg
- M diagrams/08_validity_recovery.svg
- M diagrams/09_startup_initialization.svg
- M diagrams/11_feed_sequence.svg
- M diagrams/12_ps_pl_interface.svg
- M diagrams/16_verification_strategy.svg
- M diagrams/17_verification_environment.svg
-Design/source/vector manifest SHA-256: 39b6adc0d79b0f6c4bd3f2a4105306b3d18c78655be1e767def8d4deec79ab7f
+(clean)
+Design/source/vector manifest SHA-256: 1527489680da2eac82550540a487faf4ac31ed5bb811554c3d480311b9675e14
 Python executable: /usr/bin/python3
 Python version: 3.14.4
 Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
-Per-suite timeout: 120 seconds
+Per-suite timeout: 300 seconds
 ==============================================================================
 
 ### GV — PASS
@@ -99,7 +90,7 @@ test_prot011.py: PASS
 --------------------------------------------------------------------
 Summary: 11 passed, 0 failed, 0 blocked, 11 total
 Log: verification/reports/evidence/protocol_tests.log
-SHA-256: 77c23f806adcc239e2f1abd54c4d9b2142659cf896112881565fb1cfb1411c0a
+SHA-256: 8a9a74c52542be4ccf9a86ce33a78755f357c3afe67c899fb60e90ea42b6dbda
 Updated report: verification/reports/m0_serializer_verification.md
 PROTOCOL SUITE: PASSED
 --- STDERR ---
@@ -113,10 +104,10 @@ Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3 Python reference-model verification
-Timestamp UTC: 2026-12-13T14:38:31.330159+00:00
+Timestamp UTC: 2026-12-13T14:54:46.398451+00:00
 Python: 3.14.4
 Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
-Git HEAD at test time: a987059b38841e2ee8ff192ccb94190bbe8d9f2e
+Git HEAD at test time: 103ca1c2ebe329fecbdf8f4c1615d8611ac5358c
 Source SHA-256: 21ed8fdef687877f5a2e9f4df8a05b7a8f9efcd8879e8055cee8f00f871e9669
 Scope: six displayed-book operations; no trade-statistics engine
 test_add_buy_and_sell (reference_model_tests.test_add.TestAdd.test_add_buy_and_sell) ... ok
@@ -193,8 +184,8 @@ Evidence: verification/reports/evidence/reference_model.log
 EVIDENCE ARTIFACT SHA-256
 GV (verification/reports/evidence/golden_vectors.log): 55bc5227136bce7f9e2061a90d289d802b6a23d0854c21f92097d13e35b59f38
 NT (verification/reports/evidence/negative_tests.log): 0666253c5c6b9e300aee5fe8b6ed2d9556db163623b4f2891de6b81c2f46a6d1
-PROT (verification/reports/evidence/protocol_tests.log): 77c23f806adcc239e2f1abd54c4d9b2142659cf896112881565fb1cfb1411c0a
-REF (verification/reports/evidence/reference_model.log): 2f8cbf1432544fc6791156a95a048b40341da1c4942cbaf0dc1331bf23f4f4d1
+PROT (verification/reports/evidence/protocol_tests.log): 8a9a74c52542be4ccf9a86ce33a78755f357c3afe67c899fb60e90ea42b6dbda
+REF (verification/reports/evidence/reference_model.log): 2024576ecc11b7c4cc69fe692a655474b430992d5844da9830a9f0ca4b36dce5
 
 ==============================================================================
 SUMMARY: 4 passed, 0 failed, 0 blocked, 0 active suites not run, 4 active suites
