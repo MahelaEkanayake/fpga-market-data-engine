@@ -102,10 +102,17 @@ def source_manifest_hash() -> str:
         REPO_ROOT / "hardware",
         REPO_ROOT / "verification" / "python",
         REPO_ROOT / "verification" / "vectors",
+        REPO_ROOT / "verification" / "schemas",
         REGISTRY_PATH,
         REPO_ROOT / "diagrams",
     ]
     suffixes = {".md", ".py", ".json", ".c", ".h", ".sv", ".v", ".svh", ".vh", ".dot"}
+    # The unified runner rewrites the dashboard after computing this digest.
+    # Exclude that generated status block so consecutive identical source runs
+    # have a stable design/source manifest. Generated reports/logs are not
+    # design inputs. Include verification/schemas so the event contract schema
+    # is part of the provenance hash.
+    excluded = {REPO_ROOT / "docs" / "verification" / "m0_progress_dashboard.md"}
     files: set[Path] = set()
     for root in roots:
         if root.is_file():
@@ -114,7 +121,7 @@ def source_manifest_hash() -> str:
             files.update(
                 p for p in root.rglob("*")
                 if p.is_file() and p.suffix.lower() in suffixes
-                and "__pycache__" not in p.parts
+                and p not in excluded and "__pycache__" not in p.parts
             )
     digest = hashlib.sha256()
     for path in sorted(files, key=lambda p: p.relative_to(REPO_ROOT).as_posix()):

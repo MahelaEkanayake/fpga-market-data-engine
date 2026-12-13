@@ -2,12 +2,12 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `verification_plan.md`  
-**Version:** 0.6
-**Status:** Updated after implementation of the independent Python order-book reference model and PROT-011 30-case event-specific negative matrix. M0.1/M0.2 remain open for schema, runtime-session, metadata-boundary and repeatability closeout; M0.3 has a working core but its full `REF-001`–`REF-015` acceptance remains open; M0.4 is planned; M0.5 has a registry-driven four-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
+**Version:** 0.7
+**Status:** Updated after implementation of the independent Python order-book reference model and PROT-011 30-case event-specific negative matrix and repository consistency cleanup. M0.1/M0.2 remain open for schema, runtime-session, metadata-boundary and repeatability closeout; M0.3 has a working core but its full `REF-001`–`REF-015` acceptance remains open; M0.4 is planned; M0.5 has a registry-driven four-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 **Primary implementation languages:** SystemVerilog, C and Python  
 **Date:** 13 December 2026
-**Aligned documents:** `system_requirements.md` v0.8; `market_data_protocol.md` v1.1; `hardware_architecture.md` v0.8; `software_architecture.md` v0.4; `data_flow.md` v0.5; `order_book_design.md` v0.5; `arm_fpga_interface.md` v0.3
+**Aligned documents:** `system_requirements.md` v0.9; `market_data_protocol.md` v1.2; `hardware_architecture.md` v0.9; `software_architecture.md` v0.5; `data_flow.md` v0.6; `order_book_design.md` v0.6; `arm_fpga_interface.md` v0.4
 
 ---
 
@@ -34,6 +34,7 @@ A test may be passed at one verification layer and still be unimplemented at a l
 
 | Version | Description |
 |---|---|
+| 0.7 | Corrected PROT-002 vector count and PROT-003 scope; clarified simulator selection and lifecycle milestone namespace. |
 | 0.1 | Initial system verification strategy covering protocol vectors, RTL unit/block testing, AXI/DDR and DMA integration, Python reference-model comparison, software tests, board bring-up, fault injection, traceability and evidence recording. |
 | 0.2 | Added the staged M0.1–M0.5 contract/test-infrastructure roadmap, decomposed M0.3 into reference-model development steps, introduced explicit reference-model test IDs, recorded the current Python verification baseline and clarified Python-versus-RTL evidence boundaries. |
 | 0.3 | Audited M0 status against the PROT execution log; corrected the stale PROT-001 coverage statement; separated serializer, transport-reference, order-book-reference and hardware verification; updated M0.1–M0.5 status and defined the M0 closeout sequence. |
@@ -74,7 +75,7 @@ This plan covers:
 - 256-bit AXI4-Stream two-beat event framing and the proposed 64-byte DDR staging-slot adapter.
 - ARM-side functional-test application, source validation, staging, DMA control and accelerator control/status services.
 - AXI4-Lite register behaviour and the proposed ARM–FPGA ABI.
-- AXI DMA MM2S input transfer and the later S2MM report path when implemented.
+- AXI DMA MM2S input transfer; optional future S2MM status export only if separately approved and specified.
 - DDR3 record access, BRAM hash bucket tables, order/price-level structures and event processing.
 - Book operations: `ADD`, `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE`.
 - Event acceptance, resource reservation, forwarding, publication, retirement, watermarks and backpressure.
@@ -178,7 +179,7 @@ The RTL environment should provide:
 - Assertions/checkers for protocol and structural invariants.
 - A mechanism to load the same golden event vectors used by the Python test environment.
 
-The specific simulator, AXI VIP/BFM product and coverage tooling are not frozen by this plan. The project may use vendor VIP or project-owned SystemVerilog BFMs; whichever is selected must be versioned and documented.
+Verilator and GTKWave are preferred open-source RTL simulation/waveform candidates in the SRD, but the final simulator, AXI VIP/BFM product and coverage tooling are not frozen by this plan; VP-02 tracks that decision. The project may use vendor VIP or project-owned SystemVerilog BFMs; whichever is selected must be versioned and documented.
 
 ## 3.3 On-Board Environment
 
@@ -292,8 +293,8 @@ Test IDs below are stable identifiers intended for traceability. Detailed vector
 | Test ID | Test objective | Minimum stimuli / checks |
 |---|---|---|
 | PROT-001 | Logical field contract | Valid vectors cover the six supported event types; verify field widths, field-validity rules and unused-field zeroing |
-| PROT-002 | Canonical 59-byte serializer | Check byte-for-byte output for hand-calculated golden vectors, including 64-bit IDs, sequence, timestamp and boundary prices/quantities |
-| PROT-003 | Padding and reserved fields | Seven canonical pad bits and all reserved/unused fields are zero; malformed non-zero padding is rejected |
+| PROT-002 | Canonical 59-byte serializer | Check byte-for-byte output for the nine supplied canonical images, including 64-bit IDs, sequence, timestamp and boundary prices/quantities |
+| PROT-003 | Canonical padding | Verify the seven zero pad bits in the canonical 59-byte image; reject a non-zero pad-bit mutation. Reserved/unused event fields are checked by PROT-010/PROT-011. |
 | PROT-004 | AXI4-Stream mapping | Verify lane 0 is `TDATA[7:0]`, beat 0/1 byte placement, `TKEEP` and per-event `TLAST` |
 | PROT-005 | 64-byte staging adapter | Verify 59 canonical bytes plus five zero slot-padding bytes; reject non-zero slot padding and invalid lengths |
 | PROT-006 | DMA batch framing | One slot, multiple slots, batch boundaries and back-to-back batches; `TLAST` remains per event, not per batch |
@@ -309,10 +310,10 @@ The following host-side execution results are recorded as the current Python ver
 
 - Golden-vector regression: `GV-001` through `GV-007` — 7/7 passed.
 - Negative-test regression: `NT-001` through `NT-007` — 7/7 passed.
-- The GV and NT suites therefore report **14 tests passed, 0 failed**.
+- GV reports 7/7 golden vectors passed; NT reports 7/7 negative cases passed. These use different evidence units and are not combined into a single count.
 - Python protocol/reference scripts `PROT-001` through `PROT-011` — 11/11 scripts passed; PROT-011 covers 30 event-specific negative cases.
 - Independent Python order-book reference model — 57/57 directed unit tests passed under REF.
-- The updated PROT execution log reports eight valid normalized book-event examples in PROT-001 and nine byte-for-byte canonical vectors in PROT-002. Unsupported codes `0x07`/`0x08` are covered by PROT-009; reserved-zero fields and the 48-bit timestamp bound are covered by PROT-010; event-specific invalid field combinations across the six operations are covered by 30 PROT-011 vectors.
+- The current PROT execution log reports eight valid normalized book-event examples in PROT-001 and nine byte-for-byte canonical vectors in PROT-002. Unsupported codes `0x07`/`0x08` are covered by PROT-009; reserved-zero fields and the 48-bit timestamp bound are covered by PROT-010; event-specific invalid field combinations across the six operations are covered by 30 PROT-011 vectors.
 
 The counts are different kinds of units: GV counts golden vectors, NT counts negative test cases, PROT counts executable protocol scripts and REF counts Python unit tests. These figures must not be added and presented as one total test count. They also do not measure complete semantic or hardware coverage.
 
@@ -321,9 +322,9 @@ The PROT-001 evidence below supersedes the earlier “not yet demonstrated” en
 | Requirement / behaviour | Test ID | Current evidence and status | Remaining evidence required |
 |---|---|---|---|
 | One valid example for every supported event category | PROT-001 | **Demonstrated at Python level:** eight examples cover ADD BUY/SELL, CANCEL, DELETE, EXECUTE, EXECUTE_WITH_PRICE variants and REPLACE | Review the vector-to-protocol traceability and confirm that the supported event inventory is complete |
-| Field widths and field-validity rules | PROT-001, NT-001–NT-007 | **Partially demonstrated:** selected width/type/required-field negatives pass; valid examples cover the listed event categories | Add a field-by-field boundary and per-event required/unused-field matrix; test all specified validity constraints |
-| Canonical serialization | GV-001–GV-007, PROT-002 | **Demonstrated for supplied vectors:** 7 GV vectors and 11 PROT canonical images passed byte-for-byte | Preserve hand-calculation/review provenance for each expected image; add any uncovered boundary patterns |
-| Seven canonical padding bits and reserved flags | PROT-003 | **Python reference check passed:** canonical padding checked and non-zero padding/reserved-flag mutations rejected | Extend to every reserved/unused-field rule in the protocol contract and later verify receiver-side rejection in RTL |
+| Field widths and field-validity rules | PROT-001, NT-001–NT-007 | **Partially demonstrated:** selected width/type/required-field negatives pass; valid examples cover the listed event categories | Complete metadata boundary and runtime-session traceability; the six-operation required/unused-field matrix is covered by PROT-011. |
+| Canonical serialization | GV-001–GV-007, PROT-002 | **Demonstrated for supplied vectors:** 7 GV vectors and 9 PROT canonical images passed byte-for-byte | Preserve hand-calculation/review provenance for each expected image; add any uncovered boundary patterns |
+| Seven canonical padding bits | PROT-003 | **Python reference check passed:** canonical padding checked and non-zero padding mutation rejected | Verify receiver-side rejection in RTL; reserved-zero event fields are covered separately by PROT-010/PROT-011 |
 | AXI4-Stream two-beat mapping | PROT-004 | **Python reference mapping passed; RTL not implemented/demonstrated** | Implement and simulate lane order, `TKEEP`, `TLAST` and actual handshake behaviour |
 | 64-byte DDR staging-slot representation | PROT-005 | **Python reference checks passed; PL adapter not implemented/demonstrated** | Implement and test slot alignment, 59-byte extraction, five zero slot-padding bytes and invalid-slot handling |
 | DMA batch framing | PROT-006 | **Python reference checks passed; DMA/PL path not implemented/demonstrated** | Verify multiple slots, back-to-back batches, transfer lengths and per-event framing through actual DMA and PL logic |
@@ -445,7 +446,7 @@ The detailed forwarding algorithms and event state-transition rules are owned by
 | IF-002 | Access semantics | RO/RW/WO/W1P/W1C behaviour, reserved bits read zero and invalid writes handled as specified |
 | IF-003 | Configuration validation | Base alignment, capacities, pool ranges, overlap, supported mode and apply only in safe state |
 | IF-004 | Command state machine | Init, apply, quiesce, resume, invalidate and graceful reset; illegal-state commands rejected and recorded |
-| IF-005 | Quiesce versus drain | Quiesce with partial frame/in-flight work; `DRAINED` only after event, AXI and required-report obligations complete |
+| IF-005 | Quiesce versus drain | Quiesce with partial frame/in-flight work; `DRAINED` only after accepted events, required book-state writes and AXI transaction responses complete |
 | IF-006 | Coherent snapshots | Capture/release, stable multiword fields, snapshot ID and no torn progress values |
 | IF-007 | Progress identity | Session ID + event tag + source feed sequence context; acceptance, publication and retirement are distinct |
 | IF-008 | Interrupts | Sticky sources, masks, acknowledgements, simultaneous sources and DMA IRQ separation |
@@ -546,7 +547,7 @@ At minimum, check the structural invariants defined in `order_book_design.md`:
 - RO status and identity registers are not modified by software writes.
 - Reserved register bits read zero.
 - `QUIESCED` indicates input admission stopped at a legal event boundary.
-- `DRAINED` is not asserted while accepted events, required transactions or report obligations remain.
+- `DRAINED` is not asserted while accepted events, required book-state writes or AXI transaction responses remain outstanding.
 - Snapshot fields remain stable while a snapshot is valid.
 - Progress watermarks are interpreted within the active stream epoch.
 - `BOOK_VALID` is cleared on a fatal consistency/memory condition and is not restored merely by clearing an error bit.
@@ -636,7 +637,7 @@ M0 is complete only when all five submilestones below have their stated delivera
 
 ## 8.1 M0 — Contract and Test Infrastructure
 
-M0 is divided into the following ordered submilestones:
+M0 is divided into the following ordered submilestones. These verification milestones use the `M0.x` namespace and are distinct from the SRD lifecycle milestones `SRM-01`–`SRM-10`:
 
 The five milestones have distinct ownership. GV/NT/PROT/REF are test-suite identifiers, not milestone numbers. In particular, PROT tests do not constitute the order-book reference model.
 
@@ -645,11 +646,10 @@ The five milestones have distinct ownership. GV/NT/PROT/REF are test-suite ident
 | GV | M0.1/M0.2 | Supplied golden inputs serialize to expected canonical bytes |
 | NT | M0.2 | Selected malformed/out-of-range inputs are rejected by the Python serializer |
 | PROT-001/002 | M0.1/M0.2 | Supplied valid event-category examples and canonical serialization vectors pass |
-| PROT-003 | M0.1/M0.2 | Canonical padding is checked and non-zero padding/reserved-field mutations are rejected by Python reference checks |
+| PROT-003 | M0.1/M0.2 | Canonical seven-bit padding is checked and a non-zero padding mutation is rejected by the Python reference checker; reserved-zero event fields are tested in PROT-010/PROT-011 |
 | PROT-004/005/006/007/008/009/010 | M0.2 reference-contract work; later hardware counterparts belong to M1/M2 and RTL verification | Python reference mapping for AXI beats, staging slots, batches, backpressure, sessions, unsupported codes and reserved-zero/timestamp rules; not actual RTL/DMA behaviour |
 | PROT-011 | M0.1/M0.2 | Thirty event-specific invalid cases across six operations; independent protocol oracle, semantic serializer rejection and reference-book no-mutation checks |
 | REF | M0.3 | Logical order-book state transitions, invariants and expected state after event sequences |
-
 | Submilestone | Activity | Required deliverable / exit condition | Current status |
 |---|---|---|---|
 | M0.1 | Golden test-vector specification | Versioned logical event schema, field/validity rules, canonical serialization definition, vector naming and expected-result format | **In progress — closeout**: 465-bit/59-byte contract, eight valid examples and 30 PROT-011 event-specific rejects across six operations are evidenced; automated schema regression, runtime-session API and metadata-boundary/round-trip traceability remain open |
@@ -842,14 +842,14 @@ The [Performance Report](../performance/performance_report.md) is the authority 
 
 # References and Related Documents
 
-1. `system_requirements.md` v0.7 — scope, functional requirements, recovery and provisional performance objectives.
-2. `market_data_protocol.md` v1.1 — ITCH/MoldUDP64 semantics, normalized event fields, canonical serialization and stream framing.
-3. `hardware_architecture.md` v0.7 — Zynq PS/PL topology, AXI/DMA, DDR3, clocks and reset.
-4. `software_architecture.md` v0.3 — ARM software modules, runtime proposals, feed processing, staging and DMA ownership.
-5. `data_flow.md` v0.4 — end-to-end event movement, operating modes, backpressure and recovery lifecycle.
-6. `order_book_design.md` v0.4 — PL records, data structures, event operations, forwarding, publication/retirement and structural invariants.
-7. `arm_fpga_interface.md` v0.2 — proposed register ABI, buffer ownership, snapshots, interrupts and reset handshakes.
+1. `system_requirements.md` v0.9 — scope, functional requirements, recovery and provisional performance objectives.
+2. `market_data_protocol.md` v1.2 — ITCH/MoldUDP64 semantics, normalized event fields, canonical serialization and stream framing.
+3. `hardware_architecture.md` v0.9 — Zynq PS/PL topology, AXI/DMA, DDR3, clocks and reset.
+4. `software_architecture.md` v0.5 — ARM software modules, runtime proposals, feed processing, staging and DMA ownership.
+5. `data_flow.md` v0.6 — end-to-end event movement, operating modes, backpressure and recovery lifecycle.
+6. `order_book_design.md` v0.6 — PL records, data structures, event operations, forwarding, publication/retirement and structural invariants.
+7. `arm_fpga_interface.md` v0.4 — proposed register ABI, buffer ownership, snapshots, interrupts and reset handshakes.
 
 ---
 
-**End of document — Version 0.5**
+**End of document — Version 0.7**

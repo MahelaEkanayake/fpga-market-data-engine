@@ -267,7 +267,7 @@ The suite checks logical event examples, event-specific invalid-field combinatio
 |---|---|---|
 | PROT-001 | Eight valid book-only normalized-event examples are accepted and serialized: ADD BUY, ADD SELL, CANCEL, DELETE, EXECUTE, EXECUTE_WITH_PRICE variants and REPLACE. Codes 0x07 and 0x08 are covered as unsupported-code negative cases in PROT-009. | PASS — Python |
 | PROT-002 | Nine canonical serialization golden vectors match the expected output byte-for-byte; each output is 59 bytes. | PASS — Python |
-| PROT-003 | Canonical padding is checked; non-zero padding and reserved-flag mutations are rejected by the Python reference oracle. | PASS — Python reference |
+| PROT-003 | Canonical seven-bit padding is checked; a non-zero padding mutation is rejected by the Python reference checker. Reserved-zero event fields are covered by PROT-010/011. | PASS — Python reference |
 | PROT-004 | Two-beat AXI4-Stream reference mapping, byte-lane order, `TKEEP` and per-event `TLAST` match the expected reference. | PASS — Python reference |
 | PROT-005 | Three valid six-operation 64-byte staging slots match the expected layout; a non-zero slot-padding mutation is rejected. | PASS — Python reference |
 | PROT-006 | Three batches and six valid six-operation staging slots are checked; the reference `TLAST` sequence is verified per event. | PASS — Python reference |
@@ -286,7 +286,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 **Runner command:** `python3 verification/python/protocol_tests/run_all_prot_tests.py`
 
-**Run timestamp (UTC):** `2026-12-13T12:14:52+00:00`
+**Run timestamp (UTC):** `2026-12-13T14:35:14+00:00`
 
 ### 7.4 Latest results
 
@@ -294,7 +294,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 |---|---|---|
 | PROT-001 | Logical normalized-event field contract | **PASS** |
 | PROT-002 | Canonical 59-byte serializer | **PASS** |
-| PROT-003 | Canonical padding and reserved event flags | **PASS** |
+| PROT-003 | Canonical seven-bit padding; reserved-zero event fields are PROT-010/011 | **PASS** |
 | PROT-004 | 256-bit AXI4-Stream byte-lane mapping | **PASS** |
 | PROT-005 | 64-byte DDR staging-slot reference checks | **PASS** |
 | PROT-006 | DMA batch framing and per-event TLAST reference checks | **PASS** |
@@ -317,7 +317,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 Execution log: `verification/reports/evidence/protocol_tests.log`
 
-SHA-256: `b94433421bd31db2193d3c56508e137cdffa6f5206ca55b851934618277f52b9`
+SHA-256: `caf0d5d3904b8bc5bc7daa7dc4e3c755d2fccb7c948d895966bd613fb4b2b57e`
 
 Python version: `3.14.4`
 <!-- PROT_RUN_RESULTS_END -->
@@ -328,7 +328,7 @@ The following items remain to be verified at the implementation level:
 
 - **PROT-001:** The test confirms the supplied valid examples were accepted and serialized by the Python test path. It does not exhaustively test every possible semantic combination.
 - **PROT-002:** The test compares the Python serializer output against the nine supplied canonical byte images. It does not test an RTL serializer.
-- **PROT-003:** The recorded checks use a Python reference oracle. A DUT receiver hook or equivalent RTL test is still required to prove that the implemented receiver rejects invalid padding and reserved bits.
+- **PROT-003:** The recorded check covers canonical seven-bit padding and rejection of a non-zero pad-bit mutation using the Python reference checker. Reserved-zero event fields are covered separately by PROT-010/011. A DUT receiver hook or equivalent RTL test is still required to prove receiver-side padding rejection.
 - **PROT-004:** The recorded mapping is a Python reference result. RTL AXI4-Stream data, byte lanes, `TKEEP`, `TLAST` and handshake timing still require simulation.
 - **PROT-005:** The recorded staging-slot checks are Python reference checks. The actual PL staging adapter and its error/rejection behaviour still require implementation-level verification.
 - **PROT-006:** The test checks reference batch and event-framing expectations. The actual AXI DMA transfer path and PL framing adapter remain to be verified.
@@ -342,16 +342,16 @@ Accordingly, the PROT suite has passed **at the Python protocol/reference level 
 
 ## 8. Consolidated Regression Status
 
-The counts below use the units reported by each runner: GV counts golden vectors, NT counts negative test cases, and PROT counts test scripts. These units are not identical, so the aggregate is a count of **reported suite entries**, not a count of every assertion or internal check executed. The historical Git provenance record predates the current PROT-001 to PROT-011 suite. Current suite results are recorded in Section 7.3.
+The counts below use the units reported by each runner: GV counts golden vectors, NT counts negative test cases, and PROT counts test scripts. These units are not identical and must not be summed into a combined test total. The historical Git provenance record predates the current PROT-001 to PROT-011 suite. Current suite results are recorded in Section 7.3.
 
 | Regression group | Reported unit | Count | Passed | Failed | Result |
 |---|---|---:|---:|---:|---|
 | Golden-vector regression (GV) | Golden vectors | 7 | 7 | 0 | PASS |
 | Negative-test regression (NT) | Negative test cases | 7 | 7 | 0 | PASS |
 | Protocol regression (PROT) | Python test scripts | 11 | 11 | 0 | PASS |
-| **Reported suite entries** | **Mixed units; not individual assertions** | **25** | **25** | **0** | PASS |
+| Reference-model regression (REF) | Directed model tests | 57 | 57 | 0 | PASS |
 
-The combined row is a summary of the three reported regression groups only. It does not imply that all underlying assertions have been enumerated or that RTL, DMA integration or board-level verification has been completed.
+The table reports each of the four active regression groups in its own evidence unit. The counts are not combined into a single test total and do not imply that all underlying assertions have been enumerated or that RTL, DMA integration or board-level verification has been completed.
 
 ## 9. Overall Conclusion
 
@@ -360,6 +360,7 @@ The recorded Python regression results are:
 - **GV:** 7 of 7 golden vectors passed.
 - **NT:** 7 of 7 negative test cases passed.
 - **PROT:** 11 of 11 Python protocol test scripts passed, including 30/30 event-specific negative cases in PROT-011.
+- **REF:** 57 of 57 directed Python reference-model tests passed.
 
 These results provide host-side evidence for the normalized-event serializer, input validation and selected protocol/reference rules.
 

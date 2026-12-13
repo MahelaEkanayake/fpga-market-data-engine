@@ -195,6 +195,7 @@ Engineering documentation is organized by subject under `docs/`. All diagrams ar
 │   ├── performance/performance_report.md
 │   └── verification/
 │       ├── verification_plan.md
+│       ├── m0_1_event_traceability.md
 │       ├── m0_progress_dashboard.md
 │       └── m0_3_reference_model.md
 ├── software/
@@ -243,7 +244,7 @@ For the document index, reading order and document ownership rules, see the [Doc
 
 **Current stage: Python-side verification foundation implemented; M0 remains open.** The independent Python order-book reference engine is implemented; the current directed regression is 57 tests. See the M0 dashboard and evidence files for the latest execution record. GV, NT and PROT cover serializer/input validation and Python protocol-reference behaviour. The unified regression runs GV + NT + PROT + REF.
 
-The current documentation baseline includes System Requirements v0.8, Market Data Protocol v1.1, Hardware Architecture v0.8, Software Architecture v0.4, Order Book Design v0.5, Data Flow Design v0.5, ARM–FPGA Interface v0.3 and Verification Plan v0.5.
+The current documentation baseline includes System Requirements v0.9, Market Data Protocol v1.2, Hardware Architecture v0.9, Software Architecture v0.5, Order Book Design v0.6, Data Flow Design v0.6, ARM–FPGA Interface v0.4 and Verification Plan v0.7.
 
 The updated host-side baseline is recorded by the included regression evidence after running the documented command. GV, NT, PROT and REF report different units; consult the M0 dashboard rather than treating suite totals as equivalent assertions. These counts use different reporting units and must not be summed as if they were individual assertions. The results establish only the tested Python behaviour; they do not demonstrate RTL correctness, AXI hardware behaviour, DMA operation, Zynq integration or board-level correctness. See `verification/reports/m0_serializer_verification.md`, `docs/verification/m0_3_reference_model.md` and `docs/verification/m0_progress_dashboard.md` for scope and evidence.
 
@@ -292,7 +293,7 @@ Each document owns a distinct part of the design. Update the authoritative docum
 | ARM software modules, runtime selection, feed processing, DMA/buffer ownership and recovery coordination | [Software Architecture](docs/architecture/software_architecture.md) |
 | End-to-end data movement, operating modes, lifecycle, backpressure and recovery | [Data Flow Design](docs/architecture/data_flow.md) |
 | Internal PL records, data structures, state transitions, forwarding and invariants | [Order Book Design](docs/architecture/order_book_design.md) |
-| Software-visible register ABI, DMA buffer ownership, snapshots and report interface requirements | [ARM–FPGA Interface](docs/architecture/arm_fpga_interface.md) |
+| Software-visible register ABI, DMA buffer ownership and status snapshots; optional future S2MM export | [ARM–FPGA Interface](docs/architecture/arm_fpga_interface.md) |
 | Verification methodology and test coverage | [Verification Plan](docs/verification/verification_plan.md) |
 | Measured performance and benchmark evidence | [Performance Report](docs/performance/performance_report.md) |
 

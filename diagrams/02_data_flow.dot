@@ -37,13 +37,13 @@ digraph G {
   adapter [label="PL stream adapter\nremove 5 slot-pad bytes\ncreate per-event TKEEP / TLAST"];
   engine [label="PL event ingress + order-book engine\naccept → validate → lookup / reserve\n→ prepare → publish → writeback → retire"];
   status [label="PL status / progress / displayed-book summary\nerrors and diagnostics"];
-  report [label="ARM report / status collector\nhost-result interface transport TBD"];
+  report [label="ARM progress/status snapshot consumer\nhost-result comparison and diagnostics"];
   result [label="PC result comparison\nobserved results vs Python reference model"];
 
   testdecode -> select [label="test source"];
   filter -> select [label="live source"];
   select -> common [label="one enabled source"];
-  common -> serial -> staging -> dma -> adapter -> engine -> status -> report;
+  common -> serial -> staging -> dma -> adapter -> engine -> status -> report [label="coherent AXI4-Lite snapshot/status"];
   pc -> result [style=dotted, label="expected results"];
   report -> result [style=dashed, label="observed results / diagnostics"];
 

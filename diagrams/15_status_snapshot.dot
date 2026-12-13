@@ -1,5 +1,5 @@
 digraph SnapshotProtocol {
-  graph [rankdir=LR, bgcolor="white", pad="0.22", nodesep="0.35", ranksep="0.55", splines=ortho, fontname="Arial", fontsize=18, labelloc=t, label="Coherent Status Snapshot and Progress Reporting"];
+  graph [rankdir=LR, bgcolor="white", pad="0.22", nodesep="0.35", ranksep="0.55", splines=ortho, fontname="Arial", fontsize=18, labelloc=t, label="Coherent Status Snapshot and Progress Interface"];
   node [shape=box, style="rounded,filled", fillcolor="#F4F7FA", color="#38536B", penwidth=1.2, fontname="Arial", fontsize=10, margin="0.15,0.10"];
   edge [fontname="Arial", fontsize=9, color="#40566B", penwidth=1.2, arrowsize=0.7];
   sw [label="ARM control service\nreads AXI4-Lite", fillcolor="#EAF2F8"];
@@ -11,9 +11,9 @@ digraph SnapshotProtocol {
   sw -> cap -> latch -> valid -> read -> release;
   prog [shape=record, label="{Progress identity|STREAM_SESSION_ID|LAST_ACCEPTED: tag + feed sequence|LAST_PUBLISHED: tag + feed sequence|LAST_RETIRED: tag + feed sequence}", fillcolor="#FFF4DE", color="#9B7432"];
   latch -> prog [xlabel="captured together", style=dashed];
-  irq [label="PL IRQ sources\nfault • init • quiesce/drain\ncoalesced progress • report", fillcolor="#F0ECF8", color="#75618F"];
+  irq [label="PL IRQ sources\nfault • init • quiesce/drain\ncoalesced progress notification", fillcolor="#F0ECF8", color="#75618F"];
   irq -> sw [xlabel="notify; then snapshot", style=dashed, color="#75618F"];
-  dma [label="DMA IRQs are separate\nMM2S/S2MM completion/error", fillcolor="#FCEFE8", color="#A65E3A"];
+  dma [label="DMA IRQs are separate\nMM2S completion/error\nS2MM only if optional future path is enabled", fillcolor="#FCEFE8", color="#A65E3A"];
   dma -> sw [xlabel="DMA driver path", style=dashed, color="#A65E3A"];
   note [shape=note, label="The PL may continue processing while the snapshot bank is held.\nDMA completion, progress notification and event retirement remain distinct.", fillcolor="#FFFBEA", color="#A28A43"];
   note -> read [style=dotted, arrowhead=none];

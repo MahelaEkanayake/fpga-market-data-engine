@@ -10,7 +10,7 @@
 ### Project and documentation
 
 - `README.md` — project overview, architecture boundaries, project status and navigation.
-- `UPDATE_INSTRUCTIONS.md` — safe replacement procedure, test commands and commit instructions.
+- `UPDATE_INSTRUCTIONS.md` — safe replacement procedure, verification commands and staged commit messages.
 - `docs/README.md` — documentation index, reading order and ownership.
 - `docs/requirements/system_requirements.md` — system objectives, functional requirements, capacities and constraints.
 - `docs/protocol/market_data_protocol.md` — ITCH/MoldUDP64 semantics and normalized-event contract.

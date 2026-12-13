@@ -18,7 +18,7 @@ digraph BufferOwnership {
     label="Independent PL event lifecycle"; color="#6B879E"; style="rounded";
     accepted [label="LAST_ACCEPTED\ncomplete 2-beat event accepted", fillcolor="#EAF2F8"];
     published [label="LAST_PUBLISHED\nlogical update visible", fillcolor="#E8F4EE", color="#3B7758"];
-    retired [label="LAST_RETIRED\nrequired writes/reports complete", fillcolor="#E8F4EE", color="#3B7758"];
+    retired [label="LAST_RETIRED\nrequired writes and internal completion complete", fillcolor="#E8F4EE", color="#3B7758"];
     accepted -> published [xlabel="ordered publication"];
     published -> retired [xlabel="ordered retirement"];
   }

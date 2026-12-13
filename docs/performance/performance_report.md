@@ -20,7 +20,7 @@ The system-level performance objectives are owned by `../requirements/system_req
 
 ## 2. Provisional objectives (not measured results)
 
-The following values are copied from the current System Requirements v0.7 baseline. They are targets, not current performance claims.
+The following values are copied from the current System Requirements v0.9 baseline. They are targets, not current performance claims.
 
 | Parameter | Initial target | Stretch target | Status |
 |---|---:|---:|---|
@@ -42,7 +42,7 @@ Record warm-up policy, measurement duration, event mix, book occupancy, backpres
 
 ### 3.2 Processing latency
 
-The primary accelerator latency boundary is event acceptance at the defined hardware ingress interface through committed order-book update/completion availability, consistent with System Requirements v0.7 §8.2. Record the exact signal/counter or simulation timestamps used to establish both endpoints.
+The primary accelerator latency boundary is event acceptance at the defined hardware ingress interface through committed order-book update/completion availability, consistent with System Requirements v0.9 §8.2. Record the exact signal/counter or simulation timestamps used to establish both endpoints.
 
 Report mean, median, p95, p99, p99.9 and maximum observed latency when sample size supports those statistics. Do not call the maximum observed value a worst-case bound. Measure host-to-FPGA end-to-end latency separately and state its boundaries.
 

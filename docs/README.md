@@ -33,6 +33,7 @@ repository-root/
 │   ├── performance/performance_report.md
 │   └── verification/
 │       ├── verification_plan.md
+│       ├── m0_1_event_traceability.md
 │       ├── m0_progress_dashboard.md
 │       └── m0_3_reference_model.md
 ├── software/
@@ -43,10 +44,12 @@ repository-root/
 │       ├── events.py
 │       ├── model.py
 │       └── invariants.py
+├── .gitignore
 └── verification/
     ├── schemas/
     │   ├── README.md
     │   └── normalized_event_v1.schema.json
+    ├── suite_registry.json
     ├── python/run_m0_regression.py
     ├── python/{golden_vector_tests,negative_tests,protocol_tests,reference_model_tests}/
     ├── vectors/{golden_vectors,negative_test_vectors,protocol_test_vectors,reference_model_vectors}/
@@ -59,7 +62,7 @@ repository-root/
 
 | Document | Version | Status |
 |---|---:|---|
-| [System Requirements](requirements/system_requirements.md) | 0.8 | Architecture baseline established; Python serializer/protocol-reference suites passed; system implementation and M0 acceptance closeout pending |
+| [System Requirements](requirements/system_requirements.md) | 0.9 | Architecture baseline established; Python serializer/protocol-reference suites passed; system implementation and M0 acceptance closeout pending |
 
 The SRD owns system scope, external behaviour, functional/software requirements, capacities, validity, reset/recovery requirements and provisional performance objectives.
 
@@ -67,7 +70,7 @@ The SRD owns system scope, external behaviour, functional/software requirements,
 
 | Document | Version | Status |
 |---|---:|---|
-| [Market Data Protocol](protocol/market_data_protocol.md) | 1.1 | ITCH/MoldUDP64 semantics and normalized-event contract specified; provider-specific recovery and implementation verification remain open |
+| [Market Data Protocol](protocol/market_data_protocol.md) | 1.2 | ITCH/MoldUDP64 semantics and normalized-event contract specified; provider-specific recovery and implementation verification remain open |
 
 The protocol document owns external feed semantics, message mapping, the 465-bit normalized-event payload, canonical serialization, AXI4-Stream framing and progress semantics.
 
@@ -75,11 +78,11 @@ The protocol document owns external feed semantics, message mapping, the 465-bit
 
 | Document | Version | Status | Authority |
 |---|---:|---|---|
-| [Hardware Architecture](architecture/hardware_architecture.md) | 0.8 | Design draft; Vivado integration and validation pending | Zynq platform, PS/PL partition, AXI/DMA, DDR3/BRAM, clock/reset and hardware topology |
-| [Software Architecture](architecture/software_architecture.md) | 0.4 | Initial ARM software design; runtime and network-stack choices partly open | ARM modules, feed processing, execution model, buffer ownership, DMA/control software and recovery coordination |
-| [Data Flow Design](architecture/data_flow.md) | 0.5 | End-to-end data-flow draft; system integration pending | Cross-component event movement, startup, backpressure, validity, recovery, reset and lifecycle |
-| [Order Book Design](architecture/order_book_design.md) | 0.5 | Detailed PL design; RTL verification pending | Internal records, hashes, queues/lists, forwarding, event semantics, publication/retirement and invariants |
-| [ARM–FPGA Interface](architecture/arm_fpga_interface.md) | 0.3 | Proposed ABI; RTL/Vivado implementation and final report ABI pending | Register map, command/status semantics, snapshots, DMA ownership, progress identity, interrupt classes and recovery handshake |
+| [Hardware Architecture](architecture/hardware_architecture.md) | 0.9 | Design draft; Vivado integration and validation pending | Zynq platform, PS/PL partition, AXI/DMA, DDR3/BRAM, clock/reset and hardware topology |
+| [Software Architecture](architecture/software_architecture.md) | 0.5 | Initial ARM software design; runtime and network-stack choices partly open | ARM modules, feed processing, execution model, buffer ownership, DMA/control software and recovery coordination |
+| [Data Flow Design](architecture/data_flow.md) | 0.6 | End-to-end data-flow draft; system integration pending | Cross-component event movement, startup, backpressure, validity, recovery, reset and lifecycle |
+| [Order Book Design](architecture/order_book_design.md) | 0.6 | Detailed PL design; RTL verification pending | Internal records, hashes, queues/lists, forwarding, event semantics, publication/retirement and invariants |
+| [ARM–FPGA Interface](architecture/arm_fpga_interface.md) | 0.4 | Proposed ABI; RTL/Vivado implementation pending; optional future S2MM status-export ABI is outside the initial baseline | Register map, command/status semantics, snapshots, DMA ownership, progress identity, interrupt classes and recovery handshake |
 
 ### Architecture diagrams
 
@@ -91,14 +94,14 @@ See the [root-level diagram catalogue](../diagrams/README.md). All 18 diagrams a
 - The **software architecture** owns ARM-side software responsibilities and platform/runtime decisions.
 - The **data-flow design** owns cross-component lifecycle and flow sequencing.
 - The **order-book design** owns PL internal data structures and update/commit rules.
-- The **ARM–FPGA interface specification** owns the software-visible register ABI, command/status semantics, buffer contract, snapshots and report-interface requirements.
+- The **ARM–FPGA interface specification** owns the software-visible register ABI, command/status semantics, buffer contract and snapshots; optional future S2MM status export is separately gated.
 - The **market-data protocol** owns external feed semantics and normalized-event encoding.
 
 ## 4. Verification
 
 | Document | Version | Status |
 |---|---:|---|
-| [Verification Plan](verification/verification_plan.md) | 0.6 | See the latest M0 dashboard/evidence for host-side results; M0 acceptance and hardware verification remain open |
+| [Verification Plan](verification/verification_plan.md) | 0.7 | See the latest M0 dashboard/evidence for host-side results; M0 acceptance and hardware verification remain open |
 | [M0.1 Event Traceability](verification/m0_1_event_traceability.md) | Draft | Six-operation field-to-implementation/test matrix; PROT-011 event-specific negatives pass, but schema/runtime/metadata closure remains open |
 
 The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. The root-level `verification/schemas/normalized_event_v1.schema.json` defines the versioned JSON shape and field-range contract for normalized book events. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.

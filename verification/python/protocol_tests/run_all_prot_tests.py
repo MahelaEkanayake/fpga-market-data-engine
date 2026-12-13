@@ -76,7 +76,7 @@ def render_dynamic_results(results: list[dict], log_path: Path, log_hash: str,
     descriptions = [
         "Logical normalized-event field contract",
         "Canonical 59-byte serializer",
-        "Canonical padding and reserved event flags",
+        "Canonical seven-bit padding; reserved-zero event fields are PROT-010/011",
         "256-bit AXI4-Stream byte-lane mapping",
         "64-byte DDR staging-slot reference checks",
         "DMA batch framing and per-event TLAST reference checks",

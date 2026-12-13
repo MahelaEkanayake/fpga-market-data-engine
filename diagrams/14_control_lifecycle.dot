@@ -8,7 +8,7 @@ digraph ControlLifecycle {
   ready [label="READY / QUIESCED\nINIT_DONE = 1\nno new events accepted", fillcolor="#E8F4EE", color="#3B7758"];
   run [label="RUNNING\nRESUME accepted\ncomplete event frames may be accepted", fillcolor="#E8F4EE", color="#3B7758"];
   quiesce [label="QUIESCING\nQUIESCE_REQUEST\nstop at event-frame boundary", fillcolor="#FFF4DE", color="#9B7432"];
-  drain [label="DRAINED\ntracker empty; writes/responses resolved\nrequired reports accounted for", fillcolor="#E8F4EE", color="#3B7758"];
+  drain [label="DRAINED\ntracker empty; writes/responses resolved\ninternal completion conditions satisfied", fillcolor="#E8F4EE", color="#3B7758"];
   fault [label="FAULT\nstop acceptance/publication\nBOOK_VALID = 0; capture diagnostics", fillcolor="#FBECEC", color="#A74A4A"];
   reset -> cfg [xlabel="PS ready + APPLY_CONFIG"];
   cfg -> init [xlabel="INIT_REQUEST"];
@@ -21,7 +21,7 @@ digraph ControlLifecycle {
   init -> fault [xlabel="init failure"];
   quiesce -> fault [xlabel="drain/transaction failure"];
   fault -> reset [xlabel="resolve transactions + reconstruct"];
-  note [shape=note, label="STATUS flags:\nQUIESCED = ingress stopped at a legal frame boundary.\nDRAINED = all accepted event work and required\ntransaction/report obligations are accounted for.\nWatermark equality alone is not a drain proof.", fillcolor="#FFFBEA", color="#A28A43"];
+  note [shape=note, label="STATUS flags:\nQUIESCED = ingress stopped at a legal frame boundary.\nDRAINED = all accepted event work and required\nmemory-transaction obligations are accounted for.\nWatermark equality alone is not a drain proof.", fillcolor="#FFFBEA", color="#A28A43"];
   note -> drain [style=dotted, arrowhead=none];
 
   arrow_legend [shape=note, style="filled", fillcolor="#F4F7FA", color="#526477",

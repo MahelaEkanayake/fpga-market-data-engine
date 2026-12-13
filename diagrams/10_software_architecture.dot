@@ -34,10 +34,10 @@ digraph G {
     router -> recovery [style=dashed, label="global feed-state events"];
   }
   common [label="Common event producer\nnormalizer + field validator + 59-byte serializer"];
-  buffers [shape=cylinder, label="PS-managed DDR3\nevent staging / record pools / status buffers"];
+  buffers [shape=cylinder, label="PS-managed DDR3\nMM2S event staging / order and price records\nARM feed-recovery and test buffers"];
   dma [label="DMA manager\nMM2S event batches / optional status return"];
   ctrl [label="PL control/status service\nAXI4-Lite + interrupt handling"];
-  reports [label="Status manager\nwatermarks / book summaries / errors"];
+  reports [label="Status manager\nAXI4-Lite snapshots / watermarks / book summaries / errors"];
   host [label="Host result interface\nPython reference comparison"];
   validate -> common;
   filter -> common;
@@ -47,7 +47,7 @@ digraph G {
   ctrl -> telemetry [style=dashed];
   recovery -> mode [style=dashed];
   ctrl -> reports [style=dashed, label="coherent status"];
-  buffers -> reports [style=dashed, label="S2MM report buffers"];
+  buffers -> reports [style=dashed, label="optional future S2MM status export only"];
   reports -> telemetry [style=dashed];
   telemetry -> host [style=dashed];
   note [shape=note, style="filled", fillcolor="#FFF8E6", color="#B48A35",
