@@ -1,15 +1,12 @@
 M0 UNIFIED PYTHON REGRESSION
-Run timestamp (UTC): 2026-12-13T10:55:03+00:00
+Run timestamp (UTC): 2026-12-13T12:14:51+00:00
 Repository root: /home/mahela-ekanayake/Desktop/fpga-market-data-engine
-Git HEAD: ff2c35d29ee51a18d6a8b5bf2ee27c69b4f4a40e
+Git HEAD: 9285c40ae2a6f20403e6c2d1594f21c81f70ec68
 Working tree before run: dirty
-Tracked diff from HEAD SHA-256: 8c2ec22627909a3019f62025fc7b3178e61dcb38f5c7fd3023ad19b6fc21ac0b
-Untracked content SHA-256: 5b9f05c22d8f811f6cebcf591f822249a54750e8b003a9a31c2d47b96f3ad01f
-Untracked file count: 31
+Tracked diff from HEAD SHA-256: 859fca39635a4a1def6df3ff21467fa525bcf27135917aa7b82c86309112ca58
+Untracked content SHA-256: 888da30501bce3c6c2fd5394cd891814ecee806665c2d1a31384cee911557115
+Untracked file count: 1
 Git status before run:
- M PACKAGE_MANIFEST.md
- M README.md
- D UPDATE_INSTRUCTIONS.md
  M diagrams/01_system_context.svg
  M diagrams/02_data_flow.svg
  M diagrams/03_ps_pl_hardware.svg
@@ -28,49 +25,13 @@ Git status before run:
  M diagrams/16_verification_strategy.svg
  M diagrams/17_verification_environment.svg
  M diagrams/18_test_traceability.svg
- M docs/README.md
- M docs/verification/m0_1_event_traceability.md
  M docs/verification/m0_progress_dashboard.md
- M docs/verification/verification_plan.md
- M verification/python/protocol_tests/common.py
- M verification/python/protocol_tests/run_all_prot_tests.py
  M verification/reports/evidence/m0_regression.log
  M verification/reports/evidence/protocol_tests.log
  M verification/reports/evidence/reference_model.log
  M verification/reports/m0_serializer_verification.md
- M verification/suite_registry.json
-?? verification/python/protocol_tests/test_prot011.py
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_001.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_002.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_003.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_004.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_005.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_006.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_007.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_008.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_009.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_010.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_011.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_012.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_013.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_014.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_015.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_016.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_017.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_018.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_019.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_020.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_021.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_022.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_023.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_024.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_025.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_026.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_027.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_028.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_029.json
-?? verification/vectors/protocol_test_vectors/prot011/prot_011_030.json
-Design/source/vector manifest SHA-256: ab92d3ac1a8f6ecac3df96052d76032945ac359aa0c5c8b41a1f52e91b89f09c
+?? UPDATE_INSTRUCTIONS.md
+Design/source/vector manifest SHA-256: e8c76ac9494ed1d40a3a0009a4a7393927378fa2a3fa1dc17b035fb3c529453b
 Python executable: /usr/bin/python3
 Python version: 3.14.4
 Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
@@ -152,7 +113,7 @@ test_prot011.py: PASS
 --------------------------------------------------------------------
 Summary: 11 passed, 0 failed, 0 blocked, 11 total
 Log: verification/reports/evidence/protocol_tests.log
-SHA-256: c8b77654c48f4af060822617ba9603261595fbf9508abc0f507f41c6e3fc6c9e
+SHA-256: b94433421bd31db2193d3c56508e137cdffa6f5206ca55b851934618277f52b9
 Updated report: verification/reports/m0_serializer_verification.md
 PROTOCOL SUITE: PASSED
 --- STDERR ---
@@ -166,10 +127,10 @@ Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3 Python reference-model verification
-Timestamp UTC: 2026-12-13T10:55:04.322095+00:00
+Timestamp UTC: 2026-12-13T12:14:52.361992+00:00
 Python: 3.14.4
 Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
-Git HEAD at test time: ff2c35d29ee51a18d6a8b5bf2ee27c69b4f4a40e
+Git HEAD at test time: 9285c40ae2a6f20403e6c2d1594f21c81f70ec68
 Source SHA-256: 21ed8fdef687877f5a2e9f4df8a05b7a8f9efcd8879e8055cee8f00f871e9669
 Scope: six displayed-book operations; no trade-statistics engine
 test_add_buy_and_sell (reference_model_tests.test_add.TestAdd.test_add_buy_and_sell) ... ok
@@ -246,8 +207,8 @@ Evidence: verification/reports/evidence/reference_model.log
 EVIDENCE ARTIFACT SHA-256
 GV (verification/reports/evidence/golden_vectors.log): 55bc5227136bce7f9e2061a90d289d802b6a23d0854c21f92097d13e35b59f38
 NT (verification/reports/evidence/negative_tests.log): 0666253c5c6b9e300aee5fe8b6ed2d9556db163623b4f2891de6b81c2f46a6d1
-PROT (verification/reports/evidence/protocol_tests.log): c8b77654c48f4af060822617ba9603261595fbf9508abc0f507f41c6e3fc6c9e
-REF (verification/reports/evidence/reference_model.log): dcfbd489c57c0993a98be9ee7d8cd64d30025c3b7cd9ecf85341d6d715a77445
+PROT (verification/reports/evidence/protocol_tests.log): b94433421bd31db2193d3c56508e137cdffa6f5206ca55b851934618277f52b9
+REF (verification/reports/evidence/reference_model.log): e6a2a2eaf246347d2a7736406a4aedaabaaa9335f9b5e0ae1ddc5d793306e965
 
 ==============================================================================
 SUMMARY: 4 passed, 0 failed, 0 blocked, 0 active suites not run, 4 active suites

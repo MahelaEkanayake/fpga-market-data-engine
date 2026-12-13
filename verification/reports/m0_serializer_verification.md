@@ -286,7 +286,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 **Runner command:** `python3 verification/python/protocol_tests/run_all_prot_tests.py`
 
-**Run timestamp (UTC):** `2026-12-13T10:55:04+00:00`
+**Run timestamp (UTC):** `2026-12-13T12:14:52+00:00`
 
 ### 7.4 Latest results
 
@@ -317,7 +317,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 Execution log: `verification/reports/evidence/protocol_tests.log`
 
-SHA-256: `c8b77654c48f4af060822617ba9603261595fbf9508abc0f507f41c6e3fc6c9e`
+SHA-256: `b94433421bd31db2193d3c56508e137cdffa6f5206ca55b851934618277f52b9`
 
 Python version: `3.14.4`
 <!-- PROT_RUN_RESULTS_END -->
