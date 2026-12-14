@@ -44,7 +44,29 @@ These units are different and must not be added and described as a single assert
 ### Latest unified regression execution
 
 <!-- UNIFIED_REGRESSION_RESULTS_START -->
-The seven-suite M0.3.4 regression has not yet been run from the committed source snapshot. The implementation-level RND runner and deterministic corpus checks have passed in the working tree; commit-bound unified evidence will be recorded after the source commit.
+Run timestamp (UTC): `2026-12-14T17:46:51+00:00`
+
+**Active-suite result: PASSED**
+
+| Suite | Result | Exit code |
+|---|---|---:|
+| GV | PASS | 0 |
+| GEN | PASS | 0 |
+| NT | PASS | 0 |
+| PROT | PASS | 0 |
+| REF | PASS | 0 |
+| SEM | PASS | 0 |
+| RND | PASS | 0 |
+
+Python: `3.13.5` (`/opt/pyvenv/bin/python3`)
+Source/design/vector manifest SHA-256: `859c84f7b9f9b1a2f554b819ec2522a276176bcc439c96d513b6bbc2bf1ba3cd`
+Git HEAD: `26232c851722639434b1a364ff2e6c6708162908`; working tree before run: **clean**
+Tracked diff SHA-256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
+Untracked content SHA-256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
+Combined log: `verification/reports/evidence/m0_regression.log`
+Combined log SHA-256: `e09dca84cf1152fac7c5c5ce552322d4075c9d69ad98bfed53f505afe5bf2ada`
+
+A partial `--only` run is explicitly reported as PARTIAL. A passing Python suite proves only its registered host-side scope; it does not establish RTL, DMA, integration or board-level correctness. The overall M0 milestone remains OPEN until M0.1–M0.5 acceptance criteria are met.
 <!-- UNIFIED_REGRESSION_RESULTS_END -->
 
 ## 4. M0.3 reference-model scope

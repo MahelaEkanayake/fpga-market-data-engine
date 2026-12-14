@@ -1,0 +1,23 @@
+M0.3.4 DETERMINISTIC RANDOMIZED ORDER-BOOK REPLAY
+Timestamp UTC: 2026-12-14T17:47:22+00:00
+Python: 3.13.5
+Git HEAD at regression/replay start: 26232c851722639434b1a364ff2e6c6708162908
+Working tree at regression/replay start: clean
+Algorithm: sha256-domain-counter-v1 v1.0.0
+Known-answer checks: 4/4 PASS
+Generator byte-identical check: PASS
+Random-stream argument validation: PASS
+Corpus SHA-256: d3916e6adbe3f0ce95ce537e098899a00024eba867fb62683ac28108b5fb770c
+Corpus/schema/model/runner source SHA-256: 28ff7c1410e91ecc984b36e359eec0d6ffd8f86db2e975d84e1ee8925fdd57ed
+Vectors: 3
+Events replayed: 11100
+Complete snapshots compared: 12
+APPLIED: 10134
+REJECTED: 966
+Operation counts: {"1": 2326, "2": 1849, "3": 1847, "4": 1835, "5": 1804, "6": 1439}
+
+RND-00100-SEED-20261214: seed=20261214, events=100, APPLIED=85, REJECTED=15, checkpoints=4
+RND-01000-SEED-20261215: seed=20261215, events=1000, APPLIED=910, REJECTED=90, checkpoints=4
+RND-10000-SEED-20261216: seed=20261216, events=10000, APPLIED=9139, REJECTED=861, checkpoints=4
+
+Deterministic randomized replay: PASS
