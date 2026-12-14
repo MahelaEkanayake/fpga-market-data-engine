@@ -1,18 +1,18 @@
 M0 UNIFIED PYTHON REGRESSION
-Run timestamp (UTC): 2026-12-14T07:56:35+00:00
+Run timestamp (UTC): 2026-12-14T08:15:02+00:00
 Repository root: /home/mahela-ekanayake/Desktop/fpga-market-data-engine
-Git HEAD: 61963fab7f86812267073081ddb1c6914150eb82
+Git HEAD: adeb2e0e4a555f00e25258121c2c351cdbc5177b
 Working tree before run: clean
 Tracked diff from HEAD SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 Untracked content SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 Untracked file count: 0
 Git status before run:
 (clean)
-Design/source/vector manifest SHA-256: e8ef50af31d4680de586bfb31c15e8d96b38077f6b2fd90a00bbd9dd9573204c
+Design/source/vector manifest SHA-256: 6344ee92f5802c67fa8bcc1fbeb02cf17d54150a9cf21ed96d7f75accd4342d4
 Python executable: /usr/bin/python3
 Python version: 3.14.4
 Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
-Per-suite timeout: 120 seconds
+Per-suite timeout: 300 seconds
 ==============================================================================
 
 ### GV — PASS
@@ -92,7 +92,7 @@ test_prot013.py: PASS
 --------------------------------------------------------------------
 Summary: 13 passed, 0 failed, 0 blocked, 13 total
 Log: verification/reports/evidence/protocol_tests.log
-SHA-256: 6a991872221f7e5518878fadff8ab2f2f215b9cfe609f6c4e21bec2eec5909ea
+SHA-256: b8c91eda1ec62a517dc1cc65a84448bfd63619bf3cc271c6bb3bd9494e940069
 Updated report: verification/reports/m0_serializer_verification.md
 PROTOCOL SUITE: PASSED
 --- STDERR ---
@@ -106,10 +106,10 @@ Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3 Python reference-model verification
-Timestamp UTC: 2026-12-14T07:56:35.683625+00:00
+Timestamp UTC: 2026-12-14T08:15:03.210798+00:00
 Python: 3.14.4
 Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
-Git HEAD at test time: 61963fab7f86812267073081ddb1c6914150eb82
+Git HEAD at test time: adeb2e0e4a555f00e25258121c2c351cdbc5177b
 Source SHA-256: 0903fcad0f868fb0ae2f1e4d30061577e2c65ef22c60444a65be45cddf47bd15
 Scope: six displayed-book operations; no trade-statistics engine
 test_add_buy_and_sell (reference_model_tests.test_add.TestAdd.test_add_buy_and_sell) ... ok
@@ -186,8 +186,8 @@ Evidence: verification/reports/evidence/reference_model.log
 EVIDENCE ARTIFACT SHA-256
 GV (verification/reports/evidence/golden_vectors.log): 55bc5227136bce7f9e2061a90d289d802b6a23d0854c21f92097d13e35b59f38
 NT (verification/reports/evidence/negative_tests.log): 0666253c5c6b9e300aee5fe8b6ed2d9556db163623b4f2891de6b81c2f46a6d1
-PROT (verification/reports/evidence/protocol_tests.log): 6a991872221f7e5518878fadff8ab2f2f215b9cfe609f6c4e21bec2eec5909ea
-REF (verification/reports/evidence/reference_model.log): 6067cf758238f816a9b8b29706360365a1032632ae8b734f8bfd86546c7b34a3
+PROT (verification/reports/evidence/protocol_tests.log): b8c91eda1ec62a517dc1cc65a84448bfd63619bf3cc271c6bb3bd9494e940069
+REF (verification/reports/evidence/reference_model.log): abd00254214047596db376b501efb80e021c30cac8a962fa8b52bc0fc1dd6e8e
 
 ==============================================================================
 SUMMARY: 4 passed, 0 failed, 0 blocked, 0 active suites not run, 4 active suites

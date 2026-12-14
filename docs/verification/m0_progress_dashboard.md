@@ -41,7 +41,7 @@ These units are different and must not be added and described as a single assert
 ### Latest unified regression execution
 
 <!-- UNIFIED_REGRESSION_RESULTS_START -->
-Run timestamp (UTC): `2026-12-14T07:56:35+00:00`
+Run timestamp (UTC): `2026-12-14T08:15:02+00:00`
 
 **Active-suite result: PASSED**
 
@@ -53,12 +53,12 @@ Run timestamp (UTC): `2026-12-14T07:56:35+00:00`
 | REF | PASS | 0 |
 
 Python: `3.14.4` (`/usr/bin/python3`)
-Source/design/vector manifest SHA-256: `e8ef50af31d4680de586bfb31c15e8d96b38077f6b2fd90a00bbd9dd9573204c`
-Git HEAD: `61963fab7f86812267073081ddb1c6914150eb82`; working tree before run: **clean**
+Source/design/vector manifest SHA-256: `6344ee92f5802c67fa8bcc1fbeb02cf17d54150a9cf21ed96d7f75accd4342d4`
+Git HEAD: `adeb2e0e4a555f00e25258121c2c351cdbc5177b`; working tree before run: **clean**
 Tracked diff SHA-256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 Untracked content SHA-256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 Combined log: `verification/reports/evidence/m0_regression.log`
-Combined log SHA-256: `3770f8529342d6516342731c0a4956a10ffdccfded76f72908822934fa109034`
+Combined log SHA-256: `c356aa6ecf41584e364a7b0a891d893b5d404a71b79026092489887aebf9a6b4`
 
 A partial `--only` run is explicitly reported as PARTIAL. A passing Python suite proves only its registered host-side scope; it does not establish RTL, DMA, integration or board-level correctness. The overall M0 milestone remains OPEN until M0.1–M0.5 acceptance criteria are met.
 <!-- UNIFIED_REGRESSION_RESULTS_END -->
