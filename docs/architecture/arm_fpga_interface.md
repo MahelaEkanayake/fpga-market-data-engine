@@ -41,7 +41,7 @@ The labels below distinguish current project behaviour from proposed interface d
 
 ## Diagram references
 
-Register, command, snapshot, interrupt and DMA-interface verification is coordinated by [Verification Plan](../verification/verification_plan.md) v0.17. The interface-specific test requirements remain listed in Section 11 of this document.
+Register, command, snapshot, interrupt and DMA-interface verification is coordinated by [Verification Plan](../verification/verification_plan.md) v0.15. The interface-specific test requirements remain listed in Section 11 of this document.
 
 - ![PS–PL software and hardware interface topology](../../diagrams/12_ps_pl_interface.svg)
 - ![DMA staging-slot and buffer ownership lifecycle](../../diagrams/13_dma_buffer_ownership.svg)
@@ -666,7 +666,7 @@ The interface must be verified at unit, integration and board levels.
 
 The SystemVerilog testbench and ARM software must share golden test vectors for the canonical event image and the 64-byte slot adapter. Every implementation-defined register field and error code must be declared in a shared versioned interface header/package.
 
-The detailed register/command/snapshot/interrupt tests in this section are mapped to the `IF-*` test IDs in `../verification/verification_plan.md` v0.17. The ABI remains proposed until those tests pass against the instantiated RTL and actual Vivado address map.
+The detailed register/command/snapshot/interrupt tests in this section are mapped to the `IF-*` test IDs in `../verification/verification_plan.md` v0.15. The ABI remains proposed until those tests pass against the instantiated RTL and actual Vivado address map.
 
 # 12. Open Decisions and Freeze Criteria
 
@@ -704,7 +704,7 @@ This document proposes an ABI map to guide implementation; it does not imply eve
 
 # References and Related Documents
 
-The cross-layer test IDs and milestone acceptance criteria are defined in `../verification/verification_plan.md` v0.17.
+The cross-layer test IDs and milestone acceptance criteria are defined in `../verification/verification_plan.md` v0.15.
 
 1. `system_requirements.md` v0.9 — system requirements, operating modes, validity, reset/recovery and observability.
 2. `market_data_protocol.md` v1.2 — ITCH/MoldUDP64 semantics and the normalized-event serialization/AXI4-Stream contract.
