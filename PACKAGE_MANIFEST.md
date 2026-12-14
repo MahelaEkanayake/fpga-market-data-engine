@@ -1,7 +1,7 @@
 # Repository Package Manifest
 
 **Package:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine
-**Baseline date:** 13 December 2026
+**Baseline date:** 14 December 2026
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 **Purpose:** Coordinated engineering documentation, Python reference software and host-side verification baseline.
 

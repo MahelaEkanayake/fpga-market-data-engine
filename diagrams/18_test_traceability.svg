@@ -25,7 +25,7 @@
 <text xml:space="preserve" text-anchor="middle" x="547.83" y="-72.68" font-family="Arial" font-size="10.00">Active M0 host&#45;side regression suites</text>
 <text xml:space="preserve" text-anchor="middle" x="547.83" y="-60.68" font-family="Arial" font-size="10.00">GV — 7 golden vectors</text>
 <text xml:space="preserve" text-anchor="middle" x="547.83" y="-48.68" font-family="Arial" font-size="10.00">NT — 7 negative cases</text>
-<text xml:space="preserve" text-anchor="middle" x="547.83" y="-36.68" font-family="Arial" font-size="10.00">PROT — 12 protocol test scripts</text>
+<text xml:space="preserve" text-anchor="middle" x="547.83" y="-36.68" font-family="Arial" font-size="10.00">PROT — 13 protocol test scripts</text>
 <text xml:space="preserve" text-anchor="middle" x="547.83" y="-24.68" font-family="Arial" font-size="10.00">REF — 57 directed reference&#45;model tests</text>
 </g>
 <!-- req&#45;&gt;suites -->

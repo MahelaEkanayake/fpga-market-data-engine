@@ -243,7 +243,7 @@ For the document index, reading order and document ownership rules, see the [Doc
 
 **Current stage: Python-side verification foundation implemented; M0 remains open.** The independent Python order-book reference engine is implemented; the current directed regression is 57 tests. See the M0 dashboard and evidence files for the latest execution record. GV, NT and PROT cover serializer/input validation and Python protocol-reference behaviour. The unified regression runs GV + NT + PROT + REF.
 
-The current documentation baseline includes System Requirements v0.9, Market Data Protocol v1.2, Hardware Architecture v0.9, Software Architecture v0.5, Order Book Design v0.6, Data Flow Design v0.6, ARM–FPGA Interface v0.4 and Verification Plan v0.7.
+The current documentation baseline includes System Requirements v0.9, Market Data Protocol v1.2, Hardware Architecture v0.9, Software Architecture v0.5, Order Book Design v0.6, Data Flow Design v0.6, ARM–FPGA Interface v0.4 and Verification Plan v0.10.
 
 The updated host-side baseline is recorded by the included regression evidence after running the documented command. GV, NT, PROT and REF report different units; consult the M0 dashboard rather than treating suite totals as equivalent assertions. These counts use different reporting units and must not be summed as if they were individual assertions. The results establish only the tested Python behaviour; they do not demonstrate RTL correctness, AXI hardware behaviour, DMA operation, Zynq integration or board-level correctness. See `verification/reports/m0_serializer_verification.md`, `docs/verification/m0_3_reference_model.md` and `docs/verification/m0_progress_dashboard.md` for scope and evidence.
 

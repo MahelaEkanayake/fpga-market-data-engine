@@ -4,7 +4,7 @@
 **Document:** `m0_serializer_verification.md`  
 **Version:** 0.7
 **Status:** Detailed Python serializer, input-validation and protocol-reference results; latest execution evidence is maintained by the regression runners. RTL, DMA integration and board-level verification remain pending.
-**Verification date:** 13 December 2026
+**Verification date:** 14 December 2026
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020
 **Host environment and Python version:** Recorded in each run-specific evidence log.
 
@@ -18,7 +18,7 @@ This report records the results of three Python-based verification groups for th
 - **Negative-test regression (NT):** checks whether malformed or out-of-range inputs are rejected.
 - **Protocol regression (PROT):** checks the normalized-event representation, staging, AXI4-Stream mapping, batch framing, reference backpressure behaviour and stream-session rules.
 
-The report distinguishes results demonstrated by Python tests from work that still requires RTL simulation, DMA integration testing or physical-board testing. A passing Python reference test does not by itself prove that the FPGA implementation behaves correctly. The unified four-suite host-side regression is recorded in `verification/reports/evidence/m0_regression.log`; this report's consolidated GV/NT/PROT table intentionally excludes REF because REF has a separate scope and evidence log.
+The report distinguishes results demonstrated by Python tests from work that still requires RTL simulation, DMA integration testing or physical-board testing. A passing Python reference test does not by itself prove that the FPGA implementation behaves correctly. The unified four-suite host-side regression is recorded in `verification/reports/evidence/m0_regression.log`; Sections 5–7 detail the GV, NT and PROT suites, while Section 8 summarizes all four active suites (including REF) in their own non-additive evidence units and points to `verification/reports/evidence/reference_model.log` for detailed REF output.
 
 This is the detailed execution report. The M0 milestone roadmap and current progress are maintained separately in `docs/verification/m0_progress_dashboard.md`.
 
@@ -339,6 +339,7 @@ The following items remain to be verified at the implementation level:
 - **PROT-007:** The test checks a Python reference handshake model. An RTL testbench must still prove that `TVALID`, `TDATA`, `TKEEP` and `TLAST` remain stable while `TVALID` is asserted and `TREADY` is deasserted.
 - **PROT-008:** The test now exercises the configured Python `OrderBook(expected_session_id=...)` API, including active acceptance, stale/future rejection, no-mutation checks and the unconfigured mode. Hardware-side session validation remains to be verified.
 - **PROT-009/010/011/012:** These tests exercise the independent Python protocol oracle and semantic acceptance API (`validate_and_serialize_event()`). PROT-011 and PROT-012 also exercise the Python order-book model for no-mutation and metadata-boundary behaviour. They do not prove that the RTL receiver rejects these conditions.
+- **PROT-013:** This test meta-validates the Draft 2020-12 normalized-event JSON Schema and validates all discovered PROT normalized-event instances plus NT-001..NT-007 negative inputs against it (with the documented REPLACE old/new identifier inequality delegated to the semantic validators). It is host-side schema evidence only and does not prove RTL receiver conformance.
 
 Accordingly, the PROT suite has passed **at the Python protocol/reference level only**. It must not be interpreted as completion of RTL block/interface verification, subsystem verification, DMA integration or board-level verification.
 

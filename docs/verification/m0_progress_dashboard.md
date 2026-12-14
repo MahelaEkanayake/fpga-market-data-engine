@@ -15,7 +15,7 @@ M0.1 contract review is accepted at the host-side specification/Python level; M0
 
 | Milestone | Status | Evidence currently available | Remaining work |
 |---|---|---|---|
-| **M0.1 — Golden-vector specification** | **Passed — contract accepted** | 465-bit logical event, 59-byte canonical image, six-operation capability, Draft 2020-12 JSON Schema and eight valid examples across six operations are documented; GV and PROT-001/002 checks exist | PROT-011 checks 30 event-specific invalid combinations across all six operations; PROT-008 now exercises the configured OrderBook session API; PROT-012 covers metadata minima/maxima, invalid boundaries, filtered sequence gaps and canonical field extraction; PROT-013 validates 89 PROT instances plus all seven NT negative inputs; eight PROT-001 examples pass schema/oracle/serializer; Protocol §9.3 field map and six-operation rules reviewed |
+| **M0.1 — Golden-vector specification** | **Passed — contract accepted** | 465-bit logical event, 59-byte canonical image, six-operation capability, Draft 2020-12 JSON Schema, eight PROT-001 examples passing schema/oracle/serializer, PROT-011 30-case event-specific negative matrix, PROT-008 configured OrderBook session API, PROT-012 metadata boundaries/canonical extraction, PROT-013 schema regression (89 PROT instances + 7 NT inputs), and Protocol §9.3 contract review | None at host-side contract level (RTL/hardware verification belongs to later milestones) |
 | **M0.2 — Python event/protocol tools** | **Core operational — acceptance open** | Serializer, negative-input checks and Python protocol/reference checks; GV, NT and PROT suites are registered and executable | Review deterministic fixture/version conventions; serializer semantic gate and PROT-009/010/011 coverage now exist, including 30 event-specific rejects; generation/re-run audit remains open |
 | **M0.3 — Independent Python order-book model** | **Core implemented — acceptance open** | Contract and architecture documentation; independent order dictionary + `(side, price)` FIFO-level model; six displayed-book operations; invariant checks; 57 directed tests passed | Map tests to every `REF-001`–`REF-015` minimum stimulus; add versioned JSON semantic vectors; add seeded randomized sequences and saved replay inputs |
 | **M0.4 — Shared C/SystemVerilog definitions** | **Planned** | Protocol and software/RTL interface documents provide the source contracts | Add shared event constants/field definitions and automated C/SystemVerilog consistency checks |
@@ -80,7 +80,7 @@ The current 57 passing tests are evidence of a working core, not proof that ever
 
 ## 5. Immediate development sequence
 
-1. Close remaining M0.1/M0.2 items: executable JSON Schema validation, configured-session API coverage, metadata zero/max boundaries and clean-checkout repeatability.
+1. Close remaining M0.2 generator/tooling items (M0.1 contract review is accepted): audit deterministic fixture generation, versioning conventions and clean re-run repeatability.
 2. Complete M0.3 coverage: map all `REF-*` requirements to executable tests, create reviewable JSON semantic vectors, and add seeded randomized sequences with saved inputs.
 3. Implement M0.4 shared C/SystemVerilog definitions and consistency checks.
 4. Complete M0.5 acceptance review using a clean Git checkout and reproducible four-suite evidence.
