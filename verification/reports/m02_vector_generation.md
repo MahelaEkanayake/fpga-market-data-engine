@@ -2,7 +2,7 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Date:** 14 December 2026  
-**Status:** Generator and host-side checks implemented; clean commit-bound acceptance evidence remains pending.
+**Status:** Generator, host-side checks and clean commit-bound five-suite evidence recorded; final M0.2 acceptance review remains open.
 
 ## 1. Versioned corpus
 
@@ -53,11 +53,12 @@ The complete registry-driven regression passed:
 | PROT | PASS, 13/13 scripts | Python protocol/reference checks |
 | REF | PASS, 57 directed tests | Independent Python order-book model |
 
-Combined log: `verification/reports/evidence/m0_regression.log`  
-Combined log SHA-256: `7b7033dc77e72cd06593f506d1df6faa443e6d3a88877bb71b0163f5ac7c1aa8`  
-Source/design/vector manifest SHA-256: `bde63ec2bc47841a56cc7bc139c3c198a7e4029c77b072bcb95bd854d7794fb4`
+- Combined log: `verification/reports/evidence/m0_regression.log`
+- Combined log SHA-256: `eb95572cc9c3b6ebe0e424114e1736b6673d473994557e96342ffdd43f8e0e87`
+- Source/design/vector manifest SHA-256: `d3859f5ffe703d7a9e4f41f608326f64ddb1cac6f2b50e541f67f69e0aa52959`
+- Git HEAD before run: `f525504b36b9bea53da071a2b7281d8737fe555e` (clean working tree)
 
-This package-level execution was performed in an extracted source snapshot without `.git`; accordingly the runner reports Git HEAD as unavailable. The applying user must rerun after committing the source update in their own Git checkout to produce clean commit-bound provenance before M0.2 is marked accepted.
+This execution was performed in the local Git repository on a clean working tree (`f525504b36b9bea53da071a2b7281d8737fe555e`), recording full commit-bound Git provenance alongside the generator source hash, vector corpus hash and per-suite evidence digests. Final human review of this evidence remains required before M0.2 is marked accepted.
 
 ## 4. Reproduction commands
 
