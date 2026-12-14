@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """PROT-003: canonical padding bits."""
-from common import load_json, vector_dir, serialize_with_project, check_canonical_image, event_contract_errors, require, main_guard
+from common import load_json, vector_dir, serialize_with_project, check_canonical_image, require, main_guard
 
 def run():
-    path = vector_dir("prot003") / "prot003_padding_reserved.json"
+    path = vector_dir("prot003") / "prot003_padding.json"
     vector = load_json(path)
     event = vector["input"]
     actual = serialize_with_project(event)
