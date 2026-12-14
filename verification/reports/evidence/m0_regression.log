@@ -1,18 +1,28 @@
 M0 UNIFIED PYTHON REGRESSION
-Run timestamp (UTC): 2026-12-14T04:42:05+00:00
+Run timestamp (UTC): 2026-12-14T07:19:29+00:00
 Repository root: /home/mahela-ekanayake/Desktop/fpga-market-data-engine
-Git HEAD: bc9b4eeafc991c18dcbdebfa8fb2967bf3424714
-Working tree before run: clean
-Tracked diff from HEAD SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+Git HEAD: 0dc4e589f937e2c2fea50c875532c2d891171436
+Working tree before run: dirty
+Tracked diff from HEAD SHA-256: f41f8ec4a88acd02435225e7f16eaecf548cd3ddb4ca301961a05e6b4a8c7763
 Untracked content SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 Untracked file count: 0
 Git status before run:
-(clean)
-Design/source/vector manifest SHA-256: 4fb554540b8383772b0af1a0a96a5a69165a3fdf1c221052cda5c2b52a1caea1
+ M diagrams/18_test_traceability.svg
+ M verification/python/golden_vector_tests/run_golden_vectors.py
+ M verification/python/negative_tests/run_negative_test_vectors.py
+ M verification/python/protocol_tests/common.py
+ M verification/python/protocol_tests/test_prot009.py
+ M verification/python/protocol_tests/test_prot010.py
+ M verification/python/protocol_tests/test_prot011.py
+ M verification/python/reference_model_tests/run_reference_model_tests.py
+ M verification/reports/evidence/m0_regression.log
+ M verification/reports/evidence/protocol_tests.log
+ M verification/reports/evidence/reference_model.log
+Design/source/vector manifest SHA-256: c9607b3027e29260dd07476f27d96be9a79861e128f87daed21bf5b4aa6fbfde
 Python executable: /usr/bin/python3
 Python version: 3.14.4
 Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
-Per-suite timeout: 300 seconds
+Per-suite timeout: 120 seconds
 ==============================================================================
 
 ### GV — PASS
@@ -70,7 +80,7 @@ NEGATIVE TEST REGRESSION: PASSED
 (no standard error)
 
 ### PROT — PASS
-Purpose: Checks normalized-event semantics, event-specific negative cases, serialization, staging, AXI mapping, batch framing, reference backpressure, configured-session API behaviour and metadata boundaries/field preservation.
+Purpose: Checks normalized-event semantics, event-specific negative cases, serialization, staging, AXI mapping, batch framing, reference backpressure, configured-session API behaviour, metadata boundaries/field preservation and automated JSON Schema fixture conformance.
 Verification layer: Python protocol/reference checks only
 Command: /usr/bin/python3 verification/python/protocol_tests/run_all_prot_tests.py
 Exit code: 0
@@ -88,10 +98,11 @@ test_prot009.py: PASS
 test_prot010.py: PASS
 test_prot011.py: PASS
 test_prot012.py: PASS
+test_prot013.py: PASS
 --------------------------------------------------------------------
-Summary: 12 passed, 0 failed, 0 blocked, 12 total
+Summary: 13 passed, 0 failed, 0 blocked, 13 total
 Log: verification/reports/evidence/protocol_tests.log
-SHA-256: 049c6f0566c4e29a011df6c7597a9544f55063095f64a578c0a80c361927e1db
+SHA-256: 186801d1dc74b224155937b0d4e233dbb643a395b10db1cd26b30543f362fdc5
 Updated report: verification/reports/m0_serializer_verification.md
 PROTOCOL SUITE: PASSED
 --- STDERR ---
@@ -105,10 +116,10 @@ Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3 Python reference-model verification
-Timestamp UTC: 2026-12-14T04:42:06.325770+00:00
+Timestamp UTC: 2026-12-14T07:19:29.972216+00:00
 Python: 3.14.4
 Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
-Git HEAD at test time: bc9b4eeafc991c18dcbdebfa8fb2967bf3424714
+Git HEAD at test time: 0dc4e589f937e2c2fea50c875532c2d891171436
 Source SHA-256: 0903fcad0f868fb0ae2f1e4d30061577e2c65ef22c60444a65be45cddf47bd15
 Scope: six displayed-book operations; no trade-statistics engine
 test_add_buy_and_sell (reference_model_tests.test_add.TestAdd.test_add_buy_and_sell) ... ok
@@ -185,8 +196,8 @@ Evidence: verification/reports/evidence/reference_model.log
 EVIDENCE ARTIFACT SHA-256
 GV (verification/reports/evidence/golden_vectors.log): 55bc5227136bce7f9e2061a90d289d802b6a23d0854c21f92097d13e35b59f38
 NT (verification/reports/evidence/negative_tests.log): 0666253c5c6b9e300aee5fe8b6ed2d9556db163623b4f2891de6b81c2f46a6d1
-PROT (verification/reports/evidence/protocol_tests.log): 049c6f0566c4e29a011df6c7597a9544f55063095f64a578c0a80c361927e1db
-REF (verification/reports/evidence/reference_model.log): 68e1d01d3bc5261ed3d46e1cb3812d1779805531f632f219d1746594436497d0
+PROT (verification/reports/evidence/protocol_tests.log): 186801d1dc74b224155937b0d4e233dbb643a395b10db1cd26b30543f362fdc5
+REF (verification/reports/evidence/reference_model.log): 639b404741bf65d9dd3ea76d71fdf6a76185f5790264b6af7a1b03ddbdbfdd7d
 
 ==============================================================================
 SUMMARY: 4 passed, 0 failed, 0 blocked, 0 active suites not run, 4 active suites

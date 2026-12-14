@@ -1,9 +1,9 @@
 M0 PROTOCOL TEST REGRESSION
-Run timestamp (UTC): 2026-12-14T04:42:06+00:00
+Run timestamp (UTC): 2026-12-14T07:19:29+00:00
 Repository root: /home/mahela-ekanayake/Desktop/fpga-market-data-engine
 Python executable: /usr/bin/python3
 Python version: 3.14.4
-Scope: twelve Python protocol/reference scripts; no RTL/DMA/board verification
+Scope: thirteen Python protocol/reference scripts; no RTL/DMA/board verification
 ========================================================================
 
 ### test_prot001.py — PASS
@@ -147,6 +147,21 @@ PROT-012: PASS — 6 valid metadata endpoints accepted; 10 invalid values reject
 --- STDERR ---
 (no standard error)
 
+### test_prot013.py — PASS
+Exit code: 0
+--- STDOUT ---
+PROT-013 — Automated normalized-event JSON Schema fixture regression
+Schema: verification/schemas/normalized_event_v1.schema.json
+Fixtures scanned: 64
+Normalized-event instances: 89
+Valid fixtures accepted: 39
+Invalid fixtures rejected: 49
+Documented REPLACE inequality exception: 1
+Schema meta-validation: PASS
+PROT-013: PASS
+--- STDERR ---
+(no standard error)
+
 ========================================================================
-SUMMARY: 12 passed, 0 failed, 0 blocked, 12 total
+SUMMARY: 13 passed, 0 failed, 0 blocked, 13 total
 PROTOCOL SUITE: PASSED
