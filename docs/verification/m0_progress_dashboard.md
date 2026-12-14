@@ -42,7 +42,7 @@ These units are different and must not be added and described as a single assert
 ### Latest unified regression execution
 
 <!-- UNIFIED_REGRESSION_RESULTS_START -->
-Run timestamp (UTC): `2026-12-14T10:11:10+00:00`
+Run timestamp (UTC): `2026-12-14T11:24:18+00:00`
 
 **Active-suite result: PASSED**
 
@@ -54,13 +54,13 @@ Run timestamp (UTC): `2026-12-14T10:11:10+00:00`
 | PROT | PASS | 0 |
 | REF | PASS | 0 |
 
-Python: `3.13.5` (`/opt/pyvenv/bin/python3`)
+Python: `3.14.4` (`/home/mahela-ekanayake/Desktop/fpga-market-data-engine/.venv/bin/python`)
 Source/design/vector manifest SHA-256: `852eb2e9dec6f8fde355c0a2e8cbea600872fe046c66b232be435cbd41478da4`
-Git HEAD: `unavailable (no usable repository-local Git metadata)`; working tree before run: **unavailable**
-Tracked diff SHA-256: `unavailable`
-Untracked content SHA-256: `unavailable`
+Git HEAD: `bb448453ffee1f67c9795a98396b87ff485fe3ed`; working tree before run: **clean**
+Tracked diff SHA-256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
+Untracked content SHA-256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 Combined log: `verification/reports/evidence/m0_regression.log`
-Combined log SHA-256: `c5392c604152215deb1c6d39e35e236e4065283ec1573d9a51015deddcd0dd19`
+Combined log SHA-256: `22627a89716827b1ae02767866ffea7f508ec5851211d3965a80192a6f046135`
 
 A partial `--only` run is explicitly reported as PARTIAL. A passing Python suite proves only its registered host-side scope; it does not establish RTL, DMA, integration or board-level correctness. The overall M0 milestone remains OPEN until M0.1–M0.5 acceptance criteria are met.
 <!-- UNIFIED_REGRESSION_RESULTS_END -->
