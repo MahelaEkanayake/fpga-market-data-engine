@@ -1,9 +1,9 @@
 M0 PROTOCOL TEST REGRESSION
-Run timestamp (UTC): 2026-12-14T03:19:01+00:00
+Run timestamp (UTC): 2026-12-14T04:41:23+00:00
 Repository root: /home/mahela-ekanayake/Desktop/fpga-market-data-engine
 Python executable: /usr/bin/python3
 Python version: 3.14.4
-Scope: eleven Python protocol/reference scripts; no RTL/DMA/board verification
+Scope: twelve Python protocol/reference scripts; no RTL/DMA/board verification
 ========================================================================
 
 ### test_prot001.py — PASS
@@ -75,7 +75,7 @@ PROT-007: PASS — reference handshake model accepted 2 beats in order under 40 
 ### test_prot008.py — PASS
 Exit code: 0
 --- STDOUT ---
-PROT-008: PASS — 2 active-session events accepted; 2 stale/unexpected events rejected by reference rule
+PROT-008: PASS — configured OrderBook API: 2 active-session events applied; 2 stale/future events rejected with SESSION_MISMATCH and no mutation; unconfigured-session behavior checked
 --- STDERR ---
 (no standard error)
 
@@ -140,6 +140,13 @@ PROT-011: PASS — 30 event-specific invalid cases rejected; reference book unch
 --- STDERR ---
 (no standard error)
 
+### test_prot012.py — PASS
+Exit code: 0
+--- STDOUT ---
+PROT-012: PASS — 6 valid metadata endpoints accepted; 10 invalid values rejected by oracle/serializer/model; 4 invalid session configurations rejected; 6 canonical field-extraction checks passed; 2 filtered-sequence gap events accepted
+--- STDERR ---
+(no standard error)
+
 ========================================================================
-SUMMARY: 11 passed, 0 failed, 0 blocked, 11 total
+SUMMARY: 12 passed, 0 failed, 0 blocked, 12 total
 PROTOCOL SUITE: PASSED

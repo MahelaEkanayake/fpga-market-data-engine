@@ -65,9 +65,25 @@ class TestBookState(unittest.TestCase):
 
     def test_expected_session_configuration(self):
         book = OrderBook(expected_session_id=7)
-        result = book.apply_event(add(1, Side.BUY, 2500, 10, session_id=8))
-        self.assertEqual(result.error_code.value, "SESSION_MISMATCH")
-        self.assertEqual(book.active_order_count, 0)
+        accepted = book.apply_event(add(1, Side.BUY, 2500, 10, session_id=7))
+        self.assertTrue(accepted.accepted)
+        self.assertEqual(accepted.feed_sequence_number, 1)
+        before = book.get_snapshot()
+
+        for session_id in (6, 8):
+            result = book.apply_event(
+                add(100 + session_id, Side.SELL, 2600, 10, session_id=session_id)
+            )
+            self.assertEqual(result.error_code.value, "SESSION_MISMATCH")
+            self.assertEqual(book.get_snapshot(), before)
+            self.assertTrue(book.book_valid)
+
+        # With no configured expected session, the model does not enforce an
+        # active-epoch equality rule; the caller must configure one explicitly.
+        unconfigured = OrderBook()
+        self.assertTrue(unconfigured.apply_event(
+            add(2, Side.BUY, 2501, 10, session_id=8)
+        ).accepted)
 
 
 if __name__ == "__main__":

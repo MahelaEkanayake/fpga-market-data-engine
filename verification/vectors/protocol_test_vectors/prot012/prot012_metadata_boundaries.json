@@ -1,0 +1,377 @@
+{
+    "test_id": "PROT-012-METADATA-BOUNDARIES-AND-ROUND-TRIP",
+    "description": "Verify accepted metadata minima/maxima, reject values outside the feed-sequence, ITCH timestamp and internal-session domains, exercise the configured reference-model session gate, and preserve all normalized fields through canonical serialization.",
+    "field_domains": {
+        "feed_sequence_number": {
+            "width_bits": 64,
+            "minimum": 0,
+            "maximum": 18446744073709551615,
+            "maximum_inclusive": true
+        },
+        "exchange_timestamp": {
+            "serialized_width_bits": 64,
+            "source_itch_width_bits": 48,
+            "minimum": 0,
+            "maximum": 281474976710655,
+            "maximum_inclusive": true,
+            "upper_16_bits_must_be_zero": true
+        },
+        "internal_stream_session_id": {
+            "width_bits": 32,
+            "minimum": 0,
+            "maximum": 4294967295,
+            "maximum_inclusive": true
+        }
+    },
+    "valid_cases": [
+        {
+            "case_id": "META-FEED-SEQUENCE-MIN",
+            "field": "feed_sequence_number",
+            "value": 0,
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1201,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10201,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 0,
+                "exchange_timestamp": 100,
+                "internal_stream_session_id": 7
+            }
+        },
+        {
+            "case_id": "META-FEED-SEQUENCE-MAX",
+            "field": "feed_sequence_number",
+            "value": 18446744073709551615,
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1202,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10202,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 18446744073709551615,
+                "exchange_timestamp": 100,
+                "internal_stream_session_id": 7
+            }
+        },
+        {
+            "case_id": "META-EXCHANGE-TIMESTAMP-MIN",
+            "field": "exchange_timestamp",
+            "value": 0,
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1203,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10203,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 1,
+                "exchange_timestamp": 0,
+                "internal_stream_session_id": 7
+            }
+        },
+        {
+            "case_id": "META-EXCHANGE-TIMESTAMP-MAX",
+            "field": "exchange_timestamp",
+            "value": 281474976710655,
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1204,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10204,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 1,
+                "exchange_timestamp": 281474976710655,
+                "internal_stream_session_id": 7
+            }
+        },
+        {
+            "case_id": "META-SESSION-ID-MIN",
+            "field": "internal_stream_session_id",
+            "value": 0,
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1205,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10205,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 1,
+                "exchange_timestamp": 100,
+                "internal_stream_session_id": 0
+            }
+        },
+        {
+            "case_id": "META-SESSION-ID-MAX",
+            "field": "internal_stream_session_id",
+            "value": 4294967295,
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1206,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10206,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 1,
+                "exchange_timestamp": 100,
+                "internal_stream_session_id": 4294967295
+            }
+        }
+    ],
+    "invalid_cases": [
+        {
+            "case_id": "META-FEED-SEQUENCE-NEGATIVE",
+            "field": "feed_sequence_number",
+            "value": -1,
+            "expected_model_error": "FIELD_OUT_OF_RANGE",
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1301,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10301,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": -1,
+                "exchange_timestamp": 100,
+                "internal_stream_session_id": 7
+            }
+        },
+        {
+            "case_id": "META-FEED-SEQUENCE-OVERFLOW",
+            "field": "feed_sequence_number",
+            "value": 18446744073709551616,
+            "expected_model_error": "FIELD_OUT_OF_RANGE",
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1302,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10302,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 18446744073709551616,
+                "exchange_timestamp": 100,
+                "internal_stream_session_id": 7
+            }
+        },
+        {
+            "case_id": "META-FEED-SEQUENCE-BOOLEAN",
+            "field": "feed_sequence_number",
+            "value": true,
+            "expected_model_error": "INVALID_FIELD_TYPE",
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1303,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10303,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": true,
+                "exchange_timestamp": 100,
+                "internal_stream_session_id": 7
+            }
+        },
+        {
+            "case_id": "META-EXCHANGE-TIMESTAMP-NEGATIVE",
+            "field": "exchange_timestamp",
+            "value": -1,
+            "expected_model_error": "FIELD_OUT_OF_RANGE",
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1304,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10304,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 1,
+                "exchange_timestamp": -1,
+                "internal_stream_session_id": 7
+            }
+        },
+        {
+            "case_id": "META-EXCHANGE-TIMESTAMP-ITCH-OVERFLOW",
+            "field": "exchange_timestamp",
+            "value": 281474976710656,
+            "expected_model_error": "FIELD_OUT_OF_RANGE",
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1305,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10305,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 1,
+                "exchange_timestamp": 281474976710656,
+                "internal_stream_session_id": 7
+            }
+        },
+        {
+            "case_id": "META-EXCHANGE-TIMESTAMP-FIELD-OVERFLOW",
+            "field": "exchange_timestamp",
+            "value": 18446744073709551616,
+            "expected_model_error": "FIELD_OUT_OF_RANGE",
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1306,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10306,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 1,
+                "exchange_timestamp": 18446744073709551616,
+                "internal_stream_session_id": 7
+            }
+        },
+        {
+            "case_id": "META-EXCHANGE-TIMESTAMP-BOOLEAN",
+            "field": "exchange_timestamp",
+            "value": true,
+            "expected_model_error": "INVALID_FIELD_TYPE",
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1307,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10307,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 1,
+                "exchange_timestamp": true,
+                "internal_stream_session_id": 7
+            }
+        },
+        {
+            "case_id": "META-SESSION-ID-NEGATIVE",
+            "field": "internal_stream_session_id",
+            "value": -1,
+            "expected_model_error": "FIELD_OUT_OF_RANGE",
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1308,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10308,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 1,
+                "exchange_timestamp": 100,
+                "internal_stream_session_id": -1
+            }
+        },
+        {
+            "case_id": "META-SESSION-ID-OVERFLOW",
+            "field": "internal_stream_session_id",
+            "value": 4294967296,
+            "expected_model_error": "FIELD_OUT_OF_RANGE",
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1309,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10309,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 1,
+                "exchange_timestamp": 100,
+                "internal_stream_session_id": 4294967296
+            }
+        },
+        {
+            "case_id": "META-SESSION-ID-BOOLEAN",
+            "field": "internal_stream_session_id",
+            "value": true,
+            "expected_model_error": "INVALID_FIELD_TYPE",
+            "input": {
+                "event_type": 1,
+                "order_reference_number": 1310,
+                "new_order_reference_number": 0,
+                "side": 0,
+                "price": 10310,
+                "quantity": 10,
+                "execution_price": 0,
+                "match_number": 0,
+                "event_flags": 0,
+                "feed_sequence_number": 1,
+                "exchange_timestamp": 100,
+                "internal_stream_session_id": true
+            }
+        }
+    ],
+    "invalid_session_configuration": [
+        {
+            "case_id": "CFG-SESSION-NEGATIVE",
+            "value": -1
+        },
+        {
+            "case_id": "CFG-SESSION-OVERFLOW",
+            "value": 4294967296
+        },
+        {
+            "case_id": "CFG-SESSION-BOOLEAN",
+            "value": true
+        },
+        {
+            "case_id": "CFG-SESSION-NONINTEGER",
+            "value": "7"
+        }
+    ],
+    "expected": {
+        "valid_cases": "accepted by independent protocol oracle, production semantic serializer and configured OrderBook API; canonical serialized values must decode to the exact input fields",
+        "invalid_cases": "rejected by independent protocol oracle, production semantic serializer and OrderBook API; rejected events must not mutate existing book state",
+        "invalid_session_configuration": "OrderBook construction raises ValueError"
+    },
+    "scope_note": "Feed sequence numbers are unsigned 64-bit metadata; this test does not impose monotonicity or gap rejection. Exchange timestamps are 48-bit ITCH nanoseconds zero-extended into the 64-bit normalized field. Session IDs are unsigned 32-bit values checked against the configured OrderBook expected_session_id. Field extraction is performed by an independent test decoder; no production deserializer is claimed.",
+    "feed_sequence_gap_check": {
+        "feed_sequence_numbers": [
+            500,
+            503
+        ],
+        "session_id": 7,
+        "expected": "both events accepted; source sequence gaps are preserved and are not rejected by the displayed-book reference model",
+        "rationale": "ARM feed sequencing occurs before instrument filtering, so selected-instrument event sequence values need not be consecutive."
+    }
+}
