@@ -7,7 +7,7 @@
     "BLOCKED",
     "NOT RUN"
   ],
-  "note": "M0.1-M0.5 are development milestones. GV/NT/PROT/REF are verification suites. REF is active because the independent order-book reference engine and its directed test runner are implemented; its passing result is Python-level evidence and does not close the full M0.3 acceptance catalogue. PROT includes automated normalized-event JSON Schema fixture regression (PROT-013).",
+  "note": "M0.1-M0.5 are development milestones. GV/GEN/NT/PROT/REF are verification suites. GEN validates a versioned deterministic 60-event normalized-event corpus and per-field/profile boundaries. REF is active because the independent order-book reference engine and its directed test runner are implemented; its passing result is Python-level evidence and does not close the full M0.3 acceptance catalogue. PROT includes automated normalized-event JSON Schema fixture regression (PROT-013).",
   "suites": [
     {
       "id": "GV",
@@ -18,6 +18,17 @@
       "reported_unit": "golden vectors",
       "purpose": "Checks valid normalized-event inputs against canonical 59-byte golden images.",
       "verification_layer": "Python serializer",
+      "evidence_capture": "stdout"
+    },
+    {
+      "id": "GEN",
+      "name": "Deterministic M0.2 generated-vector regression",
+      "active": true,
+      "runner": "verification/python/vector_generation/run_m02_vector_checks.py",
+      "evidence": "generated_vectors.log",
+      "reported_unit": "generated normalized-event vectors and field checks",
+      "purpose": "Checks byte-for-byte deterministic regeneration, all six event types, JSON Schema and independent/production serialization agreement, every ABI field width boundary, reserved-zero fields, timestamp domain and canonical padding.",
+      "verification_layer": "Python generator, JSON Schema, independent protocol oracle and production serializer",
       "evidence_capture": "stdout"
     },
     {

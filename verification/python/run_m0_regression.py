@@ -97,6 +97,7 @@ def source_manifest_hash() -> str:
     roots = [
         REPO_ROOT / "README.md",
         REPO_ROOT / "PACKAGE_MANIFEST.md",
+        REPO_ROOT / "requirements-dev.txt",
         REPO_ROOT / "docs",
         REPO_ROOT / "software",
         REPO_ROOT / "hardware",

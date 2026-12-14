@@ -1,0 +1,3 @@
+# Required by verification/python/protocol_tests/test_prot013.py and
+# verification/python/vector_generation/run_m02_vector_checks.py.
+jsonschema>=4.18,<5

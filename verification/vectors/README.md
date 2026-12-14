@@ -1,0 +1,11 @@
+# Verification Vector Catalogue
+
+| Directory | Ownership | Generation/maintenance rule |
+|---|---|---|
+| `golden_vectors/` | Hand-authored canonical serializer reference images | Preserve reviewed expected-byte images; changes require independent byte-level review. |
+| `negative_test_vectors/` | Malformed, out-of-range and mistyped serializer inputs | Keep each test's expected rejection contract explicit. |
+| `protocol_test_vectors/` | PROT-001 through PROT-013 contract and transport-reference cases | Maintain stable test IDs and traceability to the Verification Plan. |
+| `generated_vectors/` | Deterministic M0.2 normalized-event corpus | Regenerate only with the associated versioned generator; verify using `--check`. |
+| `reference_model_vectors/` | Reserved for M0.3 semantic book-state sequences | M0.3 acceptance requires saved expected-state checkpoints and deterministic replay metadata. |
+
+Generated normalized-event vectors are not substitutes for hand-calculated golden images or M0.3 order-book semantic sequences. See each directory's README and `docs/verification/verification_plan.md` for ownership and acceptance requirements.

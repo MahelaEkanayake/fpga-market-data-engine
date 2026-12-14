@@ -2,8 +2,8 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `verification_plan.md`  
-**Version:** 0.11
-**Status:** Updated after M0.1 final contract review and PROT-013 schema-coverage closure. M0.1 contract review is complete; M0.2 remains open for its separate tool/fixture acceptance; M0.3 has a working core but its full `REF-001`–`REF-015` acceptance remains open; M0.4 is planned; M0.5 has a registry-driven four-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
+**Version:** 0.12
+**Status:** Updated after M0.1 final contract review and PROT-013 schema-coverage closure. M0.1 contract review is complete; M0.2 implementation is complete pending clean commit-bound evidence review; M0.3 has a working core but its full `REF-001`–`REF-015` acceptance remains open; M0.4 is planned; M0.5 has a registry-driven five-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 **Primary implementation languages:** SystemVerilog, C and Python  
 **Date:** 14 December 2026
@@ -34,6 +34,7 @@ A test may be passed at one verification layer and still be unimplemented at a l
 
 | Version | Description |
 |---|---|
+| 0.12 | Added deterministic SHA-256-counter generation for a versioned 60-event corpus (10 per supported operation); added byte-for-byte regeneration and corpus-hash checks, independent/schema/production serializer cross-checks, per-field type/range/missing-field/offset tests, reserved-zero/timestamp/padding checks, registered the GEN suite, and synchronized M0.2 status and package documentation. |
 | 0.11 | Strengthened PROT-013 so all seven NT inputs are otherwise-valid normalized events with one targeted invalid property; assert the expected JSON Schema validator/property, including NT-007 `required` and NT-005/006 integer-type failures; synchronized fixture and evidence descriptions. |
 | 0.10 | Extended PROT-013 to reject incomplete normalized-event candidates and schema-check all seven NT negative inputs (including missing-field, float and Boolean cases); asserted fixture inventories and all eight PROT-001 schema passes; recorded M0.1 normative contract review and corrected PROT totals. |
 | 0.9 | Added PROT-013 automated Draft 2020-12 schema validation across discovered normalized-event instances in PROT fixtures; documented the REPLACE cross-property inequality limitation and synchronized the PROT runner/report. |
@@ -645,11 +646,12 @@ M0 is complete only when all five submilestones below have their stated delivera
 
 M0 is divided into the following ordered submilestones. These verification milestones use the `M0.x` namespace and are distinct from the SRD lifecycle milestones `SRM-01`–`SRM-10`:
 
-The five milestones have distinct ownership. GV/NT/PROT/REF are test-suite identifiers, not milestone numbers. In particular, PROT tests do not constitute the order-book reference model.
+The five milestones have distinct ownership. GV/GEN/NT/PROT/REF are test-suite identifiers, not milestone numbers. In particular, PROT tests do not constitute the order-book reference model.
 
 | Test group | Primary M0 ownership | What it proves at the current software level |
 |---|---|---|
-| GV | M0.1/M0.2 | Supplied golden inputs serialize to expected canonical bytes |
+| GV | M0.1/M0.2 | Supplied hand-calculated golden inputs serialize to expected canonical bytes |
+| GEN | M0.2 | Versioned 60-event corpus (10 per operation) regenerates byte-identically; schema, independent oracle and production serializer agree; all ABI field-width and profile checks pass |
 | NT | M0.2 | Selected malformed/out-of-range inputs are rejected by the Python serializer |
 | PROT-001/002 | M0.1/M0.2 | Supplied valid event-category examples and canonical serialization vectors pass |
 | PROT-003 | M0.1/M0.2 | Canonical seven-bit padding is checked and a non-zero padding mutation is rejected by the Python reference checker; reserved-zero event fields are tested in PROT-010/PROT-011 |
@@ -662,10 +664,10 @@ The five milestones have distinct ownership. GV/NT/PROT/REF are test-suite ident
 | Submilestone | Activity | Required deliverable / exit condition | Current status |
 |---|---|---|---|
 | M0.1 | Golden test-vector specification | Versioned logical event schema, field/validity rules, canonical serialization definition, vector naming and expected-result format | **Passed — contract accepted**: the 465-bit/59-byte field layout and offsets were cross-checked against Protocol §9.3; all six operation rules, metadata domains, runtime-session equality, canonical serialization and sequence-gap policy are traceable; eight PROT-001 examples pass schema, independent oracle and semantic serializer; PROT-011 covers 30 event-specific rejects; PROT-013 covers 89 PROT instances plus seven NT negative inputs, each checked for its intended schema rule; the documented REPLACE inequality remains enforced by semantic validators |
-| M0.2 | Python test-vector generator and protocol reference checks | Repeatable Python event construction/validation, canonical serialization, and reference representations for staging/AXI/batches/session rules | **In progress — core operational**: GV 7/7, NT 7/7 and PROT 13/13 scripts pass; PROT-011 now covers the six-operation event-specific negative matrix, while deterministic generation/re-run audit remains open; PROT-012 now exercises metadata domains and the configured model session gate |
+| M0.2 | Python test-vector generator and protocol reference checks | Repeatable event construction/validation, canonical serialization, versioned positive/negative vectors, field-by-field width/type checks and reference representations for staging/AXI/batches/session rules | **Implementation complete — acceptance/evidence review open**: GEN checks a deterministic 60-event corpus (10 per operation), byte-for-byte regeneration, JSON Schema, independent protocol oracle and production serializer agreement; 12 field max/offset checks, 48 malformed type/range checks, 12 missing-field checks, three reserved-zero checks, timestamp boundary and padding mutation pass. Existing GV/NT/PROT regressions remain active; final clean commit-bound run and evidence review remain |
 | M0.3 | Independent Python reference model | Independent book state, six event operations, invariants and semantic sequence tests; complete according to Section 4.2.2 | **Core implemented — acceptance open**: independent model and 57 directed tests exist and pass; full REF catalogue traceability, versioned JSON semantic vectors and seeded randomized replay remain incomplete |
 | M0.4 | C/SystemVerilog shared interface definitions | Shared constants, field offsets/widths, event encodings and framing definitions; consistency checks against the authoritative protocol document | **Planned** |
-| M0.5 | Automated verification infrastructure | Repeatable test runner, suite organization, deterministic inputs, result/evidence capture and regression procedure | **Core implemented — acceptance review open**: registry-driven runner invokes GV/NT/PROT/REF, applies per-suite timeouts, distinguishes PASS/FAIL/BLOCKED/NOT RUN, preserves child-runner logs, and records Git/source provenance; clean commit-bound repeatability and report stability still require review |
+| M0.5 | Automated verification infrastructure | Repeatable test runner, suite organization, deterministic inputs, result/evidence capture and regression procedure | **Core implemented — acceptance review open**: registry-driven runner invokes GV/GEN/NT/PROT/REF, applies per-suite timeouts, distinguishes PASS/FAIL/BLOCKED/NOT RUN, preserves child-runner logs, and records Git/source provenance; clean commit-bound repeatability and report stability still require review |
 
 ### M0.1 — Golden test-vector specification
 
@@ -686,6 +688,15 @@ Acceptance requires:
 - Negative tests reject invalid field values and malformed representations as specified.
 - Seven canonical padding bits and unused/reserved fields are covered by explicit checks.
 - A run records the generator revision, vector version and test results.
+
+Current M0.2 implementation evidence (host-side only):
+
+- `verification/python/vector_generation/generate_m02_vectors.py` generates the checked-in `M02-NORMALIZED-EVENT-V1` corpus using a SHA-256 counter derivation algorithm. The default seed is `20261214`; the corpus contains 60 semantically valid standalone normalized events, ten for each supported operation.
+- The generator records its semantic version, source SHA-256, algorithm, seed, normalized-event schema version, ABI width, byte length, padding and operation counts. `--check` regenerates in memory and requires byte-for-byte identity with the checked-in JSON artifact.
+- `run_m02_vector_checks.py` validates each generated event against the Draft 2020-12 schema, independent protocol oracle and production semantic serializer; it compares canonical bytes from both serialization paths with the stored expected image.
+- The GEN suite also checks all twelve field maximum offsets, negative/overflow/Boolean/float rejection for every field, missing-field rejection for every field, all three reserved-zero fields, the 48-bit source timestamp boundary and a non-zero padding-bit mutation.
+- Existing PROT-004 through PROT-008 remain the Python reference checks for AXI lane mapping, staging slots, batch framing, backpressure and session behaviour. They are not RTL/DMA verification.
+- M0.2 implementation is considered complete pending a clean, committed, commit-bound unified regression and review of the resulting evidence hashes.
 
 ### M0.3 — Independent Python reference model
 
@@ -725,10 +736,10 @@ M0 is complete only when M0.1 through M0.5 meet their acceptance criteria. Until
 The current evidence supports the following execution order:
 
 1. **M0.1 (Passed — host-side contract accepted):** field layout, six-operation validity matrix, Draft 2020-12 schema regression (PROT-013), configured-session API (PROT-008), metadata boundaries (PROT-012) and traceability (`m0_1_event_traceability.md`) are reviewed and accepted at the host-side specification/Python level.
-2. **Close M0.2:** retain the passing GV/NT/PROT regressions; add only the missing field-by-field and unused/reserved-field cases; record one clean combined run with source revision, vector versions and evidence hashes. Do not repeat already-passing cases merely to increase test counts.
+2. **Close M0.2:** retain GV/NT/PROT and add GEN; review the deterministic 60-event corpus and all field/reserved/padding checks; then record one clean combined run with source revision, generator source hash, vector version, corpus hash and evidence hashes. Do not repeat already-passing cases merely to increase test counts.
 3. **Close M0.3:** retain the working model and 57 passing directed tests; map every `REF-001`–`REF-015` minimum stimulus to tests; add versioned semantic JSON vectors and deterministic randomized sequences with saved seeds/inputs. Do not claim full M0.3 acceptance until the catalogue is covered or formally waived.
 4. **Complete M0.4:** define and consistency-check the C/SystemVerilog ABI definitions against the approved protocol contract.
-5. **Close M0.5:** validate the registry-driven four-suite runner in the working Git repository; confirm PASS/FAIL/BLOCKED/NOT RUN handling, timeout and evidence ownership, then capture a clean commit-bound run. M0.5 is infrastructure around the tests; it is not a replacement for the tests themselves.
+5. **Close M0.5:** validate the registry-driven five-suite runner in the working Git repository; confirm PASS/FAIL/BLOCKED/NOT RUN handling, timeout and evidence ownership, then capture a clean commit-bound run. M0.5 is infrastructure around the tests; it is not a replacement for the tests themselves.
 
 Do not start M1/M2 hardware acceptance by relabelling Python reference results as hardware results. The Python checks are the expected-behaviour foundation; RTL simulation and board acceptance are separate later gates.
 

@@ -51,8 +51,8 @@ repository-root/
     │   └── normalized_event_v1.schema.json
     ├── suite_registry.json
     ├── python/run_m0_regression.py
-    ├── python/{golden_vector_tests,negative_tests,protocol_tests,reference_model_tests}/
-    ├── vectors/{golden_vectors,negative_test_vectors,protocol_test_vectors,reference_model_vectors}/
+    ├── python/{vector_generation,golden_vector_tests,negative_tests,protocol_tests,reference_model_tests}/
+    ├── vectors/{golden_vectors,negative_test_vectors,protocol_test_vectors,generated_vectors,reference_model_vectors}/
     └── reports/
         ├── evidence/
         └── m0_serializer_verification.md
@@ -101,7 +101,7 @@ See the [root-level diagram catalogue](../diagrams/README.md). All 18 diagrams a
 
 | Document | Version | Status |
 |---|---:|---|
-| [Verification Plan](verification/verification_plan.md) | 0.11 | See the latest M0 dashboard/evidence for host-side results; M0 acceptance and hardware verification remain open |
+| [Verification Plan](verification/verification_plan.md) | 0.12 | See the latest M0 dashboard/evidence for host-side results; M0 acceptance and hardware verification remain open |
 | [M0.1 Event Traceability](verification/m0_1_event_traceability.md) | Accepted — host-side contract review | Six-operation field-to-implementation/test matrix; PROT-008 configured-session API and PROT-012 metadata boundaries pass; PROT-013 validates PROT fixtures and NT-001..NT-007 negative inputs against the schema with per-fixture validator/property assertions |
 
 The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. The root-level `verification/schemas/normalized_event_v1.schema.json` defines the versioned JSON shape and field-range contract for normalized book events. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.

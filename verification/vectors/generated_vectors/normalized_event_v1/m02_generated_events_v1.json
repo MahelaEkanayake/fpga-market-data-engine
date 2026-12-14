@@ -1,0 +1,1559 @@
+{
+  "contract": {
+    "byte_order": "big-endian",
+    "field_order": [
+      "event_type",
+      "order_reference_number",
+      "new_order_reference_number",
+      "side",
+      "price",
+      "quantity",
+      "execution_price",
+      "match_number",
+      "event_flags",
+      "feed_sequence_number",
+      "exchange_timestamp",
+      "internal_stream_session_id"
+    ],
+    "padding_bits": 7,
+    "payload_width_bits": 465,
+    "reserved_zero_fields": [
+      "execution_price",
+      "match_number",
+      "event_flags"
+    ],
+    "schema": "normalized_event_v1.schema.json",
+    "serialized_length_bytes": 59,
+    "supported_operations": {
+      "1": "ADD",
+      "2": "EXECUTE",
+      "3": "EXECUTE_WITH_PRICE",
+      "4": "CANCEL",
+      "5": "DELETE",
+      "6": "REPLACE"
+    }
+  },
+  "generator": {
+    "algorithm": "sha256-counter-v1",
+    "name": "m02_normalized_event_vector_generator",
+    "per_operation": 10,
+    "seed": 20261214,
+    "source_sha256": "d90aaa11706032146a585d5d8f883197156282a5f5371ab71abda84b09d486e0",
+    "version": "1.0.0"
+  },
+  "summary": {
+    "operation_counts": {
+      "ADD": 10,
+      "CANCEL": 10,
+      "DELETE": 10,
+      "EXECUTE": 10,
+      "EXECUTE_WITH_PRICE": 10,
+      "REPLACE": 10
+    },
+    "vector_count": 60
+  },
+  "vector_set_id": "M02-NORMALIZED-EVENT-V1",
+  "vector_version": "1.0.0",
+  "vectors": [
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "010000000195228EF600000000000000007803CD1FC13A2FAD0000000000000000000000000000000000000001F40000060E1A38BEDA517AB92F80",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 1,
+        "exchange_timestamp": 13315278470580,
+        "execution_price": 0,
+        "feed_sequence_number": 1000,
+        "internal_stream_session_id": 2733994591,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 6797037302,
+        "price": 4027030079,
+        "quantity": 2188664666,
+        "side": 0
+      },
+      "operation": "ADD",
+      "test_id": "M02-GEN-ADD-001"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "01000000028F0E0E8700000000000000008BFAE0C8988CEC748000000000000000000000000000000000000001F6000023DE83D85A338A65AE4980",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 1,
+        "exchange_timestamp": 78877203412071,
+        "execution_price": 0,
+        "feed_sequence_number": 1004,
+        "internal_stream_session_id": 348871827,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 10989997703,
+        "price": 401981841,
+        "quantity": 823777513,
+        "side": 1
+      },
+      "operation": "ADD",
+      "test_id": "M02-GEN-ADD-002"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0100000003C4BEAE930000000000000000E674B76533B752E60000000000000000000000000000000000000001F7000024762C8EA60F93B409D800",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 1,
+        "exchange_timestamp": 80179944573983,
+        "execution_price": 0,
+        "feed_sequence_number": 1006,
+        "internal_stream_session_id": 661132208,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 16185732755,
+        "price": 3437850314,
+        "quantity": 1735304652,
+        "side": 1
+      },
+      "operation": "ADD",
+      "test_id": "M02-GEN-ADD-003"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0100000004D4A8831900000000000000006718B6A1DE73330E0000000000000000000000000000000000000001F900001BD18670922B31C576F400",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 1,
+        "exchange_timestamp": 61173435278422,
+        "execution_price": 0,
+        "feed_sequence_number": 1010,
+        "internal_stream_session_id": 1670049256,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 20747682585,
+        "price": 3459345731,
+        "quantity": 3169216028,
+        "side": 0
+      },
+      "operation": "ADD",
+      "test_id": "M02-GEN-ADD-004"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "01000000054C4952DE0000000000000000673076639D0D4C1B0000000000000000000000000000000000000001FB0000226DC1B8BDBB0C429AF800",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 1,
+        "exchange_timestamp": 75709593779062,
+        "execution_price": 0,
+        "feed_sequence_number": 1014,
+        "internal_stream_session_id": 411383280,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 22754710238,
+        "price": 3462458567,
+        "quantity": 974821430,
+        "side": 0
+      },
+      "operation": "ADD",
+      "test_id": "M02-GEN-ADD-005"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0100000006683007C40000000000000000956B3E1F21CDA3520000000000000000000000000000000000000001FC000016D78B5CC54AEE14E0B200",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 1,
+        "exchange_timestamp": 50230023785109,
+        "execution_price": 0,
+        "feed_sequence_number": 1016,
+        "internal_stream_session_id": 3693724004,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 27517781956,
+        "price": 718699582,
+        "quantity": 1134249636,
+        "side": 1
+      },
+      "operation": "ADD",
+      "test_id": "M02-GEN-ADD-006"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0100000007C55BA90F000000000000000027A8143A16543D0B8000000000000000000000000000000000000001FD80002B67A4B2861FA6A90D6880",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 1,
+        "exchange_timestamp": 95448289578047,
+        "execution_price": 0,
+        "feed_sequence_number": 1019,
+        "internal_stream_session_id": 1297226449,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 33375889679,
+        "price": 1330653300,
+        "quantity": 749238807,
+        "side": 0
+      },
+      "operation": "ADD",
+      "test_id": "M02-GEN-ADD-007"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0100000008D453204E000000000000000023F0B7F7F7953E7C8000000000000000000000000000000000000001FE800076B1A42952E0D28FAB1700",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 1,
+        "exchange_timestamp": 261010670921153,
+        "execution_price": 0,
+        "feed_sequence_number": 1021,
+        "internal_stream_session_id": 2770294318,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 37921955918,
+        "price": 1205956591,
+        "quantity": 4012539129,
+        "side": 0
+      },
+      "operation": "ADD",
+      "test_id": "M02-GEN-ADD-008"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0100000009A2B88E1300000000000000005ECB1BD1963D8715000000000000000000000000000000000000000200000019FB33D916CA8B59B4BE00",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 1,
+        "exchange_timestamp": 57133394701717,
+        "execution_price": 0,
+        "feed_sequence_number": 1024,
+        "internal_stream_session_id": 380856700,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 41384709651,
+        "price": 3180738467,
+        "quantity": 746262058,
+        "side": 0
+      },
+      "operation": "ADD",
+      "test_id": "M02-GEN-ADD-009"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "010000000AF8AC6D51000000000000000003EC5F2A87ECB17E00000000000000000000000000000000000000020280006242899A255496DBE16500",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 1,
+        "exchange_timestamp": 216075831888553,
+        "execution_price": 0,
+        "feed_sequence_number": 1029,
+        "internal_stream_session_id": 767017674,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 47121722705,
+        "price": 131645013,
+        "quantity": 265904892,
+        "side": 0
+      },
+      "operation": "ADD",
+      "test_id": "M02-GEN-ADD-010"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "020000000B45A5046C0000000000000000000000004AB6BD0900000000000000000000000000000000000000020300003F9CEDD357CA0FE7E99B00",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 2,
+        "exchange_timestamp": 139886474997652,
+        "execution_price": 0,
+        "feed_sequence_number": 1030,
+        "internal_stream_session_id": 533713718,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 48413082732,
+        "price": 0,
+        "quantity": 2506979858,
+        "side": 0
+      },
+      "operation": "EXECUTE",
+      "test_id": "M02-GEN-EXECUTE-001"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "020000000CDB33BB350000000000000000000000006F9F6356000000000000000000000000000000000000000205800023A215819F8BE665413700",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 2,
+        "exchange_timestamp": 78358104981271,
+        "execution_price": 0,
+        "feed_sequence_number": 1035,
+        "internal_stream_session_id": 3435823726,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 55217208117,
+        "price": 0,
+        "quantity": 3745433260,
+        "side": 0
+      },
+      "operation": "EXECUTE",
+      "test_id": "M02-GEN-EXECUTE-002"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "020000000D1EC5CC3C0000000000000000000000001ADDFB4A0000000000000000000000000000000000000002068000617C16855C9682DFC2D680",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 2,
+        "exchange_timestamp": 214371163355437,
+        "execution_price": 0,
+        "feed_sequence_number": 1037,
+        "internal_stream_session_id": 96437677,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 56350854204,
+        "price": 0,
+        "quantity": 901510804,
+        "side": 0
+      },
+      "operation": "EXECUTE",
+      "test_id": "M02-GEN-EXECUTE-003"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "020000000EDF23D7530000000000000000000000002D67B86E00000000000000000000000000000000000000020880002A3D6A5643C9CAB5C12800",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 2,
+        "exchange_timestamp": 92886530819987,
+        "execution_price": 0,
+        "feed_sequence_number": 1041,
+        "internal_stream_session_id": 2506850896,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 63873210195,
+        "price": 0,
+        "quantity": 1523544284,
+        "side": 0
+      },
+      "operation": "EXECUTE",
+      "test_id": "M02-GEN-EXECUTE-004"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "020000000F270C3C65000000000000000000000000758F0D0F80000000000000000000000000000000000000020980004A5DA45AD500973C6ED880",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 2,
+        "exchange_timestamp": 163532099660289,
+        "execution_price": 0,
+        "feed_sequence_number": 1043,
+        "internal_stream_session_id": 779673009,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 65079622757,
+        "price": 0,
+        "quantity": 3944618527,
+        "side": 0
+      },
+      "operation": "EXECUTE",
+      "test_id": "M02-GEN-EXECUTE-005"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "02000000105D9A69CF000000000000000000000000547B2BD880000000000000000000000000000000000000020B00001E4264E532E8167EEBAE80",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 2,
+        "exchange_timestamp": 66541018834384,
+        "execution_price": 0,
+        "feed_sequence_number": 1046,
+        "internal_stream_session_id": 754833245,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 70289877455,
+        "price": 0,
+        "quantity": 2834716593,
+        "side": 0
+      },
+      "operation": "EXECUTE",
+      "test_id": "M02-GEN-EXECUTE-006"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "02000000119F5F745E0000000000000000000000002A5FFEE700000000000000000000000000000000000000020C80004F2885F76A36522D2AE400",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 2,
+        "exchange_timestamp": 174070929740908,
+        "execution_price": 0,
+        "feed_sequence_number": 1049,
+        "internal_stream_session_id": 2757383624,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 75688277086,
+        "price": 0,
+        "quantity": 1421868494,
+        "side": 0
+      },
+      "operation": "EXECUTE",
+      "test_id": "M02-GEN-EXECUTE-007"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "020000001295346D8300000000000000000000000026C77FA380000000000000000000000000000000000000020E8000252D7A352E0469C4A7E600",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 2,
+        "exchange_timestamp": 81754508123144,
+        "execution_price": 0,
+        "feed_sequence_number": 1053,
+        "internal_stream_session_id": 3548991436,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 79812652419,
+        "price": 0,
+        "quantity": 1301217095,
+        "side": 0
+      },
+      "operation": "EXECUTE",
+      "test_id": "M02-GEN-EXECUTE-008"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0200000013F9CB263D0000000000000000000000006CFD5CB500000000000000000000000000000000000000020F800051545954D150B49D22F280",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 2,
+        "exchange_timestamp": 178845435667105,
+        "execution_price": 0,
+        "feed_sequence_number": 1055,
+        "internal_stream_session_id": 1765426661,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 85795219005,
+        "price": 0,
+        "quantity": 3657087338,
+        "side": 0
+      },
+      "operation": "EXECUTE",
+      "test_id": "M02-GEN-EXECUTE-009"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0200000014AB0C4D530000000000000000000000003615903C8000000000000000000000000000000000000002110000706926B1FFD0EB89FCDB80",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 2,
+        "exchange_timestamp": 247193846153121,
+        "execution_price": 0,
+        "feed_sequence_number": 1058,
+        "internal_stream_session_id": 3608410551,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 88769056083,
+        "price": 0,
+        "quantity": 1814765689,
+        "side": 0
+      },
+      "operation": "EXECUTE",
+      "test_id": "M02-GEN-EXECUTE-010"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "03000000158574223A00000000000000000000000078544D350000000000000000000000000000000000000002120000132390125115461055BA00",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 3,
+        "exchange_timestamp": 42086923805226,
+        "execution_price": 0,
+        "feed_sequence_number": 1060,
+        "internal_stream_session_id": 2350951284,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 92433293882,
+        "price": 0,
+        "quantity": 4037581418,
+        "side": 0
+      },
+      "operation": "EXECUTE_WITH_PRICE",
+      "test_id": "M02-GEN-EXECUTE_WITH_PRICE-001"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0300000016CBFBD02000000000000000000000000010F43EE0800000000000000000000000000000000000000213800025948554130C94F3D3E700",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 3,
+        "exchange_timestamp": 82639644534297,
+        "execution_price": 0,
+        "feed_sequence_number": 1063,
+        "internal_stream_session_id": 703047630,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 97911558176,
+        "price": 0,
+        "quantity": 568884673,
+        "side": 0
+      },
+      "operation": "EXECUTE_WITH_PRICE",
+      "test_id": "M02-GEN-EXECUTE_WITH_PRICE-002"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "030000001723826BA6000000000000000000000000459114150000000000000000000000000000000000000002158000572E2B3BC4B9EBA9FFEF00",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 3,
+        "exchange_timestamp": 191711610898803,
+        "execution_price": 0,
+        "feed_sequence_number": 1067,
+        "internal_stream_session_id": 3612606430,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 99379997606,
+        "price": 0,
+        "quantity": 2334271530,
+        "side": 0
+      },
+      "operation": "EXECUTE_WITH_PRICE",
+      "test_id": "M02-GEN-EXECUTE_WITH_PRICE-003"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0300000018D6BFBEF300000000000000000000000045D38300800000000000000000000000000000000000000217800041FA36454C91E863A0B280",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 3,
+        "exchange_timestamp": 145085816281379,
+        "execution_price": 0,
+        "feed_sequence_number": 1071,
+        "internal_stream_session_id": 3502719333,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 106682105587,
+        "price": 0,
+        "quantity": 2342979073,
+        "side": 0
+      },
+      "operation": "EXECUTE_WITH_PRICE",
+      "test_id": "M02-GEN-EXECUTE_WITH_PRICE-004"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "030000001945F4B3CC00000000000000000000000003FDFD458000000000000000000000000000000000000002190000434F4E44982030C817CA80",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 3,
+        "exchange_timestamp": 148015789191232,
+        "execution_price": 0,
+        "feed_sequence_number": 1074,
+        "internal_stream_session_id": 1636839317,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 108547847116,
+        "price": 0,
+        "quantity": 133954187,
+        "side": 0
+      },
+      "operation": "EXECUTE_WITH_PRICE",
+      "test_id": "M02-GEN-EXECUTE_WITH_PRICE-005"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "030000001A0942BC6B000000000000000000000000068D492500000000000000000000000000000000000000021A8000450E3663BDB053655A2B80",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 3,
+        "exchange_timestamp": 151854688729952,
+        "execution_price": 0,
+        "feed_sequence_number": 1077,
+        "internal_stream_session_id": 2798302295,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 111824518251,
+        "price": 0,
+        "quantity": 219845194,
+        "side": 0
+      },
+      "operation": "EXECUTE_WITH_PRICE",
+      "test_id": "M02-GEN-EXECUTE_WITH_PRICE-006"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "030000001B93E3C0710000000000000000000000003FA6366D00000000000000000000000000000000000000021B8000504722E0A6828B24886900",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 3,
+        "exchange_timestamp": 176532916096261,
+        "execution_price": 0,
+        "feed_sequence_number": 1079,
+        "internal_stream_session_id": 373887186,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 118445293681,
+        "price": 0,
+        "quantity": 2135715034,
+        "side": 0
+      },
+      "operation": "EXECUTE_WITH_PRICE",
+      "test_id": "M02-GEN-EXECUTE_WITH_PRICE-007"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "030000001C1679ACF40000000000000000000000004D62EB6A80000000000000000000000000000000000000021D0000311CAA27B8AAB04546BC00",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 3,
+        "exchange_timestamp": 107998367150421,
+        "execution_price": 0,
+        "feed_sequence_number": 1082,
+        "internal_stream_session_id": 1619692920,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 120636157172,
+        "price": 0,
+        "quantity": 2596656853,
+        "side": 0
+      },
+      "operation": "EXECUTE_WITH_PRICE",
+      "test_id": "M02-GEN-EXECUTE_WITH_PRICE-008"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "030000001D5837398500000000000000000000000023FD851100000000000000000000000000000000000000021E800022710741B695707F932E00",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 3,
+        "exchange_timestamp": 75737696791850,
+        "execution_price": 0,
+        "feed_sequence_number": 1085,
+        "internal_stream_session_id": 3774817884,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 126034065797,
+        "price": 0,
+        "quantity": 1207634466,
+        "side": 0
+      },
+      "operation": "EXECUTE_WITH_PRICE",
+      "test_id": "M02-GEN-EXECUTE_WITH_PRICE-009"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "030000001E4EA75EC90000000000000000000000006D557C3F80000000000000000000000000000000000000022080002BBE547FFBE8B899B75980",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 3,
+        "exchange_timestamp": 96192922908625,
+        "execution_price": 0,
+        "feed_sequence_number": 1089,
+        "internal_stream_session_id": 1899196083,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 130168610505,
+        "price": 0,
+        "quantity": 3668637823,
+        "side": 0
+      },
+      "operation": "EXECUTE_WITH_PRICE",
+      "test_id": "M02-GEN-EXECUTE_WITH_PRICE-010"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "040000001F098FD1120000000000000000000000004576AADA000000000000000000000000000000000000000221800055AC1F270237AD097C8680",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 4,
+        "exchange_timestamp": 188395490772079,
+        "execution_price": 0,
+        "feed_sequence_number": 1091,
+        "internal_stream_session_id": 1511192845,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 133304406290,
+        "price": 0,
+        "quantity": 2330809780,
+        "side": 0
+      },
+      "operation": "CANCEL",
+      "test_id": "M02-GEN-CANCEL-001"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0400000020466F59550000000000000000000000007D791652800000000000000000000000000000000000000222800026D09D1DDFA28BEE9D6400",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 4,
+        "exchange_timestamp": 85354862067525,
+        "execution_price": 0,
+        "feed_sequence_number": 1093,
+        "internal_stream_session_id": 400374472,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 138620655957,
+        "price": 0,
+        "quantity": 4210175141,
+        "side": 0
+      },
+      "operation": "CANCEL",
+      "test_id": "M02-GEN-CANCEL-002"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "040000002139A106AC00000000000000000000000037ED8CBE0000000000000000000000000000000000000002250000614BC6168A7D1520B34600",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 4,
+        "exchange_timestamp": 213956147614970,
+        "execution_price": 0,
+        "feed_sequence_number": 1098,
+        "internal_stream_session_id": 708929164,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 142700775084,
+        "price": 0,
+        "quantity": 1876629884,
+        "side": 0
+      },
+      "operation": "CANCEL",
+      "test_id": "M02-GEN-CANCEL-003"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "040000002272B28C9700000000000000000000000015D81B9900000000000000000000000000000000000000022680005500D57A3BA2E698437E00",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 4,
+        "exchange_timestamp": 186924139837253,
+        "execution_price": 0,
+        "feed_sequence_number": 1101,
+        "internal_stream_session_id": 3442509564,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 147953192087,
+        "price": 0,
+        "quantity": 732968754,
+        "side": 0
+      },
+      "operation": "CANCEL",
+      "test_id": "M02-GEN-CANCEL-004"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0400000023EB3813710000000000000000000000004940F08C00000000000000000000000000000000000000022780002C3AF78C9882429AF0F180",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 4,
+        "exchange_timestamp": 97263545823492,
+        "execution_price": 0,
+        "feed_sequence_number": 1103,
+        "internal_stream_session_id": 2234900963,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 154270176113,
+        "price": 0,
+        "quantity": 2457985304,
+        "side": 0
+      },
+      "operation": "CANCEL",
+      "test_id": "M02-GEN-CANCEL-005"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0400000024566E82B50000000000000000000000007D2595050000000000000000000000000000000000000002298000395FA4339B8B0EFD477900",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 4,
+        "exchange_timestamp": 126165879043862,
+        "execution_price": 0,
+        "feed_sequence_number": 1107,
+        "internal_stream_session_id": 502959858,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 156068905653,
+        "price": 0,
+        "quantity": 4199229962,
+        "side": 0
+      },
+      "operation": "CANCEL",
+      "test_id": "M02-GEN-CANCEL-006"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0400000025ECF3E9A000000000000000000000000067D3930000000000000000000000000000000000000000022A0000515BCFA9537EBA4C3E1E80",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 4,
+        "exchange_timestamp": 178909535708925,
+        "execution_price": 0,
+        "feed_sequence_number": 1108,
+        "internal_stream_session_id": 1956150333,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 162889197984,
+        "price": 0,
+        "quantity": 3483837952,
+        "side": 0
+      },
+      "operation": "CANCEL",
+      "test_id": "M02-GEN-CANCEL-007"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "04000000269F8FD152000000000000000000000000217E2D8700000000000000000000000000000000000000022B80004F03230E2006BBA98F5D80",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 4,
+        "exchange_timestamp": 173749783248909,
+        "execution_price": 0,
+        "feed_sequence_number": 1111,
+        "internal_stream_session_id": 2001936059,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 165885759826,
+        "price": 0,
+        "quantity": 1123834638,
+        "side": 0
+      },
+      "operation": "CANCEL",
+      "test_id": "M02-GEN-CANCEL-008"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "04000000274C08232B0000000000000000000000004DC7922E80000000000000000000000000000000000000022E000072F80E8E1992AB8A5D0C80",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 4,
+        "exchange_timestamp": 252819443299109,
+        "execution_price": 0,
+        "feed_sequence_number": 1116,
+        "internal_stream_session_id": 1460976153,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 168779326251,
+        "price": 0,
+        "quantity": 2609849437,
+        "side": 0
+      },
+      "operation": "CANCEL",
+      "test_id": "M02-GEN-CANCEL-009"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "04000000288452712E0000000000000000000000001BBCA25B80000000000000000000000000000000000000022F80006554B71D9752894188D500",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 4,
+        "exchange_timestamp": 222829047656101,
+        "execution_price": 0,
+        "feed_sequence_number": 1119,
+        "internal_stream_session_id": 310579626,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 174018687278,
+        "price": 0,
+        "quantity": 930694327,
+        "side": 0
+      },
+      "operation": "CANCEL",
+      "test_id": "M02-GEN-CANCEL-010"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "05000000291B5CAA4E00000000000000000000000000000000000000000000000000000000000000000000000231000030854E595CACEDDFA1A380",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 5,
+        "exchange_timestamp": 106698206525785,
+        "execution_price": 0,
+        "feed_sequence_number": 1122,
+        "internal_stream_session_id": 3686744903,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 176552716878,
+        "price": 0,
+        "quantity": 0,
+        "side": 0
+      },
+      "operation": "DELETE",
+      "test_id": "M02-GEN-DELETE-001"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "050000002AE2C215FA000000000000000000000000000000000000000000000000000000000000000000000002328000475E81D5CB9189FFE25600",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 5,
+        "exchange_timestamp": 156942461540131,
+        "execution_price": 0,
+        "feed_sequence_number": 1125,
+        "internal_stream_session_id": 335529132,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 184192996858,
+        "price": 0,
+        "quantity": 0,
+        "side": 0
+      },
+      "operation": "DELETE",
+      "test_id": "M02-GEN-DELETE-002"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "050000002BB21FFB6C0000000000000000000000000000000000000000000000000000000000000000000000023400007EE01E82CBD2DE4E822880",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 5,
+        "exchange_timestamp": 279002099324837,
+        "execution_price": 0,
+        "feed_sequence_number": 1128,
+        "internal_stream_session_id": 3164406865,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 187672034156,
+        "price": 0,
+        "quantity": 0,
+        "side": 0
+      },
+      "operation": "DELETE",
+      "test_id": "M02-GEN-DELETE-003"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "050000002C951ED79B0000000000000000000000000000000000000000000000000000000000000000000000023580000612C424713071207A2F00",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 5,
+        "exchange_timestamp": 13355339801184,
+        "execution_price": 0,
+        "feed_sequence_number": 1131,
+        "internal_stream_session_id": 3795907678,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 191480387483,
+        "price": 0,
+        "quantity": 0,
+        "side": 0
+      },
+      "operation": "DELETE",
+      "test_id": "M02-GEN-DELETE-004"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "050000002D7F7E44270000000000000000000000000000000000000000000000000000000000000000000000023600001858C30CA4D104377B5980",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 5,
+        "exchange_timestamp": 53539017148834,
+        "execution_price": 0,
+        "feed_sequence_number": 1132,
+        "internal_stream_session_id": 141489843,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 195412509735,
+        "price": 0,
+        "quantity": 0,
+        "side": 0
+      },
+      "operation": "DELETE",
+      "test_id": "M02-GEN-DELETE-005"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "050000002E38D37FD40000000000000000000000000000000000000000000000000000000000000000000000023780004E239973AD02E19E52A580",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 5,
+        "exchange_timestamp": 171829610633733,
+        "execution_price": 0,
+        "feed_sequence_number": 1135,
+        "internal_stream_session_id": 3275531595,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 198521880532,
+        "price": 0,
+        "quantity": 0,
+        "side": 0
+      },
+      "operation": "DELETE",
+      "test_id": "M02-GEN-DELETE-006"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "050000002F963E61FF0000000000000000000000000000000000000000000000000000000000000000000000023980003A0FA8616448632B167000",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 5,
+        "exchange_timestamp": 127677847750800,
+        "execution_price": 0,
+        "feed_sequence_number": 1139,
+        "internal_stream_session_id": 3327536352,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 204384133631,
+        "price": 0,
+        "quantity": 0,
+        "side": 0
+      },
+      "operation": "DELETE",
+      "test_id": "M02-GEN-DELETE-007"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "050000003087BA25D50000000000000000000000000000000000000000000000000000000000000000000000023B8000248BC3D190B1B28D915D80",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 5,
+        "exchange_timestamp": 80365408690531,
+        "execution_price": 0,
+        "feed_sequence_number": 1143,
+        "internal_stream_session_id": 1696277179,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 208435553749,
+        "price": 0,
+        "quantity": 0,
+        "side": 0
+      },
+      "operation": "DELETE",
+      "test_id": "M02-GEN-DELETE-008"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "05000000310B80A5DA0000000000000000000000000000000000000000000000000000000000000000000000023C00005B521B25CB0DF650C52380",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 5,
+        "exchange_timestamp": 200816401815067,
+        "execution_price": 0,
+        "feed_sequence_number": 1144,
+        "internal_stream_session_id": 3970009671,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 210646377946,
+        "price": 0,
+        "quantity": 0,
+        "side": 0
+      },
+      "operation": "DELETE",
+      "test_id": "M02-GEN-DELETE-009"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0500000032F40281C30000000000000000000000000000000000000000000000000000000000000000000000023E0000269E232091D62D13270000",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 5,
+        "exchange_timestamp": 84921272050604,
+        "execution_price": 0,
+        "feed_sequence_number": 1148,
+        "internal_stream_session_id": 1512459776,
+        "match_number": 0,
+        "new_order_reference_number": 0,
+        "order_reference_number": 218842169795,
+        "price": 0,
+        "quantity": 0,
+        "side": 0
+      },
+      "operation": "DELETE",
+      "test_id": "M02-GEN-DELETE-010"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0600000033A7AF6B3A80000033A7AF6B3A11B3B7950DC9A37E8000000000000000000000000000000000000002400000037C9993CD6BEC48045700",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 6,
+        "exchange_timestamp": 7667374856919,
+        "execution_price": 0,
+        "feed_sequence_number": 1152,
+        "internal_stream_session_id": 3633318062,
+        "match_number": 0,
+        "new_order_reference_number": 9223372258711399226,
+        "order_reference_number": 221856623418,
+        "price": 593981226,
+        "quantity": 462636797,
+        "side": 0
+      },
+      "operation": "REPLACE",
+      "test_id": "M02-GEN-REPLACE-001"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0600000034ACB9FD6980000034ACB9FD692FCFBB7C5C451DD5000000000000000000000000000000000000000240800073640DF506EA355A832C00",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 6,
+        "exchange_timestamp": 253747136171476,
+        "execution_price": 0,
+        "feed_sequence_number": 1153,
+        "internal_stream_session_id": 1790248536,
+        "match_number": 0,
+        "new_order_reference_number": 9223372263090945385,
+        "order_reference_number": 226236169577,
+        "price": 1604286200,
+        "quantity": 3096066986,
+        "side": 0
+      },
+      "operation": "REPLACE",
+      "test_id": "M02-GEN-REPLACE-002"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "060000003591C8DE6A8000003591C8DE6A6E667E813674F0BF0000000000000000000000000000000000000002428000474B25D4506F475AC6F980",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 6,
+        "exchange_timestamp": 156776165581022,
+        "execution_price": 0,
+        "feed_sequence_number": 1157,
+        "internal_stream_session_id": 2394263027,
+        "match_number": 0,
+        "new_order_reference_number": 9223372266933902954,
+        "order_reference_number": 230079127146,
+        "price": 3704421634,
+        "quantity": 1827266942,
+        "side": 0
+      },
+      "operation": "REPLACE",
+      "test_id": "M02-GEN-REPLACE-003"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0600000036980702A980000036980702A917133669B91B7C70800000000000000000000000000000000000000243800023F696F690C10865E88300",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 6,
+        "exchange_timestamp": 79084003336578,
+        "execution_price": 0,
+        "feed_sequence_number": 1159,
+        "internal_stream_session_id": 281792774,
+        "match_number": 0,
+        "new_order_reference_number": 9223372271333606057,
+        "order_reference_number": 234478830249,
+        "price": 774270163,
+        "quantity": 1916205281,
+        "side": 0
+      },
+      "operation": "REPLACE",
+      "test_id": "M02-GEN-REPLACE-004"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0600000037E6BB18ED80000037E6BB18ED2384A3045B33D0C0800000000000000000000000000000000000000245800048DC9820455CE9E040E780",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 6,
+        "exchange_timestamp": 160224564513465,
+        "execution_price": 0,
+        "feed_sequence_number": 1163,
+        "internal_stream_session_id": 3552608719,
+        "match_number": 0,
+        "new_order_reference_number": 9223372276948998381,
+        "order_reference_number": 240094222573,
+        "price": 1191790088,
+        "quantity": 3060244865,
+        "side": 0
+      },
+      "operation": "REPLACE",
+      "test_id": "M02-GEN-REPLACE-005"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "0600000038F569B0FA80000038F569B0FA428898EFEF4BEB55800000000000000000000000000000000000000247000015E9DF7FEB7849161B6380",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 6,
+        "exchange_timestamp": 48188442531568,
+        "execution_price": 0,
+        "feed_sequence_number": 1166,
+        "internal_stream_session_id": 2452371143,
+        "match_number": 0,
+        "new_order_reference_number": 9223372281490288890,
+        "order_reference_number": 244635513082,
+        "price": 2232496607,
+        "quantity": 3734492843,
+        "side": 0
+      },
+      "operation": "REPLACE",
+      "test_id": "M02-GEN-REPLACE-006"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "060000003986729BAF8000003986729BAF3DC9D74DB289AFF3000000000000000000000000000000000000000248000042A4A1CA2AECA85B9D8400",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 6,
+        "exchange_timestamp": 146549712901593,
+        "execution_price": 0,
+        "feed_sequence_number": 1168,
+        "internal_stream_session_id": 1354185480,
+        "match_number": 0,
+        "new_order_reference_number": 9223372283923569583,
+        "order_reference_number": 247068793775,
+        "price": 2073276059,
+        "quantity": 1695768550,
+        "side": 0
+      },
+      "operation": "REPLACE",
+      "test_id": "M02-GEN-REPLACE-007"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "060000003A62C1D3B98000003A62C1D3B933053722EAC21384000000000000000000000000000000000000000249800055783E48F2351AC8ABAE00",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 6,
+        "exchange_timestamp": 187949858808938,
+        "execution_price": 0,
+        "feed_sequence_number": 1171,
+        "internal_stream_session_id": 898717532,
+        "match_number": 0,
+        "new_order_reference_number": 9223372287619748793,
+        "order_reference_number": 250764972985,
+        "price": 1711959621,
+        "quantity": 3582207752,
+        "side": 0
+      },
+      "operation": "REPLACE",
+      "test_id": "M02-GEN-REPLACE-008"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "060000003B9CED08608000003B9CED08603B22C042813E604E80000000000000000000000000000000000000024C0000076D4BE213CAD8F74EDD00",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 6,
+        "exchange_timestamp": 16332011874197,
+        "execution_price": 0,
+        "feed_sequence_number": 1176,
+        "internal_stream_session_id": 2985205178,
+        "match_number": 0,
+        "new_order_reference_number": 9223372292890626144,
+        "order_reference_number": 256035850336,
+        "price": 1984266373,
+        "quantity": 41730205,
+        "side": 0
+      },
+      "operation": "REPLACE",
+      "test_id": "M02-GEN-REPLACE-009"
+    },
+    {
+      "expected": {
+        "padding_bits": 7,
+        "padding_value": 0,
+        "payload_width_bits": 465,
+        "serialized_hex": "060000003C2C9355538000003C2C9355531E87CFDC951B7D1500000000000000000000000000000000000000024D80005FC8EE675D9D4861DBE380",
+        "serialized_length_bytes": 59
+      },
+      "input": {
+        "event_flags": 0,
+        "event_type": 6,
+        "exchange_timestamp": 210633195699002,
+        "execution_price": 0,
+        "feed_sequence_number": 1179,
+        "internal_stream_session_id": 2428745671,
+        "match_number": 0,
+        "new_order_reference_number": 9223372295300666707,
+        "order_reference_number": 258445890899,
+        "price": 1024434105,
+        "quantity": 708246058,
+        "side": 0
+      },
+      "operation": "REPLACE",
+      "test_id": "M02-GEN-REPLACE-010"
+    }
+  ]
+}
