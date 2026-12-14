@@ -155,11 +155,14 @@ def main() -> int:
                         "review fixture expectations and update guards")
 
     # NT fixtures live outside the PROT tree. Validate their raw `input` object
-    # directly so missing-property, float, Boolean and range failures are
-    # independently checked against the JSON Schema required/type/range rules.
+    # directly so each negative input proves its intended schema rule. The
+    # float and Boolean event_type fixtures also produce the expected companion
+    # enum error, so their metadata explicitly permits both `type` and `enum`.
     negative_fixtures = sorted(NEGATIVE_VECTOR_ROOT.glob("nt*.json"))
     discovered_negative_ids: set[str] = set()
     negative_rejected = 0
+    negative_intended_rule_confirmed = 0
+    negative_rule_results: list[str] = []
     for fixture in negative_fixtures:
         try:
             document = json.loads(fixture.read_text(encoding="utf-8"))
@@ -175,11 +178,66 @@ def main() -> int:
         total_event_count += 1
         errors = sorted(validator.iter_errors(event),
                         key=lambda error: (list(error.absolute_path), error.message))
-        if errors:
-            negative_rejected += 1
-            counts["PASS_INVALID"] += 1
-        else:
+        schema_expected = document.get("schema_expected")
+        if not isinstance(schema_expected, dict):
+            failures.append(f"negative/{fixture.name}: missing schema_expected metadata")
+            continue
+        expected_validator = schema_expected.get("validator")
+        expected_property = schema_expected.get("property")
+        allowed_validators = schema_expected.get("allowed_validators", [expected_validator])
+        if not isinstance(expected_validator, str) or not isinstance(expected_property, str):
+            failures.append(f"negative/{fixture.name}: invalid schema_expected metadata")
+            continue
+        if (not isinstance(allowed_validators, list)
+                or not all(isinstance(item, str) for item in allowed_validators)
+                or len(set(allowed_validators)) != len(allowed_validators)
+                or expected_validator not in allowed_validators):
+            failures.append(
+                f"negative/{fixture.name}: allowed_validators must be a unique string list "
+                "containing the expected validator"
+            )
+            continue
+
+        def error_targets_expected_property(error: Any) -> bool:
+            if error.validator == "required":
+                return (expected_property in error.validator_value
+                        and expected_property in error.message)
+            return list(error.absolute_path) == [expected_property]
+
+        expected_errors = [
+            error for error in errors
+            if error.validator == expected_validator and error_targets_expected_property(error)
+        ]
+        unexpected_errors = [
+            error for error in errors
+            if error.validator not in allowed_validators
+            or not error_targets_expected_property(error)
+        ]
+        observed_validators = {error.validator for error in errors}
+        if not errors:
             failures.append(f"negative/{fixture.name}: schema unexpectedly accepted {test_id}")
+        elif len(expected_errors) != 1:
+            observed = [(error.validator, list(error.absolute_path), error.message)
+                        for error in errors]
+            failures.append(
+                f"negative/{fixture.name}: expected exactly one {expected_validator!r} error "
+                f"for {expected_property!r}; observed {observed!r}"
+            )
+        elif (unexpected_errors or len(errors) != len(allowed_validators)
+              or observed_validators != set(allowed_validators)):
+            failures.append(
+                f"negative/{fixture.name}: expected exactly validator set "
+                f"{sorted(allowed_validators)} for {expected_property!r}; observed "
+                f"{sorted(observed_validators)}; unexpected errors: "
+                f"{format_errors(unexpected_errors)}"
+            )
+        else:
+            negative_rejected += 1
+            negative_intended_rule_confirmed += 1
+            counts["PASS_INVALID"] += 1
+            negative_rule_results.append(
+                f"{test_id}: {expected_validator} on {expected_property}"
+            )
 
     if discovered_negative_ids != EXPECTED_NEGATIVE_FIXTURE_IDS:
         failures.append("negative fixture inventory changed: expected "
@@ -190,7 +248,7 @@ def main() -> int:
                         f"found {len(negative_fixtures)}")
     if negative_rejected != len(EXPECTED_NEGATIVE_FIXTURE_IDS):
         failures.append(f"only {negative_rejected}/{len(EXPECTED_NEGATIVE_FIXTURE_IDS)} "
-                        "NT negative inputs were rejected by the schema")
+                        "NT negative inputs demonstrated their intended schema rule")
 
     print("PROT-013 — Automated normalized-event JSON Schema fixture regression")
     print(f"Schema: {SCHEMA_PATH.relative_to(REPO_ROOT)}")
@@ -198,7 +256,10 @@ def main() -> int:
     print(f"Protocol normalized-event instances: {protocol_event_count}")
     print(f"PROT-001 valid examples schema-checked: {prot001_event_count}/8")
     print(f"NT negative fixtures schema-checked: {len(negative_fixtures)}")
-    print(f"NT negative inputs rejected: {negative_rejected}")
+    print(f"NT negative inputs rejected for intended schema rule: "
+          f"{negative_intended_rule_confirmed}/{len(EXPECTED_NEGATIVE_FIXTURE_IDS)}")
+    for rule_result in negative_rule_results:
+        print(f"  {rule_result}")
     print(f"Total normalized-event instances schema-checked: {total_event_count}")
     print(f"Valid fixtures accepted: {counts['PASS_VALID']}")
     print(f"Invalid fixtures rejected: {counts['PASS_INVALID']}")
@@ -209,7 +270,7 @@ def main() -> int:
         print(f"PROT-013: FAIL ({len(failures)} discrepancies)")
         return 1
     print("Schema meta-validation: PASS")
-    print("Required-field, integer-type and numeric-range negatives: PASS")
+    print("Targeted enum, maximum, integer-type and required-field schema assertions: PASS")
     print("PROT-013: PASS")
     return 0
 

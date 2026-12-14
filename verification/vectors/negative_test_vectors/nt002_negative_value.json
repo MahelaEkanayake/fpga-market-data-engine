@@ -3,20 +3,24 @@
     "description": "Reject negative values in unsigned 8-bit fields",
     "input": {
         "event_type": -1,
-        "order_reference_number": 0,
+        "order_reference_number": 1,
         "new_order_reference_number": 0,
         "side": 0,
-        "price": 0,
-        "quantity": 0,
+        "price": 1,
+        "quantity": 1,
         "execution_price": 0,
         "match_number": 0,
         "event_flags": 0,
-        "feed_sequence_number": 0,
-        "exchange_timestamp": 0,
-        "internal_stream_session_id": 0
+        "feed_sequence_number": 1,
+        "exchange_timestamp": 1,
+        "internal_stream_session_id": 1
     },
     "expected": {
         "exception": "ValueError",
         "error_message_contains": "event_type"
+    },
+    "schema_expected": {
+        "validator": "enum",
+        "property": "event_type"
     }
 }

@@ -1,5 +1,5 @@
 M0 PROTOCOL TEST REGRESSION
-Run timestamp (UTC): 2026-12-14T08:15:02+00:00
+Run timestamp (UTC): 2026-12-14T08:42:14+00:00
 Repository root: /home/mahela-ekanayake/Desktop/fpga-market-data-engine
 Python executable: /usr/bin/python3
 Python version: 3.14.4
@@ -156,13 +156,20 @@ Protocol fixtures scanned: 64
 Protocol normalized-event instances: 89
 PROT-001 valid examples schema-checked: 8/8
 NT negative fixtures schema-checked: 7
-NT negative inputs rejected: 7
+NT negative inputs rejected for intended schema rule: 7/7
+  NT001: enum on event_type
+  NT002: enum on event_type
+  NT003: enum on side
+  NT004: maximum on order_reference_number
+  NT005: type on event_type
+  NT006: type on event_type
+  NT007: required on internal_stream_session_id
 Total normalized-event instances schema-checked: 96
 Valid fixtures accepted: 39
 Invalid fixtures rejected: 56
 Documented REPLACE inequality exception: 1
 Schema meta-validation: PASS
-Required-field, integer-type and numeric-range negatives: PASS
+Targeted enum, maximum, integer-type and required-field schema assertions: PASS
 PROT-013: PASS
 --- STDERR ---
 (no standard error)

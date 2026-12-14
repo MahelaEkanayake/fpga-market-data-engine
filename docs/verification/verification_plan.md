@@ -2,7 +2,7 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
 **Document:** `verification_plan.md`  
-**Version:** 0.10
+**Version:** 0.11
 **Status:** Updated after M0.1 final contract review and PROT-013 schema-coverage closure. M0.1 contract review is complete; M0.2 remains open for its separate tool/fixture acceptance; M0.3 has a working core but its full `REF-001`–`REF-015` acceptance remains open; M0.4 is planned; M0.5 has a registry-driven four-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 **Primary implementation languages:** SystemVerilog, C and Python  
@@ -34,6 +34,7 @@ A test may be passed at one verification layer and still be unimplemented at a l
 
 | Version | Description |
 |---|---|
+| 0.11 | Strengthened PROT-013 so all seven NT inputs are otherwise-valid normalized events with one targeted invalid property; assert the expected JSON Schema validator/property, including NT-007 `required` and NT-005/006 integer-type failures; synchronized fixture and evidence descriptions. |
 | 0.10 | Extended PROT-013 to reject incomplete normalized-event candidates and schema-check all seven NT negative inputs (including missing-field, float and Boolean cases); asserted fixture inventories and all eight PROT-001 schema passes; recorded M0.1 normative contract review and corrected PROT totals. |
 | 0.9 | Added PROT-013 automated Draft 2020-12 schema validation across discovered normalized-event instances in PROT fixtures; documented the REPLACE cross-property inequality limitation and synchronized the PROT runner/report. |
 | 0.8 | Strengthened PROT-008 to use the configured reference-model session API; added PROT-012 metadata endpoint, invalid-boundary, filtered-sequence-gap and canonical field-extraction checks; updated M0.1 traceability and PROT evidence scope. |
@@ -307,7 +308,7 @@ Test IDs below are stable identifiers intended for traceability. Detailed vector
 | PROT-010 | Reserved-zero and timestamp bounds | Reject non-zero execution-price, Match Number or event-flag fields; reject timestamps with non-zero upper 16 bits |
 | PROT-011 | Event-specific field validity matrix | For all six operations, reject zero required values and non-zero unused values; reject equal REPLACE IDs; prove no mutation in the reference model |
 | PROT-012 | Metadata boundaries and canonical field extraction | Check zero/maximum/invalid ranges for feed sequence, ITCH timestamp and session ID; validate expected-session configuration; prove field values survive canonical serialization/extraction; accept filtered-event sequence gaps |
-| PROT-013 | Automated JSON Schema fixture regression | Meta-validate Draft 2020-12 normalized-event schema; validate all discovered PROT normalized-event instances and NT-001..NT-007 negative inputs with fixture-inventory guards and explicit REPLACE inequality exception |
+| PROT-013 | Automated JSON Schema fixture regression | Meta-validate Draft 2020-12 normalized-event schema; validate all discovered PROT normalized-event instances; require each NT-001..NT-007 input to demonstrate its expected validator/property (with documented companion enum errors for float/Boolean); guard fixture inventory and retain explicit REPLACE inequality exception |
 
 ### 5.1.1 Current protocol verification baseline
 
@@ -316,9 +317,9 @@ The following host-side execution results are recorded as the current Python ver
 - Golden-vector regression: `GV-001` through `GV-007` — 7/7 passed.
 - Negative-test regression: `NT-001` through `NT-007` — 7/7 passed.
 - GV reports 7/7 golden vectors passed; NT reports 7/7 negative cases passed. These use different evidence units and are not combined into a single count.
-- Python protocol/reference scripts `PROT-001` through `PROT-013` — 13/13 scripts passed; PROT-011 covers 30 event-specific negative cases, PROT-012 covers metadata boundaries and field extraction, and PROT-013 validates 89 normalized-event instances from PROT fixtures plus the seven NT negative inputs against the JSON Schema.
+- Python protocol/reference scripts `PROT-001` through `PROT-013` — 13/13 scripts passed; PROT-011 covers 30 event-specific negative cases, PROT-012 covers metadata boundaries and field extraction, and PROT-013 validates 89 normalized-event instances from PROT fixtures plus seven NT negative inputs against the JSON Schema, asserting each NT fixture's intended validator and property.
 - Independent Python order-book reference model — 57/57 directed unit tests passed under REF.
-- The current PROT execution log reports eight valid normalized book-event examples in PROT-001 and nine byte-for-byte canonical vectors in PROT-002. Unsupported codes `0x07`/`0x08` are covered by PROT-009; reserved-zero fields and the 48-bit timestamp bound are covered by PROT-010; event-specific invalid field combinations across the six operations are covered by 30 PROT-011 vectors; metadata minima/maxima and invalid boundary cases are covered by PROT-012; PROT-013 automates schema meta-validation and validates 89 PROT instances plus the seven NT negative inputs, including required-field/type/range negatives.
+- The current PROT execution log reports eight valid normalized book-event examples in PROT-001 and nine byte-for-byte canonical vectors in PROT-002. Unsupported codes `0x07`/`0x08` are covered by PROT-009; reserved-zero fields and the 48-bit timestamp bound are covered by PROT-010; event-specific invalid field combinations across the six operations are covered by 30 PROT-011 vectors; metadata minima/maxima and invalid boundary cases are covered by PROT-012; PROT-013 automates schema meta-validation and validates 89 PROT instances plus seven NT negative inputs; each NT fixture is otherwise valid and must produce its expected validator/property error (including the required-field, integer-type, enum and maximum rules).
 
 The counts are different kinds of units: GV counts golden vectors, NT counts negative test cases, PROT counts executable protocol scripts and REF counts Python unit tests. These figures must not be added and presented as one total test count. They also do not measure complete semantic or hardware coverage.
 
@@ -327,7 +328,7 @@ The PROT-001 evidence below supersedes the earlier “not yet demonstrated” en
 | Requirement / behaviour | Test ID | Current evidence and status | Remaining evidence required |
 |---|---|---|---|
 | One valid example for every supported event category | PROT-001, PROT-013 | **Demonstrated at Python level (M0.1 accepted):** eight examples cover ADD BUY/SELL, CANCEL, DELETE, EXECUTE, EXECUTE_WITH_PRICE variants and REPLACE and pass schema, independent oracle and semantic serializer | Hardware/RTL receiver verification remains pending |
-| Field widths and field-validity rules | PROT-001, PROT-008–PROT-013, NT-001–NT-007 | **Demonstrated at Python level (M0.1 accepted):** width/type/required-field negatives (NT), unsupported codes (PROT-009), reserved-zero/timestamp bounds (PROT-010), 30-case six-operation matrix (PROT-011), metadata boundaries and canonical extraction (PROT-012), configured OrderBook session API (PROT-008) and Draft 2020-12 schema regression (PROT-013) all pass | RTL receiver-side enforcement remains pending |
+| Field widths and field-validity rules | PROT-001, PROT-008–PROT-013, NT-001–NT-007 | **Demonstrated at Python level (M0.1 accepted):** width/type/required-field negatives with targeted schema-rule assertions (NT/PROT-013), unsupported codes (PROT-009), reserved-zero/timestamp bounds (PROT-010), 30-case six-operation matrix (PROT-011), metadata boundaries and canonical extraction (PROT-012), configured OrderBook session API (PROT-008) and Draft 2020-12 schema regression (PROT-013) all pass | RTL receiver-side enforcement remains pending |
 | Canonical serialization | GV-001–GV-007, PROT-002 | **Demonstrated for supplied vectors:** 7 GV vectors and 9 PROT canonical images passed byte-for-byte | Preserve hand-calculation/review provenance for each expected image; add any uncovered boundary patterns |
 | Seven canonical padding bits | PROT-003 | **Python reference check passed:** canonical padding checked and non-zero padding mutation rejected | Verify receiver-side rejection in RTL; reserved-zero event fields are covered separately by PROT-010/PROT-011 |
 | AXI4-Stream two-beat mapping | PROT-004 | **Python reference mapping passed; RTL not implemented/demonstrated** | Implement and simulate lane order, `TKEEP`, `TLAST` and actual handshake behaviour |
@@ -655,12 +656,12 @@ The five milestones have distinct ownership. GV/NT/PROT/REF are test-suite ident
 | PROT-004/005/006/007/008/009/010 | M0.2 reference-contract work; later hardware counterparts belong to M1/M2 and RTL verification | Python reference mapping for AXI beats, staging slots, batches, backpressure, sessions, unsupported codes and reserved-zero/timestamp rules; not actual RTL/DMA behaviour |
 | PROT-011 | M0.1/M0.2 | Thirty event-specific invalid cases across six operations; independent protocol oracle, semantic serializer rejection and reference-book no-mutation checks |
 | PROT-012 | M0.1/M0.2 | Metadata minima/maxima and invalid boundaries; configured-session API; canonical field extraction and filtered-sequence gap acceptance |
-| PROT-013 | M0.1/M0.2 | Draft 2020-12 meta-validation and automated schema acceptance/rejection for all discovered PROT normalized-event instances plus NT-001..NT-007 invalid inputs; explicit REPLACE inequality limitation |
+| PROT-013 | M0.1/M0.2 | Draft 2020-12 meta-validation and automated schema acceptance/rejection for all discovered PROT normalized-event instances plus NT-001..NT-007; per-fixture expected validator/property assertions; explicit REPLACE inequality limitation |
 | REF | M0.3 | Logical order-book state transitions, invariants and expected state after event sequences |
 
 | Submilestone | Activity | Required deliverable / exit condition | Current status |
 |---|---|---|---|
-| M0.1 | Golden test-vector specification | Versioned logical event schema, field/validity rules, canonical serialization definition, vector naming and expected-result format | **Passed — contract accepted**: the 465-bit/59-byte field layout and offsets were cross-checked against Protocol §9.3; all six operation rules, metadata domains, runtime-session equality, canonical serialization and sequence-gap policy are traceable; eight PROT-001 examples pass schema, independent oracle and semantic serializer; PROT-011 covers 30 event-specific rejects; PROT-013 covers 89 PROT instances plus seven NT negative inputs; the documented REPLACE inequality remains enforced by semantic validators |
+| M0.1 | Golden test-vector specification | Versioned logical event schema, field/validity rules, canonical serialization definition, vector naming and expected-result format | **Passed — contract accepted**: the 465-bit/59-byte field layout and offsets were cross-checked against Protocol §9.3; all six operation rules, metadata domains, runtime-session equality, canonical serialization and sequence-gap policy are traceable; eight PROT-001 examples pass schema, independent oracle and semantic serializer; PROT-011 covers 30 event-specific rejects; PROT-013 covers 89 PROT instances plus seven NT negative inputs, each checked for its intended schema rule; the documented REPLACE inequality remains enforced by semantic validators |
 | M0.2 | Python test-vector generator and protocol reference checks | Repeatable Python event construction/validation, canonical serialization, and reference representations for staging/AXI/batches/session rules | **In progress — core operational**: GV 7/7, NT 7/7 and PROT 13/13 scripts pass; PROT-011 now covers the six-operation event-specific negative matrix, while deterministic generation/re-run audit remains open; PROT-012 now exercises metadata domains and the configured model session gate |
 | M0.3 | Independent Python reference model | Independent book state, six event operations, invariants and semantic sequence tests; complete according to Section 4.2.2 | **Core implemented — acceptance open**: independent model and 57 directed tests exist and pass; full REF catalogue traceability, versioned JSON semantic vectors and seeded randomized replay remain incomplete |
 | M0.4 | C/SystemVerilog shared interface definitions | Shared constants, field offsets/widths, event encodings and framing definitions; consistency checks against the authoritative protocol document | **Planned** |
@@ -860,4 +861,4 @@ The [Performance Report](../performance/performance_report.md) is the authority 
 
 ---
 
-**End of document — Version 0.10**
+**End of document — Version 0.11**

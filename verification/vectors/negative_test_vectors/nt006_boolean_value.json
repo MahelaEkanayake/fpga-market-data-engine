@@ -3,20 +3,28 @@
     "description": "Reject a Boolean value in an integer event field",
     "input": {
         "event_type": true,
-        "order_reference_number": 0,
+        "order_reference_number": 1,
         "new_order_reference_number": 0,
         "side": 0,
-        "price": 0,
-        "quantity": 0,
+        "price": 1,
+        "quantity": 1,
         "execution_price": 0,
         "match_number": 0,
         "event_flags": 0,
-        "feed_sequence_number": 0,
-        "exchange_timestamp": 0,
-        "internal_stream_session_id": 0
+        "feed_sequence_number": 1,
+        "exchange_timestamp": 1,
+        "internal_stream_session_id": 1
     },
     "expected": {
         "exception": "TypeError",
         "error_message_contains": "event_type"
+    },
+    "schema_expected": {
+        "validator": "type",
+        "property": "event_type",
+        "allowed_validators": [
+            "type",
+            "enum"
+        ]
     }
 }

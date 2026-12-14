@@ -86,7 +86,7 @@ def render_dynamic_results(results: list[dict], log_path: Path, log_hash: str,
         "Book-only reserved fields and 48-bit ITCH timestamp boundary",
         "Event-specific required/unused fields across all six operations; reject without book mutation",
         "Feed-sequence, ITCH timestamp and session-ID endpoints; invalid boundaries; canonical field extraction; configured-session API",
-        "Draft 2020-12 schema regression for PROT events and NT-001..NT-007 negative inputs",
+        "Draft 2020-12 schema regression for PROT events and NT-001..NT-007 with targeted validator/property assertions",
     ]
     for i, description in enumerate(descriptions):
         lines.append(f"| PROT-{i + 1:03d} | {description} | **{results[i]['status']}** |")

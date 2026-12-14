@@ -201,7 +201,7 @@ This hash identifies the refreshed package-snapshot evidence log. It is not asse
 
 The negative-test regression checks whether the Python event serializer rejects malformed inputs rather than silently accepting, truncating or incorrectly packing them.
 
-The tests cover values outside a field's permitted width, negative values, unsupported data types and missing required fields.
+The tests cover values outside a field's permitted width, negative values, unsupported data types and missing required fields. The corresponding PROT-013 schema fixtures now use otherwise-valid ADD-shaped inputs with one targeted invalid property; PROT-013 checks the expected JSON Schema validator and property rather than treating any rejection as sufficient. NT-005/NT-006 must produce the `type` error for `event_type` (their companion `enum` error is explicitly allowed), and NT-007 must produce the `required` error naming `internal_stream_session_id`.
 
 ### 6.2 Test cases
 
@@ -277,7 +277,7 @@ The suite checks logical event examples, event-specific invalid-field combinatio
 | PROT-010 | Non-zero reserved fields, out-of-range source timestamps and unexpected object properties are rejected by the oracle and semantic serializer path. | PASS — Python |
 | PROT-011 | Thirty event-specific negative vectors are rejected by the oracle and semantic serializer; the reference model rejects each without book mutation. | PASS — Python |
 | PROT-012 | Six valid metadata endpoints, ten invalid metadata values, four invalid session configurations, filtered-sequence gaps and canonical field extraction are checked across the oracle, semantic serializer and reference model. | PASS — Python |
-| PROT-013 | Draft 2020-12 schema meta-validation; 89 PROT normalized-event instances; seven NT negative inputs including missing-field, float and Boolean rejection; explicit fixture-inventory guards; documented REPLACE inequality exception. | PASS — Python |
+| PROT-013 | Draft 2020-12 schema meta-validation; 89 PROT normalized-event instances; seven otherwise-valid NT negative inputs with expected validator/property assertions (enum, maximum, type and required); explicit fixture-inventory guards; documented REPLACE inequality exception. | PASS — Python |
 
 The result labels identify the verification level. In particular, **PASS — Python reference** does not mean that the corresponding hardware block has passed RTL simulation.
 
@@ -288,7 +288,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 **Runner command:** `python3 verification/python/protocol_tests/run_all_prot_tests.py`
 
-**Run timestamp (UTC):** `2026-12-14T08:15:02+00:00`
+**Run timestamp (UTC):** `2026-12-14T08:42:14+00:00`
 
 ### 7.4 Latest results
 
@@ -306,7 +306,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 | PROT-010 | Book-only reserved fields and 48-bit ITCH timestamp boundary | **PASS** |
 | PROT-011 | Event-specific required/unused fields across all six operations; reject without book mutation | **PASS** |
 | PROT-012 | Feed-sequence, ITCH timestamp and session-ID endpoints; invalid boundaries; canonical field extraction; configured-session API | **PASS** |
-| PROT-013 | Draft 2020-12 schema regression for PROT events and NT-001..NT-007 negative inputs | **PASS** |
+| PROT-013 | Draft 2020-12 schema regression for PROT events and NT-001..NT-007 with targeted validator/property assertions | **PASS** |
 
 | Metric | Observed result |
 |---|---:|
@@ -321,7 +321,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 Execution log: `verification/reports/evidence/protocol_tests.log`
 
-SHA-256: `b8c91eda1ec62a517dc1cc65a84448bfd63619bf3cc271c6bb3bd9494e940069`
+SHA-256: `cc6f15b148d45a7cdc6759db4a75866f1978a433447093ff3f00d130ef27eaf4`
 
 Python version: `3.14.4`
 <!-- PROT_RUN_RESULTS_END -->
@@ -339,7 +339,7 @@ The following items remain to be verified at the implementation level:
 - **PROT-007:** The test checks a Python reference handshake model. An RTL testbench must still prove that `TVALID`, `TDATA`, `TKEEP` and `TLAST` remain stable while `TVALID` is asserted and `TREADY` is deasserted.
 - **PROT-008:** The test now exercises the configured Python `OrderBook(expected_session_id=...)` API, including active acceptance, stale/future rejection, no-mutation checks and the unconfigured mode. Hardware-side session validation remains to be verified.
 - **PROT-009/010/011/012:** These tests exercise the independent Python protocol oracle and semantic acceptance API (`validate_and_serialize_event()`). PROT-011 and PROT-012 also exercise the Python order-book model for no-mutation and metadata-boundary behaviour. They do not prove that the RTL receiver rejects these conditions.
-- **PROT-013:** This test meta-validates the Draft 2020-12 normalized-event JSON Schema and validates all discovered PROT normalized-event instances plus NT-001..NT-007 negative inputs against it (with the documented REPLACE old/new identifier inequality delegated to the semantic validators). It is host-side schema evidence only and does not prove RTL receiver conformance.
+- **PROT-013:** This test meta-validates the Draft 2020-12 normalized-event JSON Schema and validates all discovered PROT normalized-event instances plus NT-001..NT-007 negative inputs against it. Each NT fixture is otherwise valid and must produce its expected validator/property error; NT-005 and NT-006 allow the expected companion enum error while requiring the `type` failure. The documented REPLACE old/new identifier inequality remains delegated to semantic validators. It is host-side schema evidence only and does not prove RTL receiver conformance.
 
 Accordingly, the PROT suite has passed **at the Python protocol/reference level only**. It must not be interpreted as completion of RTL block/interface verification, subsystem verification, DMA integration or board-level verification.
 
@@ -364,7 +364,7 @@ The recorded Python regression results are:
 
 - **GV:** 7 of 7 golden vectors passed.
 - **NT:** 7 of 7 negative test cases passed.
-- **PROT:** 13 of 13 Python protocol test scripts passed, including 30/30 event-specific negative cases in PROT-011, metadata boundary/field-extraction checks in PROT-012 and PROT-013 schema validation of 89 PROT events plus seven NT negative inputs.
+- **PROT:** 13 of 13 Python protocol test scripts passed, including 30/30 event-specific negative cases in PROT-011, metadata boundary/field-extraction checks in PROT-012 and PROT-013 schema validation of 89 PROT events plus seven NT negative inputs with intended validator/property assertions.
 - **REF:** 57 of 57 directed Python reference-model tests passed.
 
 These results provide host-side evidence for the normalized-event serializer, input validation and selected protocol/reference rules.

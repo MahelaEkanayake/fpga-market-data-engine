@@ -1,0 +1,17 @@
+PROT-013 TARGETED SCHEMA MUTATION AUDIT
+Method: Temporarily weaken one schema constraint at a time, run test_prot013.py,
+and require PROT-013 to fail. The original schema is restored after every run.
+
+PASS — mutation detected: event_type enum removed
+  Failure evidence: FAIL: prot009/prot009_001.json:$.input: expected schema REJECT, got ACCEPT (unsupported code/reserved-field/additional-property negative fixture); schema accepted fixture expected to be rejected; FAIL: prot009/prot009_002.json:$.input: expected schema REJECT, got ACCEPT (unsupported code/reserved-field/additional-property negative fixture); schema accepted fixture expected to be rejected; FAIL: prot009/prot009_003.json:$.input: expected schema REJECT, got ACCEPT (unsupported code/reserved-field/additional-property negative fixture); schema accepted fixture expected to be rejected; FAIL: prot009/prot009_004.json:$.input: expected schema REJECT, got ACCEPT (unsupported code/reserved-field/additional-property negative fixture); schema accepted fixture expected to be rejected; FAIL: prot009/prot009_005.json:$.input: expected schema REJECT, got ACCEPT (unsupported code/reserved-field/additional-property negative fixture); schema accepted fixture expected to be rejected; FAIL: negative/nt001_event_type_overflow.json: schema unexpectedly accepted NT001; FAIL: negative/nt002_negative_value.json: schema unexpectedly accepted NT002; FAIL: negative/nt005_float_value.json: expected exactly validator set ['enum', 'type'] for 'event_type'; observed ['type']; unexpected errors: schema accepted fixture expected to be rejected; FAIL: negative/nt006_boolean_value.json: expected exactly validator set ['enum', 'type'] for 'event_type'; observed ['type']; unexpected errors: schema accepted fixture expected to be rejected; FAIL: only 3/7 NT negative inputs demonstrated their intended schema rule; PROT-013: FAIL (10 discrepancies)
+PASS — mutation detected: side enum removed
+  Failure evidence: FAIL: negative/nt003_side_overflow.json: schema unexpectedly accepted NT003; FAIL: only 6/7 NT negative inputs demonstrated their intended schema rule; PROT-013: FAIL (2 discrepancies)
+PASS — mutation detected: order_reference_number maximum weakened
+  Failure evidence: FAIL: negative/nt004_64bit_overflow.json: schema unexpectedly accepted NT004; FAIL: only 6/7 NT negative inputs demonstrated their intended schema rule; PROT-013: FAIL (2 discrepancies)
+PASS — mutation detected: event_type integer type weakened to number
+  Failure evidence: FAIL: negative/nt005_float_value.json: expected exactly one 'type' error for 'event_type'; observed [('enum', ['event_type'], '1.5 is not one of [1, 2, 3, 4, 5, 6]')]; FAIL: only 6/7 NT negative inputs demonstrated their intended schema rule; PROT-013: FAIL (2 discrepancies)
+PASS — mutation detected: internal_stream_session_id required rule removed
+  Failure evidence: FAIL: negative/nt007_missing_field.json: schema unexpectedly accepted NT007; FAIL: only 6/7 NT negative inputs demonstrated their intended schema rule; PROT-013: FAIL (2 discrepancies)
+
+RESULT: PASS — all 5 mutations detected
+Schema restored to its committed, unmodified source after the mutation audit.

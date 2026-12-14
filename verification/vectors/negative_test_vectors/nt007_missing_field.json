@@ -3,19 +3,23 @@
     "description": "Reject an event missing a required normalized-event field",
     "input": {
         "event_type": 1,
-        "order_reference_number": 0,
+        "order_reference_number": 1,
         "new_order_reference_number": 0,
         "side": 0,
-        "price": 0,
-        "quantity": 0,
+        "price": 1,
+        "quantity": 1,
         "execution_price": 0,
         "match_number": 0,
         "event_flags": 0,
-        "feed_sequence_number": 0,
-        "exchange_timestamp": 0
+        "feed_sequence_number": 1,
+        "exchange_timestamp": 1
     },
     "expected": {
         "exception": "KeyError",
         "error_message_contains": "internal_stream_session_id"
+    },
+    "schema_expected": {
+        "validator": "required",
+        "property": "internal_stream_session_id"
     }
 }
