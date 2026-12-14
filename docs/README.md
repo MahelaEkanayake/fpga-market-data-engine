@@ -111,7 +111,7 @@ See the [root-level diagram catalogue](../diagrams/README.md). All 18 diagrams a
 
 The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. The latest repository snapshot audit and corrective actions are recorded in `../verification/reports/m0_repository_audit_20261214.md`. The root-level `verification/schemas/normalized_event_v1.schema.json` defines the versioned JSON shape and field-range contract for normalized book events. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
 
-The independent Python order-book reference model is implemented under `../software/reference_engine/`. Its current directed regression contains 57 tests and is registered as REF in the unified runner. Full M0.3 acceptance remains open pending complete REF catalogue traceability, versioned semantic JSON vectors and deterministic randomized-sequence evidence.
+The independent Python order-book reference model is implemented under `../software/reference_engine/`. Its current directed regression contains 68 tests and is registered as REF in the unified runner. Full M0.3 acceptance remains open pending complete REF catalogue traceability, versioned semantic JSON vectors and deterministic randomized-sequence evidence.
 
 ## 5. Performance Analysis
 

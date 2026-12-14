@@ -38,7 +38,7 @@
     "name": "m02_normalized_event_vector_generator",
     "per_operation": 10,
     "seed": 20261214,
-    "source_sha256": "d90aaa11706032146a585d5d8f883197156282a5f5371ab71abda84b09d486e0",
+    "source_sha256": "b3d69fd1e55ab7612c1bbb035a7594ba6adf34b160bf01c6e6d5b6dae9f0012b",
     "version": "1.0.0"
   },
   "summary": {

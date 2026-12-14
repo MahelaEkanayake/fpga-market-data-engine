@@ -19,6 +19,7 @@
 - `docs/verification/m0_progress_dashboard.md` — current milestone status and most recent unified regression summary.
 - `docs/verification/m0_1_event_traceability.md` — normalized-event field-to-implementation and field-to-test matrix.
 - `docs/verification/m0_3_reference_model.md` — reference-model design and implementation scope.
+- `docs/verification/m0_3_1_reference_model_audit.md` — architecture audit, REF traceability updates and corrective actions.
 
 ### Diagrams
 
@@ -41,7 +42,7 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 - `verification/python/golden_vector_tests/` — seven canonical serializer golden vectors and their runner.
 - `verification/python/negative_tests/` — seven invalid-input cases and their runner.
 - `verification/python/protocol_tests/` — thirteen protocol/reference test scripts and their runner, including the 30-case event-specific negative matrix PROT-011 and metadata boundary/field-preservation checks PROT-012 and automated JSON Schema fixture regression PROT-013.
-- `verification/python/reference_model_tests/` — independent order-book reference-model unit tests and runner.
+- `verification/python/reference_model_tests/` — independent order-book reference-model unit tests and runner; includes `test_m03_directed_coverage.py` for FIFO endpoints, best-price promotion, model-field boundaries, invalid REPLACE fields, unsupported event codes and per-event snapshots.
 - `verification/vectors/` — version-controlled golden, negative, protocol and reference-model vector directories.
 - `verification/reports/m02_vector_generation.md` — M0.2 generated-vector verification report.
 - `verification/reports/m0_repository_audit_20261214.md` — current archive audit findings, corrective actions and provenance limitations.
@@ -55,7 +56,7 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 | GEN | Generated vectors / field checks | 60/60 event-profile records plus unique-ID, source-sequence and field/profile checks passed | Deterministic generation, schema/oracle/serializer agreement and field boundaries |
 | NT | Negative cases | 7/7 passed | Python input validation and rejection |
 | PROT | Test scripts | 13/13 passed | Python normalized-event, transport-reference and JSON Schema fixture checks |
-| REF | Directed unit tests | 57/57 passed | Independent Python displayed-order-book model |
+| REF | Directed unit tests | 68/68 passed | Independent Python displayed-order-book model |
 
 The reporting units differ; these results must not be combined as though they were individual assertions. The unified command reruns all five suites and writes a fresh combined log. The most recent run in a user's working copy is the authoritative execution evidence, not the baseline counts in this manifest.
 
@@ -63,7 +64,7 @@ The reporting units differ; these results must not be combined as though they we
 
 The Python-side implementation includes the serializer, protocol/reference checks and an independent displayed-order-book reference engine. The reference engine's current scope is the six book-changing operations: `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE`.
 
-M0 remains OPEN. M0.1 contract review is accepted at the host-side specification/Python level; M0.2 implementation and a clean commit-bound run are recorded, but acceptance remains open pending reconciliation of the archived Git HEAD/log digest with the separately supplied local `main` transcript and a rerun on the exact current branch; PROT-013 schema regression checks 89 PROT instances plus seven NT negative inputs, with each NT input asserting its intended schema validator/property; PROT-011 covers the six-operation event-specific negative matrix, PROT-008 exercises the configured session API, and PROT-012 covers metadata boundaries and canonical field extraction. M0.3 has a working core and initial 57-test directed evidence, but full `REF-001`–`REF-015` coverage, persistent JSON semantic vectors and deterministic randomized replay remain outstanding. M0.4 shared C/SystemVerilog interface definitions are planned. M0.5 regression automation is implemented in core form and requires final acceptance review.
+M0 remains OPEN. M0.1 contract review is accepted at the host-side specification/Python level; M0.2 implementation and source-export regression are recorded, but commit-bound acceptance remains open pending reconciliation of the archived Git HEAD/log digest with the separately supplied local `main` transcript and a rerun on the exact current branch; PROT-013 schema regression checks 89 PROT instances plus seven NT negative inputs, with each NT input asserting its intended schema validator/property; PROT-011 covers the six-operation event-specific negative matrix, PROT-008 exercises the configured session API, and PROT-012 covers metadata boundaries and canonical field extraction. M0.3 has a working core and 68-test directed evidence. REF-013 still has additional invariant-checker edge cases to cover; versioned JSON semantic vectors and deterministic randomized replay remain outstanding. M0.4 shared C/SystemVerilog interface definitions are planned. M0.5 regression automation is implemented in core form and requires final acceptance review.
 
 This package does not claim an RTL implementation, SystemVerilog testbench, Vivado block design, synthesis/implementation result, timing closure, AXI DMA operation, board-level transfer, live-feed recovery or measured FPGA performance. The repository intentionally does not invent hardware source files that are not present in the supplied source repository.
 

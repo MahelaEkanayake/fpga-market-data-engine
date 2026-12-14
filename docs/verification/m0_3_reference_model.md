@@ -1,8 +1,8 @@
 # M0.3 — Independent Python Reference Model
 
-**Status:** Core implementation present. The current directed Python reference-model regression contains 57 tests. The latest execution result is recorded in `m0_progress_dashboard.md` and `verification/reports/evidence/reference_model.log`. M0.3 acceptance remains open pending full `REF-001`–`REF-015` traceability, versioned semantic JSON vectors and deterministic randomized-sequence evidence.
+**Status:** Core implementation present. The current directed Python reference-model regression contains 68 tests. The latest execution result is recorded in `m0_progress_dashboard.md` and `verification/reports/evidence/reference_model.log`. M0.3 acceptance remains open pending full `REF-001`–`REF-015` traceability, versioned semantic JSON vectors and deterministic randomized-sequence evidence.
 
-**Architecture audit:** [`M0.3.1 reference-model architecture audit and REF traceability`](m0_3_1_reference_model_audit.md). The audit confirms the existing model architecture is suitable to retain, identifies specific directed-test gaps, and keeps semantic JSON vectors and deterministic randomized replay as open M0.3 deliverables.
+**Architecture audit:** [`M0.3.1 reference-model architecture audit and REF traceability`](m0_3_1_reference_model_audit.md). The audit confirms the existing model architecture is suitable to retain. Post-audit corrections regenerated the stale M0.2 corpus and expanded REF from 57 to 68 directed tests; REF-013 edge coverage, semantic JSON vectors and deterministic randomized replay remain open M0.3 work.
 
 ## Scope
 
@@ -17,7 +17,8 @@ This milestone provides an independent oracle for the first six
 - `REPLACE` (`0x06`)
 
 Normalized codes `0x07` and `0x08` are unsupported and are rejected without
-changing the displayed-book state. This project does not implement trade
+changing the displayed-book state. The directed REF suite additionally checks
+all 250 other unsupported values in the unsigned 8-bit event-code domain. This project does not implement trade
 statistics, a Match Number ledger, trade reversals or contribution reporting.
 
 ## Representation
@@ -76,7 +77,7 @@ historical time priority.
 
 ## Current verification evidence
 
-The updated executed test suite contains 57 directed Python unit tests covering book state, the six displayed-book operations, rejection atomicity, event sequences, trade-event boundary rejection and invariants. The suite is registered as `REF` in `verification/suite_registry.json` and is included in the unified M0 regression. The 57 passing tests are not a claim that every minimum stimulus in `REF-001`–`REF-015` has been covered; the verification plan remains the acceptance checklist.
+The updated executed test suite contains 68 directed Python unit tests covering book state, the six displayed-book operations, rejection atomicity, event sequences, trade-event boundary rejection and invariants. The suite is registered as `REF` in `verification/suite_registry.json` and is included in the unified M0 regression. The 68 passing tests are not a claim that every minimum stimulus in `REF-001`–`REF-015` has been covered; the verification plan remains the acceptance checklist.
 
 ## Verification command
 

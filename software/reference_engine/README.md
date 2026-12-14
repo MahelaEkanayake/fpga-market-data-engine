@@ -1,13 +1,13 @@
 # Independent Python Reference Engine
 
-- **Status:** Core implementation present; directed regression passed (57/57 tests on 13 December 2026). M0.3 acceptance remains open pending full `REF-001`–`REF-015` traceability, versioned semantic JSON vectors and deterministic randomized-sequence evidence.
+- **Status:** Core implementation present; directed regression passed (68/68 tests on 14 December 2026). M0.3 acceptance remains open pending full `REF-001`–`REF-015` traceability, versioned semantic JSON vectors and deterministic randomized-sequence evidence.
 - **Authority:** `docs/verification/verification_plan.md` M0.3 and `docs/architecture/order_book_design.md`.
 
 This directory contains the independent Python order-book reference model used as the functional oracle for later RTL comparison. It is intentionally separate from the serializer in `software/python/` and from RTL/simulation implementation details.
 
 The model uses software-native dictionaries and FIFO lists. It does not reproduce the RTL hash-bucket layout, pointer encoding, linked-list representation or forwarding implementation as its only correctness oracle.
 
-The initial model supports six displayed-book operations: `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE`. The book-only API rejects `TRADE` (`0x07`) and `TRADE_REVERSAL` (`0x08`) without changing displayed-book state. The project has no trade-statistics, Match Number ledger, reversal, or trade-contribution reporting subsystem.
+The initial model supports six displayed-book operations: `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE`. The book-only API rejects `TRADE` (`0x07`), `TRADE_REVERSAL` (`0x08`) and all other unsupported unsigned 8-bit event codes without changing displayed-book state. The 68-test directed REF suite includes FIFO endpoint removals, best-price promotion, model-field boundaries, invalid REPLACE fields, exhaustive unsupported-code rejection and complete per-event snapshots. The project has no trade-statistics, Match Number ledger, reversal, or trade-contribution reporting subsystem.
 
 Run its tests with:
 
