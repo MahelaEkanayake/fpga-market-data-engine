@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fpga-market-data-engine:schema:semantic-order-book-v1",
+  "title": "FPGA Market Data Engine semantic order-book vector set v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "vector_set", "vectors"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "vector_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "contract_schema", "checkpoint_policy"],
+      "properties": {
+        "id": {"const": "M03-SEMANTIC-ORDER-BOOK-V1"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "contract_schema": {"const": "normalized_event_v1"},
+        "checkpoint_policy": {"const": "after_each_event"}
+      }
+    },
+    "vectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["vector_id", "description", "book_config", "events"],
+        "properties": {
+          "vector_id": {"type": "string", "pattern": "^SEM-[0-9]{3}-[A-Z0-9-]+$"},
+          "description": {"type": "string", "minLength": 1},
+          "book_config": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["max_orders", "max_price_levels", "expected_session_id"],
+            "properties": {
+              "max_orders": {"type": "integer", "minimum": 1},
+              "max_price_levels": {"type": "integer", "minimum": 1},
+              "expected_session_id": {"type": "integer", "minimum": 0, "maximum": 4294967295}
+            }
+          },
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["step", "step_name", "event", "expected_result", "expected_snapshot"],
+              "properties": {
+                "step": {"type": "integer", "minimum": 1},
+                "step_name": {"type": "string", "minLength": 1},
+                "event": {"type": "object"},
+                "expected_result": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["status", "error_code", "event_type", "feed_sequence_number"],
+                  "properties": {
+                    "status": {"enum": ["APPLIED", "REJECTED", "CAPACITY_FAULT", "BOOK_INVALID"]},
+                    "error_code": {
+                      "type": ["string", "null"],
+                      "enum": [
+                        null,
+                        "INVALID_EVENT_OBJECT", "INVALID_EVENT_TYPE", "INVALID_FIELD_TYPE",
+                        "FIELD_OUT_OF_RANGE", "INVALID_SIDE", "INVALID_ORDER_ID",
+                        "INVALID_NEW_ORDER_ID", "INVALID_PRICE", "INVALID_QUANTITY",
+                        "UNUSED_FIELD_NONZERO", "SESSION_MISMATCH", "UNKNOWN_ORDER_ID",
+                        "DUPLICATE_ORDER_ID", "QUANTITY_EXCEEDS_REMAINING",
+                        "ORDER_CAPACITY_EXHAUSTED", "PRICE_LEVEL_CAPACITY_EXHAUSTED", "BOOK_INVALID"
+                      ]
+                    },
+                    "event_type": {"type": ["integer", "null"], "minimum": 0, "maximum": 255},
+                    "feed_sequence_number": {"type": ["integer", "null"], "minimum": 0, "maximum": 18446744073709551615}
+                  }
+                },
+                "expected_snapshot": {"$ref": "#/$defs/book_snapshot"}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "level": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["side", "price", "order_ids", "aggregate_quantity", "order_count"],
+      "properties": {
+        "side": {"enum": [0, 1]},
+        "price": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+        "order_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 1, "maximum": 18446744073709551615}
+        },
+        "aggregate_quantity": {"type": "integer", "minimum": 1},
+        "order_count": {"type": "integer", "minimum": 1}
+      }
+    },
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["order_id", "side", "price", "remaining_quantity"],
+      "properties": {
+        "order_id": {"type": "integer", "minimum": 1, "maximum": 18446744073709551615},
+        "side": {"enum": [0, 1]},
+        "price": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+        "remaining_quantity": {"type": "integer", "minimum": 1, "maximum": 4294967295}
+      }
+    },
+    "book_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "book_valid", "active_order_count", "active_price_level_count",
+        "best_bid", "best_ask", "spread", "buy_levels", "sell_levels", "orders"
+      ],
+      "properties": {
+        "book_valid": {"type": "boolean"},
+        "active_order_count": {"type": "integer", "minimum": 0},
+        "active_price_level_count": {"type": "integer", "minimum": 0},
+        "best_bid": {"type": ["integer", "null"], "minimum": 1, "maximum": 4294967295},
+        "best_ask": {"type": ["integer", "null"], "minimum": 1, "maximum": 4294967295},
+        "spread": {"type": ["integer", "null"]},
+        "buy_levels": {"type": "array", "items": {"$ref": "#/$defs/level"}},
+        "sell_levels": {"type": "array", "items": {"$ref": "#/$defs/level"}},
+        "orders": {"type": "array", "items": {"$ref": "#/$defs/order"}}
+      }
+    }
+  }
+}

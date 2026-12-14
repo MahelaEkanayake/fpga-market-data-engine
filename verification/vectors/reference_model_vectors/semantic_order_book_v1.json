@@ -1,0 +1,1970 @@
+{
+  "schema_version": 1,
+  "vector_set": {
+    "id": "M03-SEMANTIC-ORDER-BOOK-V1",
+    "version": "1.0.0",
+    "contract_schema": "normalized_event_v1",
+    "checkpoint_policy": "after_each_event"
+  },
+  "vectors": [
+    {
+      "vector_id": "SEM-001-TWO-SIDED-LIFECYCLE",
+      "description": "Build a two-sided book, partially reduce an order, fully execute another order, replace an order, delete the offer and partially execute the replacement.",
+      "book_config": {
+        "max_orders": 1024,
+        "max_price_levels": 1024,
+        "expected_session_id": 7
+      },
+      "events": [
+        {
+          "step": 1,
+          "step_name": "ADD_BUY_1001",
+          "event": {
+            "event_type": 1,
+            "order_reference_number": 1001,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 2500,
+            "quantity": 100,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 10,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 1,
+            "feed_sequence_number": 10
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 1,
+            "active_price_level_count": 1,
+            "best_bid": 2500,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  1001
+                ],
+                "aggregate_quantity": 100,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 1001,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 100
+              }
+            ]
+          }
+        },
+        {
+          "step": 2,
+          "step_name": "ADD_BUY_1002_SAME_LEVEL",
+          "event": {
+            "event_type": 1,
+            "order_reference_number": 1002,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 2500,
+            "quantity": 50,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 12,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 1,
+            "feed_sequence_number": 12
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 2,
+            "active_price_level_count": 1,
+            "best_bid": 2500,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  1001,
+                  1002
+                ],
+                "aggregate_quantity": 150,
+                "order_count": 2
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 1001,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 100
+              },
+              {
+                "order_id": 1002,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 50
+              }
+            ]
+          }
+        },
+        {
+          "step": 3,
+          "step_name": "ADD_SELL_2001",
+          "event": {
+            "event_type": 1,
+            "order_reference_number": 2001,
+            "new_order_reference_number": 0,
+            "side": 1,
+            "price": 2600,
+            "quantity": 80,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 13,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 1,
+            "feed_sequence_number": 13
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 3,
+            "active_price_level_count": 2,
+            "best_bid": 2500,
+            "best_ask": 2600,
+            "spread": 100,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  1001,
+                  1002
+                ],
+                "aggregate_quantity": 150,
+                "order_count": 2
+              }
+            ],
+            "sell_levels": [
+              {
+                "side": 1,
+                "price": 2600,
+                "order_ids": [
+                  2001
+                ],
+                "aggregate_quantity": 80,
+                "order_count": 1
+              }
+            ],
+            "orders": [
+              {
+                "order_id": 1001,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 100
+              },
+              {
+                "order_id": 1002,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 50
+              },
+              {
+                "order_id": 2001,
+                "side": 1,
+                "price": 2600,
+                "remaining_quantity": 80
+              }
+            ]
+          }
+        },
+        {
+          "step": 4,
+          "step_name": "PARTIAL_CANCEL_1001",
+          "event": {
+            "event_type": 4,
+            "order_reference_number": 1001,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 0,
+            "quantity": 25,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 17,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 4,
+            "feed_sequence_number": 17
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 3,
+            "active_price_level_count": 2,
+            "best_bid": 2500,
+            "best_ask": 2600,
+            "spread": 100,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  1001,
+                  1002
+                ],
+                "aggregate_quantity": 125,
+                "order_count": 2
+              }
+            ],
+            "sell_levels": [
+              {
+                "side": 1,
+                "price": 2600,
+                "order_ids": [
+                  2001
+                ],
+                "aggregate_quantity": 80,
+                "order_count": 1
+              }
+            ],
+            "orders": [
+              {
+                "order_id": 1001,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 75
+              },
+              {
+                "order_id": 1002,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 50
+              },
+              {
+                "order_id": 2001,
+                "side": 1,
+                "price": 2600,
+                "remaining_quantity": 80
+              }
+            ]
+          }
+        },
+        {
+          "step": 5,
+          "step_name": "FULL_EXECUTE_1002",
+          "event": {
+            "event_type": 2,
+            "order_reference_number": 1002,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 0,
+            "quantity": 50,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 18,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 2,
+            "feed_sequence_number": 18
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 2,
+            "active_price_level_count": 2,
+            "best_bid": 2500,
+            "best_ask": 2600,
+            "spread": 100,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  1001
+                ],
+                "aggregate_quantity": 75,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [
+              {
+                "side": 1,
+                "price": 2600,
+                "order_ids": [
+                  2001
+                ],
+                "aggregate_quantity": 80,
+                "order_count": 1
+              }
+            ],
+            "orders": [
+              {
+                "order_id": 1001,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 75
+              },
+              {
+                "order_id": 2001,
+                "side": 1,
+                "price": 2600,
+                "remaining_quantity": 80
+              }
+            ]
+          }
+        },
+        {
+          "step": 6,
+          "step_name": "REPLACE_1001_WITH_1101",
+          "event": {
+            "event_type": 6,
+            "order_reference_number": 1001,
+            "new_order_reference_number": 1101,
+            "side": 0,
+            "price": 2510,
+            "quantity": 60,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 22,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 6,
+            "feed_sequence_number": 22
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 2,
+            "active_price_level_count": 2,
+            "best_bid": 2510,
+            "best_ask": 2600,
+            "spread": 90,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2510,
+                "order_ids": [
+                  1101
+                ],
+                "aggregate_quantity": 60,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [
+              {
+                "side": 1,
+                "price": 2600,
+                "order_ids": [
+                  2001
+                ],
+                "aggregate_quantity": 80,
+                "order_count": 1
+              }
+            ],
+            "orders": [
+              {
+                "order_id": 1101,
+                "side": 0,
+                "price": 2510,
+                "remaining_quantity": 60
+              },
+              {
+                "order_id": 2001,
+                "side": 1,
+                "price": 2600,
+                "remaining_quantity": 80
+              }
+            ]
+          }
+        },
+        {
+          "step": 7,
+          "step_name": "DELETE_2001",
+          "event": {
+            "event_type": 5,
+            "order_reference_number": 2001,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 0,
+            "quantity": 0,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 23,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 5,
+            "feed_sequence_number": 23
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 1,
+            "active_price_level_count": 1,
+            "best_bid": 2510,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2510,
+                "order_ids": [
+                  1101
+                ],
+                "aggregate_quantity": 60,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 1101,
+                "side": 0,
+                "price": 2510,
+                "remaining_quantity": 60
+              }
+            ]
+          }
+        },
+        {
+          "step": 8,
+          "step_name": "PARTIAL_EXECUTE_WITH_PRICE_1101",
+          "event": {
+            "event_type": 3,
+            "order_reference_number": 1101,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 0,
+            "quantity": 20,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 25,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 3,
+            "feed_sequence_number": 25
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 1,
+            "active_price_level_count": 1,
+            "best_bid": 2510,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2510,
+                "order_ids": [
+                  1101
+                ],
+                "aggregate_quantity": 40,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 1101,
+                "side": 0,
+                "price": 2510,
+                "remaining_quantity": 40
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "vector_id": "SEM-002-PRICE-SORTING-AND-PROMOTION",
+      "description": "Insert BUY and SELL levels out of order, then remove the best level on each side and verify the next price becomes best.",
+      "book_config": {
+        "max_orders": 1024,
+        "max_price_levels": 1024,
+        "expected_session_id": 7
+      },
+      "events": [
+        {
+          "step": 1,
+          "step_name": "ADD_BUY_2500",
+          "event": {
+            "event_type": 1,
+            "order_reference_number": 101,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 2500,
+            "quantity": 10,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 101,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 1,
+            "feed_sequence_number": 101
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 1,
+            "active_price_level_count": 1,
+            "best_bid": 2500,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  101
+                ],
+                "aggregate_quantity": 10,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 101,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 10
+              }
+            ]
+          }
+        },
+        {
+          "step": 2,
+          "step_name": "ADD_BUY_2510",
+          "event": {
+            "event_type": 1,
+            "order_reference_number": 102,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 2510,
+            "quantity": 20,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 104,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 1,
+            "feed_sequence_number": 104
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 2,
+            "active_price_level_count": 2,
+            "best_bid": 2510,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2510,
+                "order_ids": [
+                  102
+                ],
+                "aggregate_quantity": 20,
+                "order_count": 1
+              },
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  101
+                ],
+                "aggregate_quantity": 10,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 101,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 10
+              },
+              {
+                "order_id": 102,
+                "side": 0,
+                "price": 2510,
+                "remaining_quantity": 20
+              }
+            ]
+          }
+        },
+        {
+          "step": 3,
+          "step_name": "ADD_BUY_2490",
+          "event": {
+            "event_type": 1,
+            "order_reference_number": 103,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 2490,
+            "quantity": 30,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 105,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 1,
+            "feed_sequence_number": 105
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 3,
+            "active_price_level_count": 3,
+            "best_bid": 2510,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2510,
+                "order_ids": [
+                  102
+                ],
+                "aggregate_quantity": 20,
+                "order_count": 1
+              },
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  101
+                ],
+                "aggregate_quantity": 10,
+                "order_count": 1
+              },
+              {
+                "side": 0,
+                "price": 2490,
+                "order_ids": [
+                  103
+                ],
+                "aggregate_quantity": 30,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 101,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 10
+              },
+              {
+                "order_id": 102,
+                "side": 0,
+                "price": 2510,
+                "remaining_quantity": 20
+              },
+              {
+                "order_id": 103,
+                "side": 0,
+                "price": 2490,
+                "remaining_quantity": 30
+              }
+            ]
+          }
+        },
+        {
+          "step": 4,
+          "step_name": "ADD_SELL_2600",
+          "event": {
+            "event_type": 1,
+            "order_reference_number": 201,
+            "new_order_reference_number": 0,
+            "side": 1,
+            "price": 2600,
+            "quantity": 40,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 110,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 1,
+            "feed_sequence_number": 110
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 4,
+            "active_price_level_count": 4,
+            "best_bid": 2510,
+            "best_ask": 2600,
+            "spread": 90,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2510,
+                "order_ids": [
+                  102
+                ],
+                "aggregate_quantity": 20,
+                "order_count": 1
+              },
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  101
+                ],
+                "aggregate_quantity": 10,
+                "order_count": 1
+              },
+              {
+                "side": 0,
+                "price": 2490,
+                "order_ids": [
+                  103
+                ],
+                "aggregate_quantity": 30,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [
+              {
+                "side": 1,
+                "price": 2600,
+                "order_ids": [
+                  201
+                ],
+                "aggregate_quantity": 40,
+                "order_count": 1
+              }
+            ],
+            "orders": [
+              {
+                "order_id": 101,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 10
+              },
+              {
+                "order_id": 102,
+                "side": 0,
+                "price": 2510,
+                "remaining_quantity": 20
+              },
+              {
+                "order_id": 103,
+                "side": 0,
+                "price": 2490,
+                "remaining_quantity": 30
+              },
+              {
+                "order_id": 201,
+                "side": 1,
+                "price": 2600,
+                "remaining_quantity": 40
+              }
+            ]
+          }
+        },
+        {
+          "step": 5,
+          "step_name": "ADD_SELL_2590",
+          "event": {
+            "event_type": 1,
+            "order_reference_number": 202,
+            "new_order_reference_number": 0,
+            "side": 1,
+            "price": 2590,
+            "quantity": 50,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 111,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 1,
+            "feed_sequence_number": 111
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 5,
+            "active_price_level_count": 5,
+            "best_bid": 2510,
+            "best_ask": 2590,
+            "spread": 80,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2510,
+                "order_ids": [
+                  102
+                ],
+                "aggregate_quantity": 20,
+                "order_count": 1
+              },
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  101
+                ],
+                "aggregate_quantity": 10,
+                "order_count": 1
+              },
+              {
+                "side": 0,
+                "price": 2490,
+                "order_ids": [
+                  103
+                ],
+                "aggregate_quantity": 30,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [
+              {
+                "side": 1,
+                "price": 2590,
+                "order_ids": [
+                  202
+                ],
+                "aggregate_quantity": 50,
+                "order_count": 1
+              },
+              {
+                "side": 1,
+                "price": 2600,
+                "order_ids": [
+                  201
+                ],
+                "aggregate_quantity": 40,
+                "order_count": 1
+              }
+            ],
+            "orders": [
+              {
+                "order_id": 101,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 10
+              },
+              {
+                "order_id": 102,
+                "side": 0,
+                "price": 2510,
+                "remaining_quantity": 20
+              },
+              {
+                "order_id": 103,
+                "side": 0,
+                "price": 2490,
+                "remaining_quantity": 30
+              },
+              {
+                "order_id": 201,
+                "side": 1,
+                "price": 2600,
+                "remaining_quantity": 40
+              },
+              {
+                "order_id": 202,
+                "side": 1,
+                "price": 2590,
+                "remaining_quantity": 50
+              }
+            ]
+          }
+        },
+        {
+          "step": 6,
+          "step_name": "REMOVE_BEST_BID",
+          "event": {
+            "event_type": 5,
+            "order_reference_number": 102,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 0,
+            "quantity": 0,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 115,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 5,
+            "feed_sequence_number": 115
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 4,
+            "active_price_level_count": 4,
+            "best_bid": 2500,
+            "best_ask": 2590,
+            "spread": 90,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  101
+                ],
+                "aggregate_quantity": 10,
+                "order_count": 1
+              },
+              {
+                "side": 0,
+                "price": 2490,
+                "order_ids": [
+                  103
+                ],
+                "aggregate_quantity": 30,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [
+              {
+                "side": 1,
+                "price": 2590,
+                "order_ids": [
+                  202
+                ],
+                "aggregate_quantity": 50,
+                "order_count": 1
+              },
+              {
+                "side": 1,
+                "price": 2600,
+                "order_ids": [
+                  201
+                ],
+                "aggregate_quantity": 40,
+                "order_count": 1
+              }
+            ],
+            "orders": [
+              {
+                "order_id": 101,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 10
+              },
+              {
+                "order_id": 103,
+                "side": 0,
+                "price": 2490,
+                "remaining_quantity": 30
+              },
+              {
+                "order_id": 201,
+                "side": 1,
+                "price": 2600,
+                "remaining_quantity": 40
+              },
+              {
+                "order_id": 202,
+                "side": 1,
+                "price": 2590,
+                "remaining_quantity": 50
+              }
+            ]
+          }
+        },
+        {
+          "step": 7,
+          "step_name": "REMOVE_BEST_ASK",
+          "event": {
+            "event_type": 5,
+            "order_reference_number": 202,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 0,
+            "quantity": 0,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 116,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 5,
+            "feed_sequence_number": 116
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 3,
+            "active_price_level_count": 3,
+            "best_bid": 2500,
+            "best_ask": 2600,
+            "spread": 100,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  101
+                ],
+                "aggregate_quantity": 10,
+                "order_count": 1
+              },
+              {
+                "side": 0,
+                "price": 2490,
+                "order_ids": [
+                  103
+                ],
+                "aggregate_quantity": 30,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [
+              {
+                "side": 1,
+                "price": 2600,
+                "order_ids": [
+                  201
+                ],
+                "aggregate_quantity": 40,
+                "order_count": 1
+              }
+            ],
+            "orders": [
+              {
+                "order_id": 101,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 10
+              },
+              {
+                "order_id": 103,
+                "side": 0,
+                "price": 2490,
+                "remaining_quantity": 30
+              },
+              {
+                "order_id": 201,
+                "side": 1,
+                "price": 2600,
+                "remaining_quantity": 40
+              }
+            ]
+          }
+        },
+        {
+          "step": 8,
+          "step_name": "REMOVE_NEXT_BID",
+          "event": {
+            "event_type": 5,
+            "order_reference_number": 101,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 0,
+            "quantity": 0,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 120,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 5,
+            "feed_sequence_number": 120
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 2,
+            "active_price_level_count": 2,
+            "best_bid": 2490,
+            "best_ask": 2600,
+            "spread": 110,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2490,
+                "order_ids": [
+                  103
+                ],
+                "aggregate_quantity": 30,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [
+              {
+                "side": 1,
+                "price": 2600,
+                "order_ids": [
+                  201
+                ],
+                "aggregate_quantity": 40,
+                "order_count": 1
+              }
+            ],
+            "orders": [
+              {
+                "order_id": 103,
+                "side": 0,
+                "price": 2490,
+                "remaining_quantity": 30
+              },
+              {
+                "order_id": 201,
+                "side": 1,
+                "price": 2600,
+                "remaining_quantity": 40
+              }
+            ]
+          }
+        },
+        {
+          "step": 9,
+          "step_name": "REMOVE_LAST_ASK",
+          "event": {
+            "event_type": 5,
+            "order_reference_number": 201,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 0,
+            "quantity": 0,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 121,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 5,
+            "feed_sequence_number": 121
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 1,
+            "active_price_level_count": 1,
+            "best_bid": 2490,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2490,
+                "order_ids": [
+                  103
+                ],
+                "aggregate_quantity": 30,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 103,
+                "side": 0,
+                "price": 2490,
+                "remaining_quantity": 30
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "vector_id": "SEM-003-REPLACE-LOSES-FIFO-PRIORITY",
+      "description": "Replace an order at the same price and prove the replacement joins the FIFO tail behind older resting orders.",
+      "book_config": {
+        "max_orders": 1024,
+        "max_price_levels": 1024,
+        "expected_session_id": 7
+      },
+      "events": [
+        {
+          "step": 1,
+          "step_name": "ADD_FIRST",
+          "event": {
+            "event_type": 1,
+            "order_reference_number": 1,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 2500,
+            "quantity": 100,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 1,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 1,
+            "feed_sequence_number": 1
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 1,
+            "active_price_level_count": 1,
+            "best_bid": 2500,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  1
+                ],
+                "aggregate_quantity": 100,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 1,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 100
+              }
+            ]
+          }
+        },
+        {
+          "step": 2,
+          "step_name": "ADD_SECOND",
+          "event": {
+            "event_type": 1,
+            "order_reference_number": 2,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 2500,
+            "quantity": 80,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 2,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 1,
+            "feed_sequence_number": 2
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 2,
+            "active_price_level_count": 1,
+            "best_bid": 2500,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  1,
+                  2
+                ],
+                "aggregate_quantity": 180,
+                "order_count": 2
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 1,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 100
+              },
+              {
+                "order_id": 2,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 80
+              }
+            ]
+          }
+        },
+        {
+          "step": 3,
+          "step_name": "ADD_THIRD",
+          "event": {
+            "event_type": 1,
+            "order_reference_number": 3,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 2500,
+            "quantity": 60,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 4,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 1,
+            "feed_sequence_number": 4
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 3,
+            "active_price_level_count": 1,
+            "best_bid": 2500,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  1,
+                  2,
+                  3
+                ],
+                "aggregate_quantity": 240,
+                "order_count": 3
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 1,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 100
+              },
+              {
+                "order_id": 2,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 80
+              },
+              {
+                "order_id": 3,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 60
+              }
+            ]
+          }
+        },
+        {
+          "step": 4,
+          "step_name": "REPLACE_FIRST_AT_SAME_PRICE",
+          "event": {
+            "event_type": 6,
+            "order_reference_number": 1,
+            "new_order_reference_number": 4,
+            "side": 0,
+            "price": 2500,
+            "quantity": 90,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 8,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 6,
+            "feed_sequence_number": 8
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 3,
+            "active_price_level_count": 1,
+            "best_bid": 2500,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  2,
+                  3,
+                  4
+                ],
+                "aggregate_quantity": 230,
+                "order_count": 3
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 2,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 80
+              },
+              {
+                "order_id": 3,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 60
+              },
+              {
+                "order_id": 4,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 90
+              }
+            ]
+          }
+        },
+        {
+          "step": 5,
+          "step_name": "EXECUTE_OLDER_HEAD",
+          "event": {
+            "event_type": 2,
+            "order_reference_number": 2,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 0,
+            "quantity": 80,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 9,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 2,
+            "feed_sequence_number": 9
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 2,
+            "active_price_level_count": 1,
+            "best_bid": 2500,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  3,
+                  4
+                ],
+                "aggregate_quantity": 150,
+                "order_count": 2
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 3,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 60
+              },
+              {
+                "order_id": 4,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 90
+              }
+            ]
+          }
+        },
+        {
+          "step": 6,
+          "step_name": "DELETE_REPLACEMENT",
+          "event": {
+            "event_type": 5,
+            "order_reference_number": 4,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 0,
+            "quantity": 0,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 12,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 5,
+            "feed_sequence_number": 12
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 1,
+            "active_price_level_count": 1,
+            "best_bid": 2500,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  3
+                ],
+                "aggregate_quantity": 60,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 3,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 60
+              }
+            ]
+          }
+        },
+        {
+          "step": 7,
+          "step_name": "CANCEL_LAST_ORDER",
+          "event": {
+            "event_type": 4,
+            "order_reference_number": 3,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 0,
+            "quantity": 60,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 13,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 4,
+            "feed_sequence_number": 13
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 0,
+            "active_price_level_count": 0,
+            "best_bid": null,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [],
+            "sell_levels": [],
+            "orders": []
+          }
+        }
+      ]
+    },
+    {
+      "vector_id": "SEM-004-REJECTION-ATOMICITY",
+      "description": "Reject unknown, over-remaining and duplicate-order events without changing the book, then accept a valid partial cancel.",
+      "book_config": {
+        "max_orders": 1024,
+        "max_price_levels": 1024,
+        "expected_session_id": 7
+      },
+      "events": [
+        {
+          "step": 1,
+          "step_name": "ADD_BASE_ORDER",
+          "event": {
+            "event_type": 1,
+            "order_reference_number": 1001,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 2500,
+            "quantity": 100,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 50,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 1,
+            "feed_sequence_number": 50
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 1,
+            "active_price_level_count": 1,
+            "best_bid": 2500,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  1001
+                ],
+                "aggregate_quantity": 100,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 1001,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 100
+              }
+            ]
+          }
+        },
+        {
+          "step": 2,
+          "step_name": "CANCEL_UNKNOWN_ORDER",
+          "event": {
+            "event_type": 4,
+            "order_reference_number": 9999,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 0,
+            "quantity": 10,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 52,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "REJECTED",
+            "error_code": "UNKNOWN_ORDER_ID",
+            "event_type": 4,
+            "feed_sequence_number": 52
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 1,
+            "active_price_level_count": 1,
+            "best_bid": 2500,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  1001
+                ],
+                "aggregate_quantity": 100,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 1001,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 100
+              }
+            ]
+          }
+        },
+        {
+          "step": 3,
+          "step_name": "EXECUTE_OVER_REMAINING",
+          "event": {
+            "event_type": 2,
+            "order_reference_number": 1001,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 0,
+            "quantity": 101,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 54,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "REJECTED",
+            "error_code": "QUANTITY_EXCEEDS_REMAINING",
+            "event_type": 2,
+            "feed_sequence_number": 54
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 1,
+            "active_price_level_count": 1,
+            "best_bid": 2500,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  1001
+                ],
+                "aggregate_quantity": 100,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 1001,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 100
+              }
+            ]
+          }
+        },
+        {
+          "step": 4,
+          "step_name": "ADD_DUPLICATE_ORDER_ID",
+          "event": {
+            "event_type": 1,
+            "order_reference_number": 1001,
+            "new_order_reference_number": 0,
+            "side": 1,
+            "price": 2600,
+            "quantity": 50,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 58,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "REJECTED",
+            "error_code": "DUPLICATE_ORDER_ID",
+            "event_type": 1,
+            "feed_sequence_number": 58
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 1,
+            "active_price_level_count": 1,
+            "best_bid": 2500,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  1001
+                ],
+                "aggregate_quantity": 100,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 1001,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 100
+              }
+            ]
+          }
+        },
+        {
+          "step": 5,
+          "step_name": "REPLACE_UNKNOWN_ORDER",
+          "event": {
+            "event_type": 6,
+            "order_reference_number": 8888,
+            "new_order_reference_number": 8889,
+            "side": 0,
+            "price": 2510,
+            "quantity": 20,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 60,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "REJECTED",
+            "error_code": "UNKNOWN_ORDER_ID",
+            "event_type": 6,
+            "feed_sequence_number": 60
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 1,
+            "active_price_level_count": 1,
+            "best_bid": 2500,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  1001
+                ],
+                "aggregate_quantity": 100,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 1001,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 100
+              }
+            ]
+          }
+        },
+        {
+          "step": 6,
+          "step_name": "VALID_PARTIAL_CANCEL",
+          "event": {
+            "event_type": 4,
+            "order_reference_number": 1001,
+            "new_order_reference_number": 0,
+            "side": 0,
+            "price": 0,
+            "quantity": 25,
+            "execution_price": 0,
+            "match_number": 0,
+            "event_flags": 0,
+            "feed_sequence_number": 63,
+            "exchange_timestamp": 1000,
+            "internal_stream_session_id": 7
+          },
+          "expected_result": {
+            "status": "APPLIED",
+            "error_code": null,
+            "event_type": 4,
+            "feed_sequence_number": 63
+          },
+          "expected_snapshot": {
+            "book_valid": true,
+            "active_order_count": 1,
+            "active_price_level_count": 1,
+            "best_bid": 2500,
+            "best_ask": null,
+            "spread": null,
+            "buy_levels": [
+              {
+                "side": 0,
+                "price": 2500,
+                "order_ids": [
+                  1001
+                ],
+                "aggregate_quantity": 75,
+                "order_count": 1
+              }
+            ],
+            "sell_levels": [],
+            "orders": [
+              {
+                "order_id": 1001,
+                "side": 0,
+                "price": 2500,
+                "remaining_quantity": 75
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -37,7 +37,8 @@ repository-root/
 │       ├── m0_1_event_traceability.md
 │       ├── m0_progress_dashboard.md
 │       ├── m0_3_reference_model.md
-│       └── m0_3_1_reference_model_audit.md
+│       ├── m0_3_reference_model_requirements.md
+│       └── m0_3_semantic_vectors.md
 ├── software/
 │   ├── python/event_serializer.py
 │   └── reference_engine/            # independent Python order-book oracle
@@ -53,7 +54,7 @@ repository-root/
     │   └── normalized_event_v1.schema.json
     ├── suite_registry.json
     ├── python/run_m0_regression.py
-    ├── python/{vector_generation,golden_vector_tests,negative_tests,protocol_tests,reference_model_tests}/
+    ├── python/{vector_generation,golden_vector_tests,negative_tests,protocol_tests,reference_model_tests,semantic_vectors}/
     ├── vectors/
     │   ├── README.md
     │   └── {golden_vectors,negative_test_vectors,protocol_test_vectors,generated_vectors,reference_model_vectors}/
@@ -106,12 +107,12 @@ See the [root-level diagram catalogue](../diagrams/README.md). All 18 diagrams a
 
 | Document | Version | Status |
 |---|---:|---|
-| [Verification Plan](verification/verification_plan.md) | 0.13 | See the latest M0 dashboard/evidence for host-side results; M0 acceptance and hardware verification remain open |
+| [Verification Plan](verification/verification_plan.md) | 0.14 | See the latest M0 dashboard/evidence for host-side results; M0 acceptance and hardware verification remain open |
 | [M0.1 Event Traceability](verification/m0_1_event_traceability.md) | Accepted — host-side contract review | Six-operation field-to-implementation/test matrix; PROT-008 configured-session API and PROT-012 metadata boundaries pass; PROT-013 validates PROT fixtures and NT-001..NT-007 negative inputs against the schema with per-fixture validator/property assertions |
 
-The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. The latest repository snapshot audit and corrective actions are recorded in `../verification/reports/m0_repository_audit_20261214.md`. The root-level `verification/schemas/normalized_event_v1.schema.json` defines the versioned JSON shape and field-range contract for normalized book events. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
+The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. The normalized-event schema defines the event field and profile contract; the semantic order-book vector schema defines the versioned stateful replay format. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
 
-The independent Python order-book reference model is implemented under `../software/reference_engine/`. Its current directed regression contains 68 tests and is registered as REF in the unified runner. Full M0.3 acceptance remains open pending complete REF catalogue traceability, versioned semantic JSON vectors and deterministic randomized-sequence evidence.
+The independent Python order-book reference model is implemented under `../software/reference_engine/`. Its directed regression contains 68 tests and is registered as REF. The first semantic-vector set contains four scenarios and 30 complete per-event checkpoints and is registered as SEM. M0.3 remains open pending the remaining REF-013 invariant cases and deterministic randomized replay.
 
 ## 5. Performance Analysis
 
@@ -160,7 +161,8 @@ Use **selected**, **proposed**, **provisional**, **open**, **implemented**, **ve
 8. Verification Plan
 9. Performance Report
 
-## M0 verification reference
+## M0 verification references
 
 - [`verification/m0_1_event_traceability.md`](verification/m0_1_event_traceability.md) — M0.1 normalized-event field and test traceability.
-- [`../verification/reports/m0_repository_audit_20261214.md`](../verification/reports/m0_repository_audit_20261214.md) — archive audit findings, corrections and provenance limitations.
+- [`verification/m0_3_reference_model_requirements.md`](verification/m0_3_reference_model_requirements.md) — REF-001 through REF-015 requirement-to-evidence matrix.
+- [`verification/m0_3_semantic_vectors.md`](verification/m0_3_semantic_vectors.md) — versioned stateful event-vector format and execution procedure.

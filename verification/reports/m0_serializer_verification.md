@@ -12,14 +12,14 @@
 
 ## 1. Purpose
 
-This report records the results of the normalized-event input-path verification groups: GV, GEN, NT and PROT. The independent order-book reference-model suite (REF) is reported separately in `verification/reports/evidence/reference_model.log` and in `docs/verification/m0_progress_dashboard.md`.
+This report records the results of the normalized-event input-path verification groups: GV, GEN, NT and PROT. The independent order-book reference-model suite (REF) and the versioned semantic-vector suite (SEM) are reported in their native logs under `verification/reports/evidence/` and in `docs/verification/m0_progress_dashboard.md`.
 
 - **Golden-vector regression (GV):** checks whether supplied golden test events are serialized into the expected bytes.
 - **Generated-vector regression (GEN):** checks deterministic versioned event generation, schema/oracle/serializer agreement and field/profile boundaries.
 - **Negative-test regression (NT):** checks whether malformed or out-of-range inputs are rejected.
 - **Protocol regression (PROT):** checks the normalized-event representation, staging, AXI4-Stream mapping, batch framing, reference backpressure behaviour and stream-session rules.
 
-The report distinguishes results demonstrated by Python tests from work that still requires RTL simulation, DMA integration testing or physical-board testing. A passing Python reference test does not by itself prove that the FPGA implementation behaves correctly. The unified five-suite host-side regression is recorded in `verification/reports/evidence/m0_regression.log`; the GEN details are recorded in `verification/reports/evidence/generated_vectors.log` and `verification/reports/m02_vector_generation.md`. Sections 5–7 detail the GV, NT and PROT suites, while Section 8 summarizes all five active suites (including GEN and REF) in their own non-additive evidence units and points to `verification/reports/evidence/reference_model.log` for detailed REF output.
+The report distinguishes results demonstrated by Python tests from work that still requires RTL simulation, DMA integration testing or physical-board testing. A passing Python reference test does not by itself prove that the FPGA implementation behaves correctly. The unified six-suite host-side regression is recorded in `verification/reports/evidence/m0_regression.log`; the GEN details are recorded in `verification/reports/evidence/generated_vectors.log` and `verification/reports/m02_vector_generation.md`. Sections 5–7 detail the GV, NT and PROT suites, while Section 8 summarizes all six active suites (including GEN, REF and SEM) in their own non-additive evidence units and points to `verification/reports/evidence/reference_model.log` for detailed REF output.
 
 This is the detailed execution report. The M0 milestone roadmap and current progress are maintained separately in `docs/verification/m0_progress_dashboard.md`.
 
@@ -289,7 +289,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 **Runner command:** `python3 verification/python/protocol_tests/run_all_prot_tests.py`
 
-**Run timestamp (UTC):** `2026-12-14T11:24:18+00:00`
+**Run timestamp (UTC):** `2026-12-14T11:52:21+00:00`
 
 ### 7.4 Latest results
 
@@ -322,7 +322,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 Execution log: `verification/reports/evidence/protocol_tests.log`
 
-SHA-256: `59ac822fb7436378cf7e1953238af5c06e834eef1e9f2e5ff2fac3c7fde18703`
+SHA-256: `5bd8c60caa4f003b819119dfda8cd15fac2c896339e6b5078ecfb820859d4187`
 
 Python version: `3.14.4`
 <!-- PROT_RUN_RESULTS_END -->
@@ -348,7 +348,7 @@ Accordingly, the PROT suite has passed **at the Python protocol/reference level 
 
 ## 8. Consolidated Regression Status
 
-The counts below use the units reported by each runner: GV counts hand-authored golden vectors, GEN counts generated semantic events, NT counts negative test cases, PROT counts test scripts, and REF counts directed model tests. These units are not identical and must not be summed into a combined test total. The historical Git provenance record predates the current PROT-001 to PROT-013 suite. Current suite results are recorded in Section 7.3.
+The counts below use the units reported by each runner: GV counts hand-authored golden vectors, GEN counts generated normalized-event-profile records, NT counts negative test cases, PROT counts test scripts, REF counts directed model tests and SEM counts stateful vectors/checkpoints. These units are not identical and must not be summed into a combined test total. Current suite results and run-specific provenance are recorded in `verification/reports/evidence/`; the latest clean Git checkout run is authoritative.
 
 | Regression group | Reported unit | Count | Passed | Failed | Result |
 |---|---|---:|---:|---:|---|
@@ -357,8 +357,9 @@ The counts below use the units reported by each runner: GV counts hand-authored 
 | Negative-test regression (NT) | Negative test cases | 7 | 7 | 0 | PASS |
 | Protocol regression (PROT) | Python test scripts | 13 | 13 | 0 | PASS |
 | Reference-model regression (REF) | Directed model tests | 68 | 68 | 0 | PASS |
+| Semantic order-book vectors (SEM) | Versioned vectors / event checkpoints | 4 / 30 | 4 / 30 | 0 | PASS |
 
-The table reports each of the five active regression groups in its own evidence unit. The counts are not combined into a single test total and do not imply that all underlying assertions have been enumerated or that RTL, DMA integration or board-level verification has been completed.
+The table reports each of the six active regression groups in its own evidence unit. The counts are not combined into a single test total and do not imply that all underlying assertions have been enumerated or that RTL, DMA integration or board-level verification has been completed.
 
 ## 9. Overall Conclusion
 
@@ -369,6 +370,7 @@ The recorded Python regression results are:
 - **NT:** 7 of 7 negative test cases passed.
 - **PROT:** 13 of 13 Python protocol test scripts passed, including 30/30 event-specific negative cases in PROT-011, metadata boundary/field-extraction checks in PROT-012 and PROT-013 schema validation of 89 PROT events plus seven NT negative inputs with intended validator/property assertions.
 - **REF:** 68 of 68 directed Python reference-model tests passed.
+- **SEM:** Four versioned stateful semantic vectors and all 30 complete per-event checkpoints passed.
 
 These results provide host-side evidence for the normalized-event serializer, input validation and selected protocol/reference rules.
 

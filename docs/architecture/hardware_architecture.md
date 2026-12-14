@@ -86,7 +86,7 @@ The Phase 1 test environment generates normalized events conforming to `market_d
 
 ## Embedded diagrams
 
-The planned block, memory, DMA and board-level checks are coordinated by [Verification Plan](../verification/verification_plan.md) v0.13.
+The planned block, memory, DMA and board-level checks are coordinated by [Verification Plan](../verification/verification_plan.md) v0.14.
 
 ![System context](../../diagrams/01_system_context.svg)
 
@@ -1748,7 +1748,7 @@ system document open-item tables.
 
 # References
 
-Hardware and board-level verification criteria are coordinated by `../verification/verification_plan.md` v0.13.
+Hardware and board-level verification criteria are coordinated by `../verification/verification_plan.md` v0.14.
 
 1. Project `system_requirements.md`, version 0.9 — single-instrument scope, initial/stretched order capacity, performance targets and verification requirements.
 2. Project `market_data_protocol.md`, version 1.2 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 selection, normalized event fields, 256-bit AXI4-Stream serialization, event ordering and ordered progress and snapshot/status requirements.

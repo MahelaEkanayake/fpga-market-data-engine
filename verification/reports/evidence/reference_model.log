@@ -1,8 +1,8 @@
 M0.3 Python reference-model verification
-Timestamp UTC: 2026-12-14T11:24:19.282942+00:00
+Timestamp UTC: 2026-12-14T11:52:21.758426+00:00
 Python: 3.14.4
 Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
-Git HEAD at test time: bb448453ffee1f67c9795a98396b87ff485fe3ed
+Git HEAD at test time: c3236c3e595737ca5711921dd3b926be6e4ae13d
 Source SHA-256: 00caa27381cc7375ae43f3c8e9bdaa5e24bd6791ea5709f6a4f21bb788eed5eb
 Scope: six displayed-book operations; no trade-statistics engine
 test_add_buy_and_sell (reference_model_tests.test_add.TestAdd.test_add_buy_and_sell) ... ok

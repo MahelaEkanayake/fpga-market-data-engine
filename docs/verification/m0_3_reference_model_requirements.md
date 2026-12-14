@@ -1,0 +1,51 @@
+# M0.3 — Reference Model Requirements and Traceability
+
+**Authority:** `verification_plan.md` defines milestone acceptance. This document maps REF-001 through REF-015 to the current Python implementation and executable evidence.
+
+## 1. Reference-model architecture
+
+The Python reference engine intentionally uses software-native data structures rather than reproducing RTL hash chains, DDR record pools, BRAM bucket tables or forwarding buffers.
+
+| Structure | Representation | Purpose |
+|---|---|---|
+| Active orders | Dictionary keyed by order ID | Stores immutable side, display price and remaining quantity |
+| Price levels | Dictionary keyed by `(side, price)` | Keeps BUY and SELL levels distinct |
+| FIFO priority | Ordered list of order IDs per level | Preserves arrival priority and permits explicit removal |
+| Aggregates | Derived from member orders | Avoids duplicated mutable aggregate state |
+| Snapshot | Deterministic JSON-serializable object | Supports exact expected-state checkpoints |
+
+`OrderBook.apply_event()` validates event fields and semantic dependencies before applying a book update. Semantic rejection preserves the complete logical snapshot. True configured-capacity exhaustion is represented as `CAPACITY_FAULT` and invalidates the logical book; this is distinct from temporary hardware backpressure.
+
+The model covers `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE`. `EXECUTE_WITH_PRICE` reduces the resting order at its stored display price. `REPLACE` removes the old identity and appends the replacement at the destination FIFO tail, including when the price is unchanged. Trade statistics, Match Number ledgers, trade reversals and trade-contribution reporting are outside the book-only model.
+
+## 2. Requirement-to-evidence matrix
+
+| Requirement | Evidence | Status | Remaining work |
+|---|---|---|---|
+| REF-001 — Empty model | `reference_model_tests/test_book_state.py` | Covered | None at the current minimum |
+| REF-002 — Basic order/level state | Book-state and ADD tests | Covered | Retain complete snapshots in future vectors |
+| REF-003 — FIFO priority | Directed FIFO tests; `SEM-003-REPLACE-LOSES-FIFO-PRIORITY` | Covered at directed and semantic-vector level | Broaden combinations with randomized replay |
+| REF-004 — Sorted levels/best prices | Directed sorting tests; `SEM-002-PRICE-SORTING-AND-PROMOTION` | Covered at directed and semantic-vector level | Broaden combinations with randomized replay |
+| REF-005 — ADD semantics | ADD tests; all four semantic vectors | Covered for current directed cases | Broaden combinations with randomized replay |
+| REF-006 — CANCEL semantics | CANCEL tests; SEM-001 and SEM-004 | Covered for current directed cases | Add more stateful combinations if requirements change |
+| REF-007 — DELETE semantics | DELETE tests; SEM-001, SEM-002 and SEM-003 | Covered for current directed cases | Broaden combinations with randomized replay |
+| REF-008 — EXECUTE semantics | EXECUTE tests; SEM-001 and SEM-003 | Covered for current directed cases | Broaden combinations with randomized replay |
+| REF-009 — EXECUTE_WITH_PRICE | EXECUTE_WITH_PRICE tests; SEM-001 | Covered for current directed cases | Broaden combinations with randomized replay |
+| REF-010 — REPLACE semantics | REPLACE tests; SEM-001, SEM-003 and SEM-004 | Covered for current directed cases | Broaden combinations with randomized replay |
+| REF-011 — Unsupported event codes | Directed test rejects all 250 unsupported unsigned 8-bit codes without mutation | Covered at model boundary | Keep protocol-layer evidence separate |
+| REF-012 — Rejection atomicity | Directed tests; SEM-004 compares complete snapshots after each rejection | Covered for current semantic cases | Expand invalid-event combinations as needed |
+| REF-013 — Invariant checks | `reference_model_tests/test_invariants.py`; snapshot consistency checks in SEM runner | Partial | Add malformed price-level keys, invalid key side/price and cross-queue corruption cases |
+| REF-014 — Mixed directed sequence | SEM-001 through SEM-004; full snapshot after every event | Covered by versioned semantic vectors | Preserve checkpoint comparisons when extending the corpus |
+| REF-015 — Deterministic randomized sequence | No saved randomized replay corpus yet | Open | Define algorithm/version, seed, saved event inputs and reproducible checkpoint outputs |
+
+## 3. Versioned semantic-vector set
+
+The first semantic vector set is `M03-SEMANTIC-ORDER-BOOK-V1`, version `1.0.0`. It contains four scenarios and 30 ordered events. Every event has an expected result and a complete expected book snapshot. The `SEM` suite validates the vector document against its schema and each event against `normalized_event_v1.schema.json`, replays the sequence through `OrderBook`, and compares status, error classification and full snapshot after every event.
+
+The four scenarios cover a two-sided lifecycle, price sorting and best-price promotion, same-price REPLACE FIFO priority, and rejected-event atomicity. The vector runner also checks that expected snapshots are internally consistent: order/level membership, per-level aggregate quantities and counts, sorted side-specific prices, active counts, best bid, best ask and spread.
+
+See [`m0_3_semantic_vectors.md`](m0_3_semantic_vectors.md) for the vector format, scenario catalogue and execution commands.
+
+## 4. Acceptance boundary
+
+M0.3 remains open. The directed REF suite and semantic-vector suite are Python-level evidence. REF-013 has additional malformed-structure cases outstanding, and REF-015 deterministic randomized replay has not yet been implemented. No RTL, AXI DMA, synthesis, timing-closure or physical Arty Z7-20 verification is established by these software tests.

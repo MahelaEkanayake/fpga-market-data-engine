@@ -7,19 +7,19 @@
 
 ## 1. Overall status
 
-**M0 remains OPEN.** The host-side Python foundation now includes five active suites: GV, GEN, NT, PROT and REF. The reference engine is implemented and has passed its expanded 68-test directed suite. These results do not establish RTL, AXI, DMA, Zynq integration or physical-board correctness.
+**M0 remains OPEN.** The host-side Python foundation now includes six active suites: GV, GEN, NT, PROT, REF and SEM. The reference engine is implemented and has passed its expanded 68-test directed suite. These results do not establish RTL, AXI, DMA, Zynq integration or physical-board correctness.
 
-M0.1 contract review is accepted at the host-side specification/Python level; M0.2 implementation and a clean commit-bound five-suite run are recorded, but final acceptance remains open until the archived evidence provenance is reconciled with the separately supplied local `main` transcript and rerun on the exact current branch revision. A deterministic 60-event corpus (10 per operation), byte-for-byte regeneration, schema/oracle/serializer comparisons, 12-field boundary checks, unique vector IDs, increasing source sequence with permitted gaps, generator argument guards and reserved/padding/timestamp checks are now registered in GEN. PROT-013 now validates 89 PROT normalized-event instances and all seven NT negative inputs against the JSON Schema, with fixture-discovery guards and explicit expected validator/property assertions for every NT negative. M0.3 has a working core model but does not yet satisfy the complete REF acceptance catalogue. M0.4 is planned. M0.5 has a registry-driven five-suite regression runner and evidence capture; its final acceptance review remains open.
+M0.1 contract review is accepted at the host-side specification/Python level; M0.2 implementation is complete; final acceptance requires a clean commit-bound six-suite run from the current Git checkout followed by a separate evidence commit. A deterministic 60-event corpus (10 per operation), byte-for-byte regeneration, schema/oracle/serializer comparisons, 12-field boundary checks, unique vector IDs, increasing source sequence with permitted gaps, generator argument guards and reserved/padding/timestamp checks are now registered in GEN. PROT-013 now validates 89 PROT normalized-event instances and all seven NT negative inputs against the JSON Schema, with fixture-discovery guards and explicit expected validator/property assertions for every NT negative. M0.3 has 68 directed REF tests and four versioned semantic vectors with 30 complete per-event checkpoints; REF-013 edge cases and deterministic randomized replay remain open. M0.4 is planned. M0.5 has a registry-driven six-suite regression runner and evidence capture; its final acceptance review remains open.
 
 ## 2. Milestone status
 
 | Milestone | Status | Evidence currently available | Remaining work |
 |---|---|---|---|
 | **M0.1 — Golden-vector specification** | **Passed — contract accepted** | 465-bit logical event, 59-byte canonical image, six-operation capability, Draft 2020-12 JSON Schema, eight PROT-001 examples passing schema/oracle/serializer, PROT-011 30-case event-specific negative matrix, PROT-008 configured OrderBook session API, PROT-012 metadata boundaries/canonical extraction, PROT-013 schema regression (89 PROT instances + 7 NT inputs, each with targeted validator/property assertions), and Protocol §9.3 contract review | None at host-side contract level (RTL/hardware verification belongs to later milestones) |
-| **M0.2 — Python event/protocol tools** | **Implementation complete — provenance reconciliation open** | Deterministic versioned 60-object corpus (10 per operation); SHA-256-counter generator; byte-identical `--check`; JSON Schema, independent oracle and production serializer agreement; 12 field max/offset, 48 malformed, 12 missing-field, 3 reserved-zero, timestamp/padding, unique-ID, increasing-sequence and generator-argument checks; PROT-004..008 reference contracts | Re-run from the exact current clean `main` revision and confirm that the Git HEAD, source-manifest hash, corpus hash and combined-log hash agree before marking M0.2 accepted |
-| **M0.3 — Independent Python order-book model** | **Core implemented — acceptance open** | Contract and architecture documentation; independent order dictionary + `(side, price)` FIFO-level model; six displayed-book operations; invariant checks; 68 directed tests passed | Close remaining REF-013 invariant-checker edge cases; add versioned JSON semantic vectors; add seeded randomized sequences and saved replay inputs |
+| **M0.2 — Python event/protocol tools** | **Implementation complete — clean commit-bound acceptance run pending** | Deterministic versioned 60-object corpus (10 per operation); SHA-256-counter generator; byte-identical `--check`; JSON Schema, independent oracle and production serializer agreement; 12 field max/offset, 48 malformed, 12 missing-field, 3 reserved-zero, timestamp/padding, unique-ID, increasing-sequence and generator-argument checks; PROT-004..008 reference contracts | Commit the current source snapshot, run the complete regression with a clean working tree, confirm the log records that source commit as Git HEAD, then commit the refreshed evidence |
+| **M0.3 — Independent Python order-book model** | **Core implemented — acceptance open** | Independent order dictionary + `(side, price)` FIFO-level model; six displayed-book operations; 68 directed tests; four semantic vectors with 30 complete checkpoints | Close remaining REF-013 invariant-checker edge cases; add seeded randomized replay and saved replay inputs |
 | **M0.4 — Shared C/SystemVerilog definitions** | **Planned** | Protocol and software/RTL interface documents provide the source contracts | Add shared event constants/field definitions and automated C/SystemVerilog consistency checks |
-| **M0.5 — Automated verification infrastructure** | **Core implemented — acceptance review open** | JSON suite registry; unified runner for GV/GEN/NT/PROT/REF; per-suite timeout; PASS/FAIL/BLOCKED/NOT RUN handling; child evidence preservation; logs, source manifest and Git provenance | Validate clean commit-bound repeatability and report stability; document controlled partial runs and evidence review procedure |
+| **M0.5 — Automated verification infrastructure** | **Core implemented — acceptance review open** | JSON suite registry; unified runner for GV/GEN/NT/PROT/REF/SEM; per-suite timeout; PASS/FAIL/BLOCKED/NOT RUN handling; child evidence preservation; logs, source manifest and Git provenance | Validate clean commit-bound repeatability and report stability; document controlled partial runs and evidence review procedure |
 
 ## 2.1 M0.1 field traceability
 
@@ -36,13 +36,14 @@ The latest recorded host-side results are:
 | NT | Negative cases | 7/7 passed | Python input validation |
 | PROT | Test scripts | 13/13 passed | Python protocol/reference checks |
 | REF | Directed unit tests | 68/68 passed | Python order-book reference model |
+| SEM | Stateful semantic vectors | 4 vectors / 30 checkpoints passed | Python order-book reference model and JSON Schema |
 
 These units are different and must not be added and described as a single assertion count. A passing suite proves only the checks implemented in that suite. In particular, PROT-004/006/007 are Python reference checks, not an RTL AXI adapter, DMA or hardware handshake result. REF tests the software oracle, not the FPGA design.
 
 ### Latest unified regression execution
 
 <!-- UNIFIED_REGRESSION_RESULTS_START -->
-Run timestamp (UTC): `2026-12-14T11:24:18+00:00`
+Run timestamp (UTC): `2026-12-14T11:48:34+00:00`
 
 **Active-suite result: PASSED**
 
@@ -53,14 +54,15 @@ Run timestamp (UTC): `2026-12-14T11:24:18+00:00`
 | NT | PASS | 0 |
 | PROT | PASS | 0 |
 | REF | PASS | 0 |
+| SEM | PASS | 0 |
 
-Python: `3.14.4` (`/home/mahela-ekanayake/Desktop/fpga-market-data-engine/.venv/bin/python`)
-Source/design/vector manifest SHA-256: `852eb2e9dec6f8fde355c0a2e8cbea600872fe046c66b232be435cbd41478da4`
-Git HEAD: `bb448453ffee1f67c9795a98396b87ff485fe3ed`; working tree before run: **clean**
-Tracked diff SHA-256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
-Untracked content SHA-256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
+Python: `3.13.5` (`/opt/pyvenv/bin/python3`)
+Source/design/vector manifest SHA-256: `558febb50bc491691b8334709507d56ed619e791ed2f5847dffef3fb1393716e`
+Git HEAD: `unavailable (no usable repository-local Git metadata)`; working tree before run: **unavailable**
+Tracked diff SHA-256: `unavailable`
+Untracked content SHA-256: `unavailable`
 Combined log: `verification/reports/evidence/m0_regression.log`
-Combined log SHA-256: `22627a89716827b1ae02767866ffea7f508ec5851211d3965a80192a6f046135`
+Combined log SHA-256: `3ca274eb9ec738b6298bdc6e8b4e9ffc8f3c04feabcdab3f50077129fb9ff8de`
 
 A partial `--only` run is explicitly reported as PARTIAL. A passing Python suite proves only its registered host-side scope; it does not establish RTL, DMA, integration or board-level correctness. The overall M0 milestone remains OPEN until M0.1–M0.5 acceptance criteria are met.
 <!-- UNIFIED_REGRESSION_RESULTS_END -->
@@ -76,16 +78,16 @@ The Python reference engine models the displayed order book using software-nativ
 - `DELETE`
 - `REPLACE`
 
-The 68 directed tests cover book state, price levels, FIFO endpoint/middle removal, best-price promotion, ADD boundaries, invalid REPLACE cases, unsupported 8-bit event codes, complete per-event snapshots, invalid-event atomicity and invariant corruption. Normalized codes `0x07` and `0x08`, plus all other unsupported unsigned 8-bit event codes, are rejected; this project does not implement trade statistics, a Match Number ledger, reversals or trade-contribution/S2MM reporting.
+The 68 directed tests cover book state, price levels, FIFO endpoint/middle removal, best-price promotion, ADD boundaries, invalid REPLACE cases, unsupported 8-bit event codes, complete per-event snapshots, invalid-event atomicity and invariant corruption. The SEM suite replays four versioned event sequences and compares full snapshots after all 30 events. Normalized codes `0x07` and `0x08`, plus all other unsupported unsigned 8-bit event codes, are rejected; this project does not implement trade statistics, a Match Number ledger, reversals or trade-contribution/S2MM reporting.
 
-The current 68 passing tests are evidence of a working core, not proof that every minimum case in `REF-001`–`REF-015` is covered. The JSON vector directory is presently a specification placeholder; deterministic randomized replay is also outstanding.
+The REF and SEM results are evidence of a working Python oracle, not proof that every minimum case in `REF-001`–`REF-015` is covered. REF-013 still has malformed-structure cases outstanding; deterministic randomized replay is also outstanding.
 
 ## 5. Immediate development sequence
 
-1. Close M0.2: regenerate clean commit-bound evidence from the exact current `main` revision; reconcile the Git HEAD and source-manifest/log hashes with the checked-in artifacts, then record acceptance.
-2. Complete M0.3 coverage: map all `REF-*` requirements to executable tests, create reviewable JSON semantic vectors, and add seeded randomized sequences with saved inputs.
+1. Close M0.2: regenerate clean commit-bound evidence from the exact current `main` revision; record the clean implementation commit as Git HEAD, then commit the refreshed evidence separately.
+2. Complete M0.3 coverage: map all `REF-*` requirements to executable tests, close the remaining REF-013 invariant cases and add seeded randomized sequences with saved inputs; the first versioned SEM vector set is implemented.
 3. Implement M0.4 shared C/SystemVerilog definitions and consistency checks.
-4. Complete M0.5 acceptance review using a clean Git checkout and reproducible five-suite evidence.
+4. Complete M0.5 acceptance review using a clean Git checkout and reproducible six-suite evidence.
 5. Proceed to RTL/interface verification only after the software contracts are sufficiently stable.
 
 ## 6. Hardware verification boundary
@@ -97,7 +99,7 @@ No RTL source, RTL testbench, synthesized design, timing-closure result, physica
 From the repository root:
 
 ```bash
-# Run every active suite (GV, GEN, NT, PROT, REF)
+# Run every active suite (GV, GEN, NT, PROT, REF, SEM)
 python3 verification/python/run_m0_regression.py
 
 # Read-only check of the checked-in M0.2 corpus
