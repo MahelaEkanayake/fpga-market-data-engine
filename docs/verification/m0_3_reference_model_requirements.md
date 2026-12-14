@@ -34,7 +34,7 @@ The model covers `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and 
 | REF-010 — REPLACE semantics | REPLACE tests; SEM-001, SEM-003 and SEM-004 | Covered for current directed cases | Broaden combinations with randomized replay |
 | REF-011 — Unsupported event codes | Directed test rejects all 250 unsupported unsigned 8-bit codes without mutation | Covered at model boundary | Keep protocol-layer evidence separate |
 | REF-012 — Rejection atomicity | Directed tests; SEM-004 compares complete snapshots after each rejection | Covered for current semantic cases | Expand invalid-event combinations as needed |
-| REF-013 — Invariant checks | `reference_model_tests/test_invariants.py`; snapshot consistency checks in SEM runner | Partial | Add malformed price-level keys, invalid key side/price and cross-queue corruption cases |
+| REF-013 — Invariant checks | `reference_model_tests/test_invariants.py`; `software/reference_engine/invariants.py`; snapshot consistency checks in SEM runner | Implemented at Python level | Directed tests cover INV-001 through INV-020, including malformed keys/records/queues, Boolean and range validation, cross-queue duplicates, best-price derivation and non-mutation |
 | REF-014 — Mixed directed sequence | SEM-001 through SEM-004; full snapshot after every event | Covered by versioned semantic vectors | Preserve checkpoint comparisons when extending the corpus |
 | REF-015 — Deterministic randomized sequence | No saved randomized replay corpus yet | Open | Define algorithm/version, seed, saved event inputs and reproducible checkpoint outputs |
 
@@ -48,4 +48,4 @@ See [`m0_3_semantic_vectors.md`](m0_3_semantic_vectors.md) for the vector format
 
 ## 4. Acceptance boundary
 
-M0.3 remains open. The directed REF suite and semantic-vector suite are Python-level evidence. REF-013 has additional malformed-structure cases outstanding, and REF-015 deterministic randomized replay has not yet been implemented. No RTL, AXI DMA, synthesis, timing-closure or physical Arty Z7-20 verification is established by these software tests.
+M0.3 remains open. The directed REF suite and semantic-vector suite are Python-level evidence. REF-013 has directed coverage for INV-001 through INV-020. REF-015 deterministic randomized replay has not yet been implemented. No RTL, AXI DMA, synthesis, timing-closure or physical Arty Z7-20 verification is established by these software tests.

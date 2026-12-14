@@ -1,9 +1,9 @@
 M0.3 Python reference-model verification
-Timestamp UTC: 2026-12-14T12:08:19.384094+00:00
+Timestamp UTC: 2026-12-14T12:26:24.328885+00:00
 Python: 3.14.4
 Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
-Git HEAD at test time: 9e320dda57fa4385bd3d83b8589d33147af17756
-Source SHA-256: 00caa27381cc7375ae43f3c8e9bdaa5e24bd6791ea5709f6a4f21bb788eed5eb
+Git HEAD at test time: 475b998cb6c90121ab09127e1e2af9344f251b18
+Source SHA-256: 54c1d270a6c59d374c34d0cc15065abb75075acaf947fc977e947b8f209e75fc
 Scope: six displayed-book operations; no trade-statistics engine
 test_add_buy_and_sell (reference_model_tests.test_add.TestAdd.test_add_buy_and_sell) ... ok
 test_boolean_field_rejected (reference_model_tests.test_add.TestAdd.test_boolean_field_rejected) ... ok
@@ -44,13 +44,22 @@ test_execute_with_price_reduces_book (reference_model_tests.test_execute_with_pr
 test_full_execution_removes_order (reference_model_tests.test_execute_with_price.TestExecuteWithPrice.test_full_execution_removes_order) ... ok
 test_statistics_only_fields_are_reserved_zero (reference_model_tests.test_execute_with_price.TestExecuteWithPrice.test_statistics_only_fields_are_reserved_zero) ... ok
 test_timestamp_must_fit_source_itch_width (reference_model_tests.test_execute_with_price.TestExecuteWithPrice.test_timestamp_must_fit_source_itch_width) ... ok
+test_checker_detects_corrupt_best_bid_and_best_ask_calculations (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_corrupt_best_bid_and_best_ask_calculations) ... ok
+test_checker_detects_cross_queue_duplicate_membership (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_cross_queue_duplicate_membership) ... ok
 test_checker_detects_duplicate_fifo_reference (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_duplicate_fifo_reference) ... ok
 test_checker_detects_empty_price_level (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_empty_price_level) ... ok
 test_checker_detects_invalid_order_quantity_price_and_side (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_invalid_order_quantity_price_and_side) ... ok
+test_checker_detects_malformed_order_record_and_fifo_queue (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_malformed_order_record_and_fifo_queue) ... ok
+test_checker_detects_malformed_price_level_key (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_malformed_price_level_key) ... ok
+test_checker_detects_nonpositive_or_invalid_active_order_key (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_nonpositive_or_invalid_active_order_key) ... ok
 test_checker_detects_order_and_level_capacity_corruption (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_order_and_level_capacity_corruption) ... ok
+test_checker_detects_order_dictionary_key_mismatch (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_order_dictionary_key_mismatch) ... ok
 test_checker_detects_orphan_order (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_orphan_order) ... ok
 test_checker_detects_unknown_fifo_reference (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_unknown_fifo_reference) ... ok
 test_checker_detects_wrong_price_level_membership (reference_model_tests.test_invariants.TestInvariants.test_checker_detects_wrong_price_level_membership) ... ok
+test_checker_does_not_mutate_corrupted_state (reference_model_tests.test_invariants.TestInvariants.test_checker_does_not_mutate_corrupted_state) ... ok
+test_checker_rejects_boolean_order_fields (reference_model_tests.test_invariants.TestInvariants.test_checker_rejects_boolean_order_fields) ... ok
+test_checker_rejects_boolean_side_and_invalid_price_level_ranges (reference_model_tests.test_invariants.TestInvariants.test_checker_rejects_boolean_side_and_invalid_price_level_ranges) ... ok
 test_invariants_hold_after_mixed_operations (reference_model_tests.test_invariants.TestInvariants.test_invariants_hold_after_mixed_operations) ... ok
 test_add_accepts_maximum_model_field_boundaries (reference_model_tests.test_m03_directed_coverage.TestM03DirectedCoverage.test_add_accepts_maximum_model_field_boundaries) ... ok
 test_add_rejects_model_field_underflow_and_overflow_atomically (reference_model_tests.test_m03_directed_coverage.TestM03DirectedCoverage.test_add_rejects_model_field_underflow_and_overflow_atomically) ... ok
@@ -75,11 +84,11 @@ test_trade_reversal_is_rejected_without_displayed_book_mutation (reference_model
 test_two_sided_book_lifecycle (reference_model_tests.test_sequences.TestEventSequences.test_two_sided_book_lifecycle) ... ok
 
 ----------------------------------------------------------------------
-Ran 68 tests in 0.006s
+Ran 77 tests in 0.007s
 
 OK
 
 RESULT: PASSED
-Tests run: 68
+Tests run: 77
 Failures: 0
 Errors: 0

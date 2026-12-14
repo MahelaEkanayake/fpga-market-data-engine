@@ -2,8 +2,8 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine
 **Document:** `verification_plan.md`
-**Version:** 0.15
-**Status:** M0.1 contract review is complete at the host-side specification/Python level. M0.2 implementation is complete; final acceptance requires a clean commit-bound six-suite regression from the current Git checkout followed by a separate evidence commit. M0.3 includes directed reference-model tests and versioned semantic JSON vectors; REF-013 invariant edge cases and deterministic randomized replay remain open. M0.4 is planned; M0.5 has a registry-driven six-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
+**Version:** 0.16
+**Status:** M0.1 contract review is complete at the host-side specification/Python level. M0.2 implementation is complete; final acceptance requires a clean commit-bound six-suite regression from the current Git checkout followed by a separate evidence commit. M0.3 includes directed reference-model tests and versioned semantic JSON vectors; REF-013 now has directed coverage for INV-001 through INV-020, while deterministic randomized replay remains open. M0.4 is planned; M0.5 has a registry-driven six-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 **Primary implementation languages:** SystemVerilog, C and Python
 **Date:** 14 December 2026
@@ -31,6 +31,7 @@ The following status terms are used:
 A test may be passed at one verification layer and still be unimplemented at a later layer. For example, a Python model of AXI framing does not demonstrate that RTL obeys AXI4-Stream handshaking.
 
 ### Revision history
+| 0.16 | Completed directed REF-013 structural-invariant coverage through INV-020; made invariant checking defensive against malformed records/queues and explicit about Boolean/range validation; updated REF coverage and M0.2 closeout evidence instructions. |
 | 0.15 | Strengthened SEM corpus inventory and rejection-coverage guards; added the invariant checker and semantic runner to the evidence source fingerprint; made regression log root paths repository-relative. |
 | 0.14 | Added versioned M0.3.3 semantic order-book vectors and the SEM suite; aligned M0.2 clean commit-bound acceptance procedure, REF traceability, milestone sequence and six-suite package documentation. |
 
@@ -277,13 +278,13 @@ The model must reject normalized codes `0x07` and `0x08` as unsupported. Rejecti
 | Step | Task | Required outcome | Current status |
 |---|---|---|---|
 | M0.3.1 | Establish the independent reference-model architecture and state representation | Inputs, outputs, state representation, event semantics, rejection behaviour and comparison checkpoints documented | **Implemented** — contract and architecture are documented |
-| M0.3.2 | Complete directed event and invariant coverage | Directed tests cover six operations, FIFO, price levels, unsupported codes, rejection atomicity and invariants | **Implemented with remaining REF-013 cases open** — 68 directed tests pass; additional malformed-key and cross-queue corruption cases remain |
+| M0.3.2 | Complete directed event and invariant coverage | Directed tests cover six operations, FIFO, price levels, unsupported codes, rejection atomicity and structural invariants | **Implemented** — 77 directed tests pass; REF-013 checks INV-001 through INV-020, including malformed keys/records/queues, cross-queue membership and read-only behaviour |
 | M0.3.3 | Create versioned semantic JSON vectors | Ordered stateful events, expected result/error and complete expected snapshot after each event are stored and replayed | **Implemented at Python level** — four versioned scenarios, 30 event checkpoints, fixed inventory/coverage assertions and source fingerprinting |
 | M0.3.4 | Add deterministic randomized replay | Named deterministic algorithm/version, seed, saved event input, per-event invariant checks and reproducible output checkpoints | **Planned** |
-| M0.3.5 | Close REF requirement and invariant coverage | REF-001 through REF-015 mapped to executable evidence or an explicit rationale for any exclusion | **In progress** — REF-013 and REF-015 remain open |
+| M0.3.5 | Close REF requirement and invariant coverage | REF-001 through REF-015 mapped to executable evidence or an explicit rationale for any exclusion | **In progress** — deterministic replay under REF-015 and final requirement mapping remain open |
 | M0.3.6 | Complete M0.3 acceptance evidence | Clean commit-bound REF/SEM execution, repeatability and complete requirement traceability | **Open** |
 
-Current reference-model implementation includes the six displayed-book operations, directed event-sequence tests, invariant checking, and a versioned semantic vector set. The model rejects unsupported unsigned 8-bit event codes without changing displayed-book state. The 68-test REF suite and four-scenario SEM suite are Python-level evidence. The semantic vectors store a complete expected snapshot after every event and explicitly verify rejection atomicity. REF-013 still needs malformed price-level key and cross-queue membership corruption cases; REF-015 deterministic randomized replay remains open. Completing a Python model does not establish that the FPGA implements the same behaviour; it establishes the independent expected result against which the FPGA can later be checked.
+Current reference-model implementation includes the six displayed-book operations, directed event-sequence tests, invariant checking, and a versioned semantic vector set. The model rejects unsupported unsigned 8-bit event codes without changing displayed-book state. The 77-test REF suite and four-scenario SEM suite are Python-level evidence. The semantic vectors store a complete expected snapshot after every event and explicitly verify rejection atomicity. REF-013 has directed checks for INV-001 through INV-020, including malformed price-level keys, invalid side/price values, cross-queue membership, malformed order records and FIFO queues, Boolean/range validation, best-price derivation and checker non-mutation. REF-015 deterministic randomized replay remains open. Completing a Python model does not establish that the FPGA implements the same behaviour; it establishes the independent expected result against which the FPGA can later be checked.
 
 ## 4.3 Comparison Boundary
 
@@ -321,7 +322,7 @@ The following host-side execution results are recorded as the current Python ver
 - Negative-test regression: `NT-001` through `NT-007` — 7/7 passed.
 - GV reports 7/7 golden vectors passed; NT reports 7/7 negative cases passed. These use different evidence units and are not combined into a single count.
 - Python protocol/reference scripts `PROT-001` through `PROT-013` — 13/13 scripts passed; PROT-011 covers 30 event-specific negative cases, PROT-012 covers metadata boundaries and field extraction, and PROT-013 validates 89 normalized-event instances from PROT fixtures plus seven NT negative inputs against the JSON Schema, asserting each NT fixture's intended validator and property.
-- Independent Python order-book reference model — 68/68 directed unit tests passed under REF; four versioned semantic vectors with 30 complete snapshots pass under SEM. These are software-oracle checks, not RTL verification.
+- Independent Python order-book reference model — 77/77 directed unit tests passed under REF; four versioned semantic vectors with 30 complete snapshots pass under SEM. These are software-oracle checks, not RTL verification.
 - The current PROT execution log reports eight valid normalized book-event examples in PROT-001 and nine byte-for-byte canonical vectors in PROT-002. Unsupported codes `0x07`/`0x08` are covered by PROT-009; reserved-zero fields and the 48-bit timestamp bound are covered by PROT-010; event-specific invalid field combinations across the six operations are covered by 30 PROT-011 vectors; metadata minima/maxima and invalid boundary cases are covered by PROT-012; PROT-013 automates schema meta-validation and validates 89 PROT instances plus seven NT negative inputs; each NT fixture is otherwise valid and must produce its expected validator/property error (including the required-field, integer-type, enum and maximum rules).
 
 The counts are different kinds of units: GV counts golden vectors, NT counts negative test cases, PROT counts executable protocol scripts, REF counts Python unit tests and SEM counts stateful vectors/checkpoints. These figures must not be added and presented as one total test count. They also do not measure complete semantic or hardware coverage.
@@ -377,7 +378,7 @@ These tests verify the Python oracle itself before it is used to judge RTL. They
 | REF-014 | Mixed directed sequence | Multiple event types on both sides; compare complete expected state after every event |
 | REF-015 | Deterministic randomized sequence | Fixed seed, saved event sequence, invariant checks after each event and reproducible expected-state output |
 
-The `REF` suite currently passes 68 directed Python unit tests; the `SEM` suite replays four versioned semantic vectors across 30 complete per-event checkpoints. New M0.3 directed coverage includes FIFO head/tail deletion and tail cancellation with surviving members, sorted BUY/SELL level insertion and best-price promotion, ADD maximum and out-of-range model fields, invalid REPLACE fields, all 250 unsupported unsigned 8-bit event codes, complete snapshots after every event in a mixed seven-event sequence, and additional invariant-corruption cases. REF-013 remains Partial for additional malformed-key/cross-queue invariant cases. Each listed edge case must be mapped to one or more executable tests or explicitly waived with rationale. Versioned semantic JSON vectors are implemented in `SEM`; deterministic randomized replay with a saved seed/input sequence remains outstanding.
+The `REF` suite currently passes 77 directed Python unit tests; the `SEM` suite replays four versioned semantic vectors across 30 complete per-event checkpoints. Directed coverage includes FIFO head/tail deletion and tail cancellation with surviving members, sorted BUY/SELL level insertion and best-price promotion, ADD maximum and out-of-range model fields, invalid REPLACE fields, all 250 unsupported unsigned 8-bit event codes, complete snapshots after every event in a mixed seven-event sequence, and explicit corruption coverage for every invariant code INV-001 through INV-020. The invariant checker reports malformed order records and FIFO queues without mutating or repairing the book, and rejects Boolean values in integer-valued structural fields. Versioned semantic JSON vectors are implemented in `SEM`; deterministic randomized replay with a saved seed/input sequence remains outstanding.
 
 ## 5.3 RTL Unit and Data-Structure Tests (`UNIT`, `DS`)
 
@@ -668,7 +669,7 @@ The five milestones have distinct ownership. GV/GEN/NT/PROT/REF/SEM are the six 
 |---|---|---|---|
 | M0.1 | Golden test-vector specification | Versioned logical event schema, field/validity rules, canonical serialization definition, vector naming and expected-result format | **Passed — contract accepted**: the 465-bit/59-byte field layout and offsets were cross-checked against Protocol §9.3; all six operation rules, metadata domains, runtime-session equality, canonical serialization and sequence-gap policy are traceable; eight PROT-001 examples pass schema, independent oracle and semantic serializer; PROT-011 covers 30 event-specific rejects; PROT-013 covers 89 PROT instances plus seven NT negative inputs, each checked for its intended schema rule; the documented REPLACE inequality remains enforced by semantic validators |
 | M0.2 | Python test-vector generator and protocol reference checks | Repeatable event construction/validation, canonical serialization, versioned positive/negative vectors, field-by-field width/type checks and reference representations for staging/AXI/batches/session rules | **Implementation complete — clean commit-bound acceptance run pending**: GEN checks a deterministic 60-object normalized-event-profile corpus (10 per operation), byte-for-byte regeneration, JSON Schema, independent protocol oracle and production serializer agreement; 12 field max/offset checks, 48 malformed type/range checks, 12 missing-field checks, three reserved-zero checks, timestamp boundary and padding mutation pass; GEN also checks 60 unique vector IDs, monotonic source sequence with permitted gaps, and six invalid generator-argument cases. To record acceptance, commit the current implementation, run all six suites with a clean working tree, confirm that the run log records the implementation commit as Git HEAD and records a clean pre-run tree, then commit the refreshed evidence separately |
-| M0.3 | Independent Python reference model | Independent book state, six event operations, invariants and semantic sequence tests; complete according to Section 4.2.2 | **Core implemented — acceptance open**: independent model, 68 directed tests and four versioned semantic vectors with 30 complete checkpoints exist and pass; REF-013 still has malformed-structure cases outstanding and REF-015 deterministic randomized replay remains open |
+| M0.3 | Independent Python reference model | Independent book state, six event operations, invariants and semantic sequence tests; complete according to Section 4.2.2 | **Core implemented — acceptance open**: independent model, 77 directed tests and four versioned semantic vectors with 30 complete checkpoints exist and pass; REF-013 directed invariant coverage INV-001..INV-020 is implemented; REF-015 deterministic randomized replay remains open |
 | M0.4 | C/SystemVerilog shared interface definitions | Shared constants, field offsets/widths, event encodings and framing definitions; consistency checks against the authoritative protocol document | **Planned** |
 | M0.5 | Automated verification infrastructure | Repeatable test runner, suite organization, deterministic inputs, result/evidence capture and regression procedure | **Core implemented — acceptance review open**: registry-driven runner invokes GV/GEN/NT/PROT/REF/SEM, applies per-suite timeouts, distinguishes PASS/FAIL/BLOCKED/NOT RUN, preserves child-runner logs, and records Git/source provenance; clean commit-bound repeatability and report stability still require review |
 
@@ -705,7 +706,7 @@ Current M0.2 implementation evidence (host-side only):
 
 Acceptance requires:
 
-- M0.3.1 and the first M0.3.3 semantic-vector set are implemented; M0.3.2 still has REF-013 invariant cases open, M0.3.4 randomized replay is planned, and M0.3.5/M0.3.6 remain acceptance work.
+- M0.3.1, M0.3.2 directed invariant coverage and the first M0.3.3 semantic-vector set are implemented; M0.3.4 randomized replay is planned, and M0.3.5/M0.3.6 remain acceptance work.
 - The model represents active orders, price levels, FIFO priority, best bid, best ask and spread.
 - All six displayed-book operations have directed tests, including invalid and boundary cases.
 - Non-book ITCH messages are sequence-accounted and skipped; unsupported normalized codes are rejected.
@@ -740,7 +741,7 @@ The current evidence supports the following execution order:
 
 1. **M0.1 (Passed — host-side contract accepted):** field layout, six-operation validity matrix, Draft 2020-12 schema regression (PROT-013), configured-session API (PROT-008), metadata boundaries (PROT-012) and traceability (`m0_1_event_traceability.md`) are reviewed and accepted at the host-side specification/Python level.
 2. **Close M0.2:** retain GV/NT/PROT and add GEN; review the deterministic 60-event corpus and all field/reserved/padding checks; then record one clean combined run with source revision, generator source hash, vector version, corpus hash and evidence hashes. Do not repeat already-passing cases merely to increase test counts.
-3. **Close M0.3:** retain the working model and 68 passing directed tests; complete remaining REF-013 invariant-corruption cases; add versioned semantic JSON vectors and deterministic randomized sequences with saved seeds/inputs. Do not claim full M0.3 acceptance until the catalogue is covered or formally waived.
+3. **Close M0.3:** retain the working model, 77 passing directed tests and the first versioned semantic-vector set; add deterministic randomized sequences with saved seeds/inputs and complete REF-001..REF-015 traceability. Do not claim full M0.3 acceptance until the catalogue is covered or formally waived.
 4. **Complete M0.4:** define and consistency-check the C/SystemVerilog ABI definitions against the approved protocol contract.
 5. **Close M0.5:** validate the registry-driven six-suite runner in the working Git repository; confirm PASS/FAIL/BLOCKED/NOT RUN handling, timeout and evidence ownership, then capture a clean commit-bound run. M0.5 is infrastructure around the tests; it is not a replacement for the tests themselves.
 
@@ -875,4 +876,4 @@ The [Performance Report](../performance/performance_report.md) is the authority 
 
 ---
 
-**End of document — Version 0.15**
+**End of document — Version 0.16**

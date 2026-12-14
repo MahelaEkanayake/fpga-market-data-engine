@@ -289,7 +289,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 **Runner command:** `python3 verification/python/protocol_tests/run_all_prot_tests.py`
 
-**Run timestamp (UTC):** `2026-12-14T12:08:19+00:00`
+**Run timestamp (UTC):** `2026-12-14T12:26:23+00:00`
 
 ### 7.4 Latest results
 
@@ -322,7 +322,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 Execution log: `verification/reports/evidence/protocol_tests.log`
 
-SHA-256: `5a0b926b6284154cebacefc1cc0346523a39ffc3395668d447628d5b34fafbf7`
+SHA-256: `3a6daa88dce4d842ae90cc392579d0eb3bdbc18319753f30ea01d83d047389a2`
 
 Python version: `3.14.4`
 <!-- PROT_RUN_RESULTS_END -->
@@ -356,7 +356,7 @@ The counts below use the units reported by each runner: GV counts hand-authored 
 | Generated-vector regression (GEN) | Generated events | 60 | 60 | 0 | PASS |
 | Negative-test regression (NT) | Negative test cases | 7 | 7 | 0 | PASS |
 | Protocol regression (PROT) | Python test scripts | 13 | 13 | 0 | PASS |
-| Reference-model regression (REF) | Directed model tests | 68 | 68 | 0 | PASS |
+| Reference-model regression (REF) | Directed model tests | 77 | 77 | 0 | PASS |
 | Semantic order-book vectors (SEM) | Versioned vectors / event checkpoints | 4 / 30 | 4 / 30 | 0 | PASS |
 
 The table reports each of the six active regression groups in its own evidence unit. The counts are not combined into a single test total and do not imply that all underlying assertions have been enumerated or that RTL, DMA integration or board-level verification has been completed.
@@ -369,7 +369,7 @@ The recorded Python regression results are:
 - **GEN:** 60 of 60 deterministic generated normalized events passed; the field-boundary, reserved-zero, source-timestamp and padding checks passed.
 - **NT:** 7 of 7 negative test cases passed.
 - **PROT:** 13 of 13 Python protocol test scripts passed, including 30/30 event-specific negative cases in PROT-011, metadata boundary/field-extraction checks in PROT-012 and PROT-013 schema validation of 89 PROT events plus seven NT negative inputs with intended validator/property assertions.
-- **REF:** 68 of 68 directed Python reference-model tests passed.
+- **REF:** 77 of 77 directed Python reference-model tests passed.
 - **SEM:** Four versioned stateful semantic vectors and all 30 complete per-event checkpoints passed.
 
 These results provide host-side evidence for the normalized-event serializer, input validation and selected protocol/reference rules.

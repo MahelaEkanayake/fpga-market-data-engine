@@ -57,7 +57,7 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 | GEN | Generated vectors / field checks | 60 records and field/profile checks passed | Deterministic generation, schema/oracle/serializer agreement and field boundaries |
 | NT | Negative cases | 7/7 passed | Python input validation and rejection |
 | PROT | Test scripts | 13/13 passed | Python normalized-event, transport-reference and schema fixture checks |
-| REF | Directed unit tests | 68/68 passed | Independent Python displayed-order-book model |
+| REF | Directed unit tests | 77/77 passed | Independent Python displayed-order-book model |
 | SEM | Stateful semantic vectors | 4 vectors / 30 checkpoints passed | Fixed scenario inventory, operation/result/error distribution, versioned ordered events and complete snapshot comparison |
 
 Evidence units differ and must not be combined as a single assertion count. The unified command reruns all active suites. The latest clean Git checkout execution is the authoritative commit-bound record.
@@ -66,7 +66,7 @@ Evidence units differ and must not be combined as a single assertion count. The 
 
 - M0.1 event-contract review is accepted at the host-side specification/Python level.
 - M0.2 implementation is complete. Final acceptance requires a complete regression run from the clean Git checkout after the source commit, with that commit recorded as `Git HEAD`, followed by a separate evidence commit.
-- M0.3 includes 68 directed reference-model tests and four versioned semantic vectors with 30 complete state checkpoints. Additional REF-013 invariant edge cases and deterministic randomized replay remain open.
+- M0.3 includes 77 directed reference-model tests and four versioned semantic vectors with 30 complete state checkpoints. REF-013 directed coverage includes invariant codes INV-001 through INV-020; deterministic randomized replay remains open.
 - M0.4 shared C/SystemVerilog definitions are planned.
 - M0.5 regression automation is implemented in core form; final acceptance review remains open.
 

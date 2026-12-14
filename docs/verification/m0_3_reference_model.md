@@ -1,6 +1,6 @@
 # M0.3 — Independent Python Reference Model
 
-**Status:** The six-operation reference engine is implemented. The directed REF suite contains 68 tests. The first versioned semantic-vector set is implemented with four scenarios and 30 complete per-event state checkpoints. M0.3 remains open pending the remaining REF-013 invariant cases and deterministic randomized replay.
+**Status:** The six-operation reference engine is implemented. The directed REF suite contains 77 tests. The first versioned semantic-vector set is implemented with four scenarios and 30 complete per-event state checkpoints. M0.3 remains open pending deterministic randomized replay and final REF-001..REF-015 acceptance mapping.
 
 ## Scope
 
@@ -42,10 +42,35 @@ Default capacities are 1,024 active orders and 1,024 active price levels; tests 
 
 ## Invariants
 
-`check_invariants()` verifies order identity, non-zero quantities, unique membership, valid side/price agreement, non-empty price levels, capacity bounds and best-price calculations. FIFO priority is additionally checked by directed and semantic-vector event sequences.
+`check_invariants()` verifies the following structural rules:
+
+| Code | Invariant |
+|---|---|
+| INV-001 | Active-order capacity is not exceeded. |
+| INV-002 | Price-level capacity is not exceeded. |
+| INV-003 | Order-table key agrees with a valid order ID. |
+| INV-004 | Active order IDs are positive unsigned 64-bit integers. |
+| INV-005 | Remaining quantities are positive unsigned 32-bit integers. |
+| INV-006 | Display prices are positive unsigned 32-bit integers. |
+| INV-007 | Order side is BUY or SELL; Boolean values are not accepted as sides. |
+| INV-008 | Every price-level key is a two-element tuple. |
+| INV-009 | Price-level side is BUY or SELL; Boolean values are not accepted as sides. |
+| INV-010 | Price-level price is a positive unsigned 32-bit integer. |
+| INV-011 | Active price levels are not empty. |
+| INV-012 | An order ID does not occur twice within one FIFO queue. |
+| INV-013 | Every FIFO reference names an active order. |
+| INV-014 | Each queued order agrees with its containing side and price. |
+| INV-015 | An order is not referenced by more than one FIFO queue. |
+| INV-016 | Order-table membership and price-level membership are identical. |
+| INV-017 | Best bid agrees with the highest valid BUY level. |
+| INV-018 | Best ask agrees with the lowest valid SELL level. |
+| INV-019 | Every active-order entry has a structurally valid order record. |
+| INV-020 | Every price-level entry has a valid FIFO list and valid order references. |
+
+Integer-valued structural fields reject Boolean values even though `bool` subclasses `int` in Python. The checker reports corruption without mutating or repairing the book. FIFO priority is additionally checked by directed and semantic-vector event sequences.
 
 ## Verification
 
-The directed REF runner currently contains 68 Python tests. The independent `SEM` suite loads `verification/vectors/reference_model_vectors/semantic_order_book_v1.json`, validates its schema and normalized events, replays four versioned scenarios, and compares the expected result and complete book snapshot after each of 30 events. See [`m0_3_semantic_vectors.md`](m0_3_semantic_vectors.md) and [`m0_3_reference_model_requirements.md`](m0_3_reference_model_requirements.md).
+The directed REF runner currently contains 77 Python tests. The independent `SEM` suite loads `verification/vectors/reference_model_vectors/semantic_order_book_v1.json`, validates its schema and normalized events, replays four versioned scenarios, and compares the expected result and complete book snapshot after each of 30 events. See [`m0_3_semantic_vectors.md`](m0_3_semantic_vectors.md) and [`m0_3_reference_model_requirements.md`](m0_3_reference_model_requirements.md).
 
-M0.3 remains open because REF-013 still has additional malformed-structure cases and REF-015 deterministic randomized replay is not yet implemented. Passing Python tests establish the software oracle only; they do not establish RTL or physical FPGA correctness.
+M0.3 remains open because REF-015 deterministic randomized replay and complete REF-001..REF-015 acceptance mapping are not yet complete. Passing Python tests establish the software oracle only; they do not establish RTL or physical FPGA correctness.
