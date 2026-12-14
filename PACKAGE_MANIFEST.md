@@ -36,7 +36,7 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 - `verification/python/run_m0_regression.py` — unified registry-driven runner for GV, NT, PROT and REF.
 - `verification/python/golden_vector_tests/` — seven canonical serializer golden vectors and their runner.
 - `verification/python/negative_tests/` — seven invalid-input cases and their runner.
-- `verification/python/protocol_tests/` — twelve protocol/reference test scripts and their runner, including the 30-case event-specific negative matrix PROT-011 and metadata boundary/field-preservation checks PROT-012.
+- `verification/python/protocol_tests/` — thirteen protocol/reference test scripts and their runner, including the 30-case event-specific negative matrix PROT-011 and metadata boundary/field-preservation checks PROT-012 and automated JSON Schema fixture regression PROT-013.
 - `verification/python/reference_model_tests/` — independent order-book reference-model unit tests and runner.
 - `verification/vectors/` — version-controlled golden, negative, protocol and reference-model vector directories.
 - `verification/reports/` — detailed serializer/input-validation/protocol report and generated execution evidence.
@@ -47,7 +47,7 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 |---|---|---:|---|
 | GV | Golden vectors | 7/7 passed | Python canonical serializer output |
 | NT | Negative cases | 7/7 passed | Python input validation and rejection |
-| PROT | Test scripts | 12/12 passed | Python normalized-event and transport-reference checks |
+| PROT | Test scripts | 13/13 passed | Python normalized-event, transport-reference and JSON Schema fixture checks |
 | REF | Directed unit tests | 57/57 passed | Independent Python displayed-order-book model |
 
 The reporting units differ; these results must not be combined as though they were individual assertions. The unified command reruns all four suites and writes a fresh combined log. The most recent run in a user's working copy is the authoritative execution evidence, not the baseline counts in this manifest.
@@ -56,7 +56,7 @@ The reporting units differ; these results must not be combined as though they we
 
 The Python-side implementation includes the serializer, protocol/reference checks and an independent displayed-order-book reference engine. The reference engine's current scope is the six book-changing operations: `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE`.
 
-M0 remains OPEN. M0.1/M0.2 need automated schema-fixture regression and final acceptance review; PROT-011 covers the six-operation event-specific negative matrix, PROT-008 exercises the configured session API, and PROT-012 covers metadata boundaries and canonical field extraction. M0.3 has a working core and initial 57-test directed evidence, but full `REF-001`–`REF-015` coverage, persistent JSON semantic vectors and deterministic randomized replay remain outstanding. M0.4 shared C/SystemVerilog interface definitions are planned. M0.5 regression automation is implemented in core form and requires final acceptance review.
+M0 remains OPEN. M0.1/M0.2 need final acceptance review; automated schema-fixture regression PROT-013 is implemented; PROT-011 covers the six-operation event-specific negative matrix, PROT-008 exercises the configured session API, and PROT-012 covers metadata boundaries and canonical field extraction. M0.3 has a working core and initial 57-test directed evidence, but full `REF-001`–`REF-015` coverage, persistent JSON semantic vectors and deterministic randomized replay remain outstanding. M0.4 shared C/SystemVerilog interface definitions are planned. M0.5 regression automation is implemented in core form and requires final acceptance review.
 
 This package does not claim an RTL implementation, SystemVerilog testbench, Vivado block design, synthesis/implementation result, timing closure, AXI DMA operation, board-level transfer, live-feed recovery or measured FPGA performance. The repository intentionally does not invent hardware source files that are not present in the supplied source repository.
 

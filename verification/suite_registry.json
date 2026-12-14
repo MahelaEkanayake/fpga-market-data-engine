@@ -7,7 +7,7 @@
     "BLOCKED",
     "NOT RUN"
   ],
-  "note": "M0.1-M0.5 are development milestones. GV/NT/PROT/REF are verification suites. REF is active because the independent order-book reference engine and its directed test runner are implemented; its passing result is Python-level evidence and does not close the full M0.3 acceptance catalogue.",
+  "note": "M0.1-M0.5 are development milestones. GV/NT/PROT/REF are verification suites. REF is active because the independent order-book reference engine and its directed test runner are implemented; its passing result is Python-level evidence and does not close the full M0.3 acceptance catalogue. PROT includes automated normalized-event JSON Schema fixture regression (PROT-013).",
   "suites": [
     {
       "id": "GV",
@@ -38,7 +38,7 @@
       "runner": "verification/python/protocol_tests/run_all_prot_tests.py",
       "evidence": "protocol_tests.log",
       "reported_unit": "test scripts",
-      "purpose": "Checks normalized-event semantics, event-specific negative cases, serialization, staging, AXI mapping, batch framing, reference backpressure, configured-session API behaviour and metadata boundaries/field preservation.",
+      "purpose": "Checks normalized-event semantics, event-specific negative cases, serialization, staging, AXI mapping, batch framing, reference backpressure, configured-session API behaviour, metadata boundaries/field preservation and automated JSON Schema fixture conformance.",
       "verification_layer": "Python protocol/reference checks only",
       "evidence_capture": "child_runner"
     },

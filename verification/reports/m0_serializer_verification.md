@@ -287,7 +287,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 **Runner command:** `python3 verification/python/protocol_tests/run_all_prot_tests.py`
 
-**Run timestamp (UTC):** `2026-12-14T04:42:06+00:00`
+**Run timestamp (UTC):** `2026-12-14T07:18:23+00:00`
 
 ### 7.4 Latest results
 
@@ -305,11 +305,12 @@ The PROT runner updates this marked section after each execution. The detailed l
 | PROT-010 | Book-only reserved fields and 48-bit ITCH timestamp boundary | **PASS** |
 | PROT-011 | Event-specific required/unused fields across all six operations; reject without book mutation | **PASS** |
 | PROT-012 | Feed-sequence, ITCH timestamp and session-ID endpoints; invalid boundaries; canonical field extraction; configured-session API | **PASS** |
+| PROT-013 | Automated Draft 2020-12 schema validation of every normalized-event instance in checked-in protocol fixtures | **PASS** |
 
 | Metric | Observed result |
 |---|---:|
-| Test scripts | 12 |
-| Passed | 12 |
+| Test scripts | 13 |
+| Passed | 13 |
 | Failed | 0 |
 | Blocked | 0 |
 
@@ -319,7 +320,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 Execution log: `verification/reports/evidence/protocol_tests.log`
 
-SHA-256: `049c6f0566c4e29a011df6c7597a9544f55063095f64a578c0a80c361927e1db`
+SHA-256: `9d957b6d0260db1eaa89fe9ed57df69fba946c72fcf74554339039b3541a9499`
 
 Python version: `3.14.4`
 <!-- PROT_RUN_RESULTS_END -->
