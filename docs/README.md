@@ -68,7 +68,7 @@ repository-root/
 
 | Document | Version | Status |
 |---|---:|---|
-| [System Requirements](requirements/system_requirements.md) | 0.9 | Architecture baseline established; Python serializer/protocol-reference suites passed; system implementation and M0 acceptance closeout pending |
+| [System Requirements](requirements/system_requirements.md) | 0.10 | Architecture baseline established; M0.1 and M0.2 accepted at the host-side level; M0.3–M0.5 acceptance and hardware implementation remain pending |
 
 The SRD owns system scope, external behaviour, functional/software requirements, capacities, validity, reset/recovery requirements and provisional performance objectives.
 
@@ -107,10 +107,10 @@ See the [root-level diagram catalogue](../diagrams/README.md). All 18 diagrams a
 
 | Document | Version | Status |
 |---|---:|---|
-| [Verification Plan](verification/verification_plan.md) | 0.16 | See the latest M0 dashboard/evidence for host-side results; M0 acceptance and hardware verification remain open |
+| [Verification Plan](verification/verification_plan.md) | 0.17 | M0.1 and M0.2 accepted at the host-side level; M0.3–M0.5 and hardware verification remain open |
 | [M0.1 Event Traceability](verification/m0_1_event_traceability.md) | Accepted — host-side contract review | Six-operation field-to-implementation/test matrix; PROT-008 configured-session API and PROT-012 metadata boundaries pass; PROT-013 validates PROT fixtures and NT-001..NT-007 negative inputs against the schema with per-fixture validator/property assertions |
 
-The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. The normalized-event schema defines the event field and profile contract; the semantic order-book vector schema defines the versioned stateful replay format. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
+The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. M0.1 and M0.2 are accepted at the host-side contract/tooling level; M0.3–M0.5 remain open. The normalized-event schema defines the event field and profile contract; the semantic order-book vector schema defines the versioned stateful replay format. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
 
 The independent Python order-book reference model is implemented under `../software/reference_engine/`. Its directed regression contains 77 tests and is registered as REF. The first semantic-vector set contains four scenarios and 30 complete per-event checkpoints and is registered as SEM. M0.3 remains open pending deterministic randomized replay and complete REF-001..REF-015 acceptance mapping.
 
@@ -160,6 +160,29 @@ Use **selected**, **proposed**, **provisional**, **open**, **implemented**, **ve
 7. ARM–FPGA Interface specification
 8. Verification Plan
 9. Performance Report
+
+## 9. Local Setup and Verification
+
+Run these commands from the repository root. The virtual environment is machine-local and is excluded by `.gitignore`. On Ubuntu, install `python3-venv` if the `venv` module is unavailable; if a newly created environment has no `pip` module, run `python -m ensurepip --upgrade` before installing dependencies.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements-dev.txt
+```
+
+Run the read-only deterministic-corpus check and the complete registered host-side regression:
+
+```bash
+python verification/python/vector_generation/generate_m02_vectors.py --check
+python -m compileall -q software verification/python
+python verification/python/run_m0_regression.py --timeout 180
+```
+
+The unified regression refreshes the suite evidence logs and the generated results block in `m0_progress_dashboard.md`. For commit-bound evidence, commit verification-relevant source changes first and start the regression with a clean Git working tree. The combined log records the source `HEAD`, pre-run Git state, Python environment, suite outcomes and source-manifest hash.
+
+These checks cover only the registered host-side Python/schema/reference suites. They do not run RTL simulation, Vivado implementation, DMA integration or physical-board tests.
 
 ## M0 verification references
 

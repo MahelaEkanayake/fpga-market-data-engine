@@ -3,7 +3,7 @@ digraph TestTraceability {
   node [shape=box, style="rounded,filled", fillcolor="#F4F7FB", color="#50647C", fontname="Arial", fontsize=10, margin="0.13,0.08"];
   edge [color="#50647C", penwidth=1.15, arrowsize=0.7, fontname="Arial", fontsize=9];
   req [label="Authoritative design sources\nSystem Requirements • Protocol • Hardware/Software\nData Flow • Order Book • ARM–FPGA Interface", fillcolor="#E8EFF8"];
-  suites [label="Active M0 host-side regression suites\nGV — 7 golden vectors\nGEN — 60 generated events + field/profile checks\nNT — 7 negative cases\nPROT — 13 protocol test scripts\nREF — 57 directed reference-model tests", fillcolor="#E9F4ED"];
+  suites [label="Active M0 host-side regression suites\nGV — 7 golden vectors\nGEN — 60 generated events + field/profile checks\nNT — 7 negative cases\nPROT — 13 protocol test scripts\nREF — 77 directed reference-model tests", fillcolor="#E9F4ED"];
   evidence [label="Recorded host-side evidence\nSuite registry • JSON vectors • execution logs\nPython reference comparisons • schema definition\nNo RTL/Vivado/board pass implied", fillcolor="#FFF3DE"];
   result [label="Result by verification layer\nPASS • FAIL • BLOCKED • NOT DEMONSTRATED\nSuite counts use distinct units; do not sum", fillcolor="#F5EAF2"];
   req -> suites [label="requirements / invariants / contracts"];

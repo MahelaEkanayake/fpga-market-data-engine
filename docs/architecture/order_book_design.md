@@ -9,7 +9,7 @@
 **RTL Language:** SystemVerilog
 
 
-**Aligned documents:** `system_requirements.md` v0.9; `market_data_protocol.md` v1.2; `hardware_architecture.md` v0.9; `data_flow.md` v0.6; `software_architecture.md` v0.5; `arm_fpga_interface.md` v0.4
+**Aligned documents:** `system_requirements.md` v0.10; `market_data_protocol.md` v1.2; `hardware_architecture.md` v0.9; `data_flow.md` v0.6; `software_architecture.md` v0.5; `arm_fpga_interface.md` v0.4
 
 **Date:** 13 December 2026
 
@@ -62,7 +62,7 @@ forwarding, event publication/retirement and structural invariants.
 
 ## Diagram references
 
-The detailed PL unit/event/pipeline/AXI-memory verification sections below are coordinated with the cross-layer [Verification Plan](../verification/verification_plan.md) v0.15. This document remains authoritative for the internal invariants and event algorithms.
+The detailed PL unit/event/pipeline/AXI-memory verification sections below are coordinated with the cross-layer [Verification Plan](../verification/verification_plan.md) v0.17. This document remains authoritative for the internal invariants and event algorithms.
 
 See [order-book data structures](../../diagrams/05_orderbook_structures.svg) and [event processing pipeline](../../diagrams/06_event_pipeline.svg). These diagrams summarize the selected logical organization; they do not replace the record layouts, pointer rules or event algorithms specified below.
 
@@ -1244,7 +1244,7 @@ Also:
 
 # 18. Verification Strategy
 
-Cross-layer test IDs and system acceptance gates are coordinated by `../verification/verification_plan.md` v0.15. This section remains the detailed authority for PL data-structure, event, pipeline and AXI-memory verification.
+Cross-layer test IDs and system acceptance gates are coordinated by `../verification/verification_plan.md` v0.17. This section remains the detailed authority for PL data-structure, event, pipeline and AXI-memory verification.
 
 
 Verification should progress from individual structures to event operations, pipeline behaviour and hardware integration.
@@ -1430,9 +1430,9 @@ The single-event baseline is a verification milestone. The selected final design
 
 # References
 
-The system-wide test identifiers, shared vectors, pass/fail evidence and milestone gates are coordinated by `../verification/verification_plan.md` v0.15.
+The system-wide test identifiers, shared vectors, pass/fail evidence and milestone gates are coordinated by `../verification/verification_plan.md` v0.17.
 
-1. Project `system_requirements.md` v0.9 — capacity, functional requirements, data integrity, backpressure, recovery and performance goals.
+1. Project `system_requirements.md` v0.10 — capacity, functional requirements, data integrity, backpressure, recovery and performance goals.
 2. Project `market_data_protocol.md` v1.2 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 mapping, normalized event contract, field widths, serialization and progress semantics.
 3. Project `hardware_architecture.md` v0.9 — Zynq PS/PL partition, AXI interfaces, DDR3/BRAM placement, DMA and system recovery.
 4. Project `data_flow.md` v0.6 — end-to-end event lifecycle, startup, backpressure, recovery, reset, operational modes and monitoring boundaries.

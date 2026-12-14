@@ -7,7 +7,7 @@
 **Version:** 0.9
 
 
-**Aligned sources:** `system_requirements.md` v0.9; `market_data_protocol.md` v1.2; `order_book_design.md` v0.6; `data_flow.md` v0.6; `software_architecture.md` v0.5; `arm_fpga_interface.md` v0.4
+**Aligned sources:** `system_requirements.md` v0.10; `market_data_protocol.md` v1.2; `order_book_design.md` v0.6; `data_flow.md` v0.6; `software_architecture.md` v0.5; `arm_fpga_interface.md` v0.4
 
 **Design status:** Architecture-aligned design draft — major order-book and memory decisions selected; Vivado integration, RTL verification and performance measurement pending.
 
@@ -86,7 +86,7 @@ The Phase 1 test environment generates normalized events conforming to `market_d
 
 ## Embedded diagrams
 
-The planned block, memory, DMA and board-level checks are coordinated by [Verification Plan](../verification/verification_plan.md) v0.15.
+The planned block, memory, DMA and board-level checks are coordinated by [Verification Plan](../verification/verification_plan.md) v0.17.
 
 ![System context](../../diagrams/01_system_context.svg)
 
@@ -191,7 +191,7 @@ Separate event decoding, order lookup, order-book updates, analytics, interfaces
 
 ## 1.6 Requirements Baseline and Initial System Limits
 
-This architecture follows `system_requirements.md` v0.9, `market_data_protocol.md` v1.2 and `software_architecture.md` v0.5. The requirements and protocol documents are the authority for scope, event semantics and the logical ARM–FPGA contract.
+This architecture follows `system_requirements.md` v0.10, `market_data_protocol.md` v1.2 and `software_architecture.md` v0.5. The requirements and protocol documents are the authority for scope, event semantics and the logical ARM–FPGA contract.
 
 - One selected financial instrument and one logical displayed order book.
 - Individual-order-level representation with separate BUY and SELL sides.
@@ -1529,7 +1529,7 @@ configuration.
 
 ## 14.1 Provisional Performance Targets
 
-The current targets are taken from `system_requirements.md` v0.9. They are **goals for evaluation, not achieved results or guaranteed capabilities**.
+The current targets are taken from `system_requirements.md` v0.10. They are **goals for evaluation, not achieved results or guaranteed capabilities**.
 
 | Parameter | Initial target | Stretch target |
 |---|---:|---:|
@@ -1748,9 +1748,9 @@ system document open-item tables.
 
 # References
 
-Hardware and board-level verification criteria are coordinated by `../verification/verification_plan.md` v0.15.
+Hardware and board-level verification criteria are coordinated by `../verification/verification_plan.md` v0.17.
 
-1. Project `system_requirements.md`, version 0.9 — single-instrument scope, initial/stretched order capacity, performance targets and verification requirements.
+1. Project `system_requirements.md`, version 0.10 — single-instrument scope, initial/stretched order capacity, performance targets and verification requirements.
 2. Project `market_data_protocol.md`, version 1.2 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 selection, normalized event fields, 256-bit AXI4-Stream serialization, event ordering and ordered progress and snapshot/status requirements.
 3. Project `software_architecture.md`, version 0.5 — ARM-side responsibilities, execution proposal, feed processing, DMA/buffer ownership and recovery coordination.
 4. Project `order_book_design.md`, version 0.6 — order/price-level record layouts, lookup structures, FIFO/sorted lists, forwarding, event tracking and error handling.
@@ -1770,4 +1770,4 @@ Hardware and board-level verification criteria are coordinated by `../verificati
 
 ---
 
-**Document note:** This is the architecture-aligned working draft for `system_requirements.md` v0.9, `market_data_protocol.md` v1.2, `data_flow.md` v0.6, `software_architecture.md` v0.5 and `order_book_design.md` v0.6. The SRD is the source of truth for project scope, initial/stretched capacities and provisional performance goals. The protocol specification is the source of truth for normalized event semantics and serialization. The order-book design is the source of truth for internal records, data structures and event-state behaviour. The data-flow document is the source of truth for end-to-end lifecycle and operating-mode transitions. Update status labels, block diagrams, memory map, interface widths, clock plan and performance figures as the Vivado design and verification results become available. Update dependent documents when a shared contract or assumption changes.
+**Document note:** This is the architecture-aligned working draft for `system_requirements.md` v0.10, `market_data_protocol.md` v1.2, `data_flow.md` v0.6, `software_architecture.md` v0.5 and `order_book_design.md` v0.6. The SRD is the source of truth for project scope, initial/stretched capacities and provisional performance goals. The protocol specification is the source of truth for normalized event semantics and serialization. The order-book design is the source of truth for internal records, data structures and event-state behaviour. The data-flow document is the source of truth for end-to-end lifecycle and operating-mode transitions. Update status labels, block diagrams, memory map, interface widths, clock plan and performance figures as the Vivado design and verification results become available. Update dependent documents when a shared contract or assumption changes.

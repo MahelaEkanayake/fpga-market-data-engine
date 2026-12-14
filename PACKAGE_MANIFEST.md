@@ -65,7 +65,7 @@ Evidence units differ and must not be combined as a single assertion count. The 
 ## 3. Current engineering status and limitations
 
 - M0.1 event-contract review is accepted at the host-side specification/Python level.
-- M0.2 implementation is complete. Final acceptance requires a complete regression run from the clean Git checkout after the source commit, with that commit recorded as `Git HEAD`, followed by a separate evidence commit.
+- M0.2 is passed and accepted: the source implementation is committed, the six-suite regression passed from a clean checkout with the source commit recorded as Git HEAD, and refreshed evidence is committed separately.
 - M0.3 includes 77 directed reference-model tests and four versioned semantic vectors with 30 complete state checkpoints. REF-013 directed coverage includes invariant codes INV-001 through INV-020; deterministic randomized replay remains open.
 - M0.4 shared C/SystemVerilog definitions are planned.
 - M0.5 regression automation is implemented in core form; final acceptance review remains open.
@@ -74,9 +74,9 @@ This package does not claim RTL implementation, SystemVerilog testbench executio
 
 ## 4. Package and Git handling
 
-The downloadable source package excludes `.git/`, Python bytecode/cache directories and temporary files. Overlay it onto the existing Git checkout without replacing `.git`. Preserve the existing `.venv` when applying the package; install dependencies with `python -m pip install -r requirements-dev.txt` if needed.
+The maintained repository contains Git history in normal checkouts. The release ZIP prepared for this update preserves `.git/` so the existing branch history and `origin` configuration remain available; it excludes `.venv/`, Python bytecode/cache directories and temporary files. Create a fresh local virtual environment after extraction and install the declared host-side dependency with `python -m pip install -r requirements-dev.txt`. Never commit or distribute a machine-specific `.venv/`.
 
-After committing the source update, run the complete unified regression from the clean checkout. Commit the refreshed evidence separately so the log records the source commit and a clean pre-run working tree.
+M0.2 acceptance is complete. When verification-relevant source or documentation inputs change, commit those changes first, run the complete unified regression from the clean checkout, verify that the log records the source commit and a clean pre-run working tree, then commit refreshed evidence separately.
 
 ## 5. Validation commands
 

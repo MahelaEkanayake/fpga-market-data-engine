@@ -27,7 +27,7 @@
 <text xml:space="preserve" text-anchor="middle" x="566.96" y="-58.72" font-family="Arial" font-size="10.00">GEN — 60 generated events + field/profile checks</text>
 <text xml:space="preserve" text-anchor="middle" x="566.96" y="-46.72" font-family="Arial" font-size="10.00">NT — 7 negative cases</text>
 <text xml:space="preserve" text-anchor="middle" x="566.96" y="-34.72" font-family="Arial" font-size="10.00">PROT — 13 protocol test scripts</text>
-<text xml:space="preserve" text-anchor="middle" x="566.96" y="-22.72" font-family="Arial" font-size="10.00">REF — 57 directed reference&#45;model tests</text>
+<text xml:space="preserve" text-anchor="middle" x="566.96" y="-22.72" font-family="Arial" font-size="10.00">REF — 77 directed reference&#45;model tests</text>
 </g>
 <!-- req&#45;&gt;suites -->
 <g id="edge1" class="edge">

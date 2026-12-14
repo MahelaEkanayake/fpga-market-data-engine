@@ -107,7 +107,7 @@ def source_manifest_hash() -> str:
         REGISTRY_PATH,
         REPO_ROOT / "diagrams",
     ]
-    suffixes = {".md", ".py", ".json", ".c", ".h", ".sv", ".v", ".svh", ".vh", ".dot"}
+    suffixes = {".md", ".py", ".json", ".c", ".h", ".sv", ".v", ".svh", ".vh", ".dot", ".svg"}
     # The unified runner rewrites the dashboard after computing this digest.
     # Exclude that generated status block so consecutive identical source runs
     # have a stable design/source manifest. Generated reports/logs are not

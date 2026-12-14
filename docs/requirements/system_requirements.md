@@ -3,8 +3,8 @@
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing
 Engine\
 **Document:** `system_requirements.md`\
-**Version:** 0.9\
-**Status:** Architecture-Aligned Requirements Baseline --- Implementation Pending\
+**Version:** 0.10\
+**Status:** Architecture-Aligned Requirements Baseline — implementation and hardware verification pending\
 **Target Hardware:** Digilent Arty Z7-20 (Xilinx Zynq-7020)\
 **RTL Language:** SystemVerilog
 
@@ -20,19 +20,20 @@ Engine\
 | Initial instrument count | One |
 | Initial order capacity | 1,024 outstanding orders |
 | Initial price-level capacity | 1,024 active price levels |
-| Requirements status | Architecture baseline established; Python serializer, protocol-reference and independent order-book reference suites pass; M0 acceptance closeout and hardware implementation pending |
+| Requirements status | Architecture baseline established; M0.1 and M0.2 accepted at the host-side level; M0.3–M0.5 acceptance and hardware implementation remain pending |
 | Protocol baseline | `market_data_protocol.md` v1.2 |
 | Hardware architecture baseline | `hardware_architecture.md` v0.9 |
 | Data-flow baseline | `data_flow.md` v0.6 |
 | Software architecture baseline | `software_architecture.md` v0.5 |
 | Order-book design baseline | `order_book_design.md` v0.6 |
 | ARM–FPGA interface baseline | `arm_fpga_interface.md` v0.4 (proposed ABI; implementation pending) |
-| Verification plan baseline | `../verification/verification_plan.md` v0.15 (latest host-side results recorded in the M0 dashboard; hardware verification pending) |
+| Verification plan baseline | `../verification/verification_plan.md` v0.17 (latest host-side results recorded in the M0 dashboard; hardware verification pending) |
 
 ### Revision History
 
 | Version | Description |
 | --- | --- |
+| 0.10 | Synchronized the verification-plan baseline to v0.17 and recorded M0.2 host-side acceptance; no functional system requirements or interface widths changed. |
 | 0.9 | Reconciled deterministic pre-mutation semantic rejection with fail-stop capacity/internal/memory faults; clarified simulator status, SRM milestone namespace and current-baseline versus future-extension scope. |
 | 0.8 | Narrowed the normalized-event scope to the six displayed-book operations (`market_data_protocol.md` v1.1) and removed trade-statistics, Match Number ledger and trade-reversal requirements from project scope. |
 | 0.7 | Added `verification_plan.md` v0.3 as the system verification authority; aligned functional, protocol, interface, software, recovery and performance requirements with explicit test suites, evidence and milestone acceptance criteria. |
@@ -47,7 +48,7 @@ Engine\
 
 ## Embedded diagram
 
-The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.15. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
+The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.17. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
 
 ![System context and operating modes](../../diagrams/01_system_context.svg)
 
@@ -777,7 +778,7 @@ semantics as the hardware design.
 
 ## 11.5 Verification Plan Traceability
 
-`verification_plan.md` v0.15 is the cross-layer authority for verification levels, stable test IDs, golden-vector usage, assertions, pass/fail evidence and milestone acceptance criteria. This SRD remains authoritative for what the system is required to do; the verification plan defines how those requirements are tested. Requirement changes must be reflected in the traceability table before the related test is considered complete.
+`verification_plan.md` v0.17 is the cross-layer authority for verification levels, stable test IDs, golden-vector usage, assertions, pass/fail evidence and milestone acceptance criteria. This SRD remains authoritative for what the system is required to do; the verification plan defines how those requirements are tested. Requirement changes must be reflected in the traceability table before the related test is considered complete.
 
 ------------------------------------------------------------------------
 
@@ -865,4 +866,4 @@ The remaining items are implementation or measurement tasks. Trade-statistics an
 | OD-18 | Test-container format and result-return transport | Define framing, version, integrity algorithm, acknowledgement and host result protocol in `software_architecture.md`. |
 
 
-The verification methods, test IDs, pass criteria and milestone gates are defined in `../verification/verification_plan.md` v0.15.
+The verification methods, test IDs, pass criteria and milestone gates are defined in `../verification/verification_plan.md` v0.17.
