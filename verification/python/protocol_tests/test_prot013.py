@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 VECTOR_ROOT = REPO_ROOT / "verification" / "vectors" / "protocol_test_vectors"
+NEGATIVE_VECTOR_ROOT = REPO_ROOT / "verification" / "vectors" / "negative_test_vectors"
 SCHEMA_PATH = REPO_ROOT / "verification" / "schemas" / "normalized_event_v1.schema.json"
 
 EVENT_FIELDS = {
@@ -18,15 +19,29 @@ EVENT_FIELDS = {
     "internal_stream_session_id",
 }
 
+# These guards make fixture-discovery regressions visible. When the checked-in
+# fixture inventory intentionally changes, update the expected values here and
+# review the corresponding traceability/report changes in the same commit.
+EXPECTED_PROTOCOL_FIXTURE_COUNT = 64
+EXPECTED_PROTOCOL_EVENT_COUNT = 89
+EXPECTED_NEGATIVE_FIXTURE_IDS = {f"NT{i:03d}" for i in range(1, 8)}
+
 
 def fail(message: str) -> None:
     print(f"FAIL: {message}", file=sys.stderr)
     raise SystemExit(1)
 
 
-def collect_events(node: Any, location: str = "$"):
+def collect_events(node: Any, location: str = "$") -> Iterator[tuple[str, dict[str, Any]]]:
+    """Find normalized-event candidates, including malformed partial objects.
+
+    A dictionary is considered event-like when it contains event_type or at
+    least four normalized-event field names. This catches partial event
+    objects without mistaking protocol field-domain metadata for an event.
+    """
     if isinstance(node, dict):
-        if EVENT_FIELDS.issubset(node):
+        candidate_fields = EVENT_FIELDS.intersection(node)
+        if "event_type" in node or len(candidate_fields) >= 4:
             yield location, node
         for key, value in node.items():
             yield from collect_events(value, f"{location}.{key}")
@@ -35,16 +50,21 @@ def collect_events(node: Any, location: str = "$"):
             yield from collect_events(value, f"{location}[{index}]")
 
 
-def expected_schema_outcome(relative: Path, location: str, event: dict) -> tuple[str, str]:
+def format_errors(errors: list[Any]) -> str:
+    return "; ".join(
+        f"{list(error.absolute_path)}: {error.message}" for error in errors[:4]
+    ) or "schema accepted fixture expected to be rejected"
+
+
+def expected_schema_outcome(relative: Path, location: str) -> tuple[str, str]:
     suite = relative.parts[0]
-    test_id = str(event.get("test_id", ""))
     if suite in {"prot009", "prot010"}:
-        return "REJECT", "unsupported code/reserved-field negative fixture"
+        return "REJECT", "unsupported code/reserved-field/additional-property negative fixture"
     if suite == "prot011":
         # Draft 2020-12 cannot compare two instance properties for inequality.
-        # The semantic oracle and production validator enforce this REPLACE rule.
+        # The independent protocol oracle and production validator enforce it.
         if relative.stem == "prot_011_027":
-            return "SCHEMA_EXCEPTION_ACCEPT", "Draft 2020-12 cannot compare old/new instance properties for inequality"
+            return "SCHEMA_EXCEPTION_ACCEPT", "REPLACE old/new ID inequality needs semantic validation"
         return "REJECT", "event-specific semantic-negative fixture"
     if suite == "prot012" and ".invalid_cases[" in location:
         return "REJECT", "metadata range/type negative fixture"
@@ -68,16 +88,19 @@ def main() -> int:
         fail(f"schema meta-validation failed: {exc}")
 
     validator = Draft202012Validator(schema)
-    fixtures = sorted(VECTOR_ROOT.glob("prot*/*.json"))
-    if not fixtures:
-        fail(f"no protocol fixtures found under {VECTOR_ROOT}")
+    protocol_fixtures = sorted(VECTOR_ROOT.glob("prot*/*.json"))
+    if len(protocol_fixtures) != EXPECTED_PROTOCOL_FIXTURE_COUNT:
+        fail(f"protocol fixture inventory changed: expected {EXPECTED_PROTOCOL_FIXTURE_COUNT}, "
+             f"found {len(protocol_fixtures)}; review fixture expectations and update guards")
 
     counts = {"PASS_VALID": 0, "PASS_INVALID": 0, "EXPECTED_EXCEPTION": 0}
-    event_count = 0
     failures: list[str] = []
+    protocol_event_count = 0
+    prot001_event_count = 0
+    total_event_count = 0
     seen_locations: set[tuple[str, str]] = set()
 
-    for fixture in fixtures:
+    for fixture in protocol_fixtures:
         relative = fixture.relative_to(VECTOR_ROOT)
         try:
             document = json.loads(fixture.read_text(encoding="utf-8"))
@@ -85,15 +108,24 @@ def main() -> int:
             failures.append(f"{relative}: invalid JSON: {exc}")
             continue
 
-        events = list(collect_events(document))
-        for location, event in events:
+        for location, event in collect_events(document):
             key = (relative.as_posix(), location)
             if key in seen_locations:
                 failures.append(f"{relative}:{location}: duplicate discovered event")
                 continue
             seen_locations.add(key)
-            event_count += 1
-            expected, reason = expected_schema_outcome(relative, location, event)
+            protocol_event_count += 1
+            total_event_count += 1
+            if relative.parts[0] == "prot001":
+                prot001_event_count += 1
+
+            missing = EVENT_FIELDS - set(event)
+            if missing:
+                failures.append(f"{relative}:{location}: normalized-event candidate missing "
+                                f"required field(s): {', '.join(sorted(missing))}")
+                continue
+
+            expected, reason = expected_schema_outcome(relative, location)
             errors = sorted(validator.iter_errors(event),
                             key=lambda error: (list(error.absolute_path), error.message))
             valid = not errors
@@ -102,27 +134,72 @@ def main() -> int:
                     counts["EXPECTED_EXCEPTION"] += 1
                 else:
                     failures.append(
-                        f"{relative}:{location}: documented schema exception was unexpectedly rejected"
+                        f"{relative}:{location}: documented schema exception was unexpectedly "
+                        f"rejected: {format_errors(errors)}"
                     )
             elif valid == (expected == "ACCEPT"):
                 bucket = "PASS_VALID" if valid else "PASS_INVALID"
                 counts[bucket] += 1
             else:
-                detail = "; ".join(
-                    f"{list(error.absolute_path)}: {error.message}" for error in errors[:3]
-                ) or "schema accepted fixture expected to be rejected"
                 failures.append(
                     f"{relative}:{location}: expected schema {expected}, got "
-                    f"{'ACCEPT' if valid else 'REJECT'} ({reason}); {detail}"
+                    f"{'ACCEPT' if valid else 'REJECT'} ({reason}); {format_errors(errors)}"
                 )
 
-    if event_count == 0:
-        failures.append("no normalized-event objects discovered in protocol fixtures")
+    if prot001_event_count != 8:
+        failures.append(f"PROT-001 valid-example inventory changed: expected 8, found {prot001_event_count}")
+
+    if protocol_event_count != EXPECTED_PROTOCOL_EVENT_COUNT:
+        failures.append(f"protocol normalized-event inventory changed: expected "
+                        f"{EXPECTED_PROTOCOL_EVENT_COUNT}, found {protocol_event_count}; "
+                        "review fixture expectations and update guards")
+
+    # NT fixtures live outside the PROT tree. Validate their raw `input` object
+    # directly so missing-property, float, Boolean and range failures are
+    # independently checked against the JSON Schema required/type/range rules.
+    negative_fixtures = sorted(NEGATIVE_VECTOR_ROOT.glob("nt*.json"))
+    discovered_negative_ids: set[str] = set()
+    negative_rejected = 0
+    for fixture in negative_fixtures:
+        try:
+            document = json.loads(fixture.read_text(encoding="utf-8"))
+        except Exception as exc:
+            failures.append(f"negative/{fixture.name}: invalid JSON: {exc}")
+            continue
+        test_id = str(document.get("test_id", ""))
+        discovered_negative_ids.add(test_id)
+        event = document.get("input")
+        if not isinstance(event, dict):
+            failures.append(f"negative/{fixture.name}: expected object at $.input")
+            continue
+        total_event_count += 1
+        errors = sorted(validator.iter_errors(event),
+                        key=lambda error: (list(error.absolute_path), error.message))
+        if errors:
+            negative_rejected += 1
+            counts["PASS_INVALID"] += 1
+        else:
+            failures.append(f"negative/{fixture.name}: schema unexpectedly accepted {test_id}")
+
+    if discovered_negative_ids != EXPECTED_NEGATIVE_FIXTURE_IDS:
+        failures.append("negative fixture inventory changed: expected "
+                        f"{sorted(EXPECTED_NEGATIVE_FIXTURE_IDS)}, found "
+                        f"{sorted(discovered_negative_ids)}")
+    if len(negative_fixtures) != len(EXPECTED_NEGATIVE_FIXTURE_IDS):
+        failures.append(f"expected {len(EXPECTED_NEGATIVE_FIXTURE_IDS)} NT schema fixtures, "
+                        f"found {len(negative_fixtures)}")
+    if negative_rejected != len(EXPECTED_NEGATIVE_FIXTURE_IDS):
+        failures.append(f"only {negative_rejected}/{len(EXPECTED_NEGATIVE_FIXTURE_IDS)} "
+                        "NT negative inputs were rejected by the schema")
 
     print("PROT-013 — Automated normalized-event JSON Schema fixture regression")
     print(f"Schema: {SCHEMA_PATH.relative_to(REPO_ROOT)}")
-    print(f"Fixtures scanned: {len(fixtures)}")
-    print(f"Normalized-event instances: {event_count}")
+    print(f"Protocol fixtures scanned: {len(protocol_fixtures)}")
+    print(f"Protocol normalized-event instances: {protocol_event_count}")
+    print(f"PROT-001 valid examples schema-checked: {prot001_event_count}/8")
+    print(f"NT negative fixtures schema-checked: {len(negative_fixtures)}")
+    print(f"NT negative inputs rejected: {negative_rejected}")
+    print(f"Total normalized-event instances schema-checked: {total_event_count}")
     print(f"Valid fixtures accepted: {counts['PASS_VALID']}")
     print(f"Invalid fixtures rejected: {counts['PASS_INVALID']}")
     print(f"Documented REPLACE inequality exception: {counts['EXPECTED_EXCEPTION']}")
@@ -132,6 +209,7 @@ def main() -> int:
         print(f"PROT-013: FAIL ({len(failures)} discrepancies)")
         return 1
     print("Schema meta-validation: PASS")
+    print("Required-field, integer-type and numeric-range negatives: PASS")
     print("PROT-013: PASS")
     return 0
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared helpers for PROT-001 through PROT-012."""
+"""Shared helpers for the PROT-001 through PROT-012 protocol tests; PROT-013 is intentionally self-contained."""
 
 from __future__ import annotations
 

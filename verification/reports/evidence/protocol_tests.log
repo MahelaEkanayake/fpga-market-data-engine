@@ -1,8 +1,8 @@
 M0 PROTOCOL TEST REGRESSION
-Run timestamp (UTC): 2026-12-14T07:22:19+00:00
-Repository root: /home/mahela-ekanayake/Desktop/fpga-market-data-engine
-Python executable: /usr/bin/python3
-Python version: 3.14.4
+Run timestamp (UTC): 2026-12-14T07:45:48+00:00
+Repository root: /mnt/data/m0_1_step6_clean_checkout
+Python executable: /opt/pyvenv/bin/python3
+Python version: 3.13.5
 Scope: thirteen Python protocol/reference scripts; no RTL/DMA/board verification
 ========================================================================
 
@@ -152,12 +152,17 @@ Exit code: 0
 --- STDOUT ---
 PROT-013 — Automated normalized-event JSON Schema fixture regression
 Schema: verification/schemas/normalized_event_v1.schema.json
-Fixtures scanned: 64
-Normalized-event instances: 89
+Protocol fixtures scanned: 64
+Protocol normalized-event instances: 89
+PROT-001 valid examples schema-checked: 8/8
+NT negative fixtures schema-checked: 7
+NT negative inputs rejected: 7
+Total normalized-event instances schema-checked: 96
 Valid fixtures accepted: 39
-Invalid fixtures rejected: 49
+Invalid fixtures rejected: 56
 Documented REPLACE inequality exception: 1
 Schema meta-validation: PASS
+Required-field, integer-type and numeric-range negatives: PASS
 PROT-013: PASS
 --- STDERR ---
 (no standard error)

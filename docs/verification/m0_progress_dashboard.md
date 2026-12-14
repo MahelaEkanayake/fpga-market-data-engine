@@ -9,13 +9,13 @@
 
 **M0 remains OPEN.** The host-side Python foundation now includes four active suites: GV, NT, PROT and REF. The reference engine is implemented and has passed its initial directed test suite. These results do not establish RTL, AXI, DMA, Zynq integration or physical-board correctness.
 
-M0.1 and M0.2 have substantial working implementation but need final contract/coverage closeout; PROT-013 now automates JSON Schema fixture regression. M0.3 has a working core model but does not yet satisfy the complete REF acceptance catalogue. M0.4 is planned. M0.5 has a registry-driven four-suite regression runner and evidence capture; its final acceptance review remains open.
+M0.1 contract review is accepted at the host-side specification/Python level; M0.2 remains open for separate tool/fixture acceptance. PROT-013 now validates 89 PROT normalized-event instances and all seven NT negative inputs against the JSON Schema, with fixture-discovery guards. M0.3 has a working core model but does not yet satisfy the complete REF acceptance catalogue. M0.4 is planned. M0.5 has a registry-driven four-suite regression runner and evidence capture; its final acceptance review remains open.
 
 ## 2. Milestone status
 
 | Milestone | Status | Evidence currently available | Remaining work |
 |---|---|---|---|
-| **M0.1 — Golden-vector specification** | **In progress — closeout** | 465-bit logical event, 59-byte canonical image, six-operation capability, Draft 2020-12 JSON Schema and eight valid examples across six operations are documented; GV and PROT-001/002 checks exist | PROT-011 checks 30 event-specific invalid combinations across all six operations; PROT-008 now exercises the configured OrderBook session API; PROT-012 covers metadata minima/maxima, invalid boundaries, filtered sequence gaps and canonical field extraction; PROT-013 automates JSON Schema fixture regression; complete final traceability review |
+| **M0.1 — Golden-vector specification** | **Passed — contract accepted** | 465-bit logical event, 59-byte canonical image, six-operation capability, Draft 2020-12 JSON Schema and eight valid examples across six operations are documented; GV and PROT-001/002 checks exist | PROT-011 checks 30 event-specific invalid combinations across all six operations; PROT-008 now exercises the configured OrderBook session API; PROT-012 covers metadata minima/maxima, invalid boundaries, filtered sequence gaps and canonical field extraction; PROT-013 validates 89 PROT instances plus all seven NT negative inputs; eight PROT-001 examples pass schema/oracle/serializer; Protocol §9.3 field map and six-operation rules reviewed |
 | **M0.2 — Python event/protocol tools** | **Core operational — acceptance open** | Serializer, negative-input checks and Python protocol/reference checks; GV, NT and PROT suites are registered and executable | Review deterministic fixture/version conventions; serializer semantic gate and PROT-009/010/011 coverage now exist, including 30 event-specific rejects; generation/re-run audit remains open |
 | **M0.3 — Independent Python order-book model** | **Core implemented — acceptance open** | Contract and architecture documentation; independent order dictionary + `(side, price)` FIFO-level model; six displayed-book operations; invariant checks; 57 directed tests passed | Map tests to every `REF-001`–`REF-015` minimum stimulus; add versioned JSON semantic vectors; add seeded randomized sequences and saved replay inputs |
 | **M0.4 — Shared C/SystemVerilog definitions** | **Planned** | Protocol and software/RTL interface documents provide the source contracts | Add shared event constants/field definitions and automated C/SystemVerilog consistency checks |
@@ -23,7 +23,7 @@ M0.1 and M0.2 have substantial working implementation but need final contract/co
 
 ## 2.1 M0.1 field traceability
 
-The consolidated six-operation event contract and field-to-test matrix are maintained in [`m0_1_event_traceability.md`](m0_1_event_traceability.md). PROT-011 adds 30 invalid cases and book no-mutation checks. PROT-008 calls the configured OrderBook session API; PROT-012 adds metadata endpoint/boundary and canonical field-extraction evidence. PROT-013 now automates JSON Schema fixture regression across discovered normalized-event fixtures; M0.1 remains open pending final traceability and contract review.
+The consolidated six-operation event contract and field-to-test matrix are maintained in [`m0_1_event_traceability.md`](m0_1_event_traceability.md). PROT-011 adds 30 invalid cases and book no-mutation checks. PROT-008 calls the configured OrderBook session API; PROT-012 adds metadata endpoint/boundary and canonical field-extraction evidence. PROT-013 validates 89 PROT normalized-event instances plus all seven NT negative inputs, including missing-field/float/Boolean cases; M0.1 contract review is complete at the host-side specification/Python level.
 
 ## 3. Verification baseline and meaning
 
@@ -33,7 +33,7 @@ The latest recorded host-side results are:
 |---|---|---:|---|
 | GV | Golden vectors | 7/7 passed | Python serializer |
 | NT | Negative cases | 7/7 passed | Python input validation |
-| PROT | Test scripts | 12/12 passed | Python protocol/reference checks |
+| PROT | Test scripts | 13/13 passed | Python protocol/reference checks |
 | REF | Directed unit tests | 57/57 passed | Python order-book reference model |
 
 These units are different and must not be added and described as a single assertion count. A passing suite proves only the checks implemented in that suite. In particular, PROT-004/006/007 are Python reference checks, not an RTL AXI adapter, DMA or hardware handshake result. REF tests the software oracle, not the FPGA design.
@@ -41,7 +41,7 @@ These units are different and must not be added and described as a single assert
 ### Latest unified regression execution
 
 <!-- UNIFIED_REGRESSION_RESULTS_START -->
-Run timestamp (UTC): `2026-12-14T07:22:19+00:00`
+Run timestamp (UTC): `2026-12-14T07:45:45+00:00`
 
 **Active-suite result: PASSED**
 
@@ -52,13 +52,13 @@ Run timestamp (UTC): `2026-12-14T07:22:19+00:00`
 | PROT | PASS | 0 |
 | REF | PASS | 0 |
 
-Python: `3.14.4` (`/usr/bin/python3`)
-Source/design/vector manifest SHA-256: `c9607b3027e29260dd07476f27d96be9a79861e128f87daed21bf5b4aa6fbfde`
-Git HEAD: `48d6493314e7400b4cb13a77ebe161713d6ae747`; working tree before run: **clean**
+Python: `3.13.5` (`/opt/pyvenv/bin/python3`)
+Source/design/vector manifest SHA-256: `e8ef50af31d4680de586bfb31c15e8d96b38077f6b2fd90a00bbd9dd9573204c`
+Git HEAD: `bb776affcd5712b3d8248fc4337f21212e89572a`; working tree before run: **clean**
 Tracked diff SHA-256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 Untracked content SHA-256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 Combined log: `verification/reports/evidence/m0_regression.log`
-Combined log SHA-256: `32489449d28bcfe45262e7c6a133155ab90ff28d638c27d4c2f140311ccd42ad`
+Combined log SHA-256: `9f654b068585c78c956515199e2f988f9b906f321d7305a165b680bd13b21e89`
 
 A partial `--only` run is explicitly reported as PARTIAL. A passing Python suite proves only its registered host-side scope; it does not establish RTL, DMA, integration or board-level correctness. The overall M0 milestone remains OPEN until M0.1–M0.5 acceptance criteria are met.
 <!-- UNIFIED_REGRESSION_RESULTS_END -->
