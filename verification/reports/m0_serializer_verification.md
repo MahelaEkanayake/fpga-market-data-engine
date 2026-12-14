@@ -1,7 +1,7 @@
 # M0 — Serializer and Input Validation Verification Report
 
-**Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
-**Document:** `m0_serializer_verification.md`  
+**Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine
+**Document:** `m0_serializer_verification.md`
 **Version:** 0.8
 **Status:** Detailed Python serializer, input-validation and protocol-reference results; latest execution evidence is maintained by the regression runners. RTL, DMA integration and board-level verification remain pending.
 **Verification date:** 14 December 2026
@@ -289,7 +289,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 **Runner command:** `python3 verification/python/protocol_tests/run_all_prot_tests.py`
 
-**Run timestamp (UTC):** `2026-12-14T09:10:40+00:00`
+**Run timestamp (UTC):** `2026-12-14T09:38:31+00:00`
 
 ### 7.4 Latest results
 
@@ -322,9 +322,9 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 Execution log: `verification/reports/evidence/protocol_tests.log`
 
-SHA-256: `ead219d4bec442e907ffeedf6af94955d3d3286cb83f8909d37a70128917bfe5`
+SHA-256: `ce6160734fbece7b029b88a3eb2d1c1b58c8ed08146e4059dd4d306d8a737ea6`
 
-Python version: `3.14.4`
+Python version: `3.13.5`
 <!-- PROT_RUN_RESULTS_END -->
 
 ### 7.6 Verification limitations and outstanding work

@@ -80,11 +80,19 @@ def _nonzero(seed: int, index: int, field_name: str, maximum: int) -> int:
 
 
 def build_event(event_type: int, index: int, seed: int) -> dict[str, int]:
-    """Build a semantically valid standalone event for one supported operation."""
+    """Build a profile-valid event object, not a stateful book transition."""
+    if type(event_type) is not int:
+        raise TypeError("event_type must be an integer (Boolean is not accepted)")
     if event_type not in OPERATION_NAMES:
         raise ValueError(f"unsupported event_type for generated corpus: {event_type}")
+    if type(index) is not int:
+        raise TypeError("index must be an integer (Boolean is not accepted)")
     if index < 0:
         raise ValueError("index must be non-negative")
+    if type(seed) is not int:
+        raise TypeError("seed must be an integer (Boolean is not accepted)")
+    if seed < 0 or seed >= (1 << 64):
+        raise ValueError("seed must be an unsigned 64-bit integer")
 
     # Deterministic disjoint ID ranges make every generated old ID unique.
     order_id = ((index + 1) << 32) | _nonzero(seed, index, "order_id_low", (1 << 32) - 1)

@@ -1,8 +1,8 @@
 M0 PROTOCOL TEST REGRESSION
-Run timestamp (UTC): 2026-12-14T09:10:40+00:00
-Repository root: /home/mahela-ekanayake/Desktop/fpga-market-data-engine
-Python executable: /home/mahela-ekanayake/Desktop/fpga-market-data-engine/.venv/bin/python
-Python version: 3.14.4
+Run timestamp (UTC): 2026-12-14T09:38:31+00:00
+Repository root: /mnt/data/main_audit/original/fpga-market-data-engine-main
+Python executable: /opt/pyvenv/bin/python3
+Python version: 3.13.5
 Scope: thirteen Python protocol/reference scripts; no RTL/DMA/board verification
 ========================================================================
 

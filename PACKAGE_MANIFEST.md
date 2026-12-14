@@ -44,6 +44,7 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 - `verification/python/reference_model_tests/` — independent order-book reference-model unit tests and runner.
 - `verification/vectors/` — version-controlled golden, negative, protocol and reference-model vector directories.
 - `verification/reports/m02_vector_generation.md` — M0.2 generated-vector verification report.
+- `verification/reports/m0_repository_audit_20261214.md` — current archive audit findings, corrective actions and provenance limitations.
 - `verification/reports/` — detailed serializer/input-validation/protocol report and generated execution evidence (including `evidence/prot013_schema_mutation.log` for the PROT-013 targeted schema-mutation audit).
 
 ## 2. Active Python regression suites
@@ -51,7 +52,7 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 | Suite | Evidence unit | Latest recorded result | Verification scope |
 |---|---|---:|---|
 | GV | Golden vectors | 7/7 passed | Python canonical serializer output |
-| GEN | Generated vectors / field checks | 60/60 events plus field/profile checks passed | Deterministic generation, schema/oracle/serializer agreement and field boundaries |
+| GEN | Generated vectors / field checks | 60/60 event-profile records plus unique-ID, source-sequence and field/profile checks passed | Deterministic generation, schema/oracle/serializer agreement and field boundaries |
 | NT | Negative cases | 7/7 passed | Python input validation and rejection |
 | PROT | Test scripts | 13/13 passed | Python normalized-event, transport-reference and JSON Schema fixture checks |
 | REF | Directed unit tests | 57/57 passed | Independent Python displayed-order-book model |
@@ -62,7 +63,7 @@ The reporting units differ; these results must not be combined as though they we
 
 The Python-side implementation includes the serializer, protocol/reference checks and an independent displayed-order-book reference engine. The reference engine's current scope is the six book-changing operations: `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and `REPLACE`.
 
-M0 remains OPEN. M0.1 contract review is accepted at the host-side specification/Python level; M0.2 implementation is complete pending clean commit-bound evidence review; PROT-013 schema regression checks 89 PROT instances plus seven NT negative inputs, with each NT input asserting its intended schema validator/property; PROT-011 covers the six-operation event-specific negative matrix, PROT-008 exercises the configured session API, and PROT-012 covers metadata boundaries and canonical field extraction. M0.3 has a working core and initial 57-test directed evidence, but full `REF-001`–`REF-015` coverage, persistent JSON semantic vectors and deterministic randomized replay remain outstanding. M0.4 shared C/SystemVerilog interface definitions are planned. M0.5 regression automation is implemented in core form and requires final acceptance review.
+M0 remains OPEN. M0.1 contract review is accepted at the host-side specification/Python level; M0.2 implementation and a clean commit-bound run are recorded, but acceptance remains open pending reconciliation of the archived Git HEAD/log digest with the separately supplied local `main` transcript and a rerun on the exact current branch; PROT-013 schema regression checks 89 PROT instances plus seven NT negative inputs, with each NT input asserting its intended schema validator/property; PROT-011 covers the six-operation event-specific negative matrix, PROT-008 exercises the configured session API, and PROT-012 covers metadata boundaries and canonical field extraction. M0.3 has a working core and initial 57-test directed evidence, but full `REF-001`–`REF-015` coverage, persistent JSON semantic vectors and deterministic randomized replay remain outstanding. M0.4 shared C/SystemVerilog interface definitions are planned. M0.5 regression automation is implemented in core form and requires final acceptance review.
 
 This package does not claim an RTL implementation, SystemVerilog testbench, Vivado block design, synthesis/implementation result, timing closure, AXI DMA operation, board-level transfer, live-feed recovery or measured FPGA performance. The repository intentionally does not invent hardware source files that are not present in the supplied source repository.
 

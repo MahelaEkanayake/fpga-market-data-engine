@@ -27,7 +27,7 @@ from event_serializer import (  # noqa: E402
 from common import event_contract_errors, reference_serialize, check_canonical_image  # noqa: E402
 from generate_m02_vectors import (  # noqa: E402
     DEFAULT_PER_OPERATION, DEFAULT_SEED, GENERATOR_VERSION, OPERATION_NAMES,
-    VECTOR_VERSION, build_dataset, canonical_json,
+    VECTOR_VERSION, build_dataset, build_event, canonical_json,
 )
 
 
@@ -84,6 +84,34 @@ def run_field_boundary_checks() -> tuple[int, int, int]:
             raise AssertionError(f"{field_name}: missing field was not rejected")
 
     return max_accepts, malformed_rejections, missing_rejections
+
+
+
+
+def run_generator_argument_checks() -> int:
+    """Ensure the public event builder rejects Boolean and invalid parameters."""
+    cases = (
+        ("Boolean event_type", (True, 0, DEFAULT_SEED), TypeError),
+        ("Boolean index", (1, True, DEFAULT_SEED), TypeError),
+        ("negative index", (1, -1, DEFAULT_SEED), ValueError),
+        ("Boolean seed", (1, 0, True), TypeError),
+        ("seed overflow", (1, 0, 1 << 64), ValueError),
+        ("unsupported event code", (7, 0, DEFAULT_SEED), ValueError),
+    )
+    for label, args, expected_exception in cases:
+        try:
+            build_event(*args)
+        except expected_exception:
+            continue
+        except Exception as exc:  # preserve useful failure context
+            raise AssertionError(
+                f"generator {label}: expected {expected_exception.__name__}, "
+                f"received {type(exc).__name__}"
+            ) from exc
+        raise AssertionError(
+            f"generator {label}: expected {expected_exception.__name__}, no exception raised"
+        )
+    return len(cases)
 
 
 def valid_add_event() -> dict[str, int]:
@@ -170,13 +198,18 @@ def run() -> int:
             f"expected {expected_count} generated vectors, found {len(vectors)}")
 
     operation_counts = {name: 0 for name in OPERATION_NAMES.values()}
+    seen_test_ids: set[str] = set()
     seen_ids: set[int] = set()
+    previous_sequence: int | None = None
+    sequence_gaps = 0
     for vector in vectors:
         test_id = vector.get("test_id")
         operation = vector.get("operation")
         event = vector.get("input")
         expected = vector.get("expected")
         require(isinstance(test_id, str) and test_id, "generated vector has no test_id")
+        require(test_id not in seen_test_ids, f"duplicate generated test_id: {test_id}")
+        seen_test_ids.add(test_id)
         require(operation in operation_counts, f"{test_id}: unsupported operation label")
         require(isinstance(event, dict), f"{test_id}: input must be an object")
         require(isinstance(expected, dict), f"{test_id}: expected must be an object")
@@ -217,10 +250,22 @@ def run() -> int:
         require(order_id not in seen_ids, f"{test_id}: duplicate generated old order ID")
         seen_ids.add(order_id)
 
+        sequence = event["feed_sequence_number"]
+        if previous_sequence is not None:
+            require(sequence > previous_sequence,
+                    f"{test_id}: feed sequence is not strictly increasing")
+            if sequence - previous_sequence > 1:
+                sequence_gaps += 1
+        previous_sequence = sequence
+
         require(event["execution_price"] == 0 and event["match_number"] == 0 and event["event_flags"] == 0,
                 f"{test_id}: reserved-zero fields are not zero")
     require(all(count == DEFAULT_PER_OPERATION for count in operation_counts.values()),
             f"operation distribution is not balanced: {operation_counts}")
+    require(len(seen_test_ids) == expected_count,
+            f"expected {expected_count} unique test IDs, found {len(seen_test_ids)}")
+    require(sequence_gaps > 0,
+            "generated feed sequences should be increasing but non-contiguous after filtering")
 
     # Corrupt one canonical padding bit and prove the independent checker rejects it.
     first_image = bytearray.fromhex(vectors[0]["expected"]["serialized_hex"])
@@ -232,6 +277,7 @@ def run() -> int:
         padding_mutation_rejected = True
     require(padding_mutation_rejected, "non-zero padding-bit mutation was not rejected")
 
+    generator_argument_checks = run_generator_argument_checks()
     max_accepts, malformed_rejections, missing_rejections = run_field_boundary_checks()
     reserved_rejections, timestamp_rejections = run_reserved_and_timestamp_checks()
 
@@ -241,8 +287,11 @@ def run() -> int:
     print(f"Generator seed: {dataset['generator']['seed']}")
     print(f"Generator source SHA-256: {generator_hash}")
     print(f"Vector corpus SHA-256: {hashlib.sha256(actual_bytes).hexdigest()}")
-    print(f"Generated semantic events accepted: {len(vectors)}")
+    print(f"Generated event-profile records accepted: {len(vectors)}")
     print(f"Per-operation coverage: {operation_counts}")
+    print(f"Unique test IDs: {len(seen_test_ids)}/{expected_count}")
+    print(f"Strictly increasing source sequence: PASS ({sequence_gaps} non-contiguous gaps)")
+    print(f"Generator argument/type guards: {generator_argument_checks}/6")
     print(f"Field max/offset checks: {max_accepts}/{len(FIELD_LAYOUT)}")
     print(f"Field negative/overflow/Boolean/float rejections: {malformed_rejections}/48")
     print(f"Missing-field rejections: {missing_rejections}/{len(FIELD_LAYOUT)}")

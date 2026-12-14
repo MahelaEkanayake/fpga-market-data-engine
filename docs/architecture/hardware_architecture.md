@@ -1,9 +1,9 @@
 # Hardware Architecture
 
-**Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine  
-**Target board:** Digilent Arty Z7-20  
-**Target SoC:** AMD/Xilinx Zynq-7020 (`XC7Z020-1CLG400C`)  
-**Implementation language:** SystemVerilog  
+**Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine
+**Target board:** Digilent Arty Z7-20
+**Target SoC:** AMD/Xilinx Zynq-7020 (`XC7Z020-1CLG400C`)
+**Implementation language:** SystemVerilog
 **Version:** 0.9
 
 
@@ -86,7 +86,7 @@ The Phase 1 test environment generates normalized events conforming to `market_d
 
 ## Embedded diagrams
 
-The planned block, memory, DMA and board-level checks are coordinated by [Verification Plan](../verification/verification_plan.md) v0.12.
+The planned block, memory, DMA and board-level checks are coordinated by [Verification Plan](../verification/verification_plan.md) v0.13.
 
 ![System context](../../diagrams/01_system_context.svg)
 
@@ -213,7 +213,7 @@ The prototype remains a market-data consumer. It does not implement exchange-sid
 
 ## 2.1 Development Board Identification
 
-**Selected board:** Digilent Arty Z7-20  
+**Selected board:** Digilent Arty Z7-20
 **FPGA/SoC device:** `XC7Z020-1CLG400C`
 
 The Arty Z7-20 is a Zynq-7000 development board that combines an ARM-based Processing System and FPGA Programmable Logic in one device. It also provides external DDR3 memory and board-level interfaces useful for embedded development and testing.
@@ -1748,7 +1748,7 @@ system document open-item tables.
 
 # References
 
-Hardware and board-level verification criteria are coordinated by `../verification/verification_plan.md` v0.12.
+Hardware and board-level verification criteria are coordinated by `../verification/verification_plan.md` v0.13.
 
 1. Project `system_requirements.md`, version 0.9 — single-instrument scope, initial/stretched order capacity, performance targets and verification requirements.
 2. Project `market_data_protocol.md`, version 1.2 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 selection, normalized event fields, 256-bit AXI4-Stream serialization, event ordering and ordered progress and snapshot/status requirements.

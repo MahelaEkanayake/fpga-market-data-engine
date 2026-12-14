@@ -6,7 +6,7 @@ Engine
 **Document:** `market_data_protocol.md`
 **Version:** 1.2 (Six-Operation Book-Only Contract; Consistency Cleanup)
 
-**Status:** External feed semantics, normalized event contract and serialization specified; FPGA publication/retirement semantics aligned with the order-book architecture; provider-specific recovery and implementation verification remain open  
+**Status:** External feed semantics, normalized event contract and serialization specified; FPGA publication/retirement semantics aligned with the order-book architecture; provider-specific recovery and implementation verification remain open
 **Date:** 13 December 2026
 
 **Maintenance note:** Version 1.2 corrects serialization-padding prose and cross-document references; the active normalized-event capability profile remains the six displayed-book operations frozen in version 1.1. The 465-bit payload, field order, 59-byte canonical image, padding and AXI lane mapping are unchanged. Trade-only payload fields are reserved-zero in this project profile.
@@ -94,7 +94,7 @@ documentation supplied by a market-data provider.
 
 ## Embedded diagrams
 
-The protocol-specific golden-vector and parser test requirements are collected in [Verification Plan](../verification/verification_plan.md) v0.12. The wire format and protocol rules below remain authoritative.
+The protocol-specific golden-vector and parser test requirements are collected in [Verification Plan](../verification/verification_plan.md) v0.13. The wire format and protocol rules below remain authoritative.
 
 ![Live-feed sequencing before instrument filtering](../../diagrams/11_feed_sequence.svg)
 

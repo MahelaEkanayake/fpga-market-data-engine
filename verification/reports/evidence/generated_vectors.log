@@ -2,10 +2,13 @@ M0.2 deterministic normalized-event vector checks: PASS
 Vector set: M02-NORMALIZED-EVENT-V1 v1.0.0
 Generator: m02_normalized_event_vector_generator v1.0.0
 Generator seed: 20261214
-Generator source SHA-256: d90aaa11706032146a585d5d8f883197156282a5f5371ab71abda84b09d486e0
-Vector corpus SHA-256: 5c2bf2291ab4c145c353451cabca32fd9714b622e56771b6c0bce01e820070df
-Generated semantic events accepted: 60
+Generator source SHA-256: b3d69fd1e55ab7612c1bbb035a7594ba6adf34b160bf01c6e6d5b6dae9f0012b
+Vector corpus SHA-256: 9e92c5767ac3af9750575f18749bea872856e60cba6990aeb99e9ddef6d9e3c1
+Generated event-profile records accepted: 60
 Per-operation coverage: {'ADD': 10, 'EXECUTE': 10, 'EXECUTE_WITH_PRICE': 10, 'CANCEL': 10, 'DELETE': 10, 'REPLACE': 10}
+Unique test IDs: 60/60
+Strictly increasing source sequence: PASS (54 non-contiguous gaps)
+Generator argument/type guards: 6/6
 Field max/offset checks: 12/12
 Field negative/overflow/Boolean/float rejections: 48/48
 Missing-field rejections: 12/12

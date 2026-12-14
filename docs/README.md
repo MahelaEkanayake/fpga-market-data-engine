@@ -105,10 +105,10 @@ See the [root-level diagram catalogue](../diagrams/README.md). All 18 diagrams a
 
 | Document | Version | Status |
 |---|---:|---|
-| [Verification Plan](verification/verification_plan.md) | 0.12 | See the latest M0 dashboard/evidence for host-side results; M0 acceptance and hardware verification remain open |
+| [Verification Plan](verification/verification_plan.md) | 0.13 | See the latest M0 dashboard/evidence for host-side results; M0 acceptance and hardware verification remain open |
 | [M0.1 Event Traceability](verification/m0_1_event_traceability.md) | Accepted — host-side contract review | Six-operation field-to-implementation/test matrix; PROT-008 configured-session API and PROT-012 metadata boundaries pass; PROT-013 validates PROT fixtures and NT-001..NT-007 negative inputs against the schema with per-fixture validator/property assertions |
 
-The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. The root-level `verification/schemas/normalized_event_v1.schema.json` defines the versioned JSON shape and field-range contract for normalized book events. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
+The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. The latest repository snapshot audit and corrective actions are recorded in `../verification/reports/m0_repository_audit_20261214.md`. The root-level `verification/schemas/normalized_event_v1.schema.json` defines the versioned JSON shape and field-range contract for normalized book events. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
 
 The independent Python order-book reference model is implemented under `../software/reference_engine/`. Its current directed regression contains 57 tests and is registered as REF in the unified runner. Full M0.3 acceptance remains open pending complete REF catalogue traceability, versioned semantic JSON vectors and deterministic randomized-sequence evidence.
 
@@ -162,3 +162,4 @@ Use **selected**, **proposed**, **provisional**, **open**, **implemented**, **ve
 ## M0 verification reference
 
 - [`verification/m0_1_event_traceability.md`](verification/m0_1_event_traceability.md) — M0.1 normalized-event field and test traceability.
+- [`../verification/reports/m0_repository_audit_20261214.md`](../verification/reports/m0_repository_audit_20261214.md) — archive audit findings, corrections and provenance limitations.
