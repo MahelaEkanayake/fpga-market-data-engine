@@ -199,7 +199,8 @@ Engineering documentation is organized by subject under `docs/`. All diagrams ar
 │       ├── m0_progress_dashboard.md
 │       ├── m0_3_reference_model.md
 │       ├── m0_3_reference_model_requirements.md
-│       └── m0_3_semantic_vectors.md
+│       ├── m0_3_semantic_vectors.md
+│       └── m0_3_randomized_replay.md
 ├── software/
 │   ├── python/event_serializer.py
 │   └── reference_engine/
@@ -211,7 +212,9 @@ Engineering documentation is organized by subject under `docs/`. All diagrams ar
 └── verification/
     ├── schemas/
     │   ├── README.md
-    │   └── normalized_event_v1.schema.json
+    │   ├── normalized_event_v1.schema.json
+    │   ├── semantic_order_book_v1.schema.json
+    │   └── randomized_order_book_v1.schema.json
     ├── suite_registry.json
     ├── python/
     │   ├── run_m0_regression.py
@@ -219,7 +222,8 @@ Engineering documentation is organized by subject under `docs/`. All diagrams ar
     │   ├── golden_vector_tests/
     │   ├── negative_tests/
     │   ├── protocol_tests/
-    │   └── reference_model_tests/
+    │   ├── reference_model_tests/
+    │   └── randomized_replay/
     ├── vectors/
     │   ├── README.md
     │   ├── golden_vectors/
@@ -248,13 +252,13 @@ For the document index, reading order and document ownership rules, see the [Doc
 
 ## 9. Project Status
 
-**Current stage: M0.1 and M0.2 are accepted at the host-side level; M0.3 reference-model verification is in progress; M0 remains open.** The independent Python order-book reference engine is implemented; the directed REF regression contains 77 tests, and the versioned SEM corpus contains four stateful scenarios with 30 complete per-event checkpoints. The unified host-side regression runs six suites: GV, GEN, NT, PROT, REF and SEM. Install host-side development dependencies using `python3 -m pip install -r requirements-dev.txt` (preferably inside a virtual environment).
+**Current stage: M0.1 and M0.2 are accepted at the host-side level; M0.3 reference-model verification is in progress; M0 remains open.** The independent Python order-book reference engine is implemented; the directed REF regression contains 77 tests, the versioned SEM corpus contains four stateful scenarios with 30 complete per-event checkpoints, and M0.3.4 RND contains three deterministic streams totalling 11,100 events with 12 complete snapshots. The unified host-side regression runs seven suites: GV, GEN, NT, PROT, REF, SEM and RND. Install host-side development dependencies using `python3 -m pip install -r requirements-dev.txt` (preferably inside a virtual environment).
 
-The current documentation baseline includes System Requirements v0.10, Market Data Protocol v1.2, Hardware Architecture v0.9, Software Architecture v0.5, Order Book Design v0.6, Data Flow Design v0.6, ARM–FPGA Interface v0.4 and Verification Plan v0.17.
+The current documentation baseline includes System Requirements v0.10, Market Data Protocol v1.2, Hardware Architecture v0.9, Software Architecture v0.5, Order Book Design v0.6, Data Flow Design v0.6, ARM–FPGA Interface v0.4 and Verification Plan v0.18.
 
-The current host-side baseline is recorded in `verification/reports/evidence/`. Each run records its source revision, pre-run Git state, Python environment and suite results; consult the combined log and M0 dashboard for the authoritative evidence. GV, GEN, NT, PROT, REF and SEM report different units, so their counts must not be added as if they were a single assertion total. These results establish only the tested Python behaviour; they do not demonstrate RTL correctness, AXI hardware behaviour, DMA operation, Zynq integration or board-level correctness. See `verification/reports/m0_serializer_verification.md`, `verification/reports/m02_vector_generation.md`, `docs/verification/m0_3_reference_model.md` and `docs/verification/m0_progress_dashboard.md` for scope and evidence.
+The current host-side baseline is recorded in `verification/reports/evidence/`. Each run records its source revision, pre-run Git state, Python environment and suite results; consult the combined log and M0 dashboard for the authoritative evidence. GV, GEN, NT, PROT, REF, SEM and RND report different units, so their counts must not be added as if they were a single assertion total. These results establish only the tested Python behaviour; they do not demonstrate RTL correctness, AXI hardware behaviour, DMA operation, Zynq integration or board-level correctness. See `verification/reports/m0_serializer_verification.md`, `verification/reports/m02_vector_generation.md`, `docs/verification/m0_3_reference_model.md`, `docs/verification/m0_3_randomized_replay.md` and `docs/verification/m0_progress_dashboard.md` for scope and evidence.
 
-M0.1 contract review is accepted at the host-side specification/Python level. M0.2 is **passed and accepted**: the deterministic versioned 60-event normalized-event-profile corpus, byte-for-byte regeneration, field/profile checks, independent/schema/production serializer comparison and clean commit-bound six-suite evidence are complete. The source revision and clean pre-run state are recorded in the combined regression log, and the refreshed evidence is committed separately. M0.3 includes the 77-test directed reference model and four versioned semantic vectors with 30 complete event checkpoints and fixed scenario/operation/result/error coverage; REF-013 directed coverage includes INV-001 through INV-020; deterministic randomized replay remains open. M0.4 remains planned and M0.5 acceptance remains open. These results establish only the tested Python behaviour; they do not demonstrate RTL correctness, AXI hardware behaviour, DMA operation, Zynq integration or board-level correctness.
+M0.1 contract review is accepted at the host-side specification/Python level. M0.2 is **passed and accepted**: the deterministic versioned 60-event normalized-event-profile corpus, byte-for-byte regeneration, field/profile checks, independent/schema/production serializer comparison and clean commit-bound six-suite evidence from the M0.2 acceptance baseline are complete. The source revision and clean pre-run state are recorded in the combined regression log, and the refreshed evidence is committed separately. M0.3 includes the 77-test directed reference model, four versioned semantic vectors with 30 complete event checkpoints, and M0.3.4 deterministic randomized replay: three fixed seed streams (100, 1,000 and 10,000 events), 11,100 total events, per-event invariant/result/error/state-digest checks and 12 complete snapshots. REF-013 directed coverage includes INV-001 through INV-020. M0.3.5 requirement traceability and M0.3.6 final acceptance remain open. M0.4 remains planned and M0.5 acceptance remains open. These results establish only the tested Python behaviour; they do not demonstrate RTL correctness, AXI hardware behaviour, DMA operation, Zynq integration or board-level correctness.
 
 No throughput, latency, timing-closure or FPGA resource result should be reported as achieved until it has been measured and documented with its test conditions.
 

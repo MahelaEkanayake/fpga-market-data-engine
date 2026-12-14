@@ -5,7 +5,7 @@ Default command (all active suites):
     python3 verification/python/run_m0_regression.py
 
 Optional focused run:
-    python3 verification/python/run_m0_regression.py --only REF PROT
+    python3 verification/python/run_m0_regression.py --only REF PROT RND
 
 Exit codes:
     0 = every active suite selected for the run passed
@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -169,7 +170,9 @@ def suite_status(code: int) -> str:
     return "FAIL"
 
 
-def run_suite(suite: dict[str, Any], timeout_seconds: int) -> dict[str, Any]:
+def run_suite(
+    suite: dict[str, Any], timeout_seconds: int, child_env: dict[str, str]
+) -> dict[str, Any]:
     suite_id = suite["id"]
     relative_runner = Path(suite["runner"])
     runner_path = REPO_ROOT / relative_runner
@@ -183,7 +186,7 @@ def run_suite(suite: dict[str, Any], timeout_seconds: int) -> dict[str, Any]:
     try:
         completed = subprocess.run(
             command, cwd=REPO_ROOT, text=True,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=child_env,
             check=False, timeout=timeout_seconds,
         )
         code = completed.returncode
@@ -249,7 +252,7 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description="Run the registry-defined M0 Python regression suites.")
     parser.add_argument("--only", nargs="+", metavar="SUITE",
-                        help="Run only selected active suite IDs (GV GEN NT PROT REF SEM).")
+                        help="Run only selected active suite IDs (GV GEN NT PROT REF SEM RND).")
     parser.add_argument("--timeout", type=int, default=300,
                         help="Maximum seconds per suite runner (default: 300).")
     args = parser.parse_args()
@@ -269,6 +272,9 @@ def main() -> int:
     source_hash = source_manifest_hash()
 
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+    child_env = os.environ.copy()
+    child_env["M0_REGRESSION_GIT_HEAD"] = git["head"]
+    child_env["M0_REGRESSION_WORKTREE"] = git["tree"]
     # Clear only evidence that will be regenerated in this invocation. Evidence
     # belonging to omitted --only suites is retained but explicitly marked NOT RUN.
     for suite in active_suites:
@@ -310,7 +316,7 @@ def main() -> int:
                 "Any pre-existing suite evidence is retained but is not current-run evidence.",
             ]
             continue
-        result = run_suite(suite, args.timeout)
+        result = run_suite(suite, args.timeout, child_env)
         results.append(result)
         evidence_notes[suite_id] = save_suite_evidence(suite, result)
         log_lines += [

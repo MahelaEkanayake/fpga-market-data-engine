@@ -7,7 +7,7 @@
     "BLOCKED",
     "NOT RUN"
   ],
-  "note": "M0.1-M0.5 are development milestones. GV/GEN/NT/PROT/REF/SEM are verification suites. GEN validates a versioned deterministic 60-event normalized-event corpus and per-field/profile boundaries. REF checks directed reference-model behaviour. SEM replays versioned stateful order-book event sequences and compares the expected result and complete book snapshot after every event. The GEN corpus is normalized-event-profile-valid but not a stateful order-book sequence; state-dependent event preconditions are checked by REF and SEM. PROT includes automated normalized-event JSON Schema fixture regression (PROT-013).",
+  "note": "M0.1-M0.5 are development milestones. GV/GEN/NT/PROT/REF/SEM/RND are verification suites. GEN validates a versioned deterministic 60-event normalized-event-profile corpus and per-field/profile boundaries. REF checks directed reference-model behaviour. SEM replays versioned stateful order-book event sequences and compares the expected result and complete book snapshot after every event. RND replays frozen deterministic state-aware streams using sha256-domain-counter-v1, checks generator byte reproducibility, every event result, rejection atomicity, invariants, per-event state digests and complete snapshots. The GEN corpus is normalized-event-profile-valid but not a stateful order-book sequence; state-dependent event preconditions are checked by REF, SEM and RND. PROT includes automated normalized-event JSON Schema fixture regression (PROT-013).",
   "suites": [
     {
       "id": "GV",
@@ -71,8 +71,19 @@
       "runner": "verification/python/semantic_vectors/run_semantic_vectors.py",
       "evidence": "semantic_vectors.log",
       "reported_unit": "semantic vectors and complete event checkpoints",
-      "purpose": "Replays versioned stateful event sequences; enforces the four-scenario/30-event inventory, per-operation and rejection-error distributions; checks expected result/error classification, compares complete logical snapshots after every event, verifies rejected-event atomicity, checks checkpoint consistency and fingerprints the runner plus all reference-model invariant sources.",
+      "purpose": "Replays versioned stateful event sequences; enforces the four-scenario/30-event inventory, per-operation and rejection-error distributions; checks expected result/error classification, complete snapshots after every event, rejected-event atomicity, checkpoint consistency and source fingerprints.",
       "verification_layer": "Python order-book reference model and JSON Schema",
+      "evidence_capture": "child_runner"
+    },
+    {
+      "id": "RND",
+      "name": "M0.3.4 deterministic randomized order-book replay",
+      "active": true,
+      "runner": "verification/python/randomized_replay/run_randomized_replay.py",
+      "evidence": "randomized_replay.log",
+      "reported_unit": "randomized event inputs, per-event result/digest checks and complete snapshots",
+      "purpose": "Checks the versioned sha256-domain-counter-v1 known answers, random-stream argument guards, byte-identical corpus regeneration, three frozen seeded streams (100/1,000/10,000 events), schema compliance, all six operations, sequence monotonicity, event result/error, rejection atomicity, invariants after every event, per-event state digests and 12 complete checkpoints.",
+      "verification_layer": "Python randomized generator, frozen JSON corpus, JSON Schema and independent order-book reference model",
       "evidence_capture": "child_runner"
     }
   ],
@@ -82,5 +93,5 @@
     "BLOCKED": "The runner or a prerequisite is missing or cannot be executed in the current environment.",
     "NOT RUN": "The suite was not selected or is registered but not active/implemented."
   },
-  "regression_scope_note": "The unified command runs all active host-side suites: GV, GEN, NT, PROT, REF and SEM. A PASSED Python regression does not mean all M0 milestones are complete; M0 remains OPEN until the M0.1-M0.5 acceptance criteria are satisfied. RTL, DMA, integration and board-level verification are outside these Python suites."
+  "regression_scope_note": "The unified command runs all active host-side suites: GV, GEN, NT, PROT, REF, SEM and RND. A PASSED Python regression does not mean all M0 milestones are complete; M0 remains OPEN until the M0.1-M0.5 acceptance criteria are satisfied. RTL, DMA, integration and board-level verification are outside these Python suites."
 }

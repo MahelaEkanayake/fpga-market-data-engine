@@ -22,3 +22,11 @@ The schema rejects missing/extra properties and describes JSON types, field rang
 ## Versioning
 
 A backward-incompatible change to field order, field width, serialization, event meaning or capability codes requires a new normalized-event schema version and matching serializer/test-vector updates. Do not silently edit v1 to represent an incompatible wire contract.
+
+## Randomized order-book replay v1
+
+`randomized_order_book_v1.schema.json` defines the M0.3.4 frozen deterministic replay corpus, including its algorithm/version, seed/length inventory, normalized event records, expected result/error classifications, per-event state digests and complete checkpoints. The RND runner validates each event again with `normalized_event_v1.schema.json`. The schema is Draft 2020-12 and is meta-validated during RND execution.
+
+## Stateful semantic order-book vectors v1
+
+`semantic_order_book_v1.schema.json` defines the fixed M0.3.3 stateful event-vector corpus and full expected snapshots. It is exercised by the SEM runner.

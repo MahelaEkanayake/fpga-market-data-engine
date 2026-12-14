@@ -6,6 +6,6 @@
 | `negative_test_vectors/` | Malformed, out-of-range and mistyped serializer inputs | Keep each test's expected rejection contract explicit. |
 | `protocol_test_vectors/` | PROT-001 through PROT-013 contract and transport-reference cases | Maintain stable test IDs and traceability to the Verification Plan. |
 | `generated_vectors/` | Deterministic M0.2 normalized-event corpus | Regenerate only with the associated versioned generator; verify using `--check`. |
-| `reference_model_vectors/` | Reserved for M0.3 semantic book-state sequences | M0.3 acceptance requires saved expected-state checkpoints and deterministic replay metadata. |
+| `reference_model_vectors/` | M0.3.3 semantic and M0.3.4 randomized book-state sequences | Keep expected results/snapshots frozen; use the matching versioned schema and runner. Regeneration is read-only under `--check`; `--write` requires reviewed intentional changes. |
 
-Generated normalized-event vectors are not substitutes for hand-calculated golden images or M0.3 order-book semantic sequences. See each directory's README and `docs/verification/verification_plan.md` for ownership and acceptance requirements.
+Generated normalized-event vectors are not substitutes for hand-calculated golden images or M0.3 order-book semantic/randomized sequences. See each directory's README and `docs/verification/verification_plan.md` for ownership and acceptance requirements.

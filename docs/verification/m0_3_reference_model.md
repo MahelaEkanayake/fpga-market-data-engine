@@ -1,6 +1,6 @@
 # M0.3 — Independent Python Reference Model
 
-**Status:** The six-operation reference engine is implemented. The directed REF suite contains 77 tests. The first versioned semantic-vector set is implemented with four scenarios and 30 complete per-event state checkpoints. M0.3 remains open pending deterministic randomized replay and final REF-001..REF-015 acceptance mapping.
+**Status:** The six-operation reference engine is implemented. The directed REF suite contains 77 tests. The first versioned semantic-vector set is implemented with four scenarios and 30 complete per-event state checkpoints. M0.3.4 deterministic randomized replay is implemented in the RND suite with three fixed seed/length streams (11,100 events) and 12 complete snapshots. M0.3 remains open pending final REF-001..REF-015 acceptance mapping.
 
 ## Scope
 
@@ -73,4 +73,4 @@ Integer-valued structural fields reject Boolean values even though `bool` subcla
 
 The directed REF runner currently contains 77 Python tests. The independent `SEM` suite loads `verification/vectors/reference_model_vectors/semantic_order_book_v1.json`, validates its schema and normalized events, replays four versioned scenarios, and compares the expected result and complete book snapshot after each of 30 events. See [`m0_3_semantic_vectors.md`](m0_3_semantic_vectors.md) and [`m0_3_reference_model_requirements.md`](m0_3_reference_model_requirements.md).
 
-M0.3 remains open because REF-015 deterministic randomized replay and complete REF-001..REF-015 acceptance mapping are not yet complete. Passing Python tests establish the software oracle only; they do not establish RTL or physical FPGA correctness.
+M0.3 remains open because complete REF-001..REF-015 acceptance mapping and final commit-bound acceptance are not yet complete. REF-015 deterministic randomized replay is implemented and registered as RND; see `m0_3_randomized_replay.md`. Passing Python tests establish the software oracle only; they do not establish RTL or physical FPGA correctness.

@@ -21,6 +21,7 @@
 - `docs/verification/m0_3_reference_model.md` — reference-model architecture and semantics.
 - `docs/verification/m0_3_reference_model_requirements.md` — REF-001 through REF-015 requirement-to-evidence matrix.
 - `docs/verification/m0_3_semantic_vectors.md` — M0.3.3 semantic-vector format, scenarios and execution commands.
+- `docs/verification/m0_3_randomized_replay.md` — M0.3.4 deterministic algorithm, frozen corpus, generator/replay separation and acceptance evidence.
 
 ### Diagrams
 
@@ -37,6 +38,7 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 - `verification/suite_registry.json` — authoritative registry for active suites and evidence ownership.
 - `verification/schemas/normalized_event_v1.schema.json` — Draft 2020-12 normalized-event profile schema.
 - `verification/schemas/semantic_order_book_v1.schema.json` — Draft 2020-12 stateful semantic-vector schema.
+- `verification/schemas/randomized_order_book_v1.schema.json` — Draft 2020-12 randomized replay corpus schema.
 - `verification/python/run_m0_regression.py` — unified registry-driven regression runner.
 - `verification/python/vector_generation/` — deterministic M0.2 generator and normalized-event profile checks.
 - `verification/python/golden_vector_tests/` — canonical serializer golden-vector tests.
@@ -44,10 +46,11 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 - `verification/python/protocol_tests/` — thirteen protocol/reference test scripts, including PROT-011 through PROT-013.
 - `verification/python/reference_model_tests/` — directed order-book reference-model unit tests.
 - `verification/python/semantic_vectors/` — versioned stateful semantic-vector runner.
+- `verification/python/randomized_replay/` — SHA-256 counter stream, deterministic corpus generator and frozen-corpus replay runner.
 - `verification/vectors/generated_vectors/normalized_event_v1/` — versioned 60-record M0.2 normalized-event-profile corpus.
-- `verification/vectors/reference_model_vectors/` — versioned semantic order-book vectors with complete per-event expected snapshots.
+- `verification/vectors/reference_model_vectors/` — versioned semantic and randomized order-book vectors with per-event expected outputs and complete snapshots.
 - `verification/reports/m02_vector_generation.md` — M0.2 generator and normalized-event-profile verification record.
-- `verification/reports/evidence/` — generated suite and unified regression evidence.
+- `verification/reports/evidence/` — generated suite and unified regression evidence, including RND replay details.
 
 ## 2. Active Python regression suites
 
@@ -58,15 +61,16 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 | NT | Negative cases | 7/7 passed | Python input validation and rejection |
 | PROT | Test scripts | 13/13 passed | Python normalized-event, transport-reference and schema fixture checks |
 | REF | Directed unit tests | 77/77 passed | Independent Python displayed-order-book model |
-| SEM | Stateful semantic vectors | 4 vectors / 30 checkpoints passed | Fixed scenario inventory, operation/result/error distribution, versioned ordered events and complete snapshot comparison |
+| SEM | Stateful semantic vectors | 4 vectors / 30 checkpoints | Fixed scenario inventory, operation/result/error distribution, versioned ordered events and complete snapshot comparison |
+| RND | Deterministic randomized replay | 3 vectors / 11,100 events / 12 checkpoints | Versioned SHA-256 counter stream, byte-identical corpus regeneration, per-event invariants/results/errors/state digests and complete snapshots |
 
-Evidence units differ and must not be combined as a single assertion count. The unified command reruns all active suites. The latest clean Git checkout execution is the authoritative commit-bound record.
+Evidence units differ and must not be combined as a single assertion count. The unified command reruns all seven active suites: GV, GEN, NT, PROT, REF, SEM and RND. The latest clean Git checkout execution is the authoritative commit-bound record.
 
 ## 3. Current engineering status and limitations
 
 - M0.1 event-contract review is accepted at the host-side specification/Python level.
 - M0.2 is passed and accepted: the source implementation is committed, the six-suite regression passed from a clean checkout with the source commit recorded as Git HEAD, and refreshed evidence is committed separately.
-- M0.3 includes 77 directed reference-model tests and four versioned semantic vectors with 30 complete state checkpoints. REF-013 directed coverage includes invariant codes INV-001 through INV-020; deterministic randomized replay remains open.
+- M0.3 includes 77 directed reference-model tests, four semantic vectors with 30 checkpoints, and M0.3.4 randomized replay with three fixed seeded streams (11,100 events) and 12 complete snapshots. REF-013 directed coverage includes INV-001 through INV-020. M0.3.5 requirement traceability and M0.3.6 final acceptance remain open.
 - M0.4 shared C/SystemVerilog definitions are planned.
 - M0.5 regression automation is implemented in core form; final acceptance review remains open.
 

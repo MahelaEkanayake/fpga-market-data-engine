@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fpga-market-data-engine:schema:randomized-order-book-v1",
+  "title": "M0.3.4 deterministic randomized order-book replay corpus v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["corpus"],
+  "properties": {
+    "corpus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "algorithm", "algorithm_version", "description", "max_active_orders", "session_id", "vectors"],
+      "properties": {
+        "id": {"const": "M03-RANDOMIZED-ORDER-BOOK-V1"},
+        "version": {"const": "1.0.0"},
+        "algorithm": {"const": "sha256-domain-counter-v1"},
+        "algorithm_version": {"const": "1.0.0"},
+        "description": {"type": "string", "minLength": 1},
+        "max_active_orders": {"const": 32},
+        "session_id": {"const": 80937780, "description": "0x4D30334"},
+        "vectors": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {"$ref": "#/$defs/vector"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_type", "order_reference_number", "new_order_reference_number", "side", "price", "quantity", "execution_price", "match_number", "event_flags", "feed_sequence_number", "exchange_timestamp", "internal_stream_session_id"],
+      "properties": {
+        "event_type": {"type": "integer", "enum": [1, 2, 3, 4, 5, 6]},
+        "order_reference_number": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+        "new_order_reference_number": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+        "side": {"type": "integer", "enum": [0, 1]},
+        "price": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "quantity": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "execution_price": {"const": 0},
+        "match_number": {"const": 0},
+        "event_flags": {"const": 0},
+        "feed_sequence_number": {"type": "integer", "minimum": 1, "maximum": 18446744073709551615},
+        "exchange_timestamp": {"type": "integer", "minimum": 0, "maximum": 281474976710655},
+        "internal_stream_session_id": {"const": 80937780}
+      }
+    },
+    "replayEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_index", "event", "expected_status", "expected_error", "state_sha256"],
+      "properties": {
+        "event_index": {"type": "integer", "minimum": 1},
+        "event": {"$ref": "#/$defs/event"},
+        "expected_status": {"enum": ["APPLIED", "REJECTED"]},
+        "expected_error": {"type": ["string", "null"]},
+        "state_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_index", "state"],
+      "properties": {
+        "event_index": {"type": "integer", "minimum": 1},
+        "state": {"type": "object"}
+      }
+    },
+    "vector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vector_id", "seed", "event_count", "events", "operation_counts", "result_counts", "checkpoints"],
+      "properties": {
+        "vector_id": {"type": "string", "minLength": 1},
+        "seed": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+        "event_count": {"type": "integer", "minimum": 1},
+        "events": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/replayEvent"}
+        },
+        "operation_counts": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0},
+          "required": ["1", "2", "3", "4", "5", "6"]
+        },
+        "result_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["APPLIED", "REJECTED"],
+          "properties": {
+            "APPLIED": {"type": "integer", "minimum": 0},
+            "REJECTED": {"type": "integer", "minimum": 0}
+          }
+        },
+        "checkpoints": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {"$ref": "#/$defs/checkpoint"}
+        }
+      }
+    }
+  }
+}
