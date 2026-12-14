@@ -249,7 +249,7 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description="Run the registry-defined M0 Python regression suites.")
     parser.add_argument("--only", nargs="+", metavar="SUITE",
-                        help="Run only selected active suite IDs (GV NT PROT REF).")
+                        help="Run only selected active suite IDs (GV GEN NT PROT REF).")
     parser.add_argument("--timeout", type=int, default=300,
                         help="Maximum seconds per suite runner (default: 300).")
     args = parser.parse_args()

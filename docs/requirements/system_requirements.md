@@ -27,7 +27,7 @@ Engine\
 | Software architecture baseline | `software_architecture.md` v0.5 |
 | Order-book design baseline | `order_book_design.md` v0.6 |
 | ARM–FPGA interface baseline | `arm_fpga_interface.md` v0.4 (proposed ABI; implementation pending) |
-| Verification plan baseline | `../verification/verification_plan.md` v0.11 (latest host-side results recorded in the M0 dashboard; hardware verification pending) |
+| Verification plan baseline | `../verification/verification_plan.md` v0.12 (latest host-side results recorded in the M0 dashboard; hardware verification pending) |
 
 ### Revision History
 
@@ -42,13 +42,12 @@ Engine\
 | 0.3 | Aligned requirements with ITCH 5.0/MoldUDP64 protocol v0.6 and selected order-book architecture: six book operations, separate price levels, backpressure, validity, and staged verification |
 | 0.2 | Clarified project boundaries, event semantics, analytics, data integrity, recovery, host interface, observability, and verification requirements |
 | 0.1 | Initial engineering requirements |
-| --- | --- |
 
 **Maintenance alignment (13 December 2026; version 0.9):** Reconciled the six-operation contract, pre-mutation rejection versus fail-stop validity policy, development-environment selection status and cross-document references. Historical version references in earlier revision entries are intentionally retained.
 
 ## Embedded diagram
 
-The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.11. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
+The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.12. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
 
 ![System context and operating modes](../../diagrams/01_system_context.svg)
 
@@ -778,7 +777,7 @@ semantics as the hardware design.
 
 ## 11.5 Verification Plan Traceability
 
-`verification_plan.md` v0.11 is the cross-layer authority for verification levels, stable test IDs, golden-vector usage, assertions, pass/fail evidence and milestone acceptance criteria. This SRD remains authoritative for what the system is required to do; the verification plan defines how those requirements are tested. Requirement changes must be reflected in the traceability table before the related test is considered complete.
+`verification_plan.md` v0.12 is the cross-layer authority for verification levels, stable test IDs, golden-vector usage, assertions, pass/fail evidence and milestone acceptance criteria. This SRD remains authoritative for what the system is required to do; the verification plan defines how those requirements are tested. Requirement changes must be reflected in the traceability table before the related test is considered complete.
 
 ------------------------------------------------------------------------
 
@@ -866,4 +865,4 @@ The remaining items are implementation or measurement tasks. Trade-statistics an
 | OD-18 | Test-container format and result-return transport | Define framing, version, integrity algorithm, acknowledgement and host result protocol in `software_architecture.md`. |
 
 
-The verification methods, test IDs, pass criteria and milestone gates are defined in `../verification/verification_plan.md` v0.11.
+The verification methods, test IDs, pass criteria and milestone gates are defined in `../verification/verification_plan.md` v0.12.

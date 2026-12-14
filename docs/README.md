@@ -14,6 +14,7 @@ This directory contains the engineering documentation for the **FPGA-Accelerated
 repository-root/
 ├── README.md
 ├── PACKAGE_MANIFEST.md
+├── requirements-dev.txt
 ├── diagrams/                         # root-level SVG and editable DOT sources
 │   ├── README.md
 │   ├── 01_system_context.svg/.dot
@@ -52,9 +53,12 @@ repository-root/
     ├── suite_registry.json
     ├── python/run_m0_regression.py
     ├── python/{vector_generation,golden_vector_tests,negative_tests,protocol_tests,reference_model_tests}/
-    ├── vectors/{golden_vectors,negative_test_vectors,protocol_test_vectors,generated_vectors,reference_model_vectors}/
+    ├── vectors/
+    │   ├── README.md
+    │   └── {golden_vectors,negative_test_vectors,protocol_test_vectors,generated_vectors,reference_model_vectors}/
     └── reports/
         ├── evidence/
+        ├── m02_vector_generation.md
         └── m0_serializer_verification.md
 ```
 

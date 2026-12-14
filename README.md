@@ -219,6 +219,7 @@ Engineering documentation is organized by subject under `docs/`. All diagrams ar
     │   ├── protocol_tests/
     │   └── reference_model_tests/
     ├── vectors/
+    │   ├── README.md
     │   ├── golden_vectors/
     │   ├── negative_test_vectors/
     │   ├── protocol_test_vectors/

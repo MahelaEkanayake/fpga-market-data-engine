@@ -71,5 +71,5 @@
     "BLOCKED": "The runner or a prerequisite is missing or cannot be executed in the current environment.",
     "NOT RUN": "The suite was not selected or is registered but not active/implemented."
   },
-  "regression_scope_note": "The unified command runs all active host-side suites: GV, NT, PROT and REF. A PASSED Python regression does not mean all M0 milestones are complete; M0 remains OPEN until the M0.1-M0.5 acceptance criteria are satisfied. RTL, DMA, integration and board-level verification are outside these Python suites."
+  "regression_scope_note": "The unified command runs all active host-side suites: GV, GEN, NT, PROT and REF. A PASSED Python regression does not mean all M0 milestones are complete; M0 remains OPEN until the M0.1-M0.5 acceptance criteria are satisfied. RTL, DMA, integration and board-level verification are outside these Python suites."
 }

@@ -16,7 +16,7 @@ M0.1 contract review is accepted at the host-side specification/Python level; M0
 | Milestone | Status | Evidence currently available | Remaining work |
 |---|---|---|---|
 | **M0.1 — Golden-vector specification** | **Passed — contract accepted** | 465-bit logical event, 59-byte canonical image, six-operation capability, Draft 2020-12 JSON Schema, eight PROT-001 examples passing schema/oracle/serializer, PROT-011 30-case event-specific negative matrix, PROT-008 configured OrderBook session API, PROT-012 metadata boundaries/canonical extraction, PROT-013 schema regression (89 PROT instances + 7 NT inputs, each with targeted validator/property assertions), and Protocol §9.3 contract review | None at host-side contract level (RTL/hardware verification belongs to later milestones) |
-| **M0.2 — Python event/protocol tools** | **Implementation complete — evidence review open** | Deterministic versioned 60-event corpus (10 per operation); SHA-256-counter generator; byte-identical `--check`; JSON Schema, independent oracle and production serializer agreement; 12 field max/offset, 48 malformed, 12 missing-field, 3 reserved-zero, timestamp and padding checks; PROT-004..008 reference contracts | Run after source commit in the local Git checkout; review generator source/vector hashes and commit-bound evidence before marking accepted |
+| **M0.2 — Python event/protocol tools** | **Implementation complete — evidence review open** | Deterministic versioned 60-event corpus (10 per operation); SHA-256-counter generator; byte-identical `--check`; JSON Schema, independent oracle and production serializer agreement; 12 field max/offset, 48 malformed, 12 missing-field, 3 reserved-zero, timestamp and padding checks; PROT-004..008 reference contracts | Review the clean commit-bound five-suite evidence, generator source/vector hashes and recorded log digests before marking M0.2 accepted |
 | **M0.3 — Independent Python order-book model** | **Core implemented — acceptance open** | Contract and architecture documentation; independent order dictionary + `(side, price)` FIFO-level model; six displayed-book operations; invariant checks; 57 directed tests passed | Map tests to every `REF-001`–`REF-015` minimum stimulus; add versioned JSON semantic vectors; add seeded randomized sequences and saved replay inputs |
 | **M0.4 — Shared C/SystemVerilog definitions** | **Planned** | Protocol and software/RTL interface documents provide the source contracts | Add shared event constants/field definitions and automated C/SystemVerilog consistency checks |
 | **M0.5 — Automated verification infrastructure** | **Core implemented — acceptance review open** | JSON suite registry; unified runner for GV/GEN/NT/PROT/REF; per-suite timeout; PASS/FAIL/BLOCKED/NOT RUN handling; child evidence preservation; logs, source manifest and Git provenance | Validate clean commit-bound repeatability and report stability; document controlled partial runs and evidence review procedure |
@@ -82,7 +82,7 @@ The current 57 passing tests are evidence of a working core, not proof that ever
 
 ## 5. Immediate development sequence
 
-1. Close M0.2: run the five-suite regression from the clean committed Git checkout; review the generator source SHA-256, vector corpus SHA-256, fixed seed/version and evidence hashes; then record acceptance.
+1. Close M0.2: review the clean commit-bound five-suite evidence, generator source SHA-256, vector corpus SHA-256, fixed seed/version and evidence hashes; then record acceptance.
 2. Complete M0.3 coverage: map all `REF-*` requirements to executable tests, create reviewable JSON semantic vectors, and add seeded randomized sequences with saved inputs.
 3. Implement M0.4 shared C/SystemVerilog definitions and consistency checks.
 4. Complete M0.5 acceptance review using a clean Git checkout and reproducible five-suite evidence.
@@ -107,6 +107,7 @@ python3 verification/python/vector_generation/generate_m02_vectors.py --write
 # Run a selected subset; this is recorded as a PARTIAL run
 python3 verification/python/run_m0_regression.py --only REF PROT
 
+# Run the GEN suite alone
 python3 verification/python/vector_generation/run_m02_vector_checks.py
 
 # Run the reference model alone

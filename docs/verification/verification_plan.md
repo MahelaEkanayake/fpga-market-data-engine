@@ -747,7 +747,7 @@ M0 is complete only when M0.1 through M0.5 meet their acceptance criteria. Until
 
 ### M0 regression command
 
-Run all active host-side Python suites (GV, NT, PROT and REF) from the repository root with:
+Run all active host-side Python suites (GV, GEN, NT, PROT and REF) from the repository root with:
 
 ```bash
 python3 verification/python/run_m0_regression.py
@@ -872,4 +872,4 @@ The [Performance Report](../performance/performance_report.md) is the authority 
 
 ---
 
-**End of document — Version 0.11**
+**End of document — Version 0.12**

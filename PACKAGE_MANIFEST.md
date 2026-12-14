@@ -44,14 +44,14 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 - `verification/python/reference_model_tests/` — independent order-book reference-model unit tests and runner.
 - `verification/vectors/` — version-controlled golden, negative, protocol and reference-model vector directories.
 - `verification/reports/m02_vector_generation.md` — M0.2 generated-vector verification report.
-- `verification/reports/` — detailed serializer/input-validation/protocol report and generated execution evidence.
+- `verification/reports/` — detailed serializer/input-validation/protocol report and generated execution evidence (including `evidence/prot013_schema_mutation.log` for the PROT-013 targeted schema-mutation audit).
 
 ## 2. Active Python regression suites
 
 | Suite | Evidence unit | Latest recorded result | Verification scope |
 |---|---|---:|---|
 | GV | Golden vectors | 7/7 passed | Python canonical serializer output |
-| GEN | Generated vectors / field checks | 60/60 events plus field/profile checks passed in package validation | Deterministic generation, schema/oracle/serializer agreement and field boundaries |
+| GEN | Generated vectors / field checks | 60/60 events plus field/profile checks passed | Deterministic generation, schema/oracle/serializer agreement and field boundaries |
 | NT | Negative cases | 7/7 passed | Python input validation and rejection |
 | PROT | Test scripts | 13/13 passed | Python normalized-event, transport-reference and JSON Schema fixture checks |
 | REF | Directed unit tests | 57/57 passed | Independent Python displayed-order-book model |
