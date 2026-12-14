@@ -2,7 +2,7 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine<br>
 **Date:** 14 December 2026<br>
-**Status:** Implementation complete. Final acceptance is recorded by a clean commit-bound regression run from the project's Git checkout, followed by a separate evidence commit.
+**Status:** M0.2 accepted at the host-side tooling level on 14 December 2026. The six-suite regression passed from a clean working tree at source commit `e6c4633d4b94227c7a7fd835ccb5b292a1baa357`; the refreshed evidence was committed separately in `8416238a8bcd9d449156c6170bce2c865da95f2e`. The saved regression log is the authoritative run record.
 
 ## 1. Versioned corpus
 
@@ -54,10 +54,10 @@ The current source export has passed the active host-side suites:
 | GEN | PASS | 60 generated event-profile records and field/profile checks |
 | NT | PASS | 7 negative cases |
 | PROT | PASS | 13 scripts |
-| REF | PASS | 68 directed Python tests |
+| REF | PASS | 77 directed Python tests |
 | SEM | PASS | 4 semantic vectors, 30 event checkpoints |
 
-A source-export run is useful for package verification but cannot establish the Git revision of a separate local checkout. To record final M0.2 acceptance, first commit the implementation snapshot in the user's Git checkout, run the complete unified regression with a clean working tree, confirm the log records that commit as `Git HEAD` and reports `Working tree before run: clean`, then commit the generated evidence separately.
+A source-export run is useful for package verification but cannot establish the Git revision of a separate local checkout. This procedure was completed for the accepted M0.2 baseline: the source commit is recorded as `Git HEAD`, the pre-run working tree is recorded as clean, all six suites passed, and the generated evidence was committed separately. If the generator, schema, corpus, serializer or governing contract changes, repeat the same source-commit → clean regression → separate evidence-commit sequence.
 
 ## 4. Reproduction commands
 

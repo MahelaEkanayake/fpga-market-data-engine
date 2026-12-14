@@ -1,12 +1,26 @@
-# Python bytecode and cache
+# Python bytecode and cache directories
 __pycache__/
 *.py[cod]
 *.pyo
 
-# Python virtual environments
+# Local Python environments (machine/interpreter specific)
 .venv/
 venv/
+ENV/
 
-# Python test and analysis caches
+# Python test, coverage and analysis caches
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+.cache/
+
+# Editor and operating-system metadata
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~

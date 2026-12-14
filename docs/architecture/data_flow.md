@@ -42,7 +42,7 @@ The document owns cross-component data flow and operational lifecycle. Board top
 
 ## Embedded diagrams
 
-The system-level test sequence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.15; diagrams 16–18 show the verification hierarchy, environments and traceability.
+The system-level test sequence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.17; diagrams 16–18 show the verification hierarchy, environments and traceability.
 
 ![End-to-end data flow](../../diagrams/02_data_flow.svg)
 
@@ -1026,7 +1026,7 @@ Exact widths, access semantics, clear/acknowledgement rules and snapshot registe
 
 # 8.13 Verification Mapping
 
-The end-to-end lifecycle is covered by the `SYS-*` tests in `../verification/verification_plan.md` v0.15. `SYS-002` verifies the functional PC-to-ARM-to-DMA-to-PL path; `SYS-003` verifies burst/backpressure behaviour; `SYS-004` checks validity ownership; `SYS-005` and `SYS-006` cover graceful and fatal recovery; and `SYS-008` checks accepted/published/retired progress. These tests complement, and do not replace, the detailed PL checks in `order_book_design.md` and register-level tests in `arm_fpga_interface.md`.
+The end-to-end lifecycle is covered by the `SYS-*` tests in `../verification/verification_plan.md` v0.17. `SYS-002` verifies the functional PC-to-ARM-to-DMA-to-PL path; `SYS-003` verifies burst/backpressure behaviour; `SYS-004` checks validity ownership; `SYS-005` and `SYS-006` cover graceful and fatal recovery; and `SYS-008` checks accepted/published/retired progress. These tests complement, and do not replace, the detailed PL checks in `order_book_design.md` and register-level tests in `arm_fpga_interface.md`.
 
 # 9. Open Implementation Items and Verification Dependencies
 
@@ -1078,7 +1078,7 @@ This document is ready to guide implementation when every selected path has a co
 
 # References and Related Documents
 
-System integration, lifecycle, reset, recovery and mode-transition tests are coordinated by `../verification/verification_plan.md` v0.15.
+System integration, lifecycle, reset, recovery and mode-transition tests are coordinated by `../verification/verification_plan.md` v0.17.
 
 1. Project `system_requirements.md` v0.9 — scope, requirements, operating modes, validity, observability and verification.
 2. Project `market_data_protocol.md` v1.2 — ITCH/MoldUDP64 semantics, normalized event format, serialization, progress semantics and recovery contract.

@@ -41,7 +41,7 @@ The following labels distinguish the strength of each statement:
 
 ## Diagram references
 
-Software-specific test cases, execution evidence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.15.
+Software-specific test cases, execution evidence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.17.
 
 ![ARM PS software architecture](../../diagrams/10_software_architecture.svg)
 
@@ -642,7 +642,7 @@ The software and SystemVerilog implementation must share golden serialized event
 
 ### 11.1 Verification Responsibilities
 
-The software components are verified through the `SW-*`, `DMA-*`, `IF-*`, `SYS-*` and later `FEED-*` test groups in `../verification/verification_plan.md` v0.15. In particular, tests must cover complete test-container validation, source-validity ownership, staging-slot serialization, cache maintenance, DMA buffer ownership, bounded waits, progress snapshots and recovery decisions. A software test is not considered passed solely because a DMA interrupt occurred; the submitted event range must be reconciled with FPGA acceptance/publication/retirement progress.
+The software components are verified through the `SW-*`, `DMA-*`, `IF-*`, `SYS-*` and later `FEED-*` test groups in `../verification/verification_plan.md` v0.17. In particular, tests must cover complete test-container validation, source-validity ownership, staging-slot serialization, cache maintenance, DMA buffer ownership, bounded waits, progress snapshots and recovery decisions. A software test is not considered passed solely because a DMA interrupt occurred; the submitted event range must be reconciled with FPGA acceptance/publication/retirement progress.
 
 # 12. Open Decisions
 
@@ -685,7 +685,7 @@ The recommended implementation order is:
 
 # References and Related Documents
 
-Software module, DMA ownership, source validation and end-to-end functional tests are coordinated by `../verification/verification_plan.md` v0.15.
+Software module, DMA ownership, source validation and end-to-end functional tests are coordinated by `../verification/verification_plan.md` v0.17.
 
 1. `system_requirements.md` v0.9 — system scope, operating modes, functional requirements, recovery and performance targets.
 2. `market_data_protocol.md` v1.2 — MoldUDP64/ITCH semantics, message routing, normalized event fields and serialization.

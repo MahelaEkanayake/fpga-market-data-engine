@@ -3,7 +3,7 @@
 **Package:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine<br>
 **Baseline date:** 14 December 2026<br>
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)<br>
-**Purpose:** Coordinated engineering documentation, Python reference software and host-side verification baseline.
+**Purpose:** Coordinated engineering documentation, Python reference software and host-side verification baseline. The complete handoff archive preserves `.git/` so the project history and commit-bound evidence remain available; machine-specific environments and generated caches are excluded. Git metadata is repository history, not project source content.
 
 ## 1. Package contents
 
@@ -65,7 +65,7 @@ Evidence units differ and must not be combined as a single assertion count. The 
 ## 3. Current engineering status and limitations
 
 - M0.1 event-contract review is accepted at the host-side specification/Python level.
-- M0.2 implementation is complete. Final acceptance requires a complete regression run from the clean Git checkout after the source commit, with that commit recorded as `Git HEAD`, followed by a separate evidence commit.
+- **M0.2 is accepted at the host-side tooling level.** The six-suite regression passed from a clean working tree at source commit `e6c4633d4b94227c7a7fd835ccb5b292a1baa357`; the separately committed evidence is in `8416238a8bcd9d449156c6170bce2c865da95f2e` and `verification/reports/evidence/`.
 - M0.3 includes 77 directed reference-model tests and four versioned semantic vectors with 30 complete state checkpoints. REF-013 directed coverage includes invariant codes INV-001 through INV-020; deterministic randomized replay remains open.
 - M0.4 shared C/SystemVerilog definitions are planned.
 - M0.5 regression automation is implemented in core form; final acceptance review remains open.
@@ -74,11 +74,37 @@ This package does not claim RTL implementation, SystemVerilog testbench executio
 
 ## 4. Package and Git handling
 
-The downloadable source package excludes `.git/`, Python bytecode/cache directories and temporary files. Overlay it onto the existing Git checkout without replacing `.git`. Preserve the existing `.venv` when applying the package; install dependencies with `python -m pip install -r requirements-dev.txt` if needed.
+The complete handoff archive includes `.git/` to preserve the existing project history and the new audit/evidence commits. It excludes `.venv/`, other virtual environments, Python bytecode/cache directories, editor metadata and temporary files. The archive contains the source, design documents, diagrams, versioned vectors, schemas and committed verification evidence. Because Git metadata is included, install this as a complete replacement checkout rather than extracting it over an active repository.
 
-After committing the source update, run the complete unified regression from the clean checkout. Commit the refreshed evidence separately so the log records the source commit and a clean pre-run working tree.
+Create a fresh local Python environment and install the sole declared host-side dependency before running the tests:
 
-## 5. Validation commands
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements-dev.txt
+```
+
+Do not copy or preserve a virtual environment from another machine or Python installation. Virtual environments are machine- and interpreter-specific and are deliberately excluded from the handoff archive.
+
+The M0.2 source-commit → clean six-suite regression → separate evidence-commit sequence has already been completed for the accepted baseline. For future source/contract changes, repeat that sequence and update the dashboard/evidence accordingly.
+
+## 5. First-time setup and repository walkthrough
+
+Recommended first-pass reading order:
+
+1. `README.md` — project purpose, scope, platform, architecture overview and current status.
+2. `docs/README.md` — document ownership, reading order and authoritative sources.
+3. `docs/requirements/system_requirements.md` — system requirements and project constraints.
+4. `docs/protocol/market_data_protocol.md` — feed semantics and the six-operation normalized-event contract.
+5. `docs/architecture/` — hardware architecture, software architecture, end-to-end data flow, order-book design and ARM–FPGA interface.
+6. `docs/verification/verification_plan.md` and `m0_progress_dashboard.md` — verification strategy, milestone acceptance and current evidence.
+7. `docs/performance/performance_report.md` — performance measurement methodology and unmeasured targets.
+8. `diagrams/README.md` — diagram catalogue and editable Graphviz sources.
+
+After the design documents, read `software/`, then `verification/` in this order: schemas, test runners, vectors, reports and evidence. This follows the dependency direction from specification to implementation to verification evidence.
+
+## 6. Validation commands
 
 ```bash
 python3 -m compileall -q software verification/python

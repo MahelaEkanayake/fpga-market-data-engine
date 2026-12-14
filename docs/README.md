@@ -68,7 +68,7 @@ repository-root/
 
 | Document | Version | Status |
 |---|---:|---|
-| [System Requirements](requirements/system_requirements.md) | 0.9 | Architecture baseline established; Python serializer/protocol-reference suites passed; system implementation and M0 acceptance closeout pending |
+| [System Requirements](requirements/system_requirements.md) | 0.9 | Architecture baseline established; M0.1/M0.2 host-side work accepted; M0 overall closeout and system implementation remain pending |
 
 The SRD owns system scope, external behaviour, functional/software requirements, capacities, validity, reset/recovery requirements and provisional performance objectives.
 
@@ -107,10 +107,10 @@ See the [root-level diagram catalogue](../diagrams/README.md). All 18 diagrams a
 
 | Document | Version | Status |
 |---|---:|---|
-| [Verification Plan](verification/verification_plan.md) | 0.16 | See the latest M0 dashboard/evidence for host-side results; M0 acceptance and hardware verification remain open |
+| [Verification Plan](verification/verification_plan.md) | 0.17 | M0.2 accepted at the host-side level; M0 overall remains open; RTL/hardware verification remains pending |
 | [M0.1 Event Traceability](verification/m0_1_event_traceability.md) | Accepted — host-side contract review | Six-operation field-to-implementation/test matrix; PROT-008 configured-session API and PROT-012 metadata boundaries pass; PROT-013 validates PROT fixtures and NT-001..NT-007 negative inputs against the schema with per-fixture validator/property assertions |
 
-The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. The normalized-event schema defines the event field and profile contract; the semantic order-book vector schema defines the versioned stateful replay format. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
+The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. **M0.2 is accepted at the host-side tooling level; M0 remains open because M0.3–M0.5 acceptance work is incomplete.** The [M0 progress dashboard](verification/m0_progress_dashboard.md) is the concise status source of truth. The normalized-event schema defines the event field and profile contract; the semantic order-book vector schema defines the versioned stateful replay format. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
 
 The independent Python order-book reference model is implemented under `../software/reference_engine/`. Its directed regression contains 77 tests and is registered as REF. The first semantic-vector set contains four scenarios and 30 complete per-event checkpoints and is registered as SEM. M0.3 remains open pending deterministic randomized replay and complete REF-001..REF-015 acceptance mapping.
 
@@ -151,15 +151,22 @@ Use **selected**, **proposed**, **provisional**, **open**, **implemented**, **ve
 
 ## 8. Recommended Reading Order
 
-1. System Requirements
-2. Market Data Protocol
-3. Hardware Architecture
-4. Software Architecture
-5. Data Flow Design
-6. Order Book Design
-7. ARM–FPGA Interface specification
-8. Verification Plan
-9. Performance Report
+For a first end-to-end read, follow this order:
+
+1. Root `README.md` — project purpose, scope, platform and current status.
+2. This documentation index — document ownership and reading map.
+3. System Requirements — what the system must do and the constraints it must satisfy.
+4. Market Data Protocol — source-feed semantics and the authoritative six-operation normalized-event contract.
+5. Hardware Architecture — the Zynq PS/PL partition, memory and hardware interfaces.
+6. Software Architecture — ARM-side responsibilities, feed handling and DMA/control software.
+7. Data Flow Design — the end-to-end lifecycle across components.
+8. Order Book Design — internal data structures, event updates, ordering and hazards.
+9. ARM–FPGA Interface — proposed register, stream, buffer and status ABI.
+10. Verification Plan, then the M0 Progress Dashboard — how the design is verified and what is actually accepted.
+11. Performance Report — how performance will be measured; targets are not measured results.
+12. Diagram Catalogue — visual index of the architecture and verification diagrams.
+
+After this first pass, read the Python serializer and reference-engine documentation, then inspect the verification schemas, runners, versioned vectors and saved evidence. This follows the dependency direction from specification to implementation to verification evidence. The [Repository Package Manifest](../PACKAGE_MANIFEST.md) lists all package contents and setup commands.
 
 ## M0 verification references
 
