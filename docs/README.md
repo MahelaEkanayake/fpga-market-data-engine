@@ -36,7 +36,8 @@ repository-root/
 │       ├── verification_plan.md
 │       ├── m0_1_event_traceability.md
 │       ├── m0_progress_dashboard.md
-│       └── m0_3_reference_model.md
+│       ├── m0_3_reference_model.md
+│       └── m0_3_1_reference_model_audit.md
 ├── software/
 │   ├── python/event_serializer.py
 │   └── reference_engine/            # independent Python order-book oracle

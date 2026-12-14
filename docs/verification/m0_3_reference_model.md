@@ -2,6 +2,8 @@
 
 **Status:** Core implementation present. The current directed Python reference-model regression contains 57 tests. The latest execution result is recorded in `m0_progress_dashboard.md` and `verification/reports/evidence/reference_model.log`. M0.3 acceptance remains open pending full `REF-001`–`REF-015` traceability, versioned semantic JSON vectors and deterministic randomized-sequence evidence.
 
+**Architecture audit:** [`M0.3.1 reference-model architecture audit and REF traceability`](m0_3_1_reference_model_audit.md). The audit confirms the existing model architecture is suitable to retain, identifies specific directed-test gaps, and keeps semantic JSON vectors and deterministic randomized replay as open M0.3 deliverables.
+
 ## Scope
 
 This milestone provides an independent oracle for the first six
