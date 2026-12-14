@@ -9,7 +9,7 @@
 
 **M0 remains OPEN.** The host-side Python foundation now includes six active suites: GV, GEN, NT, PROT, REF and SEM. The reference engine is implemented and has passed its expanded 68-test directed suite. These results do not establish RTL, AXI, DMA, Zynq integration or physical-board correctness.
 
-M0.1 contract review is accepted at the host-side specification/Python level; M0.2 implementation is complete; final acceptance requires a clean commit-bound six-suite run from the current Git checkout followed by a separate evidence commit. A deterministic 60-event corpus (10 per operation), byte-for-byte regeneration, schema/oracle/serializer comparisons, 12-field boundary checks, unique vector IDs, increasing source sequence with permitted gaps, generator argument guards and reserved/padding/timestamp checks are now registered in GEN. PROT-013 now validates 89 PROT normalized-event instances and all seven NT negative inputs against the JSON Schema, with fixture-discovery guards and explicit expected validator/property assertions for every NT negative. M0.3 has 68 directed REF tests and four versioned semantic vectors with 30 complete per-event checkpoints; REF-013 edge cases and deterministic randomized replay remain open. M0.4 is planned. M0.5 has a registry-driven six-suite regression runner and evidence capture; its final acceptance review remains open.
+M0.1 contract review is accepted at the host-side specification/Python level; M0.2 implementation is complete; final acceptance requires a clean commit-bound six-suite run from the current Git checkout followed by a separate evidence commit. A deterministic 60-event corpus (10 per operation), byte-for-byte regeneration, schema/oracle/serializer comparisons, 12-field boundary checks, unique vector IDs, increasing source sequence with permitted gaps, generator argument guards and reserved/padding/timestamp checks are now registered in GEN. PROT-013 now validates 89 PROT normalized-event instances and all seven NT negative inputs against the JSON Schema, with fixture-discovery guards and explicit expected validator/property assertions for every NT negative. M0.3 has 68 directed REF tests and four versioned semantic vectors with 30 complete per-event checkpoints and fixed scenario/operation/result/error coverage; SEM evidence fingerprints the vector schemas, reference-model sources, invariant checker and runner; REF-013 edge cases and deterministic randomized replay remain open. M0.4 is planned. M0.5 has a registry-driven six-suite regression runner and evidence capture; its final acceptance review remains open.
 
 ## 2. Milestone status
 
@@ -43,7 +43,7 @@ These units are different and must not be added and described as a single assert
 ### Latest unified regression execution
 
 <!-- UNIFIED_REGRESSION_RESULTS_START -->
-Run timestamp (UTC): `2026-12-14T11:52:46+00:00`
+Run timestamp (UTC): `2026-12-14T12:03:05+00:00`
 
 **Active-suite result: PASSED**
 
@@ -56,13 +56,13 @@ Run timestamp (UTC): `2026-12-14T11:52:46+00:00`
 | REF | PASS | 0 |
 | SEM | PASS | 0 |
 
-Python: `3.14.4` (`/home/mahela-ekanayake/Desktop/fpga-market-data-engine/.venv/bin/python`)
-Source/design/vector manifest SHA-256: `558febb50bc491691b8334709507d56ed619e791ed2f5847dffef3fb1393716e`
-Git HEAD: `20e762f9729d8b3f552244273f53a2fb2fd44eb9`; working tree before run: **clean**
-Tracked diff SHA-256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
-Untracked content SHA-256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
+Python: `3.13.5` (`/opt/pyvenv/bin/python3`)
+Source/design/vector manifest SHA-256: `2111d7864cd256f5b20d1aeb80c6039d5ea70a6d9eb3899c7ab78aae1502979e`
+Git HEAD: `unavailable (no usable repository-local Git metadata)`; working tree before run: **unavailable**
+Tracked diff SHA-256: `unavailable`
+Untracked content SHA-256: `unavailable`
 Combined log: `verification/reports/evidence/m0_regression.log`
-Combined log SHA-256: `ac9949777c2954f0c50096b2add83bc2300ba7cd2e27195a7a7ca8eb220a12d6`
+Combined log SHA-256: `ced096a7a9acbc374dd63466b68aca62ba83b25546942b1e61477c0021243f13`
 
 A partial `--only` run is explicitly reported as PARTIAL. A passing Python suite proves only its registered host-side scope; it does not establish RTL, DMA, integration or board-level correctness. The overall M0 milestone remains OPEN until M0.1–M0.5 acceptance criteria are met.
 <!-- UNIFIED_REGRESSION_RESULTS_END -->

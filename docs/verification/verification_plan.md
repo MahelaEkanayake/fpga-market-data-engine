@@ -2,7 +2,7 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine
 **Document:** `verification_plan.md`
-**Version:** 0.14
+**Version:** 0.15
 **Status:** M0.1 contract review is complete at the host-side specification/Python level. M0.2 implementation is complete; final acceptance requires a clean commit-bound six-suite regression from the current Git checkout followed by a separate evidence commit. M0.3 includes directed reference-model tests and versioned semantic JSON vectors; REF-013 invariant edge cases and deterministic randomized replay remain open. M0.4 is planned; M0.5 has a registry-driven six-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 **Primary implementation languages:** SystemVerilog, C and Python
@@ -31,6 +31,7 @@ The following status terms are used:
 A test may be passed at one verification layer and still be unimplemented at a later layer. For example, a Python model of AXI framing does not demonstrate that RTL obeys AXI4-Stream handshaking.
 
 ### Revision history
+| 0.15 | Strengthened SEM corpus inventory and rejection-coverage guards; added the invariant checker and semantic runner to the evidence source fingerprint; made regression log root paths repository-relative. |
 | 0.14 | Added versioned M0.3.3 semantic order-book vectors and the SEM suite; aligned M0.2 clean commit-bound acceptance procedure, REF traceability, milestone sequence and six-suite package documentation. |
 
 | Version | Description |
@@ -277,7 +278,7 @@ The model must reject normalized codes `0x07` and `0x08` as unsupported. Rejecti
 |---|---|---|---|
 | M0.3.1 | Establish the independent reference-model architecture and state representation | Inputs, outputs, state representation, event semantics, rejection behaviour and comparison checkpoints documented | **Implemented** — contract and architecture are documented |
 | M0.3.2 | Complete directed event and invariant coverage | Directed tests cover six operations, FIFO, price levels, unsupported codes, rejection atomicity and invariants | **Implemented with remaining REF-013 cases open** — 68 directed tests pass; additional malformed-key and cross-queue corruption cases remain |
-| M0.3.3 | Create versioned semantic JSON vectors | Ordered stateful events, expected result/error and complete expected snapshot after each event are stored and replayed | **Implemented at Python level** — four versioned scenarios, 30 event checkpoints and the SEM runner |
+| M0.3.3 | Create versioned semantic JSON vectors | Ordered stateful events, expected result/error and complete expected snapshot after each event are stored and replayed | **Implemented at Python level** — four versioned scenarios, 30 event checkpoints, fixed inventory/coverage assertions and source fingerprinting |
 | M0.3.4 | Add deterministic randomized replay | Named deterministic algorithm/version, seed, saved event input, per-event invariant checks and reproducible output checkpoints | **Planned** |
 | M0.3.5 | Close REF requirement and invariant coverage | REF-001 through REF-015 mapped to executable evidence or an explicit rationale for any exclusion | **In progress** — REF-013 and REF-015 remain open |
 | M0.3.6 | Complete M0.3 acceptance evidence | Clean commit-bound REF/SEM execution, repeatability and complete requirement traceability | **Open** |
@@ -661,7 +662,7 @@ The five milestones have distinct ownership. GV/GEN/NT/PROT/REF/SEM are the six 
 | PROT-012 | M0.1/M0.2 | Metadata minima/maxima and invalid boundaries; configured-session API; canonical field extraction and filtered-sequence gap acceptance |
 | PROT-013 | M0.1/M0.2 | Draft 2020-12 meta-validation and automated schema acceptance/rejection for all discovered PROT normalized-event instances plus NT-001..NT-007; per-fixture expected validator/property assertions; explicit REPLACE inequality limitation |
 | REF | M0.3 | Logical order-book state transitions, invariants and expected state after event sequences |
-| SEM | M0.3 | Versioned stateful event sequences, expected result/error and complete per-event book snapshots |
+| SEM | M0.3 | Versioned stateful event sequences, fixed scenario/event inventory, operation/result/error coverage, expected result/error and complete per-event book snapshots |
 
 | Submilestone | Activity | Required deliverable / exit condition | Current status |
 |---|---|---|---|
@@ -874,4 +875,4 @@ The [Performance Report](../performance/performance_report.md) is the authority 
 
 ---
 
-**End of document — Version 0.14**
+**End of document — Version 0.15**

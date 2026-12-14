@@ -36,9 +36,26 @@ VECTOR_SCHEMA_PATH = REPO_ROOT / "verification" / "schemas" / "semantic_order_bo
 NORMALIZED_SCHEMA_PATH = REPO_ROOT / "verification" / "schemas" / "normalized_event_v1.schema.json"
 EVIDENCE_PATH = REPO_ROOT / "verification" / "reports" / "evidence" / "semantic_vectors.log"
 MODEL_PATHS = [
+    REPO_ROOT / "software" / "reference_engine" / "__init__.py",
     REPO_ROOT / "software" / "reference_engine" / "events.py",
     REPO_ROOT / "software" / "reference_engine" / "model.py",
+    REPO_ROOT / "software" / "reference_engine" / "invariants.py",
 ]
+RUNNER_PATH = Path(__file__).resolve()
+EXPECTED_VECTOR_STEPS = {
+    "SEM-001-TWO-SIDED-LIFECYCLE": 8,
+    "SEM-002-PRICE-SORTING-AND-PROMOTION": 9,
+    "SEM-003-REPLACE-LOSES-FIFO-PRIORITY": 7,
+    "SEM-004-REJECTION-ATOMICITY": 6,
+}
+EXPECTED_EVENT_COUNT = 30
+EXPECTED_OPERATION_COUNTS = {1: 13, 2: 3, 3: 1, 4: 4, 5: 6, 6: 3}
+EXPECTED_RESULT_COUNTS = {"APPLIED": 26, "REJECTED": 4}
+EXPECTED_REJECTION_ERRORS = {
+    "UNKNOWN_ORDER_ID": 2,
+    "QUANTITY_EXCEEDS_REMAINING": 1,
+    "DUPLICATE_ORDER_ID": 1,
+}
 
 
 class SemanticVectorError(RuntimeError):
@@ -53,7 +70,7 @@ def sha256_file(path: Path) -> str:
 
 def source_digest() -> str:
     digest = hashlib.sha256()
-    for path in [VECTOR_PATH, VECTOR_SCHEMA_PATH, NORMALIZED_SCHEMA_PATH, *MODEL_PATHS]:
+    for path in [VECTOR_PATH, VECTOR_SCHEMA_PATH, NORMALIZED_SCHEMA_PATH, *MODEL_PATHS, RUNNER_PATH]:
         relative = path.relative_to(REPO_ROOT).as_posix()
         digest.update(relative.encode("utf-8") + b"\0")
         digest.update(path.read_bytes() + b"\0")
@@ -176,8 +193,15 @@ def main() -> int:
     vector_ids = [vector["vector_id"] for vector in vectors]
     if len(vector_ids) != len(set(vector_ids)):
         raise SemanticVectorError("Vector IDs must be unique")
+    actual_inventory = {vector["vector_id"]: len(vector["events"]) for vector in vectors}
+    if actual_inventory != EXPECTED_VECTOR_STEPS:
+        raise SemanticVectorError(
+            "Semantic vector inventory mismatch: "
+            f"expected={EXPECTED_VECTOR_STEPS}, actual={actual_inventory}"
+        )
 
     totals: Counter[str] = Counter()
+    rejection_errors: Counter[str] = Counter()
     operation_counts: Counter[int] = Counter()
     vector_summary: list[str] = []
 
@@ -241,6 +265,7 @@ def main() -> int:
 
             if result.status.value == "REJECTED":
                 vector_rejected += 1
+                rejection_errors[result.error_code.value if result.error_code else "<none>"] += 1
                 totals["atomic_rejection_checks"] += 1
                 if actual_snapshot != before:
                     raise SemanticVectorError(f"{vector_id} step {expected_step}: rejected event changed the book")
@@ -258,6 +283,29 @@ def main() -> int:
         vector_summary.append(f"{vector_id}: {len(vector['events'])} events, {vector_rejected} rejected")
         totals["vectors"] += 1
 
+    if totals["events"] != EXPECTED_EVENT_COUNT:
+        raise SemanticVectorError(
+            f"Expected {EXPECTED_EVENT_COUNT} events, observed {totals['events']}"
+        )
+    actual_operations = dict(sorted(operation_counts.items()))
+    if actual_operations != EXPECTED_OPERATION_COUNTS:
+        raise SemanticVectorError(
+            f"Operation coverage mismatch: expected={EXPECTED_OPERATION_COUNTS}, actual={actual_operations}"
+        )
+    actual_results = {name: totals[name.lower()] for name in EXPECTED_RESULT_COUNTS}
+    if actual_results != EXPECTED_RESULT_COUNTS:
+        raise SemanticVectorError(
+            f"Result coverage mismatch: expected={EXPECTED_RESULT_COUNTS}, actual={actual_results}"
+        )
+    actual_rejection_errors = dict(sorted(rejection_errors.items()))
+    if actual_rejection_errors != EXPECTED_REJECTION_ERRORS:
+        raise SemanticVectorError(
+            "Rejection-error coverage mismatch: "
+            f"expected={EXPECTED_REJECTION_ERRORS}, actual={actual_rejection_errors}"
+        )
+    if totals["atomic_rejection_checks"] != EXPECTED_RESULT_COUNTS["REJECTED"]:
+        raise SemanticVectorError("Every expected rejected event must have an atomicity check")
+
     run_stamp = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     evidence = [
         "M0.3 VERSIONED SEMANTIC ORDER-BOOK VECTOR REGRESSION",
@@ -266,14 +314,15 @@ def main() -> int:
         f"Git HEAD at test time: {git_head()}",
         f"Vector set: {document['vector_set']['id']} v{document['vector_set']['version']}",
         f"Vector corpus SHA-256: {sha256_file(VECTOR_PATH)}",
-        f"Vector/schema/model source SHA-256: {source_digest()}",
+        f"Vector/schema/model/runner source SHA-256: {source_digest()}",
         f"Vectors: {totals['vectors']}",
         f"Events replayed: {totals['events']}",
         f"Complete state checkpoints compared: {totals['checkpoints']}",
         f"APPLIED: {totals['applied']}",
         f"REJECTED: {totals['rejected']}",
         f"Atomic rejection checks: {totals['atomic_rejection_checks']}",
-        "Per-operation counts: " + json.dumps(dict(sorted(operation_counts.items())), sort_keys=True),
+        "Per-operation counts: " + json.dumps(actual_operations, sort_keys=True),
+        "Rejection error counts: " + json.dumps(actual_rejection_errors, sort_keys=True),
         "",
         *vector_summary,
         "",

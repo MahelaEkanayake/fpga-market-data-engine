@@ -1,6 +1,6 @@
 # M0.3.3 — Versioned Semantic Order-Book Vectors
 
-**Status:** Implemented at the Python reference-model layer. The first versioned vector set contains four scenarios, 30 ordered events and a complete expected book snapshot after every event. The `SEM` suite is registered in the unified regression. Clean commit-bound execution evidence is recorded from the user's Git checkout after the implementation commit.
+**Status:** Implemented at the Python reference-model layer. The first versioned vector set contains four scenarios, 30 ordered events and a complete expected book snapshot after every event. The `SEM` suite is registered in the unified regression. The source package includes host-side execution evidence; a clean commit-bound run is regenerated from the project Git checkout after the implementation commit.
 
 ## 1. Purpose
 
@@ -45,6 +45,8 @@ Total: 4 vectors, 30 events, 30 expected complete-state checkpoints, 26 applied 
 7. Require every rejected event to preserve the pre-event snapshot.
 8. Check the consistency of each expected snapshot's order membership, FIFO queues, level aggregates/counts, sorted prices, active counts, best prices and spread.
 9. Run the reference-model invariant checker after each event while the book remains valid.
+10. Require the exact version-1 vector inventory (four named scenarios and 30 events), supported-operation distribution, APPLIED/REJECTED totals and expected rejection-error distribution so deleting a scenario or rejection case cannot silently reduce coverage.
+11. Fingerprint the vector document, both schemas, reference-engine package/events/model/invariants modules and the semantic runner itself in the native evidence log.
 
 ## 5. Execution
 
@@ -60,4 +62,4 @@ The unified runner registers this suite as `SEM` and writes its native execution
 
 ## 6. Current boundary
 
-The current vector set is deterministic and directed. It does not replace the 68 REF unit tests and does not claim randomized replay. M0.3.4 deterministic randomized replay and the remaining REF-013 malformed-structure cases remain open. These tests execute the Python model only; RTL, AXI DMA and board-level comparison remain later verification activities.
+The current vector set is deterministic and directed. It does not replace the 68 REF unit tests and does not claim randomized replay. The runner requires four named scenarios with 30 events, exact operation/result/rejection coverage, and includes its own implementation plus the invariant checker in the evidence source fingerprint. M0.3.4 deterministic randomized replay and the remaining REF-013 malformed-structure cases remain open. These tests execute the Python model only; RTL, AXI DMA and board-level comparison remain later verification activities.

@@ -71,7 +71,7 @@
       "runner": "verification/python/semantic_vectors/run_semantic_vectors.py",
       "evidence": "semantic_vectors.log",
       "reported_unit": "semantic vectors and complete event checkpoints",
-      "purpose": "Replays versioned stateful event sequences, checks expected result/error classification, compares the complete logical book snapshot after every event, verifies rejected-event atomicity and checks checkpoint consistency.",
+      "purpose": "Replays versioned stateful event sequences; enforces the four-scenario/30-event inventory, per-operation and rejection-error distributions; checks expected result/error classification, compares complete logical snapshots after every event, verifies rejected-event atomicity, checks checkpoint consistency and fingerprints the runner plus all reference-model invariant sources.",
       "verification_layer": "Python order-book reference model and JSON Schema",
       "evidence_capture": "child_runner"
     }

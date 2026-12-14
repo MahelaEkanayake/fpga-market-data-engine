@@ -151,7 +151,7 @@ def main() -> int:
     log_lines = [
         "M0 PROTOCOL TEST REGRESSION",
         f"Run timestamp (UTC): {run_time}",
-        f"Repository root: {REPO_ROOT}",
+        "Repository root: . (relative to this runner)",
         f"Python executable: {sys.executable}",
         f"Python version: {sys.version.split()[0]}",
         "Scope: thirteen Python protocol/reference scripts; no RTL/DMA/board verification",

@@ -1,10 +1,10 @@
 M0.3 VERSIONED SEMANTIC ORDER-BOOK VECTOR REGRESSION
-Timestamp UTC: 2026-12-14T11:52:47+00:00
+Timestamp UTC: 2026-12-14T12:08:01+00:00
 Python: 3.14.4
-Git HEAD at test time: 20e762f9729d8b3f552244273f53a2fb2fd44eb9
+Git HEAD at test time: 62bb14086dd018a050ef3944dbc7f2653e1a0e57
 Vector set: M03-SEMANTIC-ORDER-BOOK-V1 v1.0.0
 Vector corpus SHA-256: 3da481b1f40687cc7008aff71fadb24e26bb07405107ceacee4ed7fce2c8794c
-Vector/schema/model source SHA-256: ebc9420679a786fbef15e579eb6f8ec883a115433eab5df71ef2d9e6ecf567be
+Vector/schema/model/runner source SHA-256: 464af2bfe25084d5326a930a400078b45435aaf38a06d5ed5ca68c8f96d7a1f3
 Vectors: 4
 Events replayed: 30
 Complete state checkpoints compared: 30
@@ -12,6 +12,7 @@ APPLIED: 26
 REJECTED: 4
 Atomic rejection checks: 4
 Per-operation counts: {"1": 13, "2": 3, "3": 1, "4": 4, "5": 6, "6": 3}
+Rejection error counts: {"DUPLICATE_ORDER_ID": 1, "QUANTITY_EXCEEDS_REMAINING": 1, "UNKNOWN_ORDER_ID": 2}
 
 SEM-001-TWO-SIDED-LIFECYCLE: 8 events, 0 rejected
 SEM-002-PRICE-SORTING-AND-PROMOTION: 9 events, 0 rejected

@@ -282,7 +282,7 @@ def main() -> int:
     log_lines = [
         "M0 UNIFIED PYTHON REGRESSION",
         f"Run timestamp (UTC): {run_time}",
-        f"Repository root: {REPO_ROOT}",
+        "Repository root: . (relative to this runner)",
         f"Git HEAD: {git['head']}",
         f"Working tree before run: {git['tree']}",
         f"Tracked diff from HEAD SHA-256: {git['tracked_diff_hash']}",

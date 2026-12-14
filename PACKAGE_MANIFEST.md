@@ -58,7 +58,7 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 | NT | Negative cases | 7/7 passed | Python input validation and rejection |
 | PROT | Test scripts | 13/13 passed | Python normalized-event, transport-reference and schema fixture checks |
 | REF | Directed unit tests | 68/68 passed | Independent Python displayed-order-book model |
-| SEM | Stateful semantic vectors | 4 vectors / 30 checkpoints passed | Versioned ordered events, expected result and complete snapshot comparison |
+| SEM | Stateful semantic vectors | 4 vectors / 30 checkpoints passed | Fixed scenario inventory, operation/result/error distribution, versioned ordered events and complete snapshot comparison |
 
 Evidence units differ and must not be combined as a single assertion count. The unified command reruns all active suites. The latest clean Git checkout execution is the authoritative commit-bound record.
 
