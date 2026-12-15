@@ -23,7 +23,7 @@ TRACEABILITY SUMMARY
 PROT requirements: 13/13 mapped
 INV corruption cases: 20/20 executed
 REF requirements: 15/15 mapped
-Master-index/catalogue references checked: 289
+Master-index/catalogue references checked: 290
 PROT-013 fixture inventory: 64 protocol JSON files; 7 NT JSON files
 Total identifiers indexed: 48/48
 TRACE: PASS

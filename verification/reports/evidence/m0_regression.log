@@ -1,15 +1,20 @@
 M0 UNIFIED PYTHON REGRESSION
-Run timestamp (UTC): 2026-12-15T08:19:04+00:00
+Run timestamp (UTC): 2026-12-15T08:44:23+00:00
 Repository root: . (relative to this runner)
-Git HEAD: 09b3185158aacc90b2222adfad514bf7888b28a7
-Working tree before run: clean
-Tracked diff from HEAD SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+Git HEAD: 44cffaeda0fa04269048a8283fe6770f529c4dae
+Working tree before run: dirty
+Tracked diff from HEAD SHA-256: bc82e8b7fd2dd709c300c0020354bf20eb5df9c6d74a5bb2e3d18c7c06a26a7c
 Untracked content SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 Untracked file count: 0
 Git status before run:
-(clean)
-Design/source/vector manifest SHA-256: bc7e680cfefb0ed327dedbd38a43914c69187a99ba5c6feed1e50f96cd89812d
-Python executable: repository-local interpreter (.venv/bin/python3)
+ M verification/reports/evidence/m0_regression.log
+ M verification/reports/evidence/protocol_tests.log
+ M verification/reports/evidence/randomized_replay.log
+ M verification/reports/evidence/reference_model.log
+ M verification/reports/evidence/semantic_vectors.log
+ M verification/reports/evidence/traceability.log
+Design/source/vector manifest SHA-256: bebe1f5c385b3fd729755a1728290df0cab89be3f7986dbb8a5b770ebc1773df
+Python executable: system interpreter (python3)
 Python version: 3.14.4
 Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
 Per-suite timeout: 240 seconds
@@ -18,7 +23,7 @@ Per-suite timeout: 240 seconds
 ### GV — PASS
 Purpose: Checks valid normalized-event inputs against canonical 59-byte golden images.
 Verification layer: Python serializer
-Command: repository-local interpreter (.venv/bin/python3) verification/python/golden_vector_tests/run_golden_vectors.py
+Command: system interpreter (python3) verification/python/golden_vector_tests/run_golden_vectors.py
 Exit code: 0
 Evidence handling: parent-captured stdout
 --- STDOUT ---
@@ -42,7 +47,7 @@ GOLDEN-VECTOR REGRESSION: PASSED
 ### GEN — PASS
 Purpose: Checks byte-for-byte deterministic regeneration, all six event types, unique vector IDs, strictly increasing source sequence with permitted gaps, generator API argument guards, JSON Schema and independent/production serialization agreement, every ABI field width boundary, reserved-zero fields, timestamp domain and canonical padding.
 Verification layer: Python generator, JSON Schema, independent protocol oracle and production serializer
-Command: repository-local interpreter (.venv/bin/python3) verification/python/vector_generation/run_m02_vector_checks.py
+Command: system interpreter (python3) verification/python/vector_generation/run_m02_vector_checks.py
 Exit code: 0
 Evidence handling: parent-captured stdout
 --- STDOUT ---
@@ -71,7 +76,7 @@ Canonical bytes: independent reference and production serializer agree
 ### NT — PASS
 Purpose: Checks that selected malformed, out-of-range and mistyped inputs raise expected exceptions.
 Verification layer: Python serializer validation
-Command: repository-local interpreter (.venv/bin/python3) verification/python/negative_tests/run_negative_test_vectors.py
+Command: system interpreter (python3) verification/python/negative_tests/run_negative_test_vectors.py
 Exit code: 0
 Evidence handling: parent-captured stdout
 --- STDOUT ---
@@ -101,7 +106,7 @@ NEGATIVE TEST REGRESSION: PASSED
 ### PROT — PASS
 Purpose: Checks normalized-event semantics, event-specific negative cases, serialization, staging, AXI mapping, batch framing, reference backpressure, configured-session API behaviour, metadata boundaries/field preservation and automated JSON Schema fixture conformance.
 Verification layer: Python protocol/reference checks only
-Command: repository-local interpreter (.venv/bin/python3) verification/python/protocol_tests/run_all_prot_tests.py
+Command: system interpreter (python3) verification/python/protocol_tests/run_all_prot_tests.py
 Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
@@ -121,7 +126,7 @@ test_prot013.py: PASS
 --------------------------------------------------------------------
 Summary: 13 passed, 0 failed, 0 blocked, 13 total
 Log: verification/reports/evidence/protocol_tests.log
-SHA-256: 5a197ac7f302318b587d0c677f8e18096ba912ff454bef8b64d28ce07e23bc45
+SHA-256: 0fe40d14ded6c5111f7a4b7b47a9ed87213b8f8ec55449fe62602e9921543f97
 Updated report: verification/reports/m0_serializer_verification.md
 PROTOCOL SUITE: PASSED
 --- STDERR ---
@@ -130,16 +135,16 @@ PROTOCOL SUITE: PASSED
 ### REF — PASS
 Purpose: Checks directed independent logical order-book state and six displayed-book operations, including event sequences and invariants.
 Verification layer: Python order-book reference model
-Command: repository-local interpreter (.venv/bin/python3) verification/python/reference_model_tests/run_reference_model_tests.py
+Command: system interpreter (python3) verification/python/reference_model_tests/run_reference_model_tests.py
 Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3 Python reference-model verification
-Timestamp UTC: 2026-12-15T08:19:04.885839+00:00
+Timestamp UTC: 2026-12-15T08:44:24.157216+00:00
 Python: 3.14.4
 Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
-Git HEAD at test time: 09b3185158aacc90b2222adfad514bf7888b28a7
-Source SHA-256: 029ed7986938139792d54fc452ee006ef43ebb1a04dd63550c7e38f417e3c636
+Git HEAD at test time: 44cffaeda0fa04269048a8283fe6770f529c4dae
+Source SHA-256: 0b343b571386e347156b301885e88b7868df2da0473fcc66378be1c40843e4fb
 Scope: six displayed-book operations; no trade-statistics engine
 test_add_buy_and_sell (reference_model_tests.test_add.TestAdd.test_add_buy_and_sell) ... ok
 test_boolean_field_rejected (reference_model_tests.test_add.TestAdd.test_boolean_field_rejected) ... ok
@@ -201,6 +206,7 @@ test_add_accepts_maximum_model_field_boundaries (reference_model_tests.test_m03_
 test_add_rejects_model_field_underflow_and_overflow_atomically (reference_model_tests.test_m03_directed_coverage.TestM03DirectedCoverage.test_add_rejects_model_field_underflow_and_overflow_atomically) ... ok
 test_all_unsupported_unsigned_8_bit_event_codes_rejected_atomically (reference_model_tests.test_m03_directed_coverage.TestM03DirectedCoverage.test_all_unsupported_unsigned_8_bit_event_codes_rejected_atomically) ... ok
 test_complete_snapshot_checkpoint_after_every_event (reference_model_tests.test_m03_directed_coverage.TestM03DirectedCoverage.test_complete_snapshot_checkpoint_after_every_event) ... ok
+test_crossed_book_reports_negative_logical_spread (reference_model_tests.test_m03_directed_coverage.TestM03DirectedCoverage.test_crossed_book_reports_negative_logical_spread) ... ok
 test_fifo_head_tail_delete_and_tail_cancel_preserve_survivor_order (reference_model_tests.test_m03_directed_coverage.TestM03DirectedCoverage.test_fifo_head_tail_delete_and_tail_cancel_preserve_survivor_order) ... ok
 test_invalid_replace_fields_are_rejected_without_mutation (reference_model_tests.test_m03_directed_coverage.TestM03DirectedCoverage.test_invalid_replace_fields_are_rejected_without_mutation) ... ok
 test_sorted_level_insertions_and_best_price_promotion (reference_model_tests.test_m03_directed_coverage.TestM03DirectedCoverage.test_sorted_level_insertions_and_best_price_promotion) ... ok
@@ -220,12 +226,12 @@ test_trade_reversal_is_rejected_without_displayed_book_mutation (reference_model
 test_two_sided_book_lifecycle (reference_model_tests.test_sequences.TestEventSequences.test_two_sided_book_lifecycle) ... ok
 
 ----------------------------------------------------------------------
-Ran 77 tests in 0.008s
+Ran 78 tests in 0.008s
 
 OK
 
 RESULT: PASSED
-Tests run: 77
+Tests run: 78
 Failures: 0
 Errors: 0
 Evidence: verification/reports/evidence/reference_model.log
@@ -235,14 +241,14 @@ Evidence: verification/reports/evidence/reference_model.log
 ### SEM — PASS
 Purpose: Replays versioned stateful event sequences; enforces the four-scenario/30-event inventory, per-operation and rejection-error distributions; checks expected result/error classification, complete snapshots after every event, rejected-event atomicity, checkpoint consistency and source fingerprints.
 Verification layer: Python order-book reference model and JSON Schema
-Command: repository-local interpreter (.venv/bin/python3) verification/python/semantic_vectors/run_semantic_vectors.py
+Command: system interpreter (python3) verification/python/semantic_vectors/run_semantic_vectors.py
 Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3 VERSIONED SEMANTIC ORDER-BOOK VECTOR REGRESSION
-Timestamp UTC: 2026-12-15T08:19:04+00:00
+Timestamp UTC: 2026-12-15T08:44:24+00:00
 Python: 3.14.4
-Git HEAD at test time: 09b3185158aacc90b2222adfad514bf7888b28a7
+Git HEAD at test time: 44cffaeda0fa04269048a8283fe6770f529c4dae
 Vector set: M03-SEMANTIC-ORDER-BOOK-V1 v1.0.0
 Vector corpus SHA-256: 3da481b1f40687cc7008aff71fadb24e26bb07405107ceacee4ed7fce2c8794c
 Vector/schema/model/runner source SHA-256: f71e6fdcc56c3df16415c4578de6eca25e95c0006627f42e1ff333298506d236
@@ -268,15 +274,15 @@ Evidence: verification/reports/evidence/semantic_vectors.log
 ### RND — PASS
 Purpose: Checks the versioned sha256-domain-counter-v1 known answers, random-stream argument guards, byte-identical corpus regeneration, three frozen seeded streams (100/1,000/10,000 events), schema compliance, all six operations, sequence monotonicity, event result/error, rejection atomicity, invariants after every event, per-event state digests and 12 complete checkpoints.
 Verification layer: Python randomized generator, frozen JSON corpus, JSON Schema and independent order-book reference model
-Command: repository-local interpreter (.venv/bin/python3) verification/python/randomized_replay/run_randomized_replay.py
+Command: system interpreter (python3) verification/python/randomized_replay/run_randomized_replay.py
 Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3.4 DETERMINISTIC RANDOMIZED ORDER-BOOK REPLAY
-Timestamp UTC: 2026-12-15T08:19:07+00:00
+Timestamp UTC: 2026-12-15T08:44:27+00:00
 Python: 3.14.4
-Git HEAD at regression/replay start: 09b3185158aacc90b2222adfad514bf7888b28a7
-Working tree at regression/replay start: clean
+Git HEAD at regression/replay start: 44cffaeda0fa04269048a8283fe6770f529c4dae
+Working tree at regression/replay start: dirty
 Algorithm: sha256-domain-counter-v1 v1.0.0
 Known-answer checks: 4/4 PASS
 Generator byte-identical check: PASS
@@ -302,7 +308,7 @@ Evidence: verification/reports/evidence/randomized_replay.log
 ### TRACE — PASS
 Purpose: Validates the PROT-001..013, INV-001..020 and REF-001..015 machine-readable catalogues, their schemas, test/method/vector/evidence references and executes all 20 JSON-defined invariant corruption cases.
 Verification layer: Host-side requirement traceability and Python invariant checker
-Command: repository-local interpreter (.venv/bin/python3) verification/python/traceability/run_traceability.py
+Command: system interpreter (python3) verification/python/traceability/run_traceability.py
 Exit code: 0
 Evidence handling: parent-captured stdout
 --- STDOUT ---
@@ -331,7 +337,7 @@ TRACEABILITY SUMMARY
 PROT requirements: 13/13 mapped
 INV corruption cases: 20/20 executed
 REF requirements: 15/15 mapped
-Master-index/catalogue references checked: 289
+Master-index/catalogue references checked: 290
 PROT-013 fixture inventory: 64 protocol JSON files; 7 NT JSON files
 Total identifiers indexed: 48/48
 TRACE: PASS
@@ -342,11 +348,11 @@ EVIDENCE ARTIFACT SHA-256
 GV (verification/reports/evidence/golden_vectors.log): 55bc5227136bce7f9e2061a90d289d802b6a23d0854c21f92097d13e35b59f38
 GEN (verification/reports/evidence/generated_vectors.log): a66fa356dd1be38f0fe60fe5aaf81b2ab5068b438975191ec054d09e6a5e2df2
 NT (verification/reports/evidence/negative_tests.log): 0666253c5c6b9e300aee5fe8b6ed2d9556db163623b4f2891de6b81c2f46a6d1
-PROT (verification/reports/evidence/protocol_tests.log): 5a197ac7f302318b587d0c677f8e18096ba912ff454bef8b64d28ce07e23bc45
-REF (verification/reports/evidence/reference_model.log): 3a31c5de51f2255d07d256fb50ae3cebcb7ed7fb4a04f4586ab8157a579f684f
-SEM (verification/reports/evidence/semantic_vectors.log): 1a997b7967a737449e50434da29949bc3417fb801945e29bc82be8daba0ae96b
-RND (verification/reports/evidence/randomized_replay.log): 33fa046bcf3975d083226ccce93d4c202603c639b4100a8343fb4364ebecef10
-TRACE (verification/reports/evidence/traceability.log): e25280a87fa737af578248f90d97b75f02ecc5a71a880cf0b32b2fa8ea000c19
+PROT (verification/reports/evidence/protocol_tests.log): 0fe40d14ded6c5111f7a4b7b47a9ed87213b8f8ec55449fe62602e9921543f97
+REF (verification/reports/evidence/reference_model.log): 6a03f465b98304ba1c2774e0538da5f9860aa14454fd62becdde4537094c8dd9
+SEM (verification/reports/evidence/semantic_vectors.log): ceed260250c47045cdd7dff1c18bf5892e9256142f747e1e45cb7db73feb7741
+RND (verification/reports/evidence/randomized_replay.log): df3d5361fb3e561984f786198b500d167bf16a8bf197756d015677dcd882b36b
+TRACE (verification/reports/evidence/traceability.log): 223e87c10f027ea6de5976387aa2778842f61f39b8acd03a84ce737a6dd0a3f2
 
 ==============================================================================
 SUMMARY: 8 passed, 0 failed, 0 blocked, 0 active suites not run, 8 active suites

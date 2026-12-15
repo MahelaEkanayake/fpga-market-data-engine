@@ -1,8 +1,8 @@
 M0.3.4 DETERMINISTIC RANDOMIZED ORDER-BOOK REPLAY
-Timestamp UTC: 2026-12-15T08:19:07+00:00
+Timestamp UTC: 2026-12-15T08:44:27+00:00
 Python: 3.14.4
-Git HEAD at regression/replay start: 09b3185158aacc90b2222adfad514bf7888b28a7
-Working tree at regression/replay start: clean
+Git HEAD at regression/replay start: 44cffaeda0fa04269048a8283fe6770f529c4dae
+Working tree at regression/replay start: dirty
 Algorithm: sha256-domain-counter-v1 v1.0.0
 Known-answer checks: 4/4 PASS
 Generator byte-identical check: PASS
