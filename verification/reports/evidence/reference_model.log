@@ -1,8 +1,8 @@
 M0.3 Python reference-model verification
-Timestamp UTC: 2026-12-15T08:11:14.643677+00:00
-Python: 3.13.5
-Platform: Linux-6.18.64-x86_64-with-glibc2.41
-Git HEAD at test time: 70ff7efdec48f833433efac2878a0dc512237ece
+Timestamp UTC: 2026-12-15T08:19:04.885839+00:00
+Python: 3.14.4
+Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
+Git HEAD at test time: 09b3185158aacc90b2222adfad514bf7888b28a7
 Source SHA-256: 029ed7986938139792d54fc452ee006ef43ebb1a04dd63550c7e38f417e3c636
 Scope: six displayed-book operations; no trade-statistics engine
 test_add_buy_and_sell (reference_model_tests.test_add.TestAdd.test_add_buy_and_sell) ... ok
@@ -84,7 +84,7 @@ test_trade_reversal_is_rejected_without_displayed_book_mutation (reference_model
 test_two_sided_book_lifecycle (reference_model_tests.test_sequences.TestEventSequences.test_two_sided_book_lifecycle) ... ok
 
 ----------------------------------------------------------------------
-Ran 77 tests in 0.012s
+Ran 77 tests in 0.008s
 
 OK
 
