@@ -23,6 +23,7 @@
 - `docs/verification/m0_3_semantic_vectors.md` — M0.3.3 semantic-vector format, scenarios and execution commands.
 - `docs/verification/m0_3_randomized_replay.md` — M0.3.4 deterministic algorithm, frozen corpus, generator/replay separation and acceptance evidence.
 - `docs/verification/verification_id_master_index.md` — human-readable index for PROT/INV/REF identifiers and direct links to JSON catalogues and tests.
+- `docs/verification/repository_consistency_audit.md` — disposition of the independent cross-repository audit, corrected findings and explicitly open IF-16 decision.
 
 ### Diagrams
 
@@ -76,7 +77,7 @@ Evidence units differ and must not be combined as a single assertion count. The 
 
 - M0.1 event-contract review is accepted at the host-side specification/Python level.
 - M0.2 is passed and accepted: the source implementation is committed, the six-suite regression passed from a clean checkout with the source commit recorded as Git HEAD, and refreshed evidence is committed separately.
-- M0.3 includes 77 directed reference-model tests, four semantic vectors with 30 checkpoints, M0.3.4 randomized replay with three fixed seeded streams (11,100 events) and 12 complete snapshots, and M0.3.5 machine-readable traceability for 48 PROT/INV/REF identifiers. TRACE executes all 20 JSON-defined invariant corruption cases. M0.3.6 final acceptance remains open.
+- M0.3 includes 77 directed reference-model tests, four semantic vectors with 30 checkpoints, M0.3.4 randomized replay with three fixed seeded streams (11,100 events) and 12 complete snapshots, and M0.3.5 machine-readable traceability for 48 PROT/INV/REF identifiers. TRACE executes all 20 JSON-defined invariant corruption cases. The repository consistency audit is recorded in `docs/verification/repository_consistency_audit.md`; IF-16 (SPREAD representation) remains deliberately open. M0.3.5 formal acceptance review and M0.3.6 final acceptance remain open.
 - M0.4 shared C/SystemVerilog definitions are planned.
 - M0.5 regression automation is implemented in core form; final acceptance review remains open.
 
@@ -93,9 +94,11 @@ M0.2 acceptance is complete. When verification-relevant source or documentation 
 ```bash
 python3 -m compileall -q software verification/python
 python3 verification/python/vector_generation/generate_m02_vectors.py --check
-python3 verification/python/semantic_vectors/run_semantic_vectors.py
+python3 verification/python/randomized_replay/generate_randomized_replay.py --check
+python3 verification/python/traceability/render_master_index.py --check
 python3 verification/python/traceability/run_traceability.py
-python3 verification/python/run_m0_regression.py --timeout 180
+for f in diagrams/*.dot; do dot -Tsvg "$f" >/dev/null; done
+python3 verification/python/run_m0_regression.py --timeout 240
 ```
 
 These host-side checks do not substitute for RTL simulation, Vivado implementation, DMA integration or physical-board acceptance.
