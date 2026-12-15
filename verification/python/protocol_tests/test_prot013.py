@@ -11,6 +11,8 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 VECTOR_ROOT = REPO_ROOT / "verification" / "vectors" / "protocol_test_vectors"
 NEGATIVE_VECTOR_ROOT = REPO_ROOT / "verification" / "vectors" / "negative_test_vectors"
 SCHEMA_PATH = REPO_ROOT / "verification" / "schemas" / "normalized_event_v1.schema.json"
+MANIFEST_PATH = REPO_ROOT / "verification" / "traceability" / "prot013_schema_regression_manifest_v1.json"
+MANIFEST_SCHEMA_PATH = REPO_ROOT / "verification" / "schemas" / "prot013_schema_regression_manifest_v1.schema.json"
 
 EVENT_FIELDS = {
     "event_type", "order_reference_number", "new_order_reference_number",
@@ -19,12 +21,30 @@ EVENT_FIELDS = {
     "internal_stream_session_id",
 }
 
-# These guards make fixture-discovery regressions visible. When the checked-in
-# fixture inventory intentionally changes, update the expected values here and
-# review the corresponding traceability/report changes in the same commit.
-EXPECTED_PROTOCOL_FIXTURE_COUNT = 64
-EXPECTED_PROTOCOL_EVENT_COUNT = 89
-EXPECTED_NEGATIVE_FIXTURE_IDS = {f"NT{i:03d}" for i in range(1, 8)}
+def load_manifest() -> dict[str, Any]:
+    """Load the versioned PROT-013 fixture inventory and exception policy."""
+    try:
+        from jsonschema import Draft202012Validator
+    except ImportError as exc:
+        raise RuntimeError("PROT-013 requires jsonschema; install requirements-dev.txt") from exc
+    if not MANIFEST_PATH.is_file() or not MANIFEST_SCHEMA_PATH.is_file():
+        raise RuntimeError("PROT-013 manifest or its schema is missing")
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    manifest_schema = json.loads(MANIFEST_SCHEMA_PATH.read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(manifest_schema)
+    errors = list(Draft202012Validator(manifest_schema).iter_errors(manifest))
+    if errors:
+        details = "; ".join(error.message for error in errors[:5])
+        raise RuntimeError(f"PROT-013 manifest does not match its schema: {details}")
+    return manifest
+
+
+MANIFEST = load_manifest()
+EXPECTED_PROTOCOL_FIXTURE_COUNT = MANIFEST["expected_protocol_fixture_count"]
+EXPECTED_PROTOCOL_EVENT_COUNT = MANIFEST["expected_protocol_event_count"]
+EXPECTED_PROT001_EVENT_COUNT = MANIFEST["prot001_expected_event_count"]
+EXPECTED_NEGATIVE_FIXTURE_IDS = set(MANIFEST["expected_negative_fixture_ids"])
+SCHEMA_EXCEPTION_FIXTURES = set(MANIFEST["documented_schema_exception_fixtures"])
 
 
 def fail(message: str) -> None:
@@ -63,7 +83,7 @@ def expected_schema_outcome(relative: Path, location: str) -> tuple[str, str]:
     if suite == "prot011":
         # Draft 2020-12 cannot compare two instance properties for inequality.
         # The independent protocol oracle and production validator enforce it.
-        if relative.stem == "prot_011_027":
+        if relative.as_posix() in SCHEMA_EXCEPTION_FIXTURES:
             return "SCHEMA_EXCEPTION_ACCEPT", "REPLACE old/new ID inequality needs semantic validation"
         return "REJECT", "event-specific semantic-negative fixture"
     if suite == "prot012" and ".invalid_cases[" in location:
@@ -81,14 +101,19 @@ def main() -> int:
 
     if not SCHEMA_PATH.is_file():
         fail(f"missing schema: {SCHEMA_PATH}")
+    if not MANIFEST_PATH.is_file() or not MANIFEST_SCHEMA_PATH.is_file():
+        fail("missing versioned PROT-013 manifest or manifest schema")
     try:
         schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
     except Exception as exc:
         fail(f"schema meta-validation failed: {exc}")
 
+    if MANIFEST["schema_path"] != SCHEMA_PATH.relative_to(REPO_ROOT).as_posix():
+        fail("PROT-013 manifest schema_path does not match the loaded normalized-event schema")
+
     validator = Draft202012Validator(schema)
-    protocol_fixtures = sorted(VECTOR_ROOT.glob("prot*/*.json"))
+    protocol_fixtures = sorted(REPO_ROOT.glob(MANIFEST["protocol_fixture_glob"]))
     if len(protocol_fixtures) != EXPECTED_PROTOCOL_FIXTURE_COUNT:
         fail(f"protocol fixture inventory changed: expected {EXPECTED_PROTOCOL_FIXTURE_COUNT}, "
              f"found {len(protocol_fixtures)}; review fixture expectations and update guards")
@@ -146,8 +171,8 @@ def main() -> int:
                     f"{'ACCEPT' if valid else 'REJECT'} ({reason}); {format_errors(errors)}"
                 )
 
-    if prot001_event_count != 8:
-        failures.append(f"PROT-001 valid-example inventory changed: expected 8, found {prot001_event_count}")
+    if prot001_event_count != EXPECTED_PROT001_EVENT_COUNT:
+        failures.append(f"PROT-001 valid-example inventory changed: expected {EXPECTED_PROT001_EVENT_COUNT}, found {prot001_event_count}")
 
     if protocol_event_count != EXPECTED_PROTOCOL_EVENT_COUNT:
         failures.append(f"protocol normalized-event inventory changed: expected "
@@ -158,7 +183,7 @@ def main() -> int:
     # directly so each negative input proves its intended schema rule. The
     # float and Boolean event_type fixtures also produce the expected companion
     # enum error, so their metadata explicitly permits both `type` and `enum`.
-    negative_fixtures = sorted(NEGATIVE_VECTOR_ROOT.glob("nt*.json"))
+    negative_fixtures = sorted(REPO_ROOT.glob(MANIFEST["negative_fixture_glob"]))
     discovered_negative_ids: set[str] = set()
     negative_rejected = 0
     negative_intended_rule_confirmed = 0
@@ -254,7 +279,9 @@ def main() -> int:
     print(f"Schema: {SCHEMA_PATH.relative_to(REPO_ROOT)}")
     print(f"Protocol fixtures scanned: {len(protocol_fixtures)}")
     print(f"Protocol normalized-event instances: {protocol_event_count}")
-    print(f"PROT-001 valid examples schema-checked: {prot001_event_count}/8")
+    print(f"PROT-001 valid examples schema-checked: {prot001_event_count}/{EXPECTED_PROT001_EVENT_COUNT}")
+    print(f"Fixture inventory contract: {MANIFEST_PATH.relative_to(REPO_ROOT)}")
+    print(f"Documented schema exception fixtures: {len(SCHEMA_EXCEPTION_FIXTURES)}")
     print(f"NT negative fixtures schema-checked: {len(negative_fixtures)}")
     print(f"NT negative inputs rejected for intended schema rule: "
           f"{negative_intended_rule_confirmed}/{len(EXPECTED_NEGATIVE_FIXTURE_IDS)}")

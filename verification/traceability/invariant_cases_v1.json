@@ -1,0 +1,923 @@
+{
+  "schema_version": 1,
+  "catalog_id": "M0-ORDER-BOOK-INVARIANTS-V1",
+  "catalog_type": "invariant_cases",
+  "description": "Executable, restricted corruption scenarios for INV-001..INV-020. Each case is consumed by the TRACE runner; mutations are named operations, never executable code from JSON.",
+  "entries": [
+    {
+      "id": "INV-001",
+      "title": "Order capacity",
+      "requirement": "The number of active order records must not exceed max_orders.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_order_and_level_capacity_corruption"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {
+        "max_orders": 1,
+        "max_price_levels": 1024
+      },
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "inject_order_into_existing_level",
+        "arguments": {
+          "order_id": 2,
+          "quantity": 20
+        }
+      },
+      "expected_violation_codes": [
+        "INV-001"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-002",
+      "title": "Price-level capacity",
+      "requirement": "The number of active price levels must not exceed max_price_levels.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_order_and_level_capacity_corruption"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {
+        "max_orders": 1024,
+        "max_price_levels": 1
+      },
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "inject_order_and_new_price_level",
+        "arguments": {
+          "order_id": 2,
+          "side": 1,
+          "price": 2600,
+          "quantity": 20
+        }
+      },
+      "expected_violation_codes": [
+        "INV-002"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-003",
+      "title": "Order dictionary key consistency",
+      "requirement": "The order dictionary key must equal the positive uint64 order_id stored in the order record.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_order_dictionary_key_mismatch"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "replace_order_record",
+        "arguments": {
+          "order_id": 1,
+          "record": {
+            "order_id": 2,
+            "side": 0,
+            "price": 2500,
+            "remaining_quantity": 10
+          }
+        }
+      },
+      "expected_violation_codes": [
+        "INV-003"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-004",
+      "title": "Positive active order key",
+      "requirement": "Every active order dictionary key must be a positive uint64.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_nonpositive_or_invalid_active_order_key"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "move_order_and_fifo_reference_to_id",
+        "arguments": {
+          "old_order_id": 1,
+          "new_order_id": -1
+        }
+      },
+      "expected_violation_codes": [
+        "INV-003",
+        "INV-004",
+        "INV-016",
+        "INV-020"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-005",
+      "title": "Positive remaining quantity",
+      "requirement": "Every active order must have a positive uint32 remaining quantity.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_invalid_order_quantity_price_and_side"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "replace_order_record",
+        "arguments": {
+          "order_id": 1,
+          "record": {
+            "order_id": 1,
+            "side": 0,
+            "price": 2500,
+            "remaining_quantity": 0
+          }
+        }
+      },
+      "expected_violation_codes": [
+        "INV-005"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-006",
+      "title": "Positive display price",
+      "requirement": "Every active order must have a positive uint32 display price.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_invalid_order_quantity_price_and_side"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "replace_order_record",
+        "arguments": {
+          "order_id": 1,
+          "record": {
+            "order_id": 1,
+            "side": 0,
+            "price": 0,
+            "remaining_quantity": 10
+          }
+        }
+      },
+      "expected_violation_codes": [
+        "INV-006",
+        "INV-014"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-007",
+      "title": "Valid order side",
+      "requirement": "Every active order side must be BUY (0) or SELL (1), represented by an integer and not a Boolean.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_invalid_order_quantity_price_and_side"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "replace_order_record",
+        "arguments": {
+          "order_id": 1,
+          "record": {
+            "order_id": 1,
+            "side": 99,
+            "price": 2500,
+            "remaining_quantity": 10
+          }
+        }
+      },
+      "expected_violation_codes": [
+        "INV-007",
+        "INV-014"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-008",
+      "title": "Price-level key shape",
+      "requirement": "Every price-level dictionary key must be a two-element (side, price) tuple.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_malformed_price_level_key"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "add_malformed_price_level_key",
+        "arguments": {
+          "new_key": "malformed-key"
+        }
+      },
+      "expected_violation_codes": [
+        "INV-008",
+        "INV-017",
+        "INV-018"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-009",
+      "title": "Valid price-level side",
+      "requirement": "Every price-level side must be BUY (0) or SELL (1), represented by an integer and not a Boolean.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_rejects_boolean_side_and_invalid_price_level_ranges"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "add_invalid_price_level_key",
+        "arguments": {
+          "new_key": [
+            2,
+            2600
+          ]
+        }
+      },
+      "expected_violation_codes": [
+        "INV-009",
+        "INV-014",
+        "INV-015"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-010",
+      "title": "Valid price-level price",
+      "requirement": "Every price-level price must be a positive uint32 integer and not a Boolean.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_rejects_boolean_side_and_invalid_price_level_ranges"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "add_invalid_price_level_key",
+        "arguments": {
+          "new_key": [
+            0,
+            true
+          ]
+        }
+      },
+      "expected_violation_codes": [
+        "INV-010",
+        "INV-014",
+        "INV-015"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-011",
+      "title": "Non-empty price level",
+      "requirement": "An active price-level record must contain at least one order ID.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_empty_price_level"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "clear_fifo_queue",
+        "arguments": {}
+      },
+      "expected_violation_codes": [
+        "INV-011",
+        "INV-016"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-012",
+      "title": "No duplicate within FIFO queue",
+      "requirement": "An order ID may appear at most once within an individual price-level FIFO queue.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_duplicate_fifo_reference"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "duplicate_fifo_reference",
+        "arguments": {}
+      },
+      "expected_violation_codes": [
+        "INV-012",
+        "INV-015"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-013",
+      "title": "FIFO references active order",
+      "requirement": "Every FIFO order reference must resolve to an active order record.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_unknown_fifo_reference"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "append_inactive_fifo_reference",
+        "arguments": {
+          "order_id": 99
+        }
+      },
+      "expected_violation_codes": [
+        "INV-013",
+        "INV-016"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-014",
+      "title": "Order matches containing price level",
+      "requirement": "An order side and display price must match the side and price of the FIFO queue containing it.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_wrong_price_level_membership"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "replace_price_level_key",
+        "arguments": {
+          "new_key": [
+            0,
+            2510
+          ]
+        }
+      },
+      "expected_violation_codes": [
+        "INV-014"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-015",
+      "title": "No cross-queue duplicate membership",
+      "requirement": "An active order must not be referenced by more than one price-level FIFO queue.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_cross_queue_duplicate_membership"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "add_duplicate_membership_level",
+        "arguments": {
+          "side": 1,
+          "price": 2600
+        }
+      },
+      "expected_violation_codes": [
+        "INV-014",
+        "INV-015"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-016",
+      "title": "Complete order/level membership",
+      "requirement": "The set of FIFO references must equal the set of active order dictionary keys.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_orphan_order"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "clear_all_price_levels",
+        "arguments": {}
+      },
+      "expected_violation_codes": [
+        "INV-016"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-017",
+      "title": "Best bid derivation",
+      "requirement": "Best bid must equal the highest valid active BUY price, or None when no BUY level exists.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_corrupt_best_bid_and_best_ask_calculations"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "override_best_price_method",
+        "arguments": {
+          "method": "get_best_bid",
+          "value": 2400
+        }
+      },
+      "expected_violation_codes": [
+        "INV-017"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-018",
+      "title": "Best ask derivation",
+      "requirement": "Best ask must equal the lowest valid active SELL price, or None when no SELL level exists.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_corrupt_best_bid_and_best_ask_calculations"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {
+        "seed_side": 1
+      },
+      "seed_order": {
+        "order_id": 1,
+        "side": 1,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "override_best_price_method",
+        "arguments": {
+          "method": "get_best_ask",
+          "value": 2700
+        }
+      },
+      "expected_violation_codes": [
+        "INV-018"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-019",
+      "title": "Well-formed order record",
+      "requirement": "Every active order record must provide order_id, side, price and remaining_quantity attributes.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_malformed_order_record_and_fifo_queue"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "replace_order_with_malformed_object",
+        "arguments": {}
+      },
+      "expected_violation_codes": [
+        "INV-019"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    },
+    {
+      "id": "INV-020",
+      "title": "Well-formed FIFO queue and references",
+      "requirement": "Every price-level FIFO queue must be a list, and each reference must be a positive uint64 integer.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_malformed_order_record_and_fifo_queue"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "TRACE"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_invariant_checker",
+      "setup": {},
+      "seed_order": {
+        "order_id": 1,
+        "side": 0,
+        "price": 2500,
+        "quantity": 10
+      },
+      "mutation": {
+        "operation": "replace_fifo_queue_with_tuple",
+        "arguments": {}
+      },
+      "expected_violation_codes": [
+        "INV-020",
+        "INV-016"
+      ],
+      "notes": "This declarative corruption case is executed by the TRACE suite. The mapped REF unit test remains the original directed regression evidence."
+    }
+  ]
+}

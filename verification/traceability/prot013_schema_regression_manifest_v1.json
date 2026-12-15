@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "manifest_id": "PROT-013-SCHEMA-REGRESSION-MANIFEST-V1",
+  "schema_path": "verification/schemas/normalized_event_v1.schema.json",
+  "protocol_fixture_glob": "verification/vectors/protocol_test_vectors/prot*/*.json",
+  "expected_protocol_fixture_count": 64,
+  "expected_protocol_event_count": 89,
+  "prot001_expected_event_count": 8,
+  "negative_fixture_glob": "verification/vectors/negative_test_vectors/nt*.json",
+  "expected_negative_fixture_ids": [
+    "NT001",
+    "NT002",
+    "NT003",
+    "NT004",
+    "NT005",
+    "NT006",
+    "NT007"
+  ],
+  "documented_schema_exception_fixtures": [
+    "prot011/prot_011_027.json"
+  ],
+  "schema_exception_rationale": "Draft 2020-12 JSON Schema cannot compare two instance properties for inequality. REPLACE old/new order ID inequality is enforced by the independent protocol oracle and production validator."
+}

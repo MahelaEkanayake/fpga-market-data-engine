@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "index_id": "M0-VERIFICATION-ID-MASTER-INDEX-V1",
+  "title": "M0 verification identifier master index",
+  "description": "Single navigation entry point for PROT, INV and REF identifiers. Catalogues distinguish Python evidence from pending RTL/hardware evidence.",
+  "catalogues": [
+    {
+      "namespace": "PROT",
+      "first_id": "PROT-001",
+      "last_id": "PROT-013",
+      "entry_count": 13,
+      "catalogue": "verification/traceability/protocol_requirements_v1.json",
+      "schema": "verification/schemas/traceability_catalog_v1.schema.json"
+    },
+    {
+      "namespace": "INV",
+      "first_id": "INV-001",
+      "last_id": "INV-020",
+      "entry_count": 20,
+      "catalogue": "verification/traceability/invariant_cases_v1.json",
+      "schema": "verification/schemas/traceability_catalog_v1.schema.json"
+    },
+    {
+      "namespace": "REF",
+      "first_id": "REF-001",
+      "last_id": "REF-015",
+      "entry_count": 15,
+      "catalogue": "verification/traceability/reference_requirements_v1.json",
+      "schema": "verification/schemas/traceability_catalog_v1.schema.json"
+    }
+  ],
+  "trace_runner": "verification/python/traceability/run_traceability.py",
+  "trace_suite_id": "TRACE",
+  "prot013_manifest": "verification/traceability/prot013_schema_regression_manifest_v1.json"
+}

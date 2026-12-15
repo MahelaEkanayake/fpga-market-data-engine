@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "verification_id_master_index_v1.schema.json",
+  "title": "M0 verification ID master index v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "index_id",
+    "title",
+    "description",
+    "catalogues",
+    "trace_runner",
+    "trace_suite_id",
+    "prot013_manifest"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "index_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "catalogues": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "namespace",
+          "first_id",
+          "last_id",
+          "entry_count",
+          "catalogue",
+          "schema"
+        ],
+        "properties": {
+          "namespace": {
+            "enum": [
+              "PROT",
+              "INV",
+              "REF"
+            ]
+          },
+          "first_id": {
+            "type": "string"
+          },
+          "last_id": {
+            "type": "string"
+          },
+          "entry_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "catalogue": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string"
+          }
+        }
+      },
+      "uniqueItems": true
+    },
+    "trace_runner": {
+      "type": "string"
+    },
+    "trace_suite_id": {
+      "const": "TRACE"
+    },
+    "prot013_manifest": {
+      "type": "string"
+    }
+  }
+}

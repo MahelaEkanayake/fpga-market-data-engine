@@ -1,7 +1,7 @@
 # Repository Package Manifest
 
 **Package:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine<br>
-**Baseline date:** 14 December 2026<br>
+**Baseline date:** 15 December 2026<br>
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)<br>
 **Purpose:** Coordinated engineering documentation, Python reference software and host-side verification baseline.
 
@@ -22,6 +22,7 @@
 - `docs/verification/m0_3_reference_model_requirements.md` — REF-001 through REF-015 requirement-to-evidence matrix.
 - `docs/verification/m0_3_semantic_vectors.md` — M0.3.3 semantic-vector format, scenarios and execution commands.
 - `docs/verification/m0_3_randomized_replay.md` — M0.3.4 deterministic algorithm, frozen corpus, generator/replay separation and acceptance evidence.
+- `docs/verification/verification_id_master_index.md` — human-readable index for PROT/INV/REF identifiers and direct links to JSON catalogues and tests.
 
 ### Diagrams
 
@@ -39,6 +40,9 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 - `verification/schemas/normalized_event_v1.schema.json` — Draft 2020-12 normalized-event profile schema.
 - `verification/schemas/semantic_order_book_v1.schema.json` — Draft 2020-12 stateful semantic-vector schema.
 - `verification/schemas/randomized_order_book_v1.schema.json` — Draft 2020-12 randomized replay corpus schema.
+- `verification/schemas/traceability_catalog_v1.schema.json`, `verification_id_master_index_v1.schema.json` and `prot013_schema_regression_manifest_v1.schema.json` — Draft 2020-12 traceability and fixture-manifest schemas.
+- `verification/traceability/README.md` — explains catalogue ownership, JSON case semantics, status meaning and the safe update procedure.
+- `verification/traceability/` — machine-readable PROT-001..013, INV-001..020 and REF-001..015 catalogues, master index and PROT-013 fixture manifest.
 - `verification/python/run_m0_regression.py` — unified registry-driven regression runner.
 - `verification/python/vector_generation/` — deterministic M0.2 generator and normalized-event profile checks.
 - `verification/python/golden_vector_tests/` — canonical serializer golden-vector tests.
@@ -47,6 +51,7 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 - `verification/python/reference_model_tests/` — directed order-book reference-model unit tests.
 - `verification/python/semantic_vectors/` — versioned stateful semantic-vector runner.
 - `verification/python/randomized_replay/` — SHA-256 counter stream, deterministic corpus generator and frozen-corpus replay runner.
+- `verification/python/traceability/` — TRACE catalogue/path/method validation, declarative invariant corruption execution and generated Markdown master-index renderer/checker.
 - `verification/vectors/generated_vectors/normalized_event_v1/` — versioned 60-record M0.2 normalized-event-profile corpus.
 - `verification/vectors/reference_model_vectors/` — versioned semantic and randomized order-book vectors with per-event expected outputs and complete snapshots.
 - `verification/reports/m02_vector_generation.md` — M0.2 generator and normalized-event-profile verification record.
@@ -63,14 +68,15 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 | REF | Directed unit tests | 77/77 passed | Independent Python displayed-order-book model |
 | SEM | Stateful semantic vectors | 4 vectors / 30 checkpoints | Fixed scenario inventory, operation/result/error distribution, versioned ordered events and complete snapshot comparison |
 | RND | Deterministic randomized replay | 3 vectors / 11,100 events / 12 checkpoints | Versioned SHA-256 counter stream, byte-identical corpus regeneration, per-event invariants/results/errors/state digests and complete snapshots |
+| TRACE | Verification ID traceability | 48 identifier entries / 20 invariant cases | Schema validation, exact ID inventory, test/method/vector/case-catalogue/evidence links, generated-index consistency and declarative corruption execution |
 
-Evidence units differ and must not be combined as a single assertion count. The unified command reruns all seven active suites: GV, GEN, NT, PROT, REF, SEM and RND. The latest clean Git checkout execution is the authoritative commit-bound record.
+Evidence units differ and must not be combined as a single assertion count. The unified command reruns all eight active suites: GV, GEN, NT, PROT, REF, SEM, RND and TRACE. The latest clean Git checkout execution is the authoritative commit-bound record.
 
 ## 3. Current engineering status and limitations
 
 - M0.1 event-contract review is accepted at the host-side specification/Python level.
 - M0.2 is passed and accepted: the source implementation is committed, the six-suite regression passed from a clean checkout with the source commit recorded as Git HEAD, and refreshed evidence is committed separately.
-- M0.3 includes 77 directed reference-model tests, four semantic vectors with 30 checkpoints, and M0.3.4 randomized replay with three fixed seeded streams (11,100 events) and 12 complete snapshots. REF-013 directed coverage includes INV-001 through INV-020. M0.3.5 requirement traceability and M0.3.6 final acceptance remain open.
+- M0.3 includes 77 directed reference-model tests, four semantic vectors with 30 checkpoints, M0.3.4 randomized replay with three fixed seeded streams (11,100 events) and 12 complete snapshots, and M0.3.5 machine-readable traceability for 48 PROT/INV/REF identifiers. TRACE executes all 20 JSON-defined invariant corruption cases. M0.3.6 final acceptance remains open.
 - M0.4 shared C/SystemVerilog definitions are planned.
 - M0.5 regression automation is implemented in core form; final acceptance review remains open.
 
@@ -88,6 +94,7 @@ M0.2 acceptance is complete. When verification-relevant source or documentation 
 python3 -m compileall -q software verification/python
 python3 verification/python/vector_generation/generate_m02_vectors.py --check
 python3 verification/python/semantic_vectors/run_semantic_vectors.py
+python3 verification/python/traceability/run_traceability.py
 python3 verification/python/run_m0_regression.py --timeout 180
 ```
 

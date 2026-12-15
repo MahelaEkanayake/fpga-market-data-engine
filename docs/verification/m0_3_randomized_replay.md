@@ -1,6 +1,6 @@
 # M0.3.4 — Deterministic Randomized Order-Book Replay
 
-**Status:** Implemented at the Python verification layer; registered as the `RND` suite. M0.3 as a whole remains open pending complete REF-001–REF-015 review and final commit-bound acceptance.
+**Status:** Implemented at the Python verification layer; registered as the `RND` suite. M0.3.5 now provides machine-readable PROT/INV/REF traceability through the TRACE suite. M0.3 as a whole remains open pending formal review of that mapping and M0.3.6 final commit-bound acceptance.
 
 ## 1. Purpose and boundary
 

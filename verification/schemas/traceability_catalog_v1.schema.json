@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "traceability_catalog_v1.schema.json",
+  "title": "M0 verification traceability catalogue v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalog_id",
+    "catalog_type",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "catalog_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalog_type": {
+      "enum": [
+        "protocol_requirements",
+        "invariant_cases",
+        "reference_requirements"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "pathRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "file",
+            "directory",
+            "glob",
+            "script",
+            "runner",
+            "unittest",
+            "implementation",
+            "catalogue_entries"
+          ]
+        },
+        "expected_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "method": {
+          "type": "string"
+        },
+        "selectors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "identifier": {
+          "type": "string"
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "requirement",
+        "implementation_files",
+        "tests",
+        "suite_ids",
+        "vector_references",
+        "evidence_files",
+        "python_status",
+        "hardware_status",
+        "verification_layer",
+        "notes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(PROT|INV|REF)-[0-9]{3}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requirement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "implementation_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "tests": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/pathRef"
+          }
+        },
+        "suite_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "vector_references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pathRef"
+          }
+        },
+        "evidence_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "python_status": {
+          "enum": [
+            "PASS",
+            "PARTIAL",
+            "OPEN",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "hardware_status": {
+          "enum": [
+            "PENDING",
+            "PARTIAL",
+            "PASS",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "verification_layer": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "setup": {
+          "type": "object"
+        },
+        "seed_order": {
+          "type": "object"
+        },
+        "mutation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "arguments"
+          ],
+          "properties": {
+            "operation": {
+              "type": "string"
+            },
+            "arguments": {
+              "type": "object"
+            }
+          }
+        },
+        "expected_violation_codes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^INV-[0-9]{3}$"
+          }
+        },
+        "json_case_coverage": {
+          "type": "string"
+        },
+        "case_catalogue_references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pathRef"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "catalog_type": {
+            "const": "invariant_cases"
+          }
+        },
+        "required": [
+          "catalog_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "entries": {
+            "items": {
+              "required": [
+                "setup",
+                "seed_order",
+                "mutation",
+                "expected_violation_codes"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

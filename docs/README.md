@@ -2,7 +2,7 @@
 
 This directory contains the engineering documentation for the **FPGA-Accelerated Real-Time Financial Market Data Processing Engine**.
 
-- **Documentation baseline:** 14 December 2026
+- **Documentation baseline:** 15 December 2026
 - **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 - **RTL language:** SystemVerilog
 
@@ -39,7 +39,8 @@ repository-root/
 │       ├── m0_3_reference_model.md
 │       ├── m0_3_reference_model_requirements.md
 │       ├── m0_3_semantic_vectors.md
-│       └── m0_3_randomized_replay.md
+│       ├── m0_3_randomized_replay.md
+│       └── verification_id_master_index.md
 ├── software/
 │   ├── python/event_serializer.py
 │   └── reference_engine/            # independent Python order-book oracle
@@ -52,10 +53,23 @@ repository-root/
 └── verification/
     ├── schemas/
     │   ├── README.md
-    │   └── normalized_event_v1.schema.json
+    │   ├── normalized_event_v1.schema.json
+    │   ├── semantic_order_book_v1.schema.json
+    │   ├── randomized_order_book_v1.schema.json
+    │   ├── traceability_catalog_v1.schema.json
+    │   ├── verification_id_master_index_v1.schema.json
+    │   └── prot013_schema_regression_manifest_v1.schema.json
     ├── suite_registry.json
+    ├── traceability/
+    │   ├── README.md
+    │   ├── protocol_requirements_v1.json
+    │   ├── invariant_cases_v1.json
+    │   ├── reference_requirements_v1.json
+    │   ├── verification_id_master_index_v1.json
+    │   └── prot013_schema_regression_manifest_v1.json
     ├── python/run_m0_regression.py
-    ├── python/{vector_generation,golden_vector_tests,negative_tests,protocol_tests,reference_model_tests,semantic_vectors}/
+    ├── python/traceability/
+    ├── python/{vector_generation,golden_vector_tests,negative_tests,protocol_tests,reference_model_tests,semantic_vectors,randomized_replay,traceability}/
     ├── vectors/
     │   ├── README.md
     │   └── {golden_vectors,negative_test_vectors,protocol_test_vectors,generated_vectors,reference_model_vectors}/
@@ -69,7 +83,7 @@ repository-root/
 
 | Document | Version | Status |
 |---|---:|---|
-| [System Requirements](requirements/system_requirements.md) | 0.10 | Architecture baseline established; M0.1 and M0.2 accepted at the host-side level; M0.3.1–M0.3.4 implemented at the Python level; M0.3.5–M0.5 acceptance and hardware implementation remain pending |
+| [System Requirements](requirements/system_requirements.md) | 0.10 | Architecture baseline established; M0.1 and M0.2 accepted at the host-side level; M0.3.1–M0.3.5 implemented at the Python level; M0.3.5 acceptance review, M0.3.6 final acceptance, M0.5 acceptance and hardware implementation remain pending |
 
 The SRD owns system scope, external behaviour, functional/software requirements, capacities, validity, reset/recovery requirements and provisional performance objectives.
 
@@ -108,13 +122,14 @@ See the [root-level diagram catalogue](../diagrams/README.md). All 18 diagrams a
 
 | Document | Version | Status |
 |---|---:|---|
-| [Verification Plan](verification/verification_plan.md) | 0.18 | M0.1 and M0.2 accepted at the host-side level; M0.3.1–M0.3.4 implemented at the Python level; M0.3.5–M0.5 acceptance and hardware verification remain open |
+| [Verification Plan](verification/verification_plan.md) | 0.20 | M0.1 and M0.2 accepted at the host-side level; M0.3.1–M0.3.5 implemented at the Python level; M0.3.6 final acceptance and M0.5 acceptance remain open; hardware verification remains pending |
 | [M0.1 Event Traceability](verification/m0_1_event_traceability.md) | Accepted — host-side contract review | Six-operation field-to-implementation/test matrix; PROT-008 configured-session API and PROT-012 metadata boundaries pass; PROT-013 validates PROT fixtures and NT-001..NT-007 negative inputs against the schema with per-fixture validator/property assertions |
 | [M0.3.4 Randomized Replay](verification/m0_3_randomized_replay.md) | 1.0.0 | Three fixed seeded streams; 11,100 frozen events; 12 full checkpoints; RND suite |
+| [Verification ID Master Index](verification/verification_id_master_index.md) | v1 | Machine-readable PROT-001..013, INV-001..020 and REF-001..015 catalogues; TRACE suite and JSON-driven invariant corruption cases |
 
-The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. M0.1 and M0.2 are accepted at the host-side contract/tooling level; M0.3.1–M0.3.4 are implemented at the Python level; M0.3.5–M0.5 acceptance remains open. The normalized-event schema defines the event field and profile contract; the semantic and randomized order-book schemas define the versioned stateful replay formats. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
+The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. M0.1 and M0.2 are accepted at the host-side contract/tooling level; M0.3.1–M0.3.5 are implemented at the Python level; M0.3.5 acceptance review, M0.3.6 final acceptance and M0.5 acceptance remain open. The normalized-event schema defines the event field and profile contract; the semantic and randomized order-book schemas define the versioned stateful replay formats. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
 
-The independent Python order-book reference model is implemented under `../software/reference_engine/`. Its directed regression contains 77 tests and is registered as REF. The first semantic-vector set contains four scenarios and 30 complete per-event checkpoints and is registered as SEM. M0.3.4 deterministic randomized replay is registered as RND: three fixed seeded streams, 11,100 events, per-event invariants/results/digests and 12 complete snapshots. M0.3 remains open pending complete REF-001..REF-015 acceptance mapping and final acceptance.
+The machine-readable PROT/INV/REF catalogues are under `../verification/traceability/`; the human-readable [`verification_id_master_index.md`](verification/verification_id_master_index.md) is generated from them and checked by TRACE. The REF-013 entry links directly to the 20 JSON-defined INV corruption cases, and TRACE checks those case-catalogue selectors. The independent Python order-book reference model is implemented under `../software/reference_engine/`. Its directed regression contains 77 tests and is registered as REF. The first semantic-vector set contains four scenarios and 30 complete per-event checkpoints and is registered as SEM. M0.3.4 deterministic randomized replay is registered as RND: three fixed seeded streams, 11,100 events, per-event invariants/results/digests and 12 complete snapshots. M0.3.5 machine-readable PROT/INV/REF traceability is implemented and registered as TRACE; M0.3.5 acceptance review and M0.3.6 final acceptance remain open.
 
 ## 5. Performance Analysis
 
@@ -182,7 +197,7 @@ python -m compileall -q software verification/python
 python verification/python/run_m0_regression.py --timeout 180
 ```
 
-The seven-suite unified regression (GV, GEN, NT, PROT, REF, SEM and RND) refreshes the suite evidence logs and the generated results block in `m0_progress_dashboard.md`. For commit-bound evidence, commit verification-relevant source changes first and start the regression with a clean Git working tree. The combined log records the source `HEAD`, pre-run Git state, Python environment, suite outcomes and source-manifest hash.
+The eight-suite unified regression (GV, GEN, NT, PROT, REF, SEM, RND and TRACE) refreshes the suite evidence logs and the generated results block in `m0_progress_dashboard.md`. For commit-bound evidence, commit verification-relevant source changes first and start the regression with a clean Git working tree. The combined log records the source `HEAD`, pre-run Git state, Python environment, suite outcomes and source-manifest hash.
 
 These checks cover only the registered host-side Python/schema/reference suites. They do not run RTL simulation, Vivado implementation, DMA integration or physical-board tests.
 
@@ -191,4 +206,5 @@ These checks cover only the registered host-side Python/schema/reference suites.
 - [`verification/m0_1_event_traceability.md`](verification/m0_1_event_traceability.md) — M0.1 normalized-event field and test traceability.
 - [`verification/m0_3_reference_model_requirements.md`](verification/m0_3_reference_model_requirements.md) — REF-001 through REF-015 requirement-to-evidence matrix.
 - [`verification/m0_3_randomized_replay.md`](verification/m0_3_randomized_replay.md) — M0.3.4 deterministic algorithm, fixed seeds, frozen corpus, replay procedure and acceptance evidence.
+- [`verification/verification_id_master_index.md`](verification/verification_id_master_index.md) — PROT/INV/REF master index and direct links to machine-readable catalogues, test methods and vector sets.
 - [`verification/m0_3_semantic_vectors.md`](verification/m0_3_semantic_vectors.md) — versioned stateful event-vector format and execution procedure.

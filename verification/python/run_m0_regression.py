@@ -5,7 +5,7 @@ Default command (all active suites):
     python3 verification/python/run_m0_regression.py
 
 Optional focused run:
-    python3 verification/python/run_m0_regression.py --only REF PROT RND
+    python3 verification/python/run_m0_regression.py --only REF PROT RND TRACE
 
 Exit codes:
     0 = every active suite selected for the run passed
@@ -105,6 +105,7 @@ def source_manifest_hash() -> str:
         REPO_ROOT / "verification" / "python",
         REPO_ROOT / "verification" / "vectors",
         REPO_ROOT / "verification" / "schemas",
+        REPO_ROOT / "verification" / "traceability",
         REGISTRY_PATH,
         REPO_ROOT / "diagrams",
     ]
@@ -252,7 +253,7 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description="Run the registry-defined M0 Python regression suites.")
     parser.add_argument("--only", nargs="+", metavar="SUITE",
-                        help="Run only selected active suite IDs (GV GEN NT PROT REF SEM RND).")
+                        help="Run only selected active suite IDs (GV GEN NT PROT REF SEM RND TRACE).")
     parser.add_argument("--timeout", type=int, default=300,
                         help="Maximum seconds per suite runner (default: 300).")
     args = parser.parse_args()

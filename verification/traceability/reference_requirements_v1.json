@@ -1,0 +1,861 @@
+{
+  "schema_version": 1,
+  "catalog_id": "M0-REFERENCE-REQUIREMENTS-V1",
+  "catalog_type": "reference_requirements",
+  "description": "Machine-readable REF-001..REF-015 requirements and trace links to unit-test methods, semantic/randomized vectors, suites and evidence.",
+  "entries": [
+    {
+      "id": "REF-001",
+      "title": "Model construction and empty state",
+      "requirement": "Empty order map and price-level map; no best bid/ask; spread unavailable; zero order/level counts.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_book_state.py",
+          "kind": "unittest",
+          "method": "test_empty_book"
+        }
+      ],
+      "suite_ids": [
+        "REF"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_reference_model",
+      "notes": "Directed unit-test evidence; no standalone event JSON is required for initial empty-state construction.",
+      "json_case_coverage": "directed_unit_tests"
+    },
+    {
+      "id": "REF-002",
+      "title": "Basic order and price-level state",
+      "requirement": "BUY/SELL orders; create and reuse a (side, price) level; separate BUY and SELL levels at the same numeric price.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_book_state.py",
+          "kind": "unittest",
+          "method": "test_derived_aggregates_and_sorted_levels"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_add.py",
+          "kind": "unittest",
+          "method": "test_add_buy_and_sell"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_add.py",
+          "kind": "unittest",
+          "method": "test_same_price_opposite_sides_are_distinct_levels"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "SEM"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/reference_model_vectors/semantic_order_book_v1.json",
+          "kind": "file",
+          "selectors": [
+            "SEM-001-TWO-SIDED-LIFECYCLE"
+          ]
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/semantic_vectors.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_reference_model",
+      "notes": "Directed tests cover construction and level aggregation; semantic vector adds a complete stateful lifecycle.",
+      "json_case_coverage": "semantic_and_or_randomized_vectors_plus_directed_tests"
+    },
+    {
+      "id": "REF-003",
+      "title": "FIFO priority",
+      "requirement": "Append multiple orders at one level; preserve insertion priority; remove head, middle and tail without reordering survivors.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_add.py",
+          "kind": "unittest",
+          "method": "test_same_price_add_appends_fifo"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_cancel.py",
+          "kind": "unittest",
+          "method": "test_partial_cancel_preserves_fifo_and_adjusts_aggregate"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_delete.py",
+          "kind": "unittest",
+          "method": "test_delete_middle_order_unlinks_only_that_order"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_m03_directed_coverage.py",
+          "kind": "unittest",
+          "method": "test_fifo_head_tail_delete_and_tail_cancel_preserve_survivor_order"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "SEM",
+        "RND"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/reference_model_vectors/semantic_order_book_v1.json",
+          "kind": "file",
+          "selectors": [
+            "SEM-003-REPLACE-LOSES-FIFO-PRIORITY"
+          ]
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/semantic_vectors.log",
+        "verification/reports/evidence/randomized_replay.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_reference_model",
+      "notes": "FIFO ordering is checked by directed tests and the same-price REPLACE semantic scenario.",
+      "json_case_coverage": "semantic_and_or_randomized_vectors_plus_directed_tests"
+    },
+    {
+      "id": "REF-004",
+      "title": "Price ordering and best prices",
+      "requirement": "BUY levels descending; SELL levels ascending; best bid/ask updates and empty-side handling.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_book_state.py",
+          "kind": "unittest",
+          "method": "test_derived_aggregates_and_sorted_levels"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_book_state.py",
+          "kind": "unittest",
+          "method": "test_one_side_can_be_empty"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_m03_directed_coverage.py",
+          "kind": "unittest",
+          "method": "test_sorted_level_insertions_and_best_price_promotion"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "SEM"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/reference_model_vectors/semantic_order_book_v1.json",
+          "kind": "file",
+          "selectors": [
+            "SEM-002-PRICE-SORTING-AND-PROMOTION"
+          ]
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/semantic_vectors.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_reference_model",
+      "notes": "Directed ordering checks and SEM-002 compare complete level order and best-price promotion.",
+      "json_case_coverage": "semantic_and_or_randomized_vectors_plus_directed_tests"
+    },
+    {
+      "id": "REF-005",
+      "title": "ADD semantics",
+      "requirement": "New order, existing level, new best/middle/worst level, duplicate active ID, zero/invalid quantity and configured capacity boundary.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_add.py",
+          "kind": "unittest",
+          "method": "test_add_buy_and_sell"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_add.py",
+          "kind": "unittest",
+          "method": "test_same_price_add_appends_fifo"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_add.py",
+          "kind": "unittest",
+          "method": "test_duplicate_active_order_id_rejected_atomically"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_add.py",
+          "kind": "unittest",
+          "method": "test_zero_quantity_rejected"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_add.py",
+          "kind": "unittest",
+          "method": "test_zero_price_rejected"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_add.py",
+          "kind": "unittest",
+          "method": "test_order_capacity_fault_invalidates_book"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_m03_directed_coverage.py",
+          "kind": "unittest",
+          "method": "test_add_accepts_maximum_model_field_boundaries"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_m03_directed_coverage.py",
+          "kind": "unittest",
+          "method": "test_add_rejects_model_field_underflow_and_overflow_atomically"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "SEM",
+        "RND"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/reference_model_vectors/semantic_order_book_v1.json",
+          "kind": "file",
+          "selectors": [
+            "SEM-001-TWO-SIDED-LIFECYCLE",
+            "SEM-002-PRICE-SORTING-AND-PROMOTION"
+          ]
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/semantic_vectors.log",
+        "verification/reports/evidence/randomized_replay.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_reference_model",
+      "notes": "Stateful event coverage is broadened by SEM and RND; directed edge cases remain in REF.",
+      "json_case_coverage": "semantic_and_or_randomized_vectors_plus_directed_tests"
+    },
+    {
+      "id": "REF-006",
+      "title": "CANCEL semantics",
+      "requirement": "Partial cancel, exact full cancel, unknown order, zero quantity, over-remaining quantity and empty-level removal.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_cancel.py",
+          "kind": "unittest",
+          "method": "test_partial_cancel_preserves_fifo_and_adjusts_aggregate"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_cancel.py",
+          "kind": "unittest",
+          "method": "test_full_cancel_removes_order_and_preserves_other_ordering"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_cancel.py",
+          "kind": "unittest",
+          "method": "test_cancel_last_order_removes_price_level"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_cancel.py",
+          "kind": "unittest",
+          "method": "test_unknown_order_rejected_without_mutation"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_cancel.py",
+          "kind": "unittest",
+          "method": "test_excessive_cancel_rejected_without_mutation"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_cancel.py",
+          "kind": "unittest",
+          "method": "test_zero_cancel_rejected"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "SEM",
+        "RND"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/reference_model_vectors/semantic_order_book_v1.json",
+          "kind": "file",
+          "selectors": [
+            "SEM-001-TWO-SIDED-LIFECYCLE",
+            "SEM-004-REJECTION-ATOMICITY"
+          ]
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/semantic_vectors.log",
+        "verification/reports/evidence/randomized_replay.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_reference_model",
+      "notes": "Directed CANCEL cases plus semantic lifecycle and rejection atomicity.",
+      "json_case_coverage": "semantic_and_or_randomized_vectors_plus_directed_tests"
+    },
+    {
+      "id": "REF-007",
+      "title": "DELETE semantics",
+      "requirement": "Delete sole order and head/middle/tail order; verify order/level removal and unknown-ID rejection.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_delete.py",
+          "kind": "unittest",
+          "method": "test_delete_middle_order_unlinks_only_that_order"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_delete.py",
+          "kind": "unittest",
+          "method": "test_delete_only_order_removes_level"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_delete.py",
+          "kind": "unittest",
+          "method": "test_unknown_delete_rejected_atomically"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_delete.py",
+          "kind": "unittest",
+          "method": "test_delete_requires_zero_quantity"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_m03_directed_coverage.py",
+          "kind": "unittest",
+          "method": "test_fifo_head_tail_delete_and_tail_cancel_preserve_survivor_order"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "SEM",
+        "RND"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/reference_model_vectors/semantic_order_book_v1.json",
+          "kind": "file",
+          "selectors": [
+            "SEM-001-TWO-SIDED-LIFECYCLE",
+            "SEM-002-PRICE-SORTING-AND-PROMOTION"
+          ]
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/semantic_vectors.log",
+        "verification/reports/evidence/randomized_replay.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_reference_model",
+      "notes": "Directed deletion cases and semantic stateful scenarios.",
+      "json_case_coverage": "semantic_and_or_randomized_vectors_plus_directed_tests"
+    },
+    {
+      "id": "REF-008",
+      "title": "EXECUTE semantics",
+      "requirement": "Partial/full execution, stored order price use, remaining quantity and aggregate updates.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_execute.py",
+          "kind": "unittest",
+          "method": "test_partial_execute_preserves_fifo_and_updates_quantity"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_execute.py",
+          "kind": "unittest",
+          "method": "test_full_execute_removes_order"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_execute.py",
+          "kind": "unittest",
+          "method": "test_full_execute_of_only_order_removes_level"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_execute.py",
+          "kind": "unittest",
+          "method": "test_unknown_order_rejected_without_mutation"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_execute.py",
+          "kind": "unittest",
+          "method": "test_execution_larger_than_remaining_rejected"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "SEM",
+        "RND"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/reference_model_vectors/semantic_order_book_v1.json",
+          "kind": "file",
+          "selectors": [
+            "SEM-001-TWO-SIDED-LIFECYCLE",
+            "SEM-003-REPLACE-LOSES-FIFO-PRIORITY"
+          ]
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/semantic_vectors.log",
+        "verification/reports/evidence/randomized_replay.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_reference_model",
+      "notes": "Directed execute tests plus semantic lifecycle vectors.",
+      "json_case_coverage": "semantic_and_or_randomized_vectors_plus_directed_tests"
+    },
+    {
+      "id": "REF-009",
+      "title": "EXECUTE_WITH_PRICE semantics",
+      "requirement": "Partial/full quantity reduction; stored display price remains unchanged; no execution-price or Printable metadata enters the book-only contract.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_execute_with_price.py",
+          "kind": "unittest",
+          "method": "test_execute_with_price_reduces_book"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_execute_with_price.py",
+          "kind": "unittest",
+          "method": "test_execute_with_price_is_a_quantity_reduction"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_execute_with_price.py",
+          "kind": "unittest",
+          "method": "test_execute_with_price_does_not_change_resting_price"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_execute_with_price.py",
+          "kind": "unittest",
+          "method": "test_full_execution_removes_order"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_execute_with_price.py",
+          "kind": "unittest",
+          "method": "test_statistics_only_fields_are_reserved_zero"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_execute_with_price.py",
+          "kind": "unittest",
+          "method": "test_timestamp_must_fit_source_itch_width"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "SEM",
+        "RND"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/reference_model_vectors/semantic_order_book_v1.json",
+          "kind": "file",
+          "selectors": [
+            "SEM-001-TWO-SIDED-LIFECYCLE"
+          ]
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/semantic_vectors.log",
+        "verification/reports/evidence/randomized_replay.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_reference_model",
+      "notes": "Book-only operation deliberately reduces the resting order at its stored display price.",
+      "json_case_coverage": "semantic_and_or_randomized_vectors_plus_directed_tests"
+    },
+    {
+      "id": "REF-010",
+      "title": "REPLACE semantics",
+      "requirement": "Same-price and changed-price replacement, identifier change, empty old level, destination level insertion and invalid replacement cases.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_replace.py",
+          "kind": "unittest",
+          "method": "test_same_price_replacement_moves_to_fifo_tail"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_replace.py",
+          "kind": "unittest",
+          "method": "test_replacement_moves_to_existing_price_level_tail"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_replace.py",
+          "kind": "unittest",
+          "method": "test_replacement_creates_new_level_and_removes_empty_old_level"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_replace.py",
+          "kind": "unittest",
+          "method": "test_unknown_old_id_rejected_atomically"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_replace.py",
+          "kind": "unittest",
+          "method": "test_duplicate_new_id_rejected_atomically"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_replace.py",
+          "kind": "unittest",
+          "method": "test_replacement_works_at_full_order_capacity"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_replace.py",
+          "kind": "unittest",
+          "method": "test_old_level_slot_can_be_reused_when_full"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_replace.py",
+          "kind": "unittest",
+          "method": "test_level_capacity_fault_when_old_level_will_remain"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_m03_directed_coverage.py",
+          "kind": "unittest",
+          "method": "test_invalid_replace_fields_are_rejected_without_mutation"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "SEM",
+        "RND"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/reference_model_vectors/semantic_order_book_v1.json",
+          "kind": "file",
+          "selectors": [
+            "SEM-001-TWO-SIDED-LIFECYCLE",
+            "SEM-003-REPLACE-LOSES-FIFO-PRIORITY",
+            "SEM-004-REJECTION-ATOMICITY"
+          ]
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/semantic_vectors.log",
+        "verification/reports/evidence/randomized_replay.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_reference_model",
+      "notes": "REPLACE loses same-price FIFO priority by appending the replacement at the destination queue tail.",
+      "json_case_coverage": "semantic_and_or_randomized_vectors_plus_directed_tests"
+    },
+    {
+      "id": "REF-011",
+      "title": "Unsupported normalized-code rejection",
+      "requirement": "Codes 0x07, 0x08 and unknown codes are rejected atomically without displayed-book mutation.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_m03_directed_coverage.py",
+          "kind": "unittest",
+          "method": "test_all_unsupported_unsigned_8_bit_event_codes_rejected_atomically"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_sequences.py",
+          "kind": "unittest",
+          "method": "test_trade_event_is_rejected_without_displayed_book_mutation"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_sequences.py",
+          "kind": "unittest",
+          "method": "test_trade_reversal_is_rejected_without_displayed_book_mutation"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "RND"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/randomized_replay.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_reference_model",
+      "notes": "The six-operation book profile rejects all other unsigned 8-bit event codes; TRADE and TRADE_REVERSAL remain out of scope.",
+      "json_case_coverage": "directed_unit_tests"
+    },
+    {
+      "id": "REF-012",
+      "title": "Invalid-event atomicity",
+      "requirement": "Rejected semantic event leaves the prior displayed-book state unchanged and returns the specified error/outcome.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_add.py",
+          "kind": "unittest",
+          "method": "test_duplicate_active_order_id_rejected_atomically"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_cancel.py",
+          "kind": "unittest",
+          "method": "test_unknown_order_rejected_without_mutation"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_cancel.py",
+          "kind": "unittest",
+          "method": "test_excessive_cancel_rejected_without_mutation"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_execute.py",
+          "kind": "unittest",
+          "method": "test_execution_larger_than_remaining_rejected"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_delete.py",
+          "kind": "unittest",
+          "method": "test_unknown_delete_rejected_atomically"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_replace.py",
+          "kind": "unittest",
+          "method": "test_duplicate_new_id_rejected_atomically"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_sequences.py",
+          "kind": "unittest",
+          "method": "test_rejected_event_preserves_entire_logical_snapshot"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "SEM",
+        "RND"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/reference_model_vectors/semantic_order_book_v1.json",
+          "kind": "file",
+          "selectors": [
+            "SEM-004-REJECTION-ATOMICITY"
+          ]
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/semantic_vectors.log",
+        "verification/reports/evidence/randomized_replay.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_reference_model",
+      "notes": "SEM checks complete snapshots after rejected events; RND checks rejection atomicity throughout its frozen streams.",
+      "json_case_coverage": "semantic_and_or_randomized_vectors_plus_directed_tests"
+    },
+    {
+      "id": "REF-013",
+      "title": "Invariant checks",
+      "requirement": "Order/level membership, FIFO uniqueness, aggregate quantity/count, side sorting, best prices and spread remain consistent.",
+      "implementation_files": [
+        "software/reference_engine/invariants.py",
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_invariants_hold_after_mixed_operations"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_does_not_mutate_corrupted_state"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_invariants.py",
+          "kind": "unittest",
+          "method": "test_checker_detects_malformed_order_record_and_fifo_queue"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "RND"
+      ],
+      "vector_references": [],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/randomized_replay.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_reference_model",
+      "notes": "The directed invariant tests are supplemented by all 20 JSON-defined corruption cases in invariant_cases_v1.json; TRACE executes the cases and REF verifies the invariant checker in the directed model suite.",
+      "json_case_coverage": "invariant_catalogue_and_directed_tests",
+      "case_catalogue_references": [
+        {
+          "path": "verification/traceability/invariant_cases_v1.json",
+          "kind": "catalogue_entries",
+          "selectors": [
+            "INV-001",
+            "INV-002",
+            "INV-003",
+            "INV-004",
+            "INV-005",
+            "INV-006",
+            "INV-007",
+            "INV-008",
+            "INV-009",
+            "INV-010",
+            "INV-011",
+            "INV-012",
+            "INV-013",
+            "INV-014",
+            "INV-015",
+            "INV-016",
+            "INV-017",
+            "INV-018",
+            "INV-019",
+            "INV-020"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "REF-014",
+      "title": "Mixed directed sequence",
+      "requirement": "Multiple event types on both sides; compare complete expected state after every event.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/reference_model_tests/test_sequences.py",
+          "kind": "unittest",
+          "method": "test_two_sided_book_lifecycle"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_sequences.py",
+          "kind": "unittest",
+          "method": "test_fifo_survives_multiple_partial_updates"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_m03_directed_coverage.py",
+          "kind": "unittest",
+          "method": "test_complete_snapshot_checkpoint_after_every_event"
+        }
+      ],
+      "suite_ids": [
+        "REF",
+        "SEM",
+        "RND"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/reference_model_vectors/semantic_order_book_v1.json",
+          "kind": "file",
+          "selectors": [
+            "SEM-001-TWO-SIDED-LIFECYCLE",
+            "SEM-002-PRICE-SORTING-AND-PROMOTION",
+            "SEM-003-REPLACE-LOSES-FIFO-PRIORITY",
+            "SEM-004-REJECTION-ATOMICITY"
+          ]
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/semantic_vectors.log",
+        "verification/reports/evidence/randomized_replay.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_reference_model",
+      "notes": "SEM compares complete expected snapshots after each of the 30 ordered events.",
+      "json_case_coverage": "semantic_and_or_randomized_vectors_plus_directed_tests"
+    },
+    {
+      "id": "REF-015",
+      "title": "Deterministic randomized sequence",
+      "requirement": "Fixed seed, saved event sequence, invariant checks after each event and reproducible expected-state output.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/randomized_replay/run_randomized_replay.py",
+          "kind": "runner"
+        },
+        {
+          "path": "verification/python/randomized_replay/generate_randomized_replay.py",
+          "kind": "implementation"
+        },
+        {
+          "path": "verification/python/randomized_replay/random_stream.py",
+          "kind": "implementation"
+        }
+      ],
+      "suite_ids": [
+        "RND"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/reference_model_vectors/randomized_order_book_v1.json",
+          "kind": "file",
+          "selectors": [
+            "RND-00100-SEED-20261214",
+            "RND-01000-SEED-20261215",
+            "RND-10000-SEED-20261216"
+          ]
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/randomized_replay.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "python_reference_model",
+      "notes": "RND verifies known answers, byte-identical regeneration, per-event outputs/invariants/digests and complete saved snapshots.",
+      "json_case_coverage": "semantic_and_or_randomized_vectors_plus_directed_tests"
+    }
+  ]
+}

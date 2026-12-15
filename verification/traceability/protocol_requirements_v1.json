@@ -1,0 +1,483 @@
+{
+  "schema_version": 1,
+  "catalog_id": "M0-PROTOCOL-REQUIREMENTS-V1",
+  "catalog_type": "protocol_requirements",
+  "description": "Machine-readable map of PROT-001..PROT-013 to scripts, fixture sets, schemas and host-side evidence. Hardware status is tracked separately.",
+  "entries": [
+    {
+      "id": "PROT-001",
+      "title": "Logical field contract",
+      "requirement": "Valid vectors cover the six supported event types; verify field widths, field-validity rules and unused-field zeroing.",
+      "implementation_files": [
+        "software/python/event_serializer.py",
+        "verification/python/protocol_tests/common.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/protocol_tests/test_prot001.py",
+          "kind": "script",
+          "identifier": "PROT-001"
+        },
+        {
+          "path": "verification/python/protocol_tests/run_all_prot_tests.py",
+          "kind": "runner"
+        }
+      ],
+      "suite_ids": [
+        "PROT"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/protocol_test_vectors/prot001",
+          "kind": "directory",
+          "expected_count": 8
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/protocol_tests.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "host_python_reference",
+      "notes": "Eight valid examples are accepted and serialized; broad field matrices are covered by PROT-010/011 and schema checks by PROT-013."
+    },
+    {
+      "id": "PROT-002",
+      "title": "Canonical 59-byte serializer",
+      "requirement": "Check byte-for-byte output for the nine supplied canonical images, including 64-bit IDs, sequence, timestamp and boundary prices/quantities.",
+      "implementation_files": [
+        "software/python/event_serializer.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/protocol_tests/test_prot002.py",
+          "kind": "script",
+          "identifier": "PROT-002"
+        },
+        {
+          "path": "verification/python/protocol_tests/run_all_prot_tests.py",
+          "kind": "runner"
+        }
+      ],
+      "suite_ids": [
+        "PROT"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/protocol_test_vectors/prot002",
+          "kind": "directory",
+          "expected_count": 9
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/protocol_tests.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "host_python_reference",
+      "notes": "Nine canonical images are compared byte-for-byte."
+    },
+    {
+      "id": "PROT-003",
+      "title": "Canonical padding",
+      "requirement": "Verify the seven zero pad bits in the canonical 59-byte image; reject a non-zero pad-bit mutation. Reserved/unused event fields are checked by PROT-010/PROT-011.",
+      "implementation_files": [
+        "software/python/event_serializer.py",
+        "verification/python/protocol_tests/common.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/protocol_tests/test_prot003.py",
+          "kind": "script",
+          "identifier": "PROT-003"
+        },
+        {
+          "path": "verification/python/protocol_tests/run_all_prot_tests.py",
+          "kind": "runner"
+        }
+      ],
+      "suite_ids": [
+        "PROT"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/protocol_test_vectors/prot003/prot003_padding.json",
+          "kind": "file"
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/protocol_tests.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "host_python_reference",
+      "notes": "Python reference checker validates the seven padding bits; RTL receiver rejection remains pending."
+    },
+    {
+      "id": "PROT-004",
+      "title": "AXI4-Stream mapping",
+      "requirement": "Verify lane 0 is TDATA[7:0], beat 0/1 byte placement, TKEEP and per-event TLAST.",
+      "implementation_files": [
+        "verification/python/protocol_tests/common.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/protocol_tests/test_prot004.py",
+          "kind": "script",
+          "identifier": "PROT-004"
+        },
+        {
+          "path": "verification/python/protocol_tests/run_all_prot_tests.py",
+          "kind": "runner"
+        }
+      ],
+      "suite_ids": [
+        "PROT"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/protocol_test_vectors/prot004/prot004_axi_mapping.json",
+          "kind": "file"
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/protocol_tests.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "host_python_reference",
+      "notes": "Python reference mapping only; AXI RTL implementation and simulation remain pending."
+    },
+    {
+      "id": "PROT-005",
+      "title": "64-byte staging adapter",
+      "requirement": "Verify 59 canonical bytes plus five zero slot-padding bytes; reject non-zero slot padding and invalid lengths.",
+      "implementation_files": [
+        "verification/python/protocol_tests/common.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/protocol_tests/test_prot005.py",
+          "kind": "script",
+          "identifier": "PROT-005"
+        },
+        {
+          "path": "verification/python/protocol_tests/run_all_prot_tests.py",
+          "kind": "runner"
+        }
+      ],
+      "suite_ids": [
+        "PROT"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/protocol_test_vectors/prot005/prot005_staging_slots.json",
+          "kind": "file"
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/protocol_tests.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "host_python_reference",
+      "notes": "Python reference staging-slot checks only; PL adapter implementation remains pending."
+    },
+    {
+      "id": "PROT-006",
+      "title": "DMA batch framing",
+      "requirement": "One slot, multiple slots, batch boundaries and back-to-back batches; TLAST remains per event, not per batch.",
+      "implementation_files": [
+        "verification/python/protocol_tests/common.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/protocol_tests/test_prot006.py",
+          "kind": "script",
+          "identifier": "PROT-006"
+        },
+        {
+          "path": "verification/python/protocol_tests/run_all_prot_tests.py",
+          "kind": "runner"
+        }
+      ],
+      "suite_ids": [
+        "PROT"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/protocol_test_vectors/prot006/prot006_dma_batches.json",
+          "kind": "file"
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/protocol_tests.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "host_python_reference",
+      "notes": "Python reference framing checks only; actual DMA/PL path remains pending."
+    },
+    {
+      "id": "PROT-007",
+      "title": "Stream backpressure",
+      "requirement": "Random stalls on TREADY; source TVALID, TDATA, TKEEP and TLAST remain stable until handshake.",
+      "implementation_files": [
+        "verification/python/protocol_tests/common.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/protocol_tests/test_prot007.py",
+          "kind": "script",
+          "identifier": "PROT-007"
+        },
+        {
+          "path": "verification/python/protocol_tests/run_all_prot_tests.py",
+          "kind": "runner"
+        }
+      ],
+      "suite_ids": [
+        "PROT"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/protocol_test_vectors/prot007/prot007_backpressure.json",
+          "kind": "file"
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/protocol_tests.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "host_python_reference",
+      "notes": "Python handshake reference model only; RTL stall assertions remain pending."
+    },
+    {
+      "id": "PROT-008",
+      "title": "Event/session validation",
+      "requirement": "Exercise OrderBook(expected_session_id=...); matching session applies; stale/future session returns SESSION_MISMATCH without book mutation; unconfigured behaviour is explicit.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/protocol_tests/test_prot008.py",
+          "kind": "script",
+          "identifier": "PROT-008"
+        },
+        {
+          "path": "verification/python/protocol_tests/run_all_prot_tests.py",
+          "kind": "runner"
+        }
+      ],
+      "suite_ids": [
+        "PROT"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/protocol_test_vectors/prot008/prot008_session_validation.json",
+          "kind": "file"
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/protocol_tests.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "host_python_reference",
+      "notes": "Configured Python OrderBook session API passes; receiving-hardware enforcement remains pending."
+    },
+    {
+      "id": "PROT-009",
+      "title": "Unsupported event-code rejection",
+      "requirement": "Reject 0x07, 0x08, zero, and other unsupported normalized event codes without book mutation.",
+      "implementation_files": [
+        "verification/python/protocol_tests/common.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/protocol_tests/test_prot009.py",
+          "kind": "script",
+          "identifier": "PROT-009"
+        },
+        {
+          "path": "verification/python/protocol_tests/run_all_prot_tests.py",
+          "kind": "runner"
+        }
+      ],
+      "suite_ids": [
+        "PROT"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/protocol_test_vectors/prot009",
+          "kind": "directory",
+          "expected_count": 5
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/protocol_tests.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "host_python_reference",
+      "notes": "Five unsupported/invalid normalized event-code fixtures are checked."
+    },
+    {
+      "id": "PROT-010",
+      "title": "Reserved-zero and timestamp bounds",
+      "requirement": "Reject non-zero execution-price, Match Number or event-flag fields; reject timestamps with non-zero upper 16 bits.",
+      "implementation_files": [
+        "software/python/event_serializer.py",
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/protocol_tests/test_prot010.py",
+          "kind": "script",
+          "identifier": "PROT-010"
+        },
+        {
+          "path": "verification/python/protocol_tests/run_all_prot_tests.py",
+          "kind": "runner"
+        }
+      ],
+      "suite_ids": [
+        "PROT"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/protocol_test_vectors/prot010",
+          "kind": "directory",
+          "expected_count": 5
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/protocol_tests.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "host_python_reference",
+      "notes": "Reserved-zero fields, timestamp bounds and exact object-shape checks pass."
+    },
+    {
+      "id": "PROT-011",
+      "title": "Event-specific field validity matrix",
+      "requirement": "For all six operations, reject zero required values and non-zero unused values; reject equal REPLACE IDs; prove no mutation in the reference model.",
+      "implementation_files": [
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/protocol_tests/test_prot011.py",
+          "kind": "script",
+          "identifier": "PROT-011"
+        },
+        {
+          "path": "verification/python/protocol_tests/run_all_prot_tests.py",
+          "kind": "runner"
+        }
+      ],
+      "suite_ids": [
+        "PROT"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/protocol_test_vectors/prot011",
+          "kind": "directory",
+          "expected_count": 30
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/protocol_tests.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "host_python_reference",
+      "notes": "Thirty event-specific negative fixtures exercise the six-operation validity matrix and atomicity."
+    },
+    {
+      "id": "PROT-012",
+      "title": "Metadata boundaries and canonical field extraction",
+      "requirement": "Check zero/maximum/invalid ranges for feed sequence, ITCH timestamp and session ID; validate expected-session configuration; prove field values survive canonical serialization/extraction; accept filtered-event sequence gaps.",
+      "implementation_files": [
+        "software/python/event_serializer.py",
+        "software/reference_engine/model.py"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/protocol_tests/test_prot012.py",
+          "kind": "script",
+          "identifier": "PROT-012"
+        },
+        {
+          "path": "verification/python/protocol_tests/run_all_prot_tests.py",
+          "kind": "runner"
+        }
+      ],
+      "suite_ids": [
+        "PROT"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/vectors/protocol_test_vectors/prot012/prot012_metadata_boundaries.json",
+          "kind": "file"
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/protocol_tests.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "host_python_reference",
+      "notes": "Metadata endpoints, invalid boundaries and canonical extraction pass."
+    },
+    {
+      "id": "PROT-013",
+      "title": "Automated JSON Schema fixture regression",
+      "requirement": "Meta-validate Draft 2020-12 normalized-event schema; validate all discovered PROT normalized-event instances; require each NT-001..NT-007 input to demonstrate its expected validator/property (with documented companion enum errors for float/Boolean); guard fixture inventory and retain explicit REPLACE inequality exception.",
+      "implementation_files": [
+        "verification/python/protocol_tests/test_prot013.py",
+        "verification/schemas/normalized_event_v1.schema.json"
+      ],
+      "tests": [
+        {
+          "path": "verification/python/protocol_tests/test_prot013.py",
+          "kind": "script",
+          "identifier": "PROT-013"
+        },
+        {
+          "path": "verification/python/protocol_tests/run_all_prot_tests.py",
+          "kind": "runner"
+        }
+      ],
+      "suite_ids": [
+        "PROT"
+      ],
+      "vector_references": [
+        {
+          "path": "verification/traceability/prot013_schema_regression_manifest_v1.json",
+          "kind": "file"
+        },
+        {
+          "path": "verification/vectors/protocol_test_vectors/prot*/*.json",
+          "kind": "glob",
+          "expected_count": 64
+        },
+        {
+          "path": "verification/vectors/negative_test_vectors/nt*.json",
+          "kind": "glob",
+          "expected_count": 7
+        }
+      ],
+      "evidence_files": [
+        "verification/reports/evidence/protocol_tests.log"
+      ],
+      "python_status": "PASS",
+      "hardware_status": "PENDING",
+      "verification_layer": "host_python_reference",
+      "notes": "PROT-013 reads its versioned manifest; the schema can express field constraints but cross-property REPLACE ID inequality is independently checked by semantic validation."
+    }
+  ]
+}

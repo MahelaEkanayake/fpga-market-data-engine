@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prot013_schema_regression_manifest_v1.schema.json",
+  "title": "PROT-013 schema regression manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "manifest_id",
+    "schema_path",
+    "protocol_fixture_glob",
+    "expected_protocol_fixture_count",
+    "expected_protocol_event_count",
+    "prot001_expected_event_count",
+    "negative_fixture_glob",
+    "expected_negative_fixture_ids",
+    "documented_schema_exception_fixtures",
+    "schema_exception_rationale"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "manifest_id": {
+      "const": "PROT-013-SCHEMA-REGRESSION-MANIFEST-V1"
+    },
+    "schema_path": {
+      "type": "string"
+    },
+    "protocol_fixture_glob": {
+      "type": "string"
+    },
+    "expected_protocol_fixture_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "expected_protocol_event_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "prot001_expected_event_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "negative_fixture_glob": {
+      "type": "string"
+    },
+    "expected_negative_fixture_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^NT[0-9]{3}$"
+      }
+    },
+    "documented_schema_exception_fixtures": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "schema_exception_rationale": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

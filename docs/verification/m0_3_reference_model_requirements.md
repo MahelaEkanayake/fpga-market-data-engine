@@ -1,6 +1,6 @@
 # M0.3 — Reference Model Requirements and Traceability
 
-**Authority:** `verification_plan.md` defines milestone acceptance. This document maps REF-001 through REF-015 to the current Python implementation and executable evidence.
+**Authority:** `verification_plan.md` defines milestone acceptance. This document explains the reference-model requirements; the machine-readable source of per-ID implementation/test/vector/case-catalogue/evidence links is [`verification_id_master_index.md`](verification_id_master_index.md), backed by `verification/traceability/reference_requirements_v1.json`. TRACE checks that catalogue automatically.
 
 ## 1. Reference-model architecture
 
@@ -20,6 +20,8 @@ The model covers `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and 
 
 ## 2. Requirement-to-evidence matrix
 
+The table below is a concise human review aid. For exact test method names, vector selectors, suite IDs, status fields and file-level references, use the machine-readable REF catalogue linked above. The TRACE runner validates every referenced path and unittest method.
+
 | Requirement | Evidence | Status | Remaining work |
 |---|---|---|---|
 | REF-001 — Empty model | `reference_model_tests/test_book_state.py` | Covered | None at the current minimum |
@@ -34,9 +36,9 @@ The model covers `ADD`, `EXECUTE`, `EXECUTE_WITH_PRICE`, `CANCEL`, `DELETE` and 
 | REF-010 — REPLACE semantics | REPLACE tests; SEM-001, SEM-003 and SEM-004 | Covered for current directed cases | Broaden combinations with randomized replay |
 | REF-011 — Unsupported event codes | Directed test rejects all 250 unsupported unsigned 8-bit codes without mutation | Covered at model boundary | Keep protocol-layer evidence separate |
 | REF-012 — Rejection atomicity | Directed tests; SEM-004 compares complete snapshots after each rejection | Covered for current semantic cases | Expand invalid-event combinations as needed |
-| REF-013 — Invariant checks | `reference_model_tests/test_invariants.py`; `software/reference_engine/invariants.py`; snapshot consistency checks in SEM runner | Implemented at Python level | Directed tests cover INV-001 through INV-020, including malformed keys/records/queues, Boolean and range validation, cross-queue duplicates, best-price derivation and non-mutation |
+| REF-013 — Invariant checks | `reference_model_tests/test_invariants.py`; `software/reference_engine/invariants.py`; snapshot consistency checks in SEM runner; JSON case catalogue `verification/traceability/invariant_cases_v1.json` | Implemented at Python level | Directed tests and 20 executable JSON-defined corruption scenarios cover INV-001 through INV-020, including malformed keys/records/queues, Boolean and range validation, cross-queue duplicates, best-price derivation and non-mutation |
 | REF-014 — Mixed directed sequence | SEM-001 through SEM-004; full snapshot after every event | Covered by versioned semantic vectors | Preserve checkpoint comparisons when extending the corpus |
-| REF-015 — Deterministic randomized sequence | `RND` suite; `randomized_order_book_v1.json`; `random_stream.py`; `generate_randomized_replay.py`; `run_randomized_replay.py` | Implemented — Python evidence | Three fixed seed/length streams (100/1,000/10,000); four known-answer checks; byte-identical corpus regeneration; per-event results/errors/invariants/state digests; 12 full checkpoints. Include in final clean commit-bound M0.3 acceptance review |
+| REF-015 — Deterministic randomized sequence | `RND` suite; `randomized_order_book_v1.json`; `random_stream.py`; `generate_randomized_replay.py`; `run_randomized_replay.py`; JSON requirement mapping in `verification/traceability/reference_requirements_v1.json` | Implemented — Python evidence | Three fixed seed/length streams (100/1,000/10,000); four known-answer checks; byte-identical corpus regeneration; per-event results/errors/invariants/state digests; 12 full checkpoints. Include in final clean commit-bound M0.3 acceptance review |
 
 ## 3. Versioned semantic-vector set
 

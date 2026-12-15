@@ -30,3 +30,11 @@ A backward-incompatible change to field order, field width, serialization, event
 ## Stateful semantic order-book vectors v1
 
 `semantic_order_book_v1.schema.json` defines the fixed M0.3.3 stateful event-vector corpus and full expected snapshots. It is exercised by the SEM runner.
+
+## Verification traceability schemas v1
+
+The machine-readable traceability catalogues live under `verification/traceability/` and map all 13 PROT, 20 INV and 15 REF identifiers to their requirement text, implementation, executable test references, event-vector and case-catalogue references, suite IDs and evidence paths. `traceability_catalog_v1.schema.json` validates each namespace catalogue; `verification_id_master_index_v1.schema.json` validates the namespace/index inventory; and `prot013_schema_regression_manifest_v1.schema.json` validates the explicit PROT-013 fixture inventory and documented schema exception.
+
+The INV catalogue also defines 20 controlled corruption cases. Its mutation names are a restricted allowlist implemented by `verification/python/traceability/run_traceability.py`; JSON data cannot execute arbitrary Python. The TRACE suite applies each case and requires the exact expected invariant-code set.
+
+`verification/python/traceability/render_master_index.py` renders `docs/verification/verification_id_master_index.md` from the JSON catalogues. Use `--write` only after an intentional catalogue change; ordinary TRACE execution uses the default check mode and fails if the Markdown view has drifted.

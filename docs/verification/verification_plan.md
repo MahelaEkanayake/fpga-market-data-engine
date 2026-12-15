@@ -2,11 +2,11 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine
 **Document:** `verification_plan.md`
-**Version:** 0.18
-**Status:** M0.1 contract review is accepted at the host-side specification/Python level. M0.2 is **passed and accepted**: the implementation was committed, all six registered host-side suites passed from a clean Git working tree with the source commit recorded as Git HEAD, and the refreshed evidence was committed separately. M0.3 includes directed reference-model tests, versioned semantic JSON vectors and M0.3.4 deterministic randomized replay registered as RND. REF-013 has directed coverage for INV-001 through INV-020; REF-015 has frozen seeded event streams and per-event replay evidence. M0.3.5 requirement review and M0.3.6 final acceptance remain open. M0.4 is planned; M0.5 has a registry-driven seven-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
+**Version:** 0.20
+**Status:** M0.1 contract review is accepted at the host-side specification/Python level. M0.2 is **passed and accepted**: the implementation was committed, all six registered host-side suites passed from a clean Git working tree with the source commit recorded as Git HEAD, and the refreshed evidence was committed separately. M0.3 includes directed reference-model tests, versioned semantic JSON vectors and M0.3.4 deterministic randomized replay registered as RND. REF-013 has directed coverage for INV-001 through INV-020; REF-015 has frozen seeded event streams and per-event replay evidence. M0.3.5 machine-readable traceability is implemented at the host-side level: PROT-001..013, INV-001..020 and REF-001..015 are indexed in versioned JSON catalogues; TRACE validates all 48 IDs, references, executes 20 declarative invariant corruption cases, and checks that the generated Markdown index matches the catalogues. M0.3.5 implementation is complete at the host-side level, with formal acceptance review and M0.3.6 final acceptance still open. M0.4 is planned; M0.5 has a registry-driven eight-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 **Primary implementation languages:** SystemVerilog, C and Python
-**Date:** 14 December 2026
+**Date:** 15 December 2026
 **Aligned documents:** `system_requirements.md` v0.10; `market_data_protocol.md` v1.2; `hardware_architecture.md` v0.9; `software_architecture.md` v0.5; `data_flow.md` v0.6; `order_book_design.md` v0.6; `arm_fpga_interface.md` v0.4
 
 ---
@@ -34,6 +34,8 @@ A test may be passed at one verification layer and still be unimplemented at a l
 
 | Version | Description |
 |---|---|
+| 0.20 | Added a catalogue-driven Markdown master-index renderer and TRACE consistency check; aligned M0.3.5 status and the eight-suite inventory; synchronized verification-plan references across architecture and navigation documents. |
+| 0.19 | Added machine-readable PROT/INV/REF catalogues and the verification-ID master index; created 20 executable JSON-defined invariant corruption cases; added the TRACE suite; made PROT-013 fixture inventory and its documented schema exception manifest-driven; added traceability catalogues to the source-manifest fingerprint. |
 | 0.18 | Added M0.3.4 deterministic randomized replay, the RND suite, fixed SHA-256 stream definition, frozen 11,100-event corpus and 12 full checkpoints; updated REF-015 evidence, suite inventory and M0.3 roadmap. |
 | 0.17 | Recorded M0.2 as passed and accepted from clean commit-bound six-suite evidence; synchronized milestone closeout instructions and package/documentation status; included rendered SVG diagrams in the source-manifest fingerprint. |
 | 0.16 | Completed directed REF-013 structural-invariant coverage through INV-020; made invariant checking defensive against malformed records/queues and explicit about Boolean/range validation; updated REF coverage and M0.2 closeout evidence instructions. |
@@ -283,10 +285,10 @@ The model must reject normalized codes `0x07` and `0x08` as unsupported. Rejecti
 | M0.3.2 | Complete directed event and invariant coverage | Directed tests cover six operations, FIFO, price levels, unsupported codes, rejection atomicity and structural invariants | **Implemented** — 77 directed tests pass; REF-013 checks INV-001 through INV-020, including malformed keys/records/queues, cross-queue membership and read-only behaviour |
 | M0.3.3 | Create versioned semantic JSON vectors | Ordered stateful events, expected result/error and complete expected snapshot after each event are stored and replayed | **Implemented at Python level** — four versioned scenarios, 30 event checkpoints, fixed inventory/coverage assertions and source fingerprinting |
 | M0.3.4 | Add deterministic randomized replay | Named deterministic algorithm/version, seed, saved event input, per-event invariant checks and reproducible output checkpoints | **Implemented at Python level** — `sha256-domain-counter-v1` v1.0.0; three frozen seed/length streams (11,100 events); per-event results/errors/invariants/digests; 12 full snapshots; registered RND suite |
-| M0.3.5 | Close REF requirement and invariant coverage | REF-001 through REF-015 mapped to executable evidence or an explicit rationale for any exclusion | **In progress** — REF-015 now has RND evidence; review and finalize the complete requirement-to-evidence matrix |
+| M0.3.5 | Close REF requirement and invariant coverage | REF-001 through REF-015 mapped to executable evidence or an explicit rationale for any exclusion | **Implemented at Python level — acceptance review pending** — 48 PROT/INV/REF identifiers are indexed in versioned JSON; all implementation/test/method/vector/evidence references are checked; 20 declarative INV corruption cases execute under TRACE; the human-readable Markdown index is rendered from the catalogues and checked for drift |
 | M0.3.6 | Complete M0.3 acceptance evidence | Clean commit-bound REF/SEM/RND execution, repeatability and complete requirement traceability | **Open** |
 
-Current reference-model implementation includes the six displayed-book operations, directed event-sequence tests, invariant checking, and a versioned semantic vector set. The model rejects unsupported unsigned 8-bit event codes without changing displayed-book state. The 77-test REF suite, four-scenario SEM suite and three-vector RND suite are Python-level evidence. The semantic vectors store a complete expected snapshot after every event and explicitly verify rejection atomicity. RND stores 11,100 state-aware event inputs, expected result/error classifications, a state digest after every event and 12 complete snapshots; it verifies four random-stream known answers and byte-identical corpus regeneration. REF-013 has directed checks for INV-001 through INV-020, including malformed price-level keys, invalid side/price values, cross-queue membership, malformed order records and FIFO queues, Boolean/range validation, best-price derivation and checker non-mutation. REF-015 deterministic randomized replay is implemented in the RND suite; complete REF traceability review remains open. Completing a Python model does not establish that the FPGA implements the same behaviour; it establishes the independent expected result against which the FPGA can later be checked.
+Current reference-model implementation includes the six displayed-book operations, directed event-sequence tests, invariant checking, and a versioned semantic vector set. The model rejects unsupported unsigned 8-bit event codes without changing displayed-book state. The 77-test REF suite, four-scenario SEM suite, three-vector RND suite and machine-readable TRACE catalogue/corruption checks are Python-level evidence. The semantic vectors store a complete expected snapshot after every event and explicitly verify rejection atomicity. RND stores 11,100 state-aware event inputs, expected result/error classifications, a state digest after every event and 12 complete snapshots; it verifies four random-stream known answers and byte-identical corpus regeneration. REF-013 has directed checks for INV-001 through INV-020, including malformed price-level keys, invalid side/price values, cross-queue membership, malformed order records and FIFO queues, Boolean/range validation, best-price derivation and checker non-mutation. REF-015 deterministic randomized replay is implemented in the RND suite. M0.3.5 adds the 48-entry PROT/INV/REF machine-readable catalogue; TRACE verifies exact inventories, all referenced artifacts, the generated Markdown index and all 20 declarative invariant corruption cases. The formal M0.3.5 review and M0.3.6 final acceptance remain open. Completing a Python model does not establish that the FPGA implements the same behaviour; it establishes the independent expected result against which the FPGA can later be checked.
 
 ## 4.3 Comparison Boundary
 
@@ -389,6 +391,33 @@ RND implements REF-015 at the Python reference-model layer. The versioned corpus
 The runner validates both Draft 2020-12 schemas, verifies four random-stream known answers, byte-compares deterministic regeneration with the frozen corpus, checks feed-sequence monotonicity, and compares each replay result/error, rejection atomicity, invariant result, per-event state digest and complete snapshot. Every stream must exercise all six supported operations. The exact algorithm, seeds, corpus path and commands are maintained in [`m0_3_randomized_replay.md`](m0_3_randomized_replay.md).
 
 RND is a Python-level randomized oracle check. It does not model concurrent RTL execution, AXI response ordering, backpressure, DDR/BRAM latency or DMA.
+
+## 5.2.2 Machine-Readable Verification ID Traceability (`TRACE`)
+
+TRACE validates the machine-readable identifier catalogues and executes the declarative invariant corruption cases. It is an index/consistency suite, not a replacement for PROT, REF, SEM or RND execution.
+
+Authoritative catalogue entry point: [`verification_id_master_index.md`](verification_id_master_index.md). The index points to:
+
+- `verification/traceability/protocol_requirements_v1.json` — PROT-001 through PROT-013, including scripts, fixture roots, schema and host/hardware status.
+- `verification/traceability/invariant_cases_v1.json` — INV-001 through INV-020, with a restricted named corruption operation, expected violation set and mapped directed test method for each case.
+- `verification/traceability/reference_requirements_v1.json` — REF-001 through REF-015, mapped to concrete Python test methods, suites, semantic/randomized vectors, case-catalogue selectors where applicable and execution evidence.
+- `verification/traceability/verification_id_master_index_v1.json` — namespace ranges and catalogue/schema/runner locations.
+
+All three catalogues are validated by `traceability_catalog_v1.schema.json`; the master index and PROT-013 fixture manifest have their own Draft 2020-12 schemas. TRACE verifies exact identifier inventories, referenced source/test/method/vector/case-catalogue/evidence paths, active suite references and PROT-013 fixture inventory. It applies only allowlisted JSON-described invariant mutations; arbitrary code is never evaluated from a fixture. The checker requires the complete observed invariant-code set to match each case's expected set.
+
+Run only traceability checks with:
+
+```bash
+python3 verification/python/run_m0_regression.py --only TRACE
+```
+
+Run the direct traceability runner with:
+
+```bash
+python3 verification/python/traceability/run_traceability.py
+```
+
+The PROT-013 inventory contract is maintained in `verification/traceability/prot013_schema_regression_manifest_v1.json`; the PROT-013 test reads this file instead of keeping fixture counts and schema-exception paths only in Python constants.
 
 ## 5.3 RTL Unit and Data-Structure Tests (`UNIT`, `DS`)
 
@@ -659,7 +688,7 @@ M0 is complete only when all five submilestones below have their stated delivera
 
 M0 is divided into the following ordered submilestones. These verification milestones use the `M0.x` namespace and are distinct from the SRD lifecycle milestones `SRM-01`–`SRM-10`:
 
-The five milestones have distinct ownership. GV/GEN/NT/PROT/REF/SEM are the six test-suite identifiers, not milestone numbers. In particular, PROT tests do not constitute the order-book reference model.
+The five milestones have distinct ownership. GV/GEN/NT/PROT/REF/SEM/RND/TRACE are the eight active host-side suite identifiers, not milestone numbers. In particular, PROT tests do not constitute the order-book reference model.
 
 | Test group | Primary M0 ownership | What it proves at the current software level |
 |---|---|---|
@@ -674,14 +703,16 @@ The five milestones have distinct ownership. GV/GEN/NT/PROT/REF/SEM are the six 
 | PROT-013 | M0.1/M0.2 | Draft 2020-12 meta-validation and automated schema acceptance/rejection for all discovered PROT normalized-event instances plus NT-001..NT-007; per-fixture expected validator/property assertions; explicit REPLACE inequality limitation |
 | REF | M0.3 | Logical order-book state transitions, invariants and expected state after event sequences |
 | SEM | M0.3 | Versioned stateful event sequences, fixed scenario/event inventory, operation/result/error coverage, expected result/error and complete per-event book snapshots |
+| RND | M0.3 | Deterministic state-aware randomized event streams, frozen inputs, event-level result/error/digest/invariant checks and full checkpoints |
+| TRACE | M0.3.5 / M0.5 | Machine-readable PROT/INV/REF catalogues, linked artefact validation, generated-index consistency and executable invariant corruption cases |
 
 | Submilestone | Activity | Required deliverable / exit condition | Current status |
 |---|---|---|---|
 | M0.1 | Golden test-vector specification | Versioned logical event schema, field/validity rules, canonical serialization definition, vector naming and expected-result format | **Passed — contract accepted**: the 465-bit/59-byte field layout and offsets were cross-checked against Protocol §9.3; all six operation rules, metadata domains, runtime-session equality, canonical serialization and sequence-gap policy are traceable; eight PROT-001 examples pass schema, independent oracle and semantic serializer; PROT-011 covers 30 event-specific rejects; PROT-013 covers 89 PROT instances plus seven NT negative inputs, each checked for its intended schema rule; the documented REPLACE inequality remains enforced by semantic validators |
-| M0.2 | Python test-vector generator and protocol reference checks | Repeatable event construction/validation, canonical serialization, versioned positive/negative vectors, field-by-field width/type checks and reference representations for staging/AXI/batches/session rules | **Passed — accepted**: the deterministic 60-object normalized-event-profile corpus (10 per operation), byte-for-byte regeneration, JSON Schema/oracle/production-serializer agreement, 12 field max/offset checks, 48 malformed type/range checks, 12 missing-field checks, three reserved-zero checks, timestamp/padding checks, unique vector IDs, monotonic source sequence with permitted gaps and six invalid generator-argument cases all pass. The clean commit-bound six-suite acceptance run and separate evidence commit are recorded in `verification/reports/evidence/m0_regression.log` and the Git history. |
+| M0.2 | Python test-vector generator and protocol reference checks | Repeatable event construction/validation, canonical serialization, versioned positive/negative vectors, field-by-field width/type checks and reference representations for staging/AXI/batches/session rules | **Passed — accepted**: the deterministic 60-object normalized-event-profile corpus (10 per operation), byte-for-byte regeneration, JSON Schema/oracle/production-serializer agreement, 12 field max/offset checks, 48 malformed type/range checks, 12 missing-field checks, three reserved-zero checks, timestamp/padding checks, unique vector IDs, monotonic source sequence with permitted gaps and six invalid generator-argument cases all pass. The clean commit-bound six-suite M0.2 acceptance run and separate evidence commit are recorded in `verification/reports/evidence/m0_regression.log` and the Git history. |
 | M0.3 | Independent Python reference model | Independent book state, six event operations, invariants, semantic vectors and deterministic randomized sequence tests; complete according to Section 4.2.2 | **Core implemented — acceptance open**: independent model, 77 directed tests, four semantic vectors/30 checkpoints and RND deterministic replay (11,100 events/12 full snapshots) exist and pass; REF-013 covers INV-001..INV-020; complete REF-001..REF-015 review and final commit-bound acceptance remain open |
 | M0.4 | C/SystemVerilog shared interface definitions | Shared constants, field offsets/widths, event encodings and framing definitions; consistency checks against the authoritative protocol document | **Planned** |
-| M0.5 | Automated verification infrastructure | Repeatable test runner, suite organization, deterministic inputs, result/evidence capture and regression procedure | **Core implemented — acceptance review open**: registry-driven runner invokes GV/GEN/NT/PROT/REF/SEM, applies per-suite timeouts, distinguishes PASS/FAIL/BLOCKED/NOT RUN, preserves child-runner logs, and records Git/source provenance; clean commit-bound repeatability and report stability still require review |
+| M0.5 | Automated verification infrastructure | Repeatable test runner, suite organization, deterministic inputs, result/evidence capture and regression procedure | **Core implemented — acceptance review open**: registry-driven runner invokes GV/GEN/NT/PROT/REF/SEM/RND/TRACE, applies per-suite timeouts, distinguishes PASS/FAIL/BLOCKED/NOT RUN, preserves child-runner logs, and records Git/source provenance; clean commit-bound repeatability and report stability still require review |
 
 ### M0.1 — Golden test-vector specification
 
@@ -710,13 +741,13 @@ Current M0.2 implementation evidence (host-side only):
 - `run_m02_vector_checks.py` validates each generated event against the Draft 2020-12 schema, independent protocol oracle and production semantic serializer; it compares canonical bytes from both serialization paths with the stored expected image.
 - The GEN suite also checks all twelve field maximum offsets, negative/overflow/Boolean/float rejection for every field, missing-field rejection for every field, all three reserved-zero fields, the 48-bit source timestamp boundary and a non-zero padding-bit mutation.
 - Existing PROT-004 through PROT-008 remain the Python reference checks for AXI lane mapping, staging slots, batch framing, backpressure and session behaviour. They are not RTL/DMA verification.
-- M0.2 is passed and accepted. The clean commit-bound six-suite run records the source revision as Git HEAD and a clean pre-run working tree; its refreshed evidence is committed separately. The evidence is host-side only and does not establish RTL or board-level correctness.
+- M0.2 is passed and accepted. The clean commit-bound six-suite M0.2 acceptance run records the source revision as Git HEAD and a clean pre-run working tree; its refreshed evidence is committed separately. The evidence is host-side only and does not establish RTL or board-level correctness.
 
 ### M0.3 — Independent Python reference model
 
 Acceptance requires:
 
-- M0.3.1–M0.3.4 are implemented at the Python verification layer, including directed tests, semantic vectors and deterministic randomized replay; M0.3.5 requirement mapping and M0.3.6 final acceptance remain open.
+- M0.3.1–M0.3.5 are implemented at the Python verification layer, including the directed reference model, semantic vectors, deterministic randomized replay and machine-readable PROT/INV/REF traceability; formal M0.3.5 acceptance review and M0.3.6 final acceptance remain open.
 - The model represents active orders, price levels, FIFO priority, best bid, best ask and spread.
 - All six displayed-book operations have directed tests, including invalid and boundary cases.
 - Non-book ITCH messages are sequence-accounted and skipped; unsupported normalized codes are rejected.
@@ -750,10 +781,10 @@ M0 is complete only when M0.1 through M0.5 meet their acceptance criteria. Until
 The current evidence supports the following execution order:
 
 1. **M0.1 (Passed — host-side contract accepted):** field layout, six-operation validity matrix, Draft 2020-12 schema regression (PROT-013), configured-session API (PROT-008), metadata boundaries (PROT-012) and traceability (`m0_1_event_traceability.md`) are reviewed and accepted at the host-side specification/Python level.
-2. **M0.2 (Passed — accepted):** deterministic generation, schema/oracle/serializer agreement, field/reserved/padding checks and clean commit-bound six-suite evidence are complete. Preserve the committed evidence; rerun the acceptance process only when source changes require fresh evidence.
-3. **Complete M0.3:** retain the working model, 77 passing directed tests, four semantic vectors/30 checkpoints and the RND corpus (11,100 events/12 complete snapshots); finish REF-001..REF-015 traceability and run final clean commit-bound REF/SEM/RND acceptance. Do not claim full M0.3 acceptance until the catalogue is covered or formally waived.
+2. **M0.2 (Passed — accepted):** deterministic generation, schema/oracle/serializer agreement, field/reserved/padding checks and clean commit-bound six-suite M0.2 evidence are complete. Preserve the committed evidence; rerun the acceptance process only when source changes require fresh evidence.
+3. **Complete M0.3:** retain the working model, 77 passing directed tests, four semantic vectors/30 checkpoints and the RND corpus (11,100 events/12 complete snapshots); review the machine-readable PROT/INV/REF catalogues, confirm all 48 IDs link to executable evidence, and run final clean commit-bound REF/SEM/RND/TRACE acceptance. Do not claim full M0.3 acceptance until the catalogue is covered or formally waived.
 4. **Complete M0.4:** define and consistency-check the C/SystemVerilog ABI definitions against the approved protocol contract.
-5. **Close M0.5:** validate the registry-driven seven-suite runner in the working Git repository; confirm PASS/FAIL/BLOCKED/NOT RUN handling, timeout and evidence ownership, then capture a clean commit-bound run. M0.5 is infrastructure around the tests; it is not a replacement for the tests themselves.
+5. **Close M0.5:** validate the registry-driven eight-suite runner in the working Git repository; confirm PASS/FAIL/BLOCKED/NOT RUN handling, timeout and evidence ownership, then capture a clean commit-bound run. M0.5 is infrastructure around the tests; it is not a replacement for the tests themselves.
 
 Do not start M1/M2 hardware acceptance by relabelling Python reference results as hardware results. The Python checks are the expected-behaviour foundation; RTL simulation and board acceptance are separate later gates.
 
@@ -761,7 +792,7 @@ M0 is complete only when M0.1 through M0.5 meet their acceptance criteria. Until
 
 ### M0 regression command
 
-Run all active host-side Python suites (GV, GEN, NT, PROT, REF and SEM) from the repository root with:
+Run all eight active host-side Python suites (GV, GEN, NT, PROT, REF, SEM, RND and TRACE) from the repository root with:
 
 ```bash
 python3 verification/python/run_m0_regression.py
@@ -886,4 +917,4 @@ The [Performance Report](../performance/performance_report.md) is the authority 
 
 ---
 
-**End of document — Version 0.16**
+**End of document — Version 0.20**
