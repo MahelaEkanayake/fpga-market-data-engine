@@ -1,9 +1,9 @@
 M0 PROTOCOL TEST REGRESSION
-Run timestamp (UTC): 2026-12-15T08:09:34+00:00
+Run timestamp (UTC): 2026-12-15T08:11:02+00:00
 Repository root: . (relative to this runner)
-Git HEAD: 8cf0a333753ff05dabc1c5a0b5a51640bce031b2
+Git HEAD: 70ff7efdec48f833433efac2878a0dc512237ece
 Working tree before unified run: clean
-Source/design/vector manifest SHA-256: f9c1ea1f925fddfeeea3371401bcea0f5ad6ee570b19d79649ab942112599634
+Source/design/vector manifest SHA-256: bc7e680cfefb0ed327dedbd38a43914c69187a99ba5c6feed1e50f96cd89812d
 Python executable: system interpreter (python3)
 Python version: 3.13.5
 Scope: thirteen Python protocol/reference scripts; no RTL/DMA/board verification

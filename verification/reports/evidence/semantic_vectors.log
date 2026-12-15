@@ -1,7 +1,7 @@
 M0.3 VERSIONED SEMANTIC ORDER-BOOK VECTOR REGRESSION
-Timestamp UTC: 2026-12-15T08:09:49+00:00
+Timestamp UTC: 2026-12-15T08:11:16+00:00
 Python: 3.13.5
-Git HEAD at test time: 8cf0a333753ff05dabc1c5a0b5a51640bce031b2
+Git HEAD at test time: 70ff7efdec48f833433efac2878a0dc512237ece
 Vector set: M03-SEMANTIC-ORDER-BOOK-V1 v1.0.0
 Vector corpus SHA-256: 3da481b1f40687cc7008aff71fadb24e26bb07405107ceacee4ed7fce2c8794c
 Vector/schema/model/runner source SHA-256: f71e6fdcc56c3df16415c4578de6eca25e95c0006627f42e1ff333298506d236
