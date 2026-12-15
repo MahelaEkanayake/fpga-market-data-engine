@@ -1,24 +1,24 @@
 M0 UNIFIED PYTHON REGRESSION
-Run timestamp (UTC): 2026-12-14T17:46:51+00:00
+Run timestamp (UTC): 2026-12-15T01:46:41+00:00
 Repository root: . (relative to this runner)
-Git HEAD: 26232c851722639434b1a364ff2e6c6708162908
-Working tree before run: clean
-Tracked diff from HEAD SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+Git HEAD: 920cc3e097cb4795e7c04cc68b426588f0de1d91
+Working tree before run: dirty
+Tracked diff from HEAD SHA-256: 18105bd791e876a65285fd26e1c11f0d55c80ceb5c0ae1a48ec6997cc77b8c2d
 Untracked content SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 Untracked file count: 0
 Git status before run:
-(clean)
+ M verification/reports/evidence/randomized_replay.log
 Design/source/vector manifest SHA-256: 859c84f7b9f9b1a2f554b819ec2522a276176bcc439c96d513b6bbc2bf1ba3cd
-Python executable: /opt/pyvenv/bin/python3
-Python version: 3.13.5
-Platform: Linux-6.18.64-x86_64-with-glibc2.41
+Python executable: /home/mahela-ekanayake/Desktop/fpga-market-data-engine/.venv/bin/python3
+Python version: 3.14.4
+Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
 Per-suite timeout: 120 seconds
 ==============================================================================
 
 ### GV — PASS
 Purpose: Checks valid normalized-event inputs against canonical 59-byte golden images.
 Verification layer: Python serializer
-Command: /opt/pyvenv/bin/python3 verification/python/golden_vector_tests/run_golden_vectors.py
+Command: /home/mahela-ekanayake/Desktop/fpga-market-data-engine/.venv/bin/python3 verification/python/golden_vector_tests/run_golden_vectors.py
 Exit code: 0
 Evidence handling: parent-captured stdout
 --- STDOUT ---
@@ -42,7 +42,7 @@ GOLDEN-VECTOR REGRESSION: PASSED
 ### GEN — PASS
 Purpose: Checks byte-for-byte deterministic regeneration, all six event types, unique vector IDs, strictly increasing source sequence with permitted gaps, generator API argument guards, JSON Schema and independent/production serialization agreement, every ABI field width boundary, reserved-zero fields, timestamp domain and canonical padding.
 Verification layer: Python generator, JSON Schema, independent protocol oracle and production serializer
-Command: /opt/pyvenv/bin/python3 verification/python/vector_generation/run_m02_vector_checks.py
+Command: /home/mahela-ekanayake/Desktop/fpga-market-data-engine/.venv/bin/python3 verification/python/vector_generation/run_m02_vector_checks.py
 Exit code: 0
 Evidence handling: parent-captured stdout
 --- STDOUT ---
@@ -70,7 +70,7 @@ Canonical bytes: independent reference and production serializer agree
 ### NT — PASS
 Purpose: Checks that selected malformed, out-of-range and mistyped inputs raise expected exceptions.
 Verification layer: Python serializer validation
-Command: /opt/pyvenv/bin/python3 verification/python/negative_tests/run_negative_test_vectors.py
+Command: /home/mahela-ekanayake/Desktop/fpga-market-data-engine/.venv/bin/python3 verification/python/negative_tests/run_negative_test_vectors.py
 Exit code: 0
 Evidence handling: parent-captured stdout
 --- STDOUT ---
@@ -100,7 +100,7 @@ NEGATIVE TEST REGRESSION: PASSED
 ### PROT — PASS
 Purpose: Checks normalized-event semantics, event-specific negative cases, serialization, staging, AXI mapping, batch framing, reference backpressure, configured-session API behaviour, metadata boundaries/field preservation and automated JSON Schema fixture conformance.
 Verification layer: Python protocol/reference checks only
-Command: /opt/pyvenv/bin/python3 verification/python/protocol_tests/run_all_prot_tests.py
+Command: /home/mahela-ekanayake/Desktop/fpga-market-data-engine/.venv/bin/python3 verification/python/protocol_tests/run_all_prot_tests.py
 Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
@@ -120,7 +120,7 @@ test_prot013.py: PASS
 --------------------------------------------------------------------
 Summary: 13 passed, 0 failed, 0 blocked, 13 total
 Log: verification/reports/evidence/protocol_tests.log
-SHA-256: 2e088bc4054532baff4f9da09e98f5f0b60c8705405ab56ce8463f22127f369d
+SHA-256: 04e04ad07f458811b9c2b24221884963338fd441b25beb725aa79b5b6636ad17
 Updated report: verification/reports/m0_serializer_verification.md
 PROTOCOL SUITE: PASSED
 --- STDERR ---
@@ -129,15 +129,15 @@ PROTOCOL SUITE: PASSED
 ### REF — PASS
 Purpose: Checks directed independent logical order-book state and six displayed-book operations, including event sequences and invariants.
 Verification layer: Python order-book reference model
-Command: /opt/pyvenv/bin/python3 verification/python/reference_model_tests/run_reference_model_tests.py
+Command: /home/mahela-ekanayake/Desktop/fpga-market-data-engine/.venv/bin/python3 verification/python/reference_model_tests/run_reference_model_tests.py
 Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3 Python reference-model verification
-Timestamp UTC: 2026-12-14T17:47:11.278390+00:00
-Python: 3.13.5
-Platform: Linux-6.18.64-x86_64-with-glibc2.41
-Git HEAD at test time: 26232c851722639434b1a364ff2e6c6708162908
+Timestamp UTC: 2026-12-15T01:46:42.504592+00:00
+Python: 3.14.4
+Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
+Git HEAD at test time: 920cc3e097cb4795e7c04cc68b426588f0de1d91
 Source SHA-256: 54c1d270a6c59d374c34d0cc15065abb75075acaf947fc977e947b8f209e75fc
 Scope: six displayed-book operations; no trade-statistics engine
 test_add_buy_and_sell (reference_model_tests.test_add.TestAdd.test_add_buy_and_sell) ... ok
@@ -219,7 +219,7 @@ test_trade_reversal_is_rejected_without_displayed_book_mutation (reference_model
 test_two_sided_book_lifecycle (reference_model_tests.test_sequences.TestEventSequences.test_two_sided_book_lifecycle) ... ok
 
 ----------------------------------------------------------------------
-Ran 77 tests in 0.017s
+Ran 77 tests in 0.008s
 
 OK
 
@@ -234,14 +234,14 @@ Evidence: verification/reports/evidence/reference_model.log
 ### SEM — PASS
 Purpose: Replays versioned stateful event sequences; enforces the four-scenario/30-event inventory, per-operation and rejection-error distributions; checks expected result/error classification, complete snapshots after every event, rejected-event atomicity, checkpoint consistency and source fingerprints.
 Verification layer: Python order-book reference model and JSON Schema
-Command: /opt/pyvenv/bin/python3 verification/python/semantic_vectors/run_semantic_vectors.py
+Command: /home/mahela-ekanayake/Desktop/fpga-market-data-engine/.venv/bin/python3 verification/python/semantic_vectors/run_semantic_vectors.py
 Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3 VERSIONED SEMANTIC ORDER-BOOK VECTOR REGRESSION
-Timestamp UTC: 2026-12-14T17:47:13+00:00
-Python: 3.13.5
-Git HEAD at test time: 26232c851722639434b1a364ff2e6c6708162908
+Timestamp UTC: 2026-12-15T01:46:42+00:00
+Python: 3.14.4
+Git HEAD at test time: 920cc3e097cb4795e7c04cc68b426588f0de1d91
 Vector set: M03-SEMANTIC-ORDER-BOOK-V1 v1.0.0
 Vector corpus SHA-256: 3da481b1f40687cc7008aff71fadb24e26bb07405107ceacee4ed7fce2c8794c
 Vector/schema/model/runner source SHA-256: 1426c0d80f45cc6fca3203797a51f96a5f35991b47e1e2a7925eed1f03574808
@@ -267,15 +267,15 @@ Evidence: verification/reports/evidence/semantic_vectors.log
 ### RND — PASS
 Purpose: Checks the versioned sha256-domain-counter-v1 known answers, random-stream argument guards, byte-identical corpus regeneration, three frozen seeded streams (100/1,000/10,000 events), schema compliance, all six operations, sequence monotonicity, event result/error, rejection atomicity, invariants after every event, per-event state digests and 12 complete checkpoints.
 Verification layer: Python randomized generator, frozen JSON corpus, JSON Schema and independent order-book reference model
-Command: /opt/pyvenv/bin/python3 verification/python/randomized_replay/run_randomized_replay.py
+Command: /home/mahela-ekanayake/Desktop/fpga-market-data-engine/.venv/bin/python3 verification/python/randomized_replay/run_randomized_replay.py
 Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3.4 DETERMINISTIC RANDOMIZED ORDER-BOOK REPLAY
-Timestamp UTC: 2026-12-14T17:47:22+00:00
-Python: 3.13.5
-Git HEAD at regression/replay start: 26232c851722639434b1a364ff2e6c6708162908
-Working tree at regression/replay start: clean
+Timestamp UTC: 2026-12-15T01:46:45+00:00
+Python: 3.14.4
+Git HEAD at regression/replay start: 920cc3e097cb4795e7c04cc68b426588f0de1d91
+Working tree at regression/replay start: dirty
 Algorithm: sha256-domain-counter-v1 v1.0.0
 Known-answer checks: 4/4 PASS
 Generator byte-identical check: PASS
@@ -302,10 +302,10 @@ EVIDENCE ARTIFACT SHA-256
 GV (verification/reports/evidence/golden_vectors.log): 55bc5227136bce7f9e2061a90d289d802b6a23d0854c21f92097d13e35b59f38
 GEN (verification/reports/evidence/generated_vectors.log): 473a7040eba231fa554bd3817ac0ab930e9c2b7b0e7d02269ddee42dc37566b1
 NT (verification/reports/evidence/negative_tests.log): 0666253c5c6b9e300aee5fe8b6ed2d9556db163623b4f2891de6b81c2f46a6d1
-PROT (verification/reports/evidence/protocol_tests.log): 2e088bc4054532baff4f9da09e98f5f0b60c8705405ab56ce8463f22127f369d
-REF (verification/reports/evidence/reference_model.log): 4f1820cdd94455dbc0c632b567545b7040d97bccb2974f13f021b713d7a98969
-SEM (verification/reports/evidence/semantic_vectors.log): 45e70eec9e2a3d21f97951a6f302095847f8647a83e7be3427d18aebb0baf47d
-RND (verification/reports/evidence/randomized_replay.log): d63d50336b7250207b8a16b133c88312e00c1cd0f00b58716a93a6c46d8f5ef5
+PROT (verification/reports/evidence/protocol_tests.log): 04e04ad07f458811b9c2b24221884963338fd441b25beb725aa79b5b6636ad17
+REF (verification/reports/evidence/reference_model.log): d5e73bc0fe13370fd8850f069d17590cc11f14175d816f14922790f2c9790fc2
+SEM (verification/reports/evidence/semantic_vectors.log): 7e428743919c4623d114933e07d458ac64921eceade49206ae9390476b3ec2df
+RND (verification/reports/evidence/randomized_replay.log): c6ce53a3f11c2975782eccc9e46e19e7f1f2c8ae4d80f1d6d4a86cd4dd07e879
 
 ==============================================================================
 SUMMARY: 7 passed, 0 failed, 0 blocked, 0 active suites not run, 7 active suites
