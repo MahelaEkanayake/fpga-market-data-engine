@@ -1,14 +1,14 @@
 M0.3.4 DETERMINISTIC RANDOMIZED ORDER-BOOK REPLAY
-Timestamp UTC: 2026-12-15T06:07:16+00:00
-Python: 3.14.4
-Git HEAD at regression/replay start: 3375b43958fac99b84edfad654cd44f28de7f7df
+Timestamp UTC: 2026-12-15T08:09:57+00:00
+Python: 3.13.5
+Git HEAD at regression/replay start: 8cf0a333753ff05dabc1c5a0b5a51640bce031b2
 Working tree at regression/replay start: clean
 Algorithm: sha256-domain-counter-v1 v1.0.0
 Known-answer checks: 4/4 PASS
 Generator byte-identical check: PASS
 Random-stream argument validation: PASS
 Corpus SHA-256: d3916e6adbe3f0ce95ce537e098899a00024eba867fb62683ac28108b5fb770c
-Corpus/schema/model/runner source SHA-256: 28ff7c1410e91ecc984b36e359eec0d6ffd8f86db2e975d84e1ee8925fdd57ed
+Corpus/schema/model/runner source SHA-256: 5328fdb9858e65853c6fd5eadcf630fb9bfc653368eb25b4ed97b15c9bf3f4c8
 Vectors: 3
 Events replayed: 11100
 Complete snapshots compared: 12

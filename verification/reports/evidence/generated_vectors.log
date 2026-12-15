@@ -14,5 +14,6 @@ Field negative/overflow/Boolean/float rejections: 48/48
 Missing-field rejections: 12/12
 Reserved-zero fields rejected: 3/3
 48-bit source timestamp overflow rejected: 1/1
+IntEnum compatibility checks: 2/2
 Seven-bit padding and non-zero padding mutation: PASS
 Canonical bytes: independent reference and production serializer agree
