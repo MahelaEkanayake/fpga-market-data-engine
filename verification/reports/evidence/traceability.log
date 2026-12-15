@@ -1,0 +1,29 @@
+INV-001: PASS (expected INV-001)
+INV-002: PASS (expected INV-002)
+INV-003: PASS (expected INV-003)
+INV-004: PASS (expected INV-003, INV-004, INV-016, INV-020)
+INV-005: PASS (expected INV-005)
+INV-006: PASS (expected INV-006, INV-014)
+INV-007: PASS (expected INV-007, INV-014)
+INV-008: PASS (expected INV-008, INV-017, INV-018)
+INV-009: PASS (expected INV-009, INV-014, INV-015)
+INV-010: PASS (expected INV-010, INV-014, INV-015)
+INV-011: PASS (expected INV-011, INV-016)
+INV-012: PASS (expected INV-012, INV-015)
+INV-013: PASS (expected INV-013, INV-016)
+INV-014: PASS (expected INV-014)
+INV-015: PASS (expected INV-014, INV-015)
+INV-016: PASS (expected INV-016)
+INV-017: PASS (expected INV-017)
+INV-018: PASS (expected INV-018)
+INV-019: PASS (expected INV-019)
+INV-020: PASS (expected INV-016, INV-020)
+
+TRACEABILITY SUMMARY
+PROT requirements: 13/13 mapped
+INV corruption cases: 20/20 executed
+REF requirements: 15/15 mapped
+Master-index/catalogue references checked: 268
+PROT-013 fixture inventory: 64 protocol JSON files; 7 NT JSON files
+Total identifiers indexed: 48/48
+TRACE: PASS

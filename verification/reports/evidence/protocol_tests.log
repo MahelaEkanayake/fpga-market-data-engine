@@ -1,5 +1,5 @@
 M0 PROTOCOL TEST REGRESSION
-Run timestamp (UTC): 2026-12-14T17:46:56+00:00
+Run timestamp (UTC): 2026-12-15T02:51:37+00:00
 Repository root: . (relative to this runner)
 Python executable: /opt/pyvenv/bin/python3
 Python version: 3.13.5
@@ -155,6 +155,8 @@ Schema: verification/schemas/normalized_event_v1.schema.json
 Protocol fixtures scanned: 64
 Protocol normalized-event instances: 89
 PROT-001 valid examples schema-checked: 8/8
+Fixture inventory contract: verification/traceability/prot013_schema_regression_manifest_v1.json
+Documented schema exception fixtures: 1
 NT negative fixtures schema-checked: 7
 NT negative inputs rejected for intended schema rule: 7/7
   NT001: enum on event_type

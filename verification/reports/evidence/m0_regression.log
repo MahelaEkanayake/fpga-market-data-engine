@@ -1,18 +1,18 @@
 M0 UNIFIED PYTHON REGRESSION
-Run timestamp (UTC): 2026-12-14T17:46:51+00:00
+Run timestamp (UTC): 2026-12-15T02:51:33+00:00
 Repository root: . (relative to this runner)
-Git HEAD: 26232c851722639434b1a364ff2e6c6708162908
+Git HEAD: 98dfd7248ebe4609c0b18bdc54231f2c63c2091d
 Working tree before run: clean
 Tracked diff from HEAD SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 Untracked content SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 Untracked file count: 0
 Git status before run:
 (clean)
-Design/source/vector manifest SHA-256: 859c84f7b9f9b1a2f554b819ec2522a276176bcc439c96d513b6bbc2bf1ba3cd
+Design/source/vector manifest SHA-256: f20de9bca98b0d0c326338b6983fd7b9a6d63cf8fefb5474fa33afa88daf28a1
 Python executable: /opt/pyvenv/bin/python3
 Python version: 3.13.5
 Platform: Linux-6.18.64-x86_64-with-glibc2.41
-Per-suite timeout: 120 seconds
+Per-suite timeout: 180 seconds
 ==============================================================================
 
 ### GV — PASS
@@ -120,7 +120,7 @@ test_prot013.py: PASS
 --------------------------------------------------------------------
 Summary: 13 passed, 0 failed, 0 blocked, 13 total
 Log: verification/reports/evidence/protocol_tests.log
-SHA-256: 2e088bc4054532baff4f9da09e98f5f0b60c8705405ab56ce8463f22127f369d
+SHA-256: 243afdcdd72285935d4dc47300ac0630ecea2e2aa090cdaa7a47c365e2650ebe
 Updated report: verification/reports/m0_serializer_verification.md
 PROTOCOL SUITE: PASSED
 --- STDERR ---
@@ -134,10 +134,10 @@ Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3 Python reference-model verification
-Timestamp UTC: 2026-12-14T17:47:11.278390+00:00
+Timestamp UTC: 2026-12-15T02:51:49.278509+00:00
 Python: 3.13.5
 Platform: Linux-6.18.64-x86_64-with-glibc2.41
-Git HEAD at test time: 26232c851722639434b1a364ff2e6c6708162908
+Git HEAD at test time: 98dfd7248ebe4609c0b18bdc54231f2c63c2091d
 Source SHA-256: 54c1d270a6c59d374c34d0cc15065abb75075acaf947fc977e947b8f209e75fc
 Scope: six displayed-book operations; no trade-statistics engine
 test_add_buy_and_sell (reference_model_tests.test_add.TestAdd.test_add_buy_and_sell) ... ok
@@ -219,7 +219,7 @@ test_trade_reversal_is_rejected_without_displayed_book_mutation (reference_model
 test_two_sided_book_lifecycle (reference_model_tests.test_sequences.TestEventSequences.test_two_sided_book_lifecycle) ... ok
 
 ----------------------------------------------------------------------
-Ran 77 tests in 0.017s
+Ran 77 tests in 0.010s
 
 OK
 
@@ -239,9 +239,9 @@ Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3 VERSIONED SEMANTIC ORDER-BOOK VECTOR REGRESSION
-Timestamp UTC: 2026-12-14T17:47:13+00:00
+Timestamp UTC: 2026-12-15T02:51:51+00:00
 Python: 3.13.5
-Git HEAD at test time: 26232c851722639434b1a364ff2e6c6708162908
+Git HEAD at test time: 98dfd7248ebe4609c0b18bdc54231f2c63c2091d
 Vector set: M03-SEMANTIC-ORDER-BOOK-V1 v1.0.0
 Vector corpus SHA-256: 3da481b1f40687cc7008aff71fadb24e26bb07405107ceacee4ed7fce2c8794c
 Vector/schema/model/runner source SHA-256: 1426c0d80f45cc6fca3203797a51f96a5f35991b47e1e2a7925eed1f03574808
@@ -272,9 +272,9 @@ Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3.4 DETERMINISTIC RANDOMIZED ORDER-BOOK REPLAY
-Timestamp UTC: 2026-12-14T17:47:22+00:00
+Timestamp UTC: 2026-12-15T02:51:57+00:00
 Python: 3.13.5
-Git HEAD at regression/replay start: 26232c851722639434b1a364ff2e6c6708162908
+Git HEAD at regression/replay start: 98dfd7248ebe4609c0b18bdc54231f2c63c2091d
 Working tree at regression/replay start: clean
 Algorithm: sha256-domain-counter-v1 v1.0.0
 Known-answer checks: 4/4 PASS
@@ -298,17 +298,57 @@ Evidence: verification/reports/evidence/randomized_replay.log
 --- STDERR ---
 (no standard error)
 
+### TRACE — PASS
+Purpose: Validates the PROT-001..013, INV-001..020 and REF-001..015 machine-readable catalogues, their schemas, test/method/vector/evidence references and executes all 20 JSON-defined invariant corruption cases.
+Verification layer: Host-side requirement traceability and Python invariant checker
+Command: /opt/pyvenv/bin/python3 verification/python/traceability/run_traceability.py
+Exit code: 0
+Evidence handling: parent-captured stdout
+--- STDOUT ---
+INV-001: PASS (expected INV-001)
+INV-002: PASS (expected INV-002)
+INV-003: PASS (expected INV-003)
+INV-004: PASS (expected INV-003, INV-004, INV-016, INV-020)
+INV-005: PASS (expected INV-005)
+INV-006: PASS (expected INV-006, INV-014)
+INV-007: PASS (expected INV-007, INV-014)
+INV-008: PASS (expected INV-008, INV-017, INV-018)
+INV-009: PASS (expected INV-009, INV-014, INV-015)
+INV-010: PASS (expected INV-010, INV-014, INV-015)
+INV-011: PASS (expected INV-011, INV-016)
+INV-012: PASS (expected INV-012, INV-015)
+INV-013: PASS (expected INV-013, INV-016)
+INV-014: PASS (expected INV-014)
+INV-015: PASS (expected INV-014, INV-015)
+INV-016: PASS (expected INV-016)
+INV-017: PASS (expected INV-017)
+INV-018: PASS (expected INV-018)
+INV-019: PASS (expected INV-019)
+INV-020: PASS (expected INV-016, INV-020)
+
+TRACEABILITY SUMMARY
+PROT requirements: 13/13 mapped
+INV corruption cases: 20/20 executed
+REF requirements: 15/15 mapped
+Master-index/catalogue references checked: 268
+PROT-013 fixture inventory: 64 protocol JSON files; 7 NT JSON files
+Total identifiers indexed: 48/48
+TRACE: PASS
+--- STDERR ---
+(no standard error)
+
 EVIDENCE ARTIFACT SHA-256
 GV (verification/reports/evidence/golden_vectors.log): 55bc5227136bce7f9e2061a90d289d802b6a23d0854c21f92097d13e35b59f38
 GEN (verification/reports/evidence/generated_vectors.log): 473a7040eba231fa554bd3817ac0ab930e9c2b7b0e7d02269ddee42dc37566b1
 NT (verification/reports/evidence/negative_tests.log): 0666253c5c6b9e300aee5fe8b6ed2d9556db163623b4f2891de6b81c2f46a6d1
-PROT (verification/reports/evidence/protocol_tests.log): 2e088bc4054532baff4f9da09e98f5f0b60c8705405ab56ce8463f22127f369d
-REF (verification/reports/evidence/reference_model.log): 4f1820cdd94455dbc0c632b567545b7040d97bccb2974f13f021b713d7a98969
-SEM (verification/reports/evidence/semantic_vectors.log): 45e70eec9e2a3d21f97951a6f302095847f8647a83e7be3427d18aebb0baf47d
-RND (verification/reports/evidence/randomized_replay.log): d63d50336b7250207b8a16b133c88312e00c1cd0f00b58716a93a6c46d8f5ef5
+PROT (verification/reports/evidence/protocol_tests.log): 243afdcdd72285935d4dc47300ac0630ecea2e2aa090cdaa7a47c365e2650ebe
+REF (verification/reports/evidence/reference_model.log): f9d163ca3831cb5cf3c5b05a23baa9a1d461137dd5d8b9890df8bf3af450770c
+SEM (verification/reports/evidence/semantic_vectors.log): a0e6d7b4c59e2e3257e9d511d276f6aa93d68764011082093c631ceb9a9d10ab
+RND (verification/reports/evidence/randomized_replay.log): e09a31646ee4e6310ad2d6a6ef2f8a88bc57ca097460e82ef66868d3cf5d8dd2
+TRACE (verification/reports/evidence/traceability.log): a86da0659a222b66acd5d4b8b53adffeae0a1765282b4c831377a8fe4a5a4494
 
 ==============================================================================
-SUMMARY: 7 passed, 0 failed, 0 blocked, 0 active suites not run, 7 active suites
+SUMMARY: 8 passed, 0 failed, 0 blocked, 0 active suites not run, 8 active suites
 REGISTERED INACTIVE SUITES: 0
 ACTIVE M0 PYTHON REGRESSION: PASSED
 OVERALL M0 MILESTONE STATUS: OPEN (milestone acceptance is broader than this regression run)
