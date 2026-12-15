@@ -25,3 +25,5 @@ python3 verification/python/randomized_replay/run_randomized_replay.py
 ```
 
 The frozen M0.3.4 corpus and algorithm definition are documented in `docs/verification/m0_3_randomized_replay.md`. The generator's `--write` mode is an intentional corpus-maintenance operation and is not part of ordinary regression.
+
+The M0.3.5 TRACE suite maps PROT-001..PROT-013, INV-001..INV-020 and REF-001..REF-015 to executable evidence. It validates the linked catalogue entries and runs all 20 declarative invariant corruption cases.

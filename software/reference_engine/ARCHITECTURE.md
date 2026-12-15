@@ -11,7 +11,7 @@ pointers or forwarding buffers.
 
 | Module | Responsibility |
 |---|---|
-| `events.py` | Normalized event fields, six supported event codes, flags, result statuses and error classifications |
+| `events.py` | Normalized event fields, six supported event codes, reserved-zero event fields, result statuses and error classifications |
 | `model.py` | Order records, price-level FIFO membership, event application, queries and deterministic snapshots |
 | `invariants.py` | Independent structural consistency checks |
 | `__init__.py` | Public package exports |
@@ -23,7 +23,7 @@ implementation-level architecture without replacing it.
 
 The model keeps two primary structures:
 
-- `orders`: order reference number -> immutable `Order` record.
+- `_orders`: order reference number -> immutable `Order` record.
 - `_price_levels`: `(Side, price)` -> FIFO list of order reference numbers.
 
 The price-level aggregate quantity and order count are derived from the order

@@ -3,7 +3,7 @@
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing
 Engine\
 **Document:** `system_requirements.md`\
-**Version:** 0.10\
+**Version:** 0.11\
 **Status:** Architecture-Aligned Requirements Baseline — implementation and hardware verification pending\
 **Target Hardware:** Digilent Arty Z7-20 (Xilinx Zynq-7020)\
 **RTL Language:** SystemVerilog
@@ -21,18 +21,19 @@ Engine\
 | Initial order capacity | 1,024 outstanding orders |
 | Initial price-level capacity | 1,024 active price levels |
 | Requirements status | Architecture baseline established; M0.1 and M0.2 accepted at the host-side level; M0.3.1–M0.3.5 implemented at the Python level; M0.3.5 review, M0.3.6 final acceptance, M0.5 acceptance and hardware implementation remain pending |
-| Protocol baseline | `market_data_protocol.md` v1.2 |
-| Hardware architecture baseline | `hardware_architecture.md` v0.9 |
-| Data-flow baseline | `data_flow.md` v0.6 |
-| Software architecture baseline | `software_architecture.md` v0.5 |
-| Order-book design baseline | `order_book_design.md` v0.6 |
-| ARM–FPGA interface baseline | `arm_fpga_interface.md` v0.4 (proposed ABI; implementation pending) |
-| Verification plan baseline | `../verification/verification_plan.md` v0.20 (latest host-side results recorded in the M0 dashboard; hardware verification pending) |
+| Protocol baseline | `market_data_protocol.md` v1.3 |
+| Hardware architecture baseline | `hardware_architecture.md` v0.10 |
+| Data-flow baseline | `data_flow.md` v0.7 |
+| Software architecture baseline | `software_architecture.md` v0.6 |
+| Order-book design baseline | `order_book_design.md` v0.7 |
+| ARM–FPGA interface baseline | `arm_fpga_interface.md` v0.5 (proposed ABI; implementation pending) |
+| Verification plan baseline | `../verification/verification_plan.md` v0.21 (latest host-side results recorded in the M0 dashboard; hardware verification pending) |
 
 ### Revision History
 
 | Version | Description |
 | --- | --- |
+| 0.11 | Clarified in-flight FREE/RESERVED/ACTIVE pool conservation, preserved quiescent conservation, and documented the still-open SPREAD register encoding under IF-16. |
 | 0.10 | Synchronized the verification-plan baseline to v0.17 and recorded M0.2 host-side acceptance; no functional system requirements or interface widths changed. |
 | 0.9 | Reconciled deterministic pre-mutation semantic rejection with fail-stop capacity/internal/memory faults; clarified simulator status, SRM milestone namespace and current-baseline versus future-extension scope. |
 | 0.8 | Narrowed the normalized-event scope to the six displayed-book operations (`market_data_protocol.md` v1.1) and removed trade-statistics, Match Number ledger and trade-reversal requirements from project scope. |
@@ -44,11 +45,13 @@ Engine\
 | 0.2 | Clarified project boundaries, event semantics, analytics, data integrity, recovery, host interface, observability, and verification requirements |
 | 0.1 | Initial engineering requirements |
 
-**Maintenance alignment (13 December 2026; version 0.9):** Reconciled the six-operation contract, pre-mutation rejection versus fail-stop validity policy, development-environment selection status and cross-document references. Historical version references in earlier revision entries are intentionally retained.
+**Current maintenance alignment (15 December 2026; version 0.11):** Adds explicit in-flight RESERVED pool-conservation equations and records the unresolved SPREAD register encoding as IF-16. Earlier maintenance entries and revision references are historical.
+
+**Historical maintenance note (13 December 2026; SRD version 0.9 at that time):** Reconciled the six-operation contract, pre-mutation rejection versus fail-stop validity policy, development-environment selection status and cross-document references. Historical version references in earlier revision entries are intentionally retained.
 
 ## Embedded diagram
 
-The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.20. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
+The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.21. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
 
 ![System context and operating modes](../../diagrams/01_system_context.svg)
 
@@ -147,7 +150,7 @@ The initial system supports:
 - Initial capacity of 1,024 simultaneously active orders.
 - Initial capacity of 1,024 simultaneously active price levels.
 - A normalized event contract defined by
-  `market_data_protocol.md` v1.2: six supported book event types, a 465-bit
+  `market_data_protocol.md` v1.3: six supported book event types, a 465-bit
   logical payload and a 59-byte canonical serialized image.
 - Six initial displayed-book operations: `ADD`, `CANCEL`, `DELETE`,
   `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE`.
@@ -236,7 +239,7 @@ source messages that do not change this displayed book.
 ## 3.2 Normalized Event Fields
 
 The logical payload and its field widths are defined by
-`market_data_protocol.md` v1.2. The 465-bit logical payload includes
+`market_data_protocol.md` v1.3. The 465-bit logical payload includes
 event type, 64-bit old/new order identifiers, side, 32-bit price,
 32-bit quantity, three reserved-zero fields (`execution_price`, `match_number`, and
 `event_flags`), 64-bit feed sequence, zero-extended 48-bit ITCH timestamp
@@ -319,7 +322,7 @@ confirmation in the Market Data Protocol Specification.
 | --- | --- |
 | FR-10 | The system shall maintain separate BUY and SELL sides. |
 | FR-11 | The system shall maintain individual active orders identified by 64-bit order reference numbers. |
-| FR-12 | The system shall support `ADD`, `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE` according to `market_data_protocol.md` v1.2. |
+| FR-12 | The system shall support `ADD`, `CANCEL`, `DELETE`, `EXECUTE`, `EXECUTE_WITH_PRICE` and `REPLACE` according to `market_data_protocol.md` v1.3. |
 | FR-13 | The system shall locate active orders using an order-ID hash table. |
 | FR-14 | The system shall maintain a separate price-level lookup structure keyed by side and price. |
 | FR-15 | The system shall maintain each price level's aggregate quantity, active-order count and FIFO head/tail. |
@@ -335,6 +338,8 @@ records. Data-structure details and record layouts are defined in
 `order_book_design.md`.
 ## 5.3 Market Analytics
 
+Requirement identifiers FR-26 and FR-27 are intentionally unassigned in the current baseline. The gap is retained to preserve existing requirement references; these IDs are not aliases for removed trade-statistics or trade-reversal scope.
+
 | ID | Requirement |
 | --- | --- |
 | FR-22 | The system shall calculate the best bid from the BUY-list head when the BUY side is non-empty. |
@@ -346,8 +351,11 @@ records. Data-structure details and record layouts are defined in
 
 The formulas, depth window, reset behaviour, numeric precision and
 measurement interval for FR-25 and FR-28 must be finalized in the
-analytics/interface implementation. Division-by-zero behaviour must
-be specified. Trade statistics and VWAP are outside this project scope.
+analytics/interface implementation. FR-24 defines the displayed-book
+spread concept only; its 32-bit register encoding, crossed-book representation
+and overflow behaviour remain open under interface decision IF-16 and must
+be resolved before software relies on register `0x1DC`. Division-by-zero
+behaviour must be specified. Trade statistics and VWAP are outside this project scope.
 ## 5.4 Host Interface and Control
 
 | ID | Requirement |
@@ -398,8 +406,8 @@ functional-test, live-market-data or maintenance mode.
 | FR-53 | Related multiword status values and progress watermarks shall be readable as a consistent status snapshot or through an equivalent coherent read protocol. |
 | FR-54 | A controlled shutdown shall stop new input, drain or safely account for accepted work and outstanding transactions, preserve required diagnostics, and mark an unpersisted book unavailable. |
 
-The detailed end-to-end sequence is defined in `data_flow.md` v0.6.
-The proposed register map, status/command semantics, snapshot protocol and MM2S buffer contract are specified in `arm_fpga_interface.md` v0.4. Absolute PS addresses and RTL instantiation remain implementation items; a bulk S2MM status-export ABI is optional future scope.
+The detailed end-to-end sequence is defined in `data_flow.md` v0.7.
+The proposed register map, status/command semantics, snapshot protocol and MM2S buffer contract are specified in `arm_fpga_interface.md` v0.5. Absolute PS addresses and RTL instantiation remain implementation items; a bulk S2MM status-export ABI is optional future scope.
 ## 5.7 Software and Host Requirements
 
 | ID | Requirement |
@@ -439,7 +447,7 @@ The following invariants shall hold whenever `BOOK_VALID=1`:
    hash table and exactly once in its sorted side list.
 10. The best bid equals the highest active BUY price; the best ask equals
     the lowest active SELL price.
-11. Free and active record counts sum to their configured capacities.
+11. During in-flight allocation, free, reserved and active record counts sum to their configured capacities; when no reservation is pending, free plus active counts equal capacity.
 12. A record cannot be active and simultaneously belong to its free
     list.
 13. Every pointer is range-checked before dereference; pointer value
@@ -452,13 +460,25 @@ The following invariants shall hold whenever `BOOK_VALID=1`:
 
 For the initial capacities:
 
-```math
-N_{\text{free\_orders}} + N_{\text{active\_orders}} = 1024
-```
+During in-flight reservation, the order-record pool obeys:
 
-```math
-N_{\text{free\_levels}} + N_{\text{active\_levels}} = 1024
-```
+\[
+N_{\text{free\_orders}} + N_{\text{reserved\_orders}} + N_{\text{active\_orders}} = 1024
+\]
+
+The price-level-record pool obeys the corresponding equation:
+
+\[
+N_{\text{free\_levels}} + N_{\text{reserved\_levels}} + N_{\text{active\_levels}} = 1024
+\]
+
+When no reservation is pending for a pool:
+
+\[
+N_{\text{free\_orders}} + N_{\text{active\_orders}} = 1024
+\]
+
+The price-level pool follows the corresponding in-flight and quiescent equations stated above.
 
 If one side is empty, its best price is unavailable. The spread is
 unavailable unless both best bid and best ask are valid.
@@ -499,7 +519,7 @@ The initial implementation does not attempt rollback of partially issued DDR wri
 ## 7.2 FIFO and Backpressure
 
 The normalized-event ingress shall use AXI4-Stream valid/ready
-handshaking as defined in `market_data_protocol.md` v1.2.
+handshaking as defined in `market_data_protocol.md` v1.3.
 
 The design shall:
 
@@ -778,7 +798,7 @@ semantics as the hardware design.
 
 ## 11.5 Verification Plan Traceability
 
-`verification_plan.md` v0.20 is the cross-layer authority for verification levels, stable test IDs, golden-vector usage, assertions, pass/fail evidence and milestone acceptance criteria. This SRD remains authoritative for what the system is required to do; the verification plan defines how those requirements are tested. Requirement changes must be reflected in the traceability table before the related test is considered complete.
+`verification_plan.md` v0.21 is the cross-layer authority for verification levels, stable test IDs, golden-vector usage, assertions, pass/fail evidence and milestone acceptance criteria. This SRD remains authoritative for what the system is required to do; the verification plan defines how those requirements are tested. Requirement changes must be reflected in the traceability table before the related test is considered complete.
 
 ------------------------------------------------------------------------
 
@@ -839,9 +859,9 @@ These SRD lifecycle milestones use the `SRM-xx` namespace. They are distinct fro
 # 15. Open Decisions and Items to Resolve
 
 The major protocol and architecture choices are recorded in
-`market_data_protocol.md` v1.2, `hardware_architecture.md` v0.9,
-`software_architecture.md` v0.5, `order_book_design.md` v0.6,
-`data_flow.md` v0.6 and `arm_fpga_interface.md` v0.4.
+`market_data_protocol.md` v1.3, `hardware_architecture.md` v0.10,
+`software_architecture.md` v0.6, `order_book_design.md` v0.7,
+`data_flow.md` v0.7 and `arm_fpga_interface.md` v0.5.
 The remaining items are implementation or measurement tasks. Trade-statistics and trade-reversal processing are outside project scope, not roadmap items.
 
 | ID | Open item | Required follow-up |
@@ -849,7 +869,7 @@ The remaining items are implementation or measurement tasks. Trade-statistics an
 | OD-01 | Exact feed provider/service configuration | Confirm multicast groups, re-request service, entitlement, retention and snapshot/recovery details with the selected provider. |
 | OD-02 | DMA batch framing and width topology | Verify event `TLAST` generation, any 64-byte staging adapter, DMA-side width conversion and HP connection in Vivado. |
 | OD-03 | Progress/status delivery | Freeze AXI4-Lite snapshot/status semantics and verify coherent watermark/error reads; bulk S2MM status export is optional future scope requiring a separate requirement revision. |
-| OD-04 | AXI4-Lite register implementation and physical address segment | Proposed relative offsets/access semantics and validity ownership are in `arm_fpga_interface.md` v0.4; freeze the absolute Vivado segment and verify RTL. |
+| OD-04 | AXI4-Lite register implementation and physical address segment | Proposed relative offsets/access semantics and validity ownership are in `arm_fpga_interface.md` v0.5; freeze the absolute Vivado segment and verify RTL. |
 | OD-05 | Clock and CDC plan | Select actual clock sources/frequencies and verify asynchronous crossings/reset release. |
 | OD-06 | Hash distribution and worst-case chain length | Measure selected XOR-fold hash functions over representative and adversarial data. |
 | OD-07 | Forwarding/event queue sizing | Validate the provisional 16-entry depths under realistic event mixes and dependency stress. |
@@ -858,12 +878,12 @@ The remaining items are implementation or measurement tasks. Trade-statistics an
 | OD-10 | Snapshot/replay implementation | Confirm provider cutover semantics and design the separate snapshot transfer/checksum interface. |
 | OD-11 | Normalized-event contract/schema closeout | Freeze the six-operation profile, reserved-zero fields, versioned schema and field-to-test traceability before RTL interface implementation. |
 | OD-12 | Performance | Measure throughput, initiation interval, latency, DDR traffic, buffer occupancy, timing slack and FPGA resources. |
-| OD-13 | Status snapshot/register implementation | Proposed coherent snapshot handshake and register widths are in `arm_fpga_interface.md` v0.4; finalize counter policy and verify atomic capture in RTL. |
-| OD-14 | Operational-mode interface implementation | Proposed mode codes, active-mode readback and stream-session programming are in `arm_fpga_interface.md` v0.4; verify command acknowledgement and epoch transitions. `TEST_SOURCE_VALID` remains ARM-owned software state. |
+| OD-13 | Status snapshot/register implementation | Proposed coherent snapshot handshake and register widths are in `arm_fpga_interface.md` v0.5; finalize counter policy and verify atomic capture in RTL. |
+| OD-14 | Operational-mode interface implementation | Proposed mode codes, active-mode readback and stream-session programming are in `arm_fpga_interface.md` v0.5; verify command acknowledgement and epoch transitions. `TEST_SOURCE_VALID` remains ARM-owned software state. |
 | OD-15 | Reset and shutdown sequencing | Verify component reset scopes, DMA termination, transaction drain and safe software restart. |
 | OD-16 | Phase 1 bare-metal TCP/IP stack and Ethernet driver | Select and verify the supported BSP/network stack for the PC test-upload path. |
 | OD-17 | Live-feed ARM runtime and concurrency model | Compare bare-metal and embedded Linux using receive rate, burst handling, recovery, DMA integration, memory use and measured latency. |
 | OD-18 | Test-container format and result-return transport | Define framing, version, integrity algorithm, acknowledgement and host result protocol in `software_architecture.md`. |
 
 
-The verification methods, test IDs, pass criteria and milestone gates are defined in `../verification/verification_plan.md` v0.20.
+The verification methods, test IDs, pass criteria and milestone gates are defined in `../verification/verification_plan.md` v0.21.

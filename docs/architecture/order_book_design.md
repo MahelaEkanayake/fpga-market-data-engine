@@ -2,22 +2,28 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine
 **Document:** `order_book_design.md`
-**Version:** 0.6
+**Version:** 0.7
 
 **Status:** Initial Detailed Design — Architecture Decisions Selected; RTL Verification Pending
 **Target Hardware:** Digilent Arty Z7-20, Zynq-7020 (`XC7Z020-1CLG400C`)
 **RTL Language:** SystemVerilog
 
 
-**Aligned documents:** `system_requirements.md` v0.10; `market_data_protocol.md` v1.2; `hardware_architecture.md` v0.9; `data_flow.md` v0.6; `software_architecture.md` v0.5; `arm_fpga_interface.md` v0.4
+**Aligned documents:** `system_requirements.md` v0.11; `market_data_protocol.md` v1.3; `hardware_architecture.md` v0.10; `data_flow.md` v0.7; `software_architecture.md` v0.6; `arm_fpga_interface.md` v0.5
 
-**Date:** 13 December 2026
+**Date:** 15 December 2026
 
-**Maintenance note:** Version 0.6 reconciles pre-mutation rejection and fail-stop validity wording and corrects cross-document references. Version 0.5 aligned the event semantics with the six-operation book-only contract. The fixed 465-bit / 59-byte ABI is unchanged; execution price, Match Number and event flags are reserved-zero in the book-only profile.
+**Maintenance note:** Version 0.7 states pool conservation with RESERVED records in flight and clarifies that EXECUTE uses stored display price only for internal price-level updates; it does not produce execution-price output. Version 0.6 reconciles pre-mutation rejection and fail-stop validity wording and corrects cross-document references. Version 0.5 aligned the event semantics with the six-operation book-only contract. The fixed 465-bit / 59-byte ABI is unchanged; execution price, Match Number and event flags are reserved-zero in the book-only profile.
 
 ---
 
 ## Document Status and Conventions
+
+### Revision 0.7 changes
+
+- Clarified FREE + RESERVED + ACTIVE conservation during in-flight operations and FREE + ACTIVE at quiescence.
+- Clarified that EXECUTE uses the stored display price only to update the corresponding level.
+- Updated current references and record-layout wording.
 
 ### Revision 0.6 changes
 
@@ -62,7 +68,7 @@ forwarding, event publication/retirement and structural invariants.
 
 ## Diagram references
 
-The detailed PL unit/event/pipeline/AXI-memory verification sections below are coordinated with the cross-layer [Verification Plan](../verification/verification_plan.md) v0.20. This document remains authoritative for the internal invariants and event algorithms.
+The detailed PL unit/event/pipeline/AXI-memory verification sections below are coordinated with the cross-layer [Verification Plan](../verification/verification_plan.md) v0.21. This document remains authoritative for the internal invariants and event algorithms.
 
 See [order-book data structures](../../diagrams/05_orderbook_structures.svg) and [event processing pipeline](../../diagrams/06_event_pipeline.svg). These diagrams summarize the selected logical organization; they do not replace the record layouts, pointer rules or event algorithms specified below.
 
@@ -153,11 +159,11 @@ project.
 
 # 2. Interface and Event Representation
 
-This section records the event-frame and numeric representation assumptions used by the internal book design. The wire-level authority remains `market_data_protocol.md` v1.2.
+This section records the event-frame and numeric representation assumptions used by the internal book design. The wire-level authority remains `market_data_protocol.md` v1.3.
 
 ## 2.1 Normalized Event Interface
 
-The interface is defined by `market_data_protocol.md` v1.2:
+The interface is defined by `market_data_protocol.md` v1.3:
 
 - 465-bit logical event payload.
 - 59-byte canonical MSB-first serialized event image.
@@ -179,7 +185,7 @@ The FPGA must validate the complete event frame and its field-validity rules bef
 - `TOTAL_QTY` in each price-level record.
 - Related aggregate arithmetic and overflow/underflow checks.
 
-The normalized event's `Quantity` field remains 32 bits as specified by `market_data_protocol.md` v1.2. The FPGA zero-extends that field to 64 bits before storing or using it in internal arithmetic.
+The normalized event's `Quantity` field remains 32 bits as specified by `market_data_protocol.md` v1.3. The FPGA zero-extends that field to 64 bits before storing or using it in internal arithmetic.
 
 This does not change the ARM–FPGA event payload or serialized interface.
 
@@ -268,7 +274,7 @@ Each order record contains:
 - Free-list pointer.
 - Record state.
 
-`PRICE` and `SIDE` are intentionally retained in the order record even though the referenced price-level record also contains them. This lets an execution obtain the order's effective display price directly from the order record. The duplicated values also provide an invariant check against the referenced price level.
+`PRICE` and `SIDE` are intentionally retained in the order record even though the referenced price-level record also contains them. This lets an execution identify the corresponding price level directly from the order record; it does not create or report an execution price. The duplicated values also provide an invariant check against the referenced price level.
 
 ## 4.2 Fixed Record Size
 
@@ -289,7 +295,7 @@ The logical packed-record bit layout below uses bit zero as the least-significan
 | `HASH_NEXT` | 11 | `[215:205]` | Next order in order-ID hash chain |
 | `FREE_NEXT` | 11 | `[226:216]` | Next order in free list |
 | `STATE` | 2 | `[228:227]` | Record state |
-| `RESERVED` | 27 | `[255:229]` | Reserved; write as zero in v0.1 |
+| `RESERVED` | 27 | `[255:229]` | Reserved; write as zero in record-layout revision 0.1 |
 
 The defined fields use 229 bits. Twenty-seven bits remain reserved within the fixed 256-bit record.
 
@@ -353,7 +359,7 @@ Each active level contains:
 | `PRICE_NEXT` | 11 | `[173:163]` | Next level in sorted side list |
 | `FREE_NEXT` | 11 | `[184:174]` | Next price level in free list |
 | `STATE` | 2 | `[186:185]` | Record state |
-| `RESERVED` | 69 | `[255:187]` | Reserved; write as zero in v0.1 |
+| `RESERVED` | 69 | `[255:187]` | Reserved; write as zero in record-layout revision 0.1 |
 
 The defined fields use 187 bits. Sixty-nine bits remain reserved.
 
@@ -806,13 +812,13 @@ Input fields:
 
 Procedure:
 1. Look up the order.
-2. Capture its stored display price as the effective execution price.
+2. Read its stored display price to locate the corresponding price-level record; no execution-price output is produced.
 3. Validate that executed quantity is non-zero and no greater than remaining quantity.
 4. Apply the same displayed-book quantity reduction and removal procedure as `CANCEL`.
 5. Publish the book update.
 6. Complete the order-book state update and report progress through the event-tracking mechanism.
 
-`EXECUTE` does not carry an execution price in the normalized ingress contract. The FPGA obtains it from the resting order record.
+`EXECUTE` does not carry an execution price in the normalized ingress contract. The FPGA uses the resting order’s stored display price only to locate and update the corresponding price-level aggregate; it does not calculate, emit or report an execution price.
 
 ## 12.4 EXECUTE_WITH_PRICE
 
@@ -878,7 +884,7 @@ If the old price level becomes empty and a new level must be created while the p
 ## 12.7 Unsupported normalized event codes
 
 The order-book engine supports only codes `0x01` through `0x06` as defined
-in `market_data_protocol.md` v1.2. Codes `0x07`, `0x08` and all other
+in `market_data_protocol.md` v1.3. Codes `0x07`, `0x08` and all other
 unknown values are rejected before state mutation. Trade-statistics,
 trade-reversal and trade-contribution reporting are outside this project's
 scope and are not implemented.
@@ -929,7 +935,7 @@ Expose three ordered progress watermarks:
 | `LAST_PUBLISHED` | Latest contiguous event whose complete logical state update is visible to younger dependent events |
 | `LAST_RETIRED` | Latest contiguous event whose required memory writes and internal completion conditions have succeeded |
 
-Each watermark must be associated with the current stream-session ID and the corresponding event tag/feed sequence context. The proposed software-visible snapshot-register encoding is defined in `arm_fpga_interface.md` v0.4. The final RTL implementation, capture atomicity and tag-rollover behaviour remain to be verified.
+Each watermark must be associated with the current stream-session ID and the corresponding event tag/feed sequence context. The proposed software-visible snapshot-register encoding is defined in `arm_fpga_interface.md` v0.5. The final RTL implementation, capture atomicity and tag-rollover behaviour remain to be verified.
 
 A younger event may execute independent preparatory work while an older event is active, but must not use an inconsistent state view. Publication and retirement move forward in acceptance order.
 
@@ -1223,13 +1229,18 @@ The following properties must hold whenever `BOOK_VALID=1`.
 
 ## 17.3 Global State
 
+During in-flight reservation:
+
 \[
-N_{free\_orders}+N_{active\_orders}=1024
+N_{free\_orders}+N_{reserved\_orders}+N_{active\_orders}=1024
 \]
 
 \[
-N_{free\_levels}+N_{active\_levels}=1024
+N_{free\_levels}+N_{reserved\_levels}+N_{active\_levels}=1024
 \]
+
+When no reservation is in flight, the `RESERVED` counts are zero and
+`FREE + ACTIVE = 1024` for each pool.
 
 Also:
 - `BUY_HEAD` identifies the best bid when the BUY side is non-empty.
@@ -1244,7 +1255,7 @@ Also:
 
 # 18. Verification Strategy
 
-Cross-layer test IDs and system acceptance gates are coordinated by `../verification/verification_plan.md` v0.20. This section remains the detailed authority for PL data-structure, event, pipeline and AXI-memory verification.
+Cross-layer test IDs and system acceptance gates are coordinated by `../verification/verification_plan.md` v0.21. This section remains the detailed authority for PL data-structure, event, pipeline and AXI-memory verification.
 
 
 Verification should progress from individual structures to event operations, pipeline behaviour and hardware integration.
@@ -1417,7 +1428,7 @@ The single-event baseline is a verification milestone. The selected final design
 | OI-OB-01 | Exact BRAM primitive/banking and port configuration for bucket tables | Select and verify in Vivado |
 | OI-OB-02 | Exact base addresses and AXI address width | Assign from implemented PS/PL memory map |
 | OI-OB-03 | Detailed global metadata journal and reservation-state RTL | Define fields, update rules and hazards |
-| OI-OB-04 | Event-tag wrap/age comparison | Proposed drain-and-new-session rollover rule is in `arm_fpga_interface.md` v0.4; implement and verify wrap-safe RTL behaviour |
+| OI-OB-04 | Event-tag wrap/age comparison | Proposed drain-and-new-session rollover rule is in `arm_fpga_interface.md` v0.5; implement and verify wrap-safe RTL behaviour |
 | OI-OB-05 | Forwarding-buffer exact entry format and release logic | Specify valid/published/writeback/dependency states |
 | OI-OB-06 | Maximum updates per event and preflight reservation counts | Derive for every event, including REPLACE |
 | OI-OB-07 | Read-after-write handling for a DDR request already in flight | Specify stall/forward/reissue state machine |
@@ -1426,20 +1437,22 @@ The single-event baseline is a verification milestone. The selected final design
 | OI-OB-10 | 4,096-order stretch architecture | Revisit record count, pointer width, buckets and storage |
 | OI-OB-12 | Snapshot loader | Define only after provider recovery semantics are confirmed |
 
+Identifier OI-OB-11 is intentionally unassigned in the current open-item register; the gap is retained for historical traceability and is not reused.
+
 ---
 
 # References
 
-The system-wide test identifiers, shared vectors, pass/fail evidence and milestone gates are coordinated by `../verification/verification_plan.md` v0.20.
+The system-wide test identifiers, shared vectors, pass/fail evidence and milestone gates are coordinated by `../verification/verification_plan.md` v0.21.
 
-1. Project `system_requirements.md` v0.10 — capacity, functional requirements, data integrity, backpressure, recovery and performance goals.
-2. Project `market_data_protocol.md` v1.2 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 mapping, normalized event contract, field widths, serialization and progress semantics.
-3. Project `hardware_architecture.md` v0.9 — Zynq PS/PL partition, AXI interfaces, DDR3/BRAM placement, DMA and system recovery.
-4. Project `data_flow.md` v0.6 — end-to-end event lifecycle, startup, backpressure, recovery, reset, operational modes and monitoring boundaries.
-5. Project `software_architecture.md` v0.5 — ARM-side software responsibilities, feed processing, DMA/buffer ownership and recovery coordination.
+1. Project `system_requirements.md` v0.11 — capacity, functional requirements, data integrity, backpressure, recovery and performance goals.
+2. Project `market_data_protocol.md` v1.3 — Nasdaq TotalView-ITCH 5.0/MoldUDP64 mapping, normalized event contract, field widths, serialization and progress semantics.
+3. Project `hardware_architecture.md` v0.10 — Zynq PS/PL partition, AXI interfaces, DDR3/BRAM placement, DMA and system recovery.
+4. Project `data_flow.md` v0.7 — end-to-end event lifecycle, startup, backpressure, recovery, reset, operational modes and monitoring boundaries.
+5. Project `software_architecture.md` v0.6 — ARM-side software responsibilities, feed processing, DMA/buffer ownership and recovery coordination.
 6. AMD, Zynq-7000 SoC Technical Reference Manual (UG585) — PS DDR and PS–PL HP interfaces.
 7. AMD, AXI Interconnect and AXI protocol documentation — memory-mapped transaction and data-width implementation details.
 
 ---
 
-**End of document — Version 0.6**
+**End of document — Version 0.7**

@@ -39,12 +39,14 @@ def load_manifest() -> dict[str, Any]:
     return manifest
 
 
-MANIFEST = load_manifest()
-EXPECTED_PROTOCOL_FIXTURE_COUNT = MANIFEST["expected_protocol_fixture_count"]
-EXPECTED_PROTOCOL_EVENT_COUNT = MANIFEST["expected_protocol_event_count"]
-EXPECTED_PROT001_EVENT_COUNT = MANIFEST["prot001_expected_event_count"]
-EXPECTED_NEGATIVE_FIXTURE_IDS = set(MANIFEST["expected_negative_fixture_ids"])
-SCHEMA_EXCEPTION_FIXTURES = set(MANIFEST["documented_schema_exception_fixtures"])
+# Manifest loading is deferred until main() so an absent optional dependency
+# is reported as BLOCKED rather than failing while the module is imported.
+MANIFEST: dict[str, Any] | None = None
+EXPECTED_PROTOCOL_FIXTURE_COUNT = 0
+EXPECTED_PROTOCOL_EVENT_COUNT = 0
+EXPECTED_PROT001_EVENT_COUNT = 0
+EXPECTED_NEGATIVE_FIXTURE_IDS: set[str] = set()
+SCHEMA_EXCEPTION_FIXTURES: set[str] = set()
 
 
 def fail(message: str) -> None:
@@ -95,9 +97,23 @@ def main() -> int:
     try:
         from jsonschema import Draft202012Validator
     except ImportError:
-        print("BLOCKED: install the schema dependency with: sudo apt install python3-jsonschema",
+        print("BLOCKED: install project development dependencies with: python3 -m pip install -r requirements-dev.txt",
               file=sys.stderr)
         return 2
+
+    global MANIFEST, EXPECTED_PROTOCOL_FIXTURE_COUNT, EXPECTED_PROTOCOL_EVENT_COUNT
+    global EXPECTED_PROT001_EVENT_COUNT, EXPECTED_NEGATIVE_FIXTURE_IDS, SCHEMA_EXCEPTION_FIXTURES
+    try:
+        MANIFEST = load_manifest()
+    except (ImportError, RuntimeError, OSError, json.JSONDecodeError) as exc:
+        print(f"BLOCKED: {exc}; install/check requirements-dev.txt and PROT-013 manifest files",
+              file=sys.stderr)
+        return 2
+    EXPECTED_PROTOCOL_FIXTURE_COUNT = MANIFEST["expected_protocol_fixture_count"]
+    EXPECTED_PROTOCOL_EVENT_COUNT = MANIFEST["expected_protocol_event_count"]
+    EXPECTED_PROT001_EVENT_COUNT = MANIFEST["prot001_expected_event_count"]
+    EXPECTED_NEGATIVE_FIXTURE_IDS = set(MANIFEST["expected_negative_fixture_ids"])
+    SCHEMA_EXCEPTION_FIXTURES = set(MANIFEST["documented_schema_exception_fixtures"])
 
     if not SCHEMA_PATH.is_file():
         fail(f"missing schema: {SCHEMA_PATH}")

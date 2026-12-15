@@ -2,17 +2,17 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine
 **Document:** `arm_fpga_interface.md`
-**Version:** 0.4
+**Version:** 0.5
 
 **Status:** Proposed software/RTL ABI baseline — register offsets and handshake semantics proposed; Vivado integration and RTL verification pending
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 **Control bus:** AXI4-Lite, proposed 32-bit register data width
 **Event stream:** 256-bit AXI4-Stream, two beats per normalized event
-**Date:** 13 December 2026
+**Date:** 15 December 2026
 
-**Maintenance note:** Version 0.4 removes obsolete trade-ledger report requirements and corrects the STATUS register map; version 0.3 aligned the proposed event and status ABI with protocol v1.2. It defines only the six supported book operations and ordered book-progress/status semantics; it remains proposed and unimplemented.
+**Maintenance note:** Version 0.5 makes the 32-bit SPREAD encoding an explicit open decision (IF-16) and clarifies that no S2MM report area is reserved by the initial baseline. Version 0.4 removes obsolete trade-ledger report requirements and corrects the STATUS register map; version 0.3 aligned the proposed event and status ABI with protocol v1.2. It defines only the six supported book operations and ordered book-progress/status semantics; it remains proposed and unimplemented.
 
-**Aligned documents:** `system_requirements.md` v0.10; `market_data_protocol.md` v1.2; `hardware_architecture.md` v0.9; `software_architecture.md` v0.5; `data_flow.md` v0.6; `order_book_design.md` v0.6
+**Aligned documents:** `system_requirements.md` v0.11; `market_data_protocol.md` v1.3; `hardware_architecture.md` v0.10; `software_architecture.md` v0.6; `data_flow.md` v0.7; `order_book_design.md` v0.7
 
 ---
 
@@ -34,6 +34,7 @@ The labels below distinguish current project behaviour from proposed interface d
 
 | Version | Description |
 |---|---|
+| 0.5 | Recorded IF-16 as an open decision for SPREAD encoding and clarified the initial AXI4-Lite snapshot/status and optional future S2MM boundary. |
 | 0.4 | Corrected STATUS bit 8 reservation and BOOK_VALID statement; removed obsolete trade-ledger report semantics from the initial interface baseline. |
 | 0.3 | Aligned proposed event, validity and progress ABI with the six-operation book-only contract (`market_data_protocol.md` v1.1). |
 | 0.2 | Aligned the proposed register, DMA, status-snapshot, interrupt, buffer-ownership and recovery ABI tests with `verification_plan.md` v0.3; verification of the proposed ABI remains pending, and report-path tests remain conditional on implementation of the report ABI. |
@@ -41,7 +42,7 @@ The labels below distinguish current project behaviour from proposed interface d
 
 ## Diagram references
 
-Register, command, snapshot, interrupt and DMA-interface verification is coordinated by [Verification Plan](../verification/verification_plan.md) v0.20. The interface-specific test requirements remain listed in Section 11 of this document.
+Register, command, snapshot, interrupt and DMA-interface verification is coordinated by [Verification Plan](../verification/verification_plan.md) v0.21. The interface-specific test requirements remain listed in Section 11 of this document.
 
 - ![PS–PL software and hardware interface topology](../../diagrams/12_ps_pl_interface.svg)
 - ![DMA staging-slot and buffer ownership lifecycle](../../diagrams/13_dma_buffer_ownership.svg)
@@ -272,7 +273,7 @@ The ARM must track DMA completion and PL event progress independently.
 
 ## 5.1 Register-bank conventions
 
-The following is the **proposed ABI address map v0.1**. Offsets are relative to the accelerator control/status peripheral base address assigned in the Vivado address editor. They are not absolute PS physical addresses.
+The following is the **proposed ABI address map v0.5**. Offsets are relative to the accelerator control/status peripheral base address assigned in the Vivado address editor. They are not absolute PS physical addresses.
 
 | Property | Proposed convention |
 |---|---|
@@ -473,7 +474,7 @@ All multiword values below are captured atomically into the snapshot bank. Low a
 | `0x1D0` | `BEST_ASK_PRICE` | 32 | Best ask price; valid only when SELL side non-empty |
 | `0x1D4` | `BEST_ASK_QTY_LO` | 32 | Low word of best-ask aggregate quantity |
 | `0x1D8` | `BEST_ASK_QTY_HI` | 32 | High word of best-ask aggregate quantity |
-| `0x1DC` | `SPREAD` | 32 | Best ask minus best bid, valid only when both sides are non-empty |
+| `0x1DC` | `SPREAD` | 32 | Provisional best-ask minus best-bid summary; encoding is not frozen until IF-16 is resolved |
 
 The event-counter group is ordered as follows: `EVENTS_ACCEPTED` at `0x140/0x144`, `EVENTS_PUBLISHED` at `0x148/0x14C`, `EVENTS_RETIRED` at `0x150/0x154`, and `EVENTS_REJECTED` at `0x158/0x15C`. Each pair is low word then high word.
 
@@ -565,7 +566,7 @@ A coherent snapshot remains stable until software releases it according to the s
 1. Initialize PS clocks, MIO and DDR through the selected boot/platform flow.
 2. Confirm that the PL bitstream is loaded, accelerator clocks/resets are released and both AXI control apertures are accessible.
 3. Read `DEVICE_ID`, `ABI_VERSION`, `HW_VERSION` and `CAPABILITY`; reject an unsupported ABI major version.
-4. Verify the software DDR region map and reserve non-overlapping staging, order-pool, price-pool, report and recovery areas.
+4. Verify the software DDR region map and reserve non-overlapping staging, order-pool, price-pool and recovery areas.
 5. Ensure no DMA transfer is active and request/confirm PL quiescence.
 6. Write staged pool base addresses and capacities, staged operating mode and a new stream-session ID.
 7. Issue `APPLY_CONFIG`; wait for `CONFIG_VALID` and verify `ACTIVE_MODE`/`ACTIVE_STREAM_SESSION_ID` readback.
@@ -666,9 +667,11 @@ The interface must be verified at unit, integration and board levels.
 
 The SystemVerilog testbench and ARM software must share golden test vectors for the canonical event image and the 64-byte slot adapter. Every implementation-defined register field and error code must be declared in a shared versioned interface header/package.
 
-The detailed register/command/snapshot/interrupt tests in this section are mapped to the `IF-*` test IDs in `../verification/verification_plan.md` v0.20. The ABI remains proposed until those tests pass against the instantiated RTL and actual Vivado address map.
+The detailed register/command/snapshot/interrupt tests in this section are mapped to the `IF-*` test IDs in `../verification/verification_plan.md` v0.21. The ABI remains proposed until those tests pass against the instantiated RTL and actual Vivado address map.
 
 # 12. Open Decisions and Freeze Criteria
+
+Identifier IF-09 is intentionally unassigned in the current interface decision register. The next newly assigned item is IF-10; historical identifiers are not renumbered.
 
 | ID | Open item | Required resolution |
 |---|---|---|
@@ -686,6 +689,7 @@ The detailed register/command/snapshot/interrupt tests in this section are mappe
 | IF-13 | Performance counter set and clear/saturation policy | Agree in verification/performance design |
 | IF-14 | DMA termination/partial-transfer recovery sequence | Follow exact selected DMA IP/driver and test at every stream boundary |
 | IF-15 | Best bid/ask/depth summary register implementation and empty-state encoding | Freeze with analytics/status implementation |
+| IF-16 | `SPREAD` signedness, crossed-book representation and overflow behaviour | Define representation for uncrossed/crossed books and the full unsigned-price difference range before software relies on `0x1DC` |
 
 This document proposes an ABI map to guide implementation; it does not imply every listed register has been instantiated. The map becomes frozen only after the RTL register package, Vivado address map, BSP access layer and directed register tests agree.
 
@@ -704,13 +708,13 @@ This document proposes an ABI map to guide implementation; it does not imply eve
 
 # References and Related Documents
 
-The cross-layer test IDs and milestone acceptance criteria are defined in `../verification/verification_plan.md` v0.20.
+The cross-layer test IDs and milestone acceptance criteria are defined in `../verification/verification_plan.md` v0.21.
 
-1. `system_requirements.md` v0.10 — system requirements, operating modes, validity, reset/recovery and observability.
-2. `market_data_protocol.md` v1.2 — ITCH/MoldUDP64 semantics and the normalized-event serialization/AXI4-Stream contract.
-3. `hardware_architecture.md` v0.9 — Zynq PS/PL topology, DDR3, AXI DMA, record-memory master, clocks and resets.
-4. `software_architecture.md` v0.5 — ARM software components, execution model, feed processing, DMA manager and recovery coordinator.
-5. `data_flow.md` v0.6 — end-to-end data movement, progress, validity, reset and recovery lifecycle.
-6. `order_book_design.md` v0.6 — event tracking, publication/retirement, forwarding and PL state invariants.
+1. `system_requirements.md` v0.11 — system requirements, operating modes, validity, reset/recovery and observability.
+2. `market_data_protocol.md` v1.3 — ITCH/MoldUDP64 semantics and the normalized-event serialization/AXI4-Stream contract.
+3. `hardware_architecture.md` v0.10 — Zynq PS/PL topology, DDR3, AXI DMA, record-memory master, clocks and resets.
+4. `software_architecture.md` v0.6 — ARM software components, execution model, feed processing, DMA manager and recovery coordinator.
+5. `data_flow.md` v0.7 — end-to-end data movement, progress, validity, reset and recovery lifecycle.
+6. `order_book_design.md` v0.7 — event tracking, publication/retirement, forwarding and PL state invariants.
 
 ---

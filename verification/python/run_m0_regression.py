@@ -43,6 +43,16 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def python_executable_label() -> str:
+    """Return a repository-portable interpreter label, never an absolute path."""
+    executable = Path(sys.executable)
+    try:
+        relative = executable.absolute().relative_to(REPO_ROOT.resolve())
+    except ValueError:
+        return f"system interpreter ({executable.name or 'python'})"
+    return f"repository-local interpreter ({relative.as_posix()})"
+
+
 def run_git(args: list[str], *, binary: bool = False) -> subprocess.CompletedProcess:
     return subprocess.run(
         ["git", *args], cwd=REPO_ROOT,
@@ -181,7 +191,7 @@ def run_suite(
         return {
             "id": suite_id, "status": "BLOCKED", "code": 2,
             "stdout": "", "stderr": f"Missing suite runner: {relative_runner.as_posix()}",
-            "command": f"{sys.executable} {relative_runner.as_posix()}",
+            "command": f"{python_executable_label()} {relative_runner.as_posix()}",
         }
     command = [sys.executable, str(runner_path)]
     try:
@@ -202,7 +212,7 @@ def run_suite(
     return {
         "id": suite_id, "status": suite_status(code), "code": code,
         "stdout": stdout, "stderr": stderr,
-        "command": f"{sys.executable} {relative_runner.as_posix()}",
+        "command": f"{python_executable_label()} {relative_runner.as_posix()}",
     }
 
 
@@ -276,6 +286,7 @@ def main() -> int:
     child_env = os.environ.copy()
     child_env["M0_REGRESSION_GIT_HEAD"] = git["head"]
     child_env["M0_REGRESSION_WORKTREE"] = git["tree"]
+    child_env["M0_REGRESSION_SOURCE_HASH"] = source_hash
     # Clear only evidence that will be regenerated in this invocation. Evidence
     # belonging to omitted --only suites is retained but explicitly marked NOT RUN.
     for suite in active_suites:
@@ -297,7 +308,7 @@ def main() -> int:
         f"Untracked file count: {git['untracked_count']}",
         f"Git status before run:\n{git['status']}",
         f"Design/source/vector manifest SHA-256: {source_hash}",
-        f"Python executable: {sys.executable}",
+        f"Python executable: {python_executable_label()}",
         f"Python version: {sys.version.split()[0]}",
         f"Platform: {platform.platform()}",
         f"Per-suite timeout: {args.timeout} seconds",
@@ -386,7 +397,7 @@ def main() -> int:
         "|---|---|---:|",
         *rows,
         "",
-        f"Python: `{sys.version.split()[0]}` (`{sys.executable}`)",
+        f"Python: `{sys.version.split()[0]}` ({python_executable_label()})",
         f"Source/design/vector manifest SHA-256: `{source_hash}`",
         f"Git HEAD: `{git['head']}`; working tree before run: **{git['tree']}**",
         f"Tracked diff SHA-256: `{git['tracked_diff_hash']}`",

@@ -293,7 +293,8 @@
       "title": "Unsupported event-code rejection",
       "requirement": "Reject 0x07, 0x08, zero, and other unsupported normalized event codes without book mutation.",
       "implementation_files": [
-        "verification/python/protocol_tests/common.py"
+        "verification/python/protocol_tests/common.py",
+        "software/python/event_serializer.py"
       ],
       "tests": [
         {
@@ -366,7 +367,8 @@
       "title": "Event-specific field validity matrix",
       "requirement": "For all six operations, reject zero required values and non-zero unused values; reject equal REPLACE IDs; prove no mutation in the reference model.",
       "implementation_files": [
-        "software/reference_engine/model.py"
+        "software/reference_engine/model.py",
+        "software/python/event_serializer.py"
       ],
       "tests": [
         {

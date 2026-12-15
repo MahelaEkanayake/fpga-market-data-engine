@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate or check the frozen M0.3.4 randomized order-book replay corpus.
 
-Normal regression does not invoke this generator. Use --check to prove that the
+Normal regression regenerates the expected corpus in memory for comparison; it does not invoke this generator with the `--write` option. Use --check to prove that the
 committed corpus is byte-identical to deterministic regeneration. Use --write
 only after an intentional, reviewed change to the algorithm or reference model.
 """

@@ -32,8 +32,8 @@ digraph G {
   engine -> stats;
   stats -> dma [style=dashed, label="optional future bulk status export"];
 
-  dma -> memx [label="MM2S event reads (initial baseline)"];
-  memx -> dma [style=dashed, label="optional future S2MM status writes"];
+  memx -> dma [label="MM2S event reads (initial baseline)"];
+  dma -> memx [style=dashed, label="optional future S2MM status writes"];
   recmaster -> memx [dir=both, label="order / price-level reads and writes"];
   memx -> hp [dir=both, label="AXI memory path"];
   hp -> ddrctl [dir=both, label="PS–DDR path"];

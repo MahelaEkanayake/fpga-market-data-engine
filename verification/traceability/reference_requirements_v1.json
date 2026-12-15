@@ -609,13 +609,11 @@
         }
       ],
       "suite_ids": [
-        "REF",
-        "RND"
+        "REF"
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log",
-        "verification/reports/evidence/randomized_replay.log"
+        "verification/reports/evidence/reference_model.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -719,12 +717,16 @@
       ],
       "suite_ids": [
         "REF",
-        "RND"
+        "SEM",
+        "RND",
+        "TRACE"
       ],
       "vector_references": [],
       "evidence_files": [
         "verification/reports/evidence/reference_model.log",
-        "verification/reports/evidence/randomized_replay.log"
+        "verification/reports/evidence/semantic_vectors.log",
+        "verification/reports/evidence/randomized_replay.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -786,8 +788,7 @@
       ],
       "suite_ids": [
         "REF",
-        "SEM",
-        "RND"
+        "SEM"
       ],
       "vector_references": [
         {
@@ -803,13 +804,12 @@
       ],
       "evidence_files": [
         "verification/reports/evidence/reference_model.log",
-        "verification/reports/evidence/semantic_vectors.log",
-        "verification/reports/evidence/randomized_replay.log"
+        "verification/reports/evidence/semantic_vectors.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
       "verification_layer": "python_reference_model",
-      "notes": "SEM compares complete expected snapshots after each of the 30 ordered events.",
+      "notes": "SEM compares complete expected snapshots after every event in each directed scenario; RND provides randomized per-event digests and periodic full snapshots, not a full snapshot after every event.",
       "json_case_coverage": "semantic_and_or_randomized_vectors_plus_directed_tests"
     },
     {
@@ -848,7 +848,6 @@
         }
       ],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log",
         "verification/reports/evidence/randomized_replay.log"
       ],
       "python_status": "PASS",

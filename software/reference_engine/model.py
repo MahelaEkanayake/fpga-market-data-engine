@@ -190,8 +190,6 @@ class OrderBook:
         if event_type is EventType.ADD:
             if event.order_id == 0:
                 return EventError.INVALID_ORDER_ID, "ADD requires a non-zero order ID"
-            if event.side not in (int(Side.BUY), int(Side.SELL)):
-                return EventError.INVALID_SIDE, "ADD side must be BUY (0) or SELL (1)"
             for check in (
                 positive("price", event.price),
                 positive("quantity", event.quantity),

@@ -4,12 +4,12 @@
 Engine
 
 **Document:** `market_data_protocol.md`
-**Version:** 1.2 (Six-Operation Book-Only Contract; Consistency Cleanup)
+**Version:** 1.3 (Book-Only Example and Contract Consistency Clarification)
 
 **Status:** External feed semantics, normalized event contract and serialization specified; FPGA publication/retirement semantics aligned with the order-book architecture; provider-specific recovery and implementation verification remain open
-**Date:** 13 December 2026
+**Date:** 15 December 2026
 
-**Maintenance note:** Version 1.2 corrects serialization-padding prose and cross-document references; the active normalized-event capability profile remains the six displayed-book operations frozen in version 1.1. The 465-bit payload, field order, 59-byte canonical image, padding and AXI lane mapping are unchanged. Trade-only payload fields are reserved-zero in this project profile.
+**Maintenance note:** Version 1.3 clarifies the ITCH `E` example so the source Match Number is distinguished from reserved-zero normalized fields. Version 1.2 corrected serialization-padding prose and cross-document references; the active normalized-event capability profile remains the six displayed-book operations frozen in version 1.1. The 465-bit payload, field order, 59-byte canonical image, padding and AXI lane mapping are unchanged. Trade-only payload fields are reserved-zero in this project profile.
 
 ------------------------------------------------------------------------
 
@@ -80,6 +80,11 @@ Engine
 - Aligned initial progress/status delivery with the AXI4-Lite coherent snapshot/status interface; bulk S2MM status export is optional future scope.
 - Reconciled cross-document references and table formatting without changing the 465-bit / 59-byte wire ABI or 256-bit AXI framing.
 
+### Revision 1.3 changes
+
+- Clarified the ITCH `E` source Match Number versus the reserved-zero normalized book-only fields.
+- Corrected the example title and semantics so `EXECUTE` is described as a displayed-book update, not execution-price reporting.
+
 ### Status conventions
 
 This document distinguishes three kinds of statements:
@@ -94,7 +99,7 @@ documentation supplied by a market-data provider.
 
 ## Embedded diagrams
 
-The protocol-specific golden-vector and parser test requirements are collected in [Verification Plan](../verification/verification_plan.md) v0.20. The wire format and protocol rules below remain authoritative.
+The protocol-specific golden-vector and parser test requirements are collected in [Verification Plan](../verification/verification_plan.md) v0.21. The wire format and protocol rules below remain authoritative.
 
 ![Live-feed sequencing before instrument filtering](../../diagrams/11_feed_sequence.svg)
 
@@ -1455,7 +1460,7 @@ operation continues to use UDP multicast with MoldUDP64 sequencing and
 ITCH parsing on the ARM.
 
 The complete mode-transition, reset, backpressure, recovery and
-monitoring sequences are defined in `data_flow.md` v0.6.
+monitoring sequences are defined in `data_flow.md` v0.7.
 
 # 10. Error Handling
 
@@ -1641,6 +1646,8 @@ implementation or feed-provider verification tasks.
 | OI-07 | Snapshot transfer interface | Define snapshot entry layout, loading protocol, checksum algorithm/coverage, completion signalling and interaction with normal event ingress. |
 | OI-08 | Timestamp and latency measurement | Define ARM monotonic clock source, timestamp capture point, clock synchronization assumptions and how exchange/local timestamps are compared. |
 | OI-09 | Unknown message policy | Maintain an explicit versioned list of recognized-but-skipped message types and update it when the selected feed specification changes. |
+
+Identifier OI-06 is intentionally unassigned in the current open-item register; the gap is retained for historical traceability and is not reused.
 # 14. References
 
 The official specifications take precedence over this project's summaries if a discrepancy is found.
@@ -1759,7 +1766,7 @@ Assume the ARM has assigned internal stream session ID 1.
 
 The FPGA inserts the order into the buy side of the displayed order book. The ITCH Stock Locate and Stock fields are consumed by the ARM's instrument filter and are not repeated in the single-instrument normalized payload.
 
-## C.2 Example 2: Order Executed (`E`) and FPGA price resolution
+## C.2 Example 2: Order Executed (`E`) and FPGA book update
 
 Assume the order from Example C.1 is still present with 1,000 shares at `100.0000`. The next ITCH message reports that 250 shares were executed. The MoldUDP64-assigned sequence is 501.
 
@@ -1786,14 +1793,14 @@ Assume the order from Example C.1 is still present with 1,000 shares at `100.000
 | Side | `0` | Unused; must be zero |
 | Price | `0` | Unused |
 | Quantity | `250` | Executed shares |
-| Execution Price | `0` on ingress | The ITCH `E` message contains no execution price |
+| Execution Price | `0` on ingress | Reserved-zero in the normalized book-only profile; the ITCH `E` message has no execution-price field |
 | Match Number | `0` | Reserved-zero in the book-only normalized event |
 | Event Flags | `0x00` | Reserved-zero in the book-only normalized event |
 | Feed Sequence Number | `501` | MoldUDP64 sequence |
 | Exchange Timestamp | `2,000,000,000` | Zero-extended ITCH timestamp |
 | Internal Stream Session ID | `1` | Same stream epoch as Example C.1 |
 
-The FPGA looks up the order and reduces its remaining quantity to 750. The execution price and Match Number from the source ITCH `E` message are not included in the normalized book-only event. Completion is communicated through the book-processing progress/status mechanism.
+The FPGA looks up the order and reduces its remaining quantity to 750. The source ITCH `E` message contains a Match Number but no execution-price field. The ARM discards the source Match Number; both normalized `execution_price` and `match_number` remain zero in the book-only event. Completion is communicated through the book-processing progress/status mechanism.
 
 ## C.3 Example 3: Non-book ITCH messages are sequence-accounted and skipped
 

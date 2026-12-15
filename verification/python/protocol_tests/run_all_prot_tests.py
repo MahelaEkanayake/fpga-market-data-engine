@@ -33,6 +33,32 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def python_executable_label() -> str:
+    """Describe the interpreter without committing a machine-specific path."""
+    executable = Path(sys.executable)
+    try:
+        relative = executable.absolute().relative_to(REPO_ROOT.resolve())
+    except ValueError:
+        return f"system interpreter ({executable.name or 'python'})"
+    return f"repository-local interpreter ({relative.as_posix()})"
+
+
+def inherited_provenance() -> tuple[str, str, str]:
+    """Use unified-runner provenance when present; otherwise report standalone state."""
+    head = __import__("os").environ.get("M0_REGRESSION_GIT_HEAD", "")
+    tree = __import__("os").environ.get("M0_REGRESSION_WORKTREE", "")
+    source_hash = __import__("os").environ.get("M0_REGRESSION_SOURCE_HASH", "")
+    if not head:
+        probe = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT,
+                               text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        head = probe.stdout.strip() if probe.returncode == 0 else "unavailable"
+    if not tree:
+        probe = subprocess.run(["git", "status", "--porcelain=v1", "--untracked-files=all"], cwd=REPO_ROOT,
+                               text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        tree = ("clean" if not probe.stdout.strip() else "dirty") if probe.returncode == 0 else "unavailable"
+    return head, tree, source_hash or "not supplied (standalone PROT run)"
+
+
 def run_test(test_path: Path) -> dict:
     if not test_path.is_file():
         return {"name": test_path.name, "status": "BLOCKED", "returncode": None,
@@ -53,8 +79,10 @@ def run_test(test_path: Path) -> dict:
             "stdout": completed.stdout, "stderr": completed.stderr}
 
 
-def render_dynamic_results(results: list[dict], log_path: Path, log_hash: str,
-                           run_time: str) -> str:
+def render_dynamic_results(
+    results: list[dict], log_path: Path, log_hash: str, run_time: str,
+    git_head: str, worktree_state: str, source_hash: str,
+) -> str:
     passed = sum(item["status"] == "PASS" for item in results)
     failed = sum(item["status"] == "FAIL" for item in results)
     blocked = sum(item["status"] == "BLOCKED" for item in results)
@@ -108,6 +136,8 @@ def render_dynamic_results(results: list[dict], log_path: Path, log_hash: str,
         f"SHA-256: `{log_hash}`",
         "",
         f"Python version: `{sys.version.split()[0]}`",
+        f"Git HEAD: `{git_head}`; pre-run working tree: **{worktree_state}**",
+        f"Source/design/vector manifest SHA-256: `{source_hash}`",
     ]
     return "\n".join(lines)
 
@@ -147,12 +177,16 @@ def main() -> int:
         pass
 
     run_time = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    git_head, worktree_state, source_hash = inherited_provenance()
     results = [run_test(HERE / test_name) for test_name in TESTS]
     log_lines = [
         "M0 PROTOCOL TEST REGRESSION",
         f"Run timestamp (UTC): {run_time}",
         "Repository root: . (relative to this runner)",
-        f"Python executable: {sys.executable}",
+        f"Git HEAD: {git_head}",
+        f"Working tree before unified run: {worktree_state}",
+        f"Source/design/vector manifest SHA-256: {source_hash}",
+        f"Python executable: {python_executable_label()}",
         f"Python version: {sys.version.split()[0]}",
         "Scope: thirteen Python protocol/reference scripts; no RTL/DMA/board verification",
         "=" * 72,
@@ -173,7 +207,13 @@ def main() -> int:
                   f"PROTOCOL SUITE: {overall}"]
     log_path.write_text("\n".join(log_lines) + "\n", encoding="utf-8")
     log_hash = sha256_file(log_path)
-    update_report(report_path, render_dynamic_results(results, log_path, log_hash, run_time))
+    update_report(
+        report_path,
+        render_dynamic_results(
+            results, log_path, log_hash, run_time,
+            git_head, worktree_state, source_hash,
+        ),
+    )
 
     for result in results:
         print(f"{result['name']}: {result['status']}")

@@ -330,7 +330,15 @@ def main() -> int:
                     validate_case_catalogue_reference(ref, label)
                     checked_paths += 1
                 for rel in entry["evidence_files"]:
-                    require((REPO_ROOT / rel).is_file(), f"{label}: evidence file missing: {rel}")
+                    evidence_path = REPO_ROOT / rel
+                    if rel == "verification/reports/evidence/traceability.log":
+                        # TRACE's own log is captured by the unified parent only
+                        # after this process exits. Validate the declared output
+                        # location, not a file that cannot exist yet at run time.
+                        require(evidence_path.parent.is_dir(),
+                                f"{label}: TRACE evidence output directory is missing: {evidence_path.parent}")
+                    else:
+                        require(evidence_path.is_file(), f"{label}: evidence file missing: {rel}")
                     checked_paths += 1
                 unknown_suites = set(entry["suite_ids"]) - registered_suite_ids
                 require(not unknown_suites, f"{label}: unregistered suite ID(s): {sorted(unknown_suites)}")

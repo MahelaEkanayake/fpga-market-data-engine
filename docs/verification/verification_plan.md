@@ -2,12 +2,12 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine
 **Document:** `verification_plan.md`
-**Version:** 0.20
+**Version:** 0.21
 **Status:** M0.1 contract review is accepted at the host-side specification/Python level. M0.2 is **passed and accepted**: the implementation was committed, all six registered host-side suites passed from a clean Git working tree with the source commit recorded as Git HEAD, and the refreshed evidence was committed separately. M0.3 includes directed reference-model tests, versioned semantic JSON vectors and M0.3.4 deterministic randomized replay registered as RND. REF-013 has directed coverage for INV-001 through INV-020; REF-015 has frozen seeded event streams and per-event replay evidence. M0.3.5 machine-readable traceability is implemented at the host-side level: PROT-001..013, INV-001..020 and REF-001..015 are indexed in versioned JSON catalogues; TRACE validates all 48 IDs, references, executes 20 declarative invariant corruption cases, and checks that the generated Markdown index matches the catalogues. M0.3.5 implementation is complete at the host-side level, with formal acceptance review and M0.3.6 final acceptance still open. M0.4 is planned; M0.5 has a registry-driven eight-suite runner with acceptance review remaining. RTL, DMA, integration and board-level execution remain pending unless explicitly recorded otherwise.
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 **Primary implementation languages:** SystemVerilog, C and Python
 **Date:** 15 December 2026
-**Aligned documents:** `system_requirements.md` v0.10; `market_data_protocol.md` v1.2; `hardware_architecture.md` v0.9; `software_architecture.md` v0.5; `data_flow.md` v0.6; `order_book_design.md` v0.6; `arm_fpga_interface.md` v0.4
+**Aligned documents:** `system_requirements.md` v0.11; `market_data_protocol.md` v1.3; `hardware_architecture.md` v0.10; `software_architecture.md` v0.6; `data_flow.md` v0.7; `order_book_design.md` v0.7; `arm_fpga_interface.md` v0.5
 
 ---
 
@@ -34,6 +34,7 @@ A test may be passed at one verification layer and still be unimplemented at a l
 
 | Version | Description |
 |---|---|
+| 0.21 | Reconciled cross-document status/snapshot, memory-conservation, interrupt and diagram contracts; documented IF-16/IF-011/VP-13 as unresolved SPREAD ABI work; updated traceability and suite/report consistency. |
 | 0.20 | Added a catalogue-driven Markdown master-index renderer and TRACE consistency check; aligned M0.3.5 status and the eight-suite inventory; synchronized verification-plan references across architecture and navigation documents. |
 | 0.19 | Added machine-readable PROT/INV/REF catalogues and the verification-ID master index; created 20 executable JSON-defined invariant corruption cases; added the TRACE suite; made PROT-013 fixture inventory and its documented schema exception manifest-driven; added traceability catalogues to the source-manifest fingerprint. |
 | 0.18 | Added M0.3.4 deterministic randomized replay, the RND suite, fixed SHA-256 stream definition, frozen 11,100-event corpus and 12 full checkpoints; updated REF-015 evidence, suite inventory and M0.3 roadmap. |
@@ -53,6 +54,8 @@ A test may be passed at one verification layer and still be unimplemented at a l
 | 0.3 | Reviewed M0 status against the PROT execution log; corrected the stale PROT-001 coverage statement; separated serializer, transport-reference, order-book-reference and hardware verification; updated M0.1–M0.5 status and defined the M0 closeout sequence. |
 | 0.2 | Added the staged M0.1–M0.5 contract/test-infrastructure roadmap, decomposed M0.3 into reference-model development steps, introduced explicit reference-model test IDs, recorded the current Python verification baseline and clarified Python-versus-RTL evidence boundaries. |
 | 0.1 | Initial system verification strategy covering protocol vectors, RTL unit/block testing, AXI/DDR and DMA integration, Python reference-model comparison, software tests, board bring-up, fault injection, traceability and evidence recording. |
+
+Revision identifier 0.13 has no separately published entry in the supplied revision history. The gap is intentionally preserved; later revision identifiers are not renumbered.
 
 ## Embedded diagrams
 
@@ -318,15 +321,18 @@ Test IDs below are stable identifiers intended for traceability. Detailed vector
 | PROT-012 | Metadata boundaries and canonical field extraction | Check zero/maximum/invalid ranges for feed sequence, ITCH timestamp and session ID; validate expected-session configuration; prove field values survive canonical serialization/extraction; accept filtered-event sequence gaps |
 | PROT-013 | Automated JSON Schema fixture regression | Meta-validate Draft 2020-12 normalized-event schema; validate all discovered PROT normalized-event instances; require each NT-001..NT-007 input to demonstrate its expected validator/property (with documented companion enum errors for float/Boolean); guard fixture inventory and retain explicit REPLACE inequality exception |
 
-### 5.1.1 Current protocol verification baseline
+### 5.1.1 Current host-side verification baseline
 
-The following host-side execution results are recorded as the current Python verification baseline (14 December 2026):
+The current repository has eight active Python verification suites (`GV`, `GEN`, `NT`, `PROT`, `REF`, `SEM`, `RND`, `TRACE`). Their latest run-specific results and Git provenance are recorded in `verification/reports/evidence/m0_regression.log`. The M0.2 acceptance run was a historical six-suite baseline; do not use that historical suite count to describe the current runner. The current suite units are:
 
 - Golden-vector regression: `GV-001` through `GV-007` — 7/7 passed.
 - Negative-test regression: `NT-001` through `NT-007` — 7/7 passed.
 - GV reports 7/7 golden vectors passed; NT reports 7/7 negative cases passed. These use different evidence units and are not combined into a single count.
 - Python protocol/reference scripts `PROT-001` through `PROT-013` — 13/13 scripts passed; PROT-011 covers 30 event-specific negative cases, PROT-012 covers metadata boundaries and field extraction, and PROT-013 validates 89 normalized-event instances from PROT fixtures plus seven NT negative inputs against the JSON Schema, asserting each NT fixture's intended validator and property.
 - Independent Python order-book reference model — 77/77 directed unit tests passed under REF; four versioned semantic vectors with 30 complete snapshots pass under SEM. These are software-oracle checks, not RTL verification.
+- Deterministic randomized replay — RND replays three fixed seeded streams totalling 11,100 events, checks per-event results/errors/invariants/state digests and compares 12 complete snapshots.
+- Machine-readable traceability — TRACE maps 13 PROT, 20 INV and 15 REF identifiers, executes 20 declarative INV corruption cases and checks the generated Markdown index against the JSON catalogues.
+- Generated normalized-event corpus — GEN checks 60 versioned objects (10 per operation), byte-identical regeneration and schema/oracle/serializer agreement.
 - The current PROT execution log reports eight valid normalized book-event examples in PROT-001 and nine byte-for-byte canonical vectors in PROT-002. Unsupported codes `0x07`/`0x08` are covered by PROT-009; reserved-zero fields and the 48-bit timestamp bound are covered by PROT-010; event-specific invalid field combinations across the six operations are covered by 30 PROT-011 vectors; metadata minima/maxima and invalid boundary cases are covered by PROT-012; PROT-013 automates schema meta-validation and validates 89 PROT instances plus seven NT negative inputs; each NT fixture is otherwise valid and must produce its expected validator/property error (including the required-field, integer-type, enum and maximum rules).
 
 The counts are different kinds of units: GV counts golden vectors, NT counts negative test cases, PROT counts executable protocol scripts, REF counts Python unit tests and SEM counts stateful vectors/checkpoints. These figures must not be added and presented as one total test count. They also do not measure complete semantic or hardware coverage.
@@ -501,6 +507,7 @@ The detailed forwarding algorithms and event state-transition rules are owned by
 | IF-008 | Interrupts | Sticky sources, masks, acknowledgements, simultaneous sources and DMA IRQ separation |
 | IF-009 | Error capture | First-error context, error acknowledgement and no implicit restoration of `BOOK_VALID` |
 | IF-010 | Timeout/recovery | Every software wait bounded; timeout captures diagnostics and enters documented recovery path |
+| IF-011 | SPREAD ABI | After IF-16 is frozen, verify signed/unsigned representation, empty-side validity, crossed-book values and full-range arithmetic/overflow against the register ABI |
 
 The register map is currently a proposed ABI. These tests become executable against RTL once the register bank and shared software/RTL definitions are instantiated.
 
@@ -709,7 +716,7 @@ The five milestones have distinct ownership. GV/GEN/NT/PROT/REF/SEM/RND/TRACE ar
 | Submilestone | Activity | Required deliverable / exit condition | Current status |
 |---|---|---|---|
 | M0.1 | Golden test-vector specification | Versioned logical event schema, field/validity rules, canonical serialization definition, vector naming and expected-result format | **Passed — contract accepted**: the 465-bit/59-byte field layout and offsets were cross-checked against Protocol §9.3; all six operation rules, metadata domains, runtime-session equality, canonical serialization and sequence-gap policy are traceable; eight PROT-001 examples pass schema, independent oracle and semantic serializer; PROT-011 covers 30 event-specific rejects; PROT-013 covers 89 PROT instances plus seven NT negative inputs, each checked for its intended schema rule; the documented REPLACE inequality remains enforced by semantic validators |
-| M0.2 | Python test-vector generator and protocol reference checks | Repeatable event construction/validation, canonical serialization, versioned positive/negative vectors, field-by-field width/type checks and reference representations for staging/AXI/batches/session rules | **Passed — accepted**: the deterministic 60-object normalized-event-profile corpus (10 per operation), byte-for-byte regeneration, JSON Schema/oracle/production-serializer agreement, 12 field max/offset checks, 48 malformed type/range checks, 12 missing-field checks, three reserved-zero checks, timestamp/padding checks, unique vector IDs, monotonic source sequence with permitted gaps and six invalid generator-argument cases all pass. The clean commit-bound six-suite M0.2 acceptance run and separate evidence commit are recorded in `verification/reports/evidence/m0_regression.log` and the Git history. |
+| M0.2 | Python test-vector generator and protocol reference checks | Repeatable event construction/validation, canonical serialization, versioned positive/negative vectors, field-by-field width/type checks and reference representations for staging/AXI/batches/session rules | **Passed — accepted**: the deterministic 60-object normalized-event-profile corpus (10 per operation), byte-for-byte regeneration, JSON Schema/oracle/production-serializer agreement, 12 field max/offset checks, 48 malformed type/range checks, 12 missing-field checks, three reserved-zero checks, timestamp/padding checks, unique vector IDs, monotonic source sequence with permitted gaps and six invalid generator-argument cases all pass. The clean commit-bound six-suite M0.2 acceptance run is historical; the current runner has eight suites. The M0.2 source and its separate acceptance evidence commit are recorded in `verification/reports/evidence/m0_regression.log` and the Git history. |
 | M0.3 | Independent Python reference model | Independent book state, six event operations, invariants, semantic vectors and deterministic randomized sequence tests; complete according to Section 4.2.2 | **Core implemented — acceptance open**: independent model, 77 directed tests, four semantic vectors/30 checkpoints and RND deterministic replay (11,100 events/12 full snapshots) exist and pass; REF-013 covers INV-001..INV-020; complete REF-001..REF-015 review and final commit-bound acceptance remain open |
 | M0.4 | C/SystemVerilog shared interface definitions | Shared constants, field offsets/widths, event encodings and framing definitions; consistency checks against the authoritative protocol document | **Planned** |
 | M0.5 | Automated verification infrastructure | Repeatable test runner, suite organization, deterministic inputs, result/evidence capture and regression procedure | **Core implemented — acceptance review open**: registry-driven runner invokes GV/GEN/NT/PROT/REF/SEM/RND/TRACE, applies per-suite timeouts, distinguishes PASS/FAIL/BLOCKED/NOT RUN, preserves child-runner logs, and records Git/source provenance; clean commit-bound repeatability and report stability still require review |
@@ -902,19 +909,20 @@ The [Performance Report](../performance/performance_report.md) is the authority 
 | VP-10 | Snapshot/replay service and live feed recovery details | Confirm provider/service specifications before live-feed recovery acceptance |
 | VP-11 | Counter widths, saturation and benchmark clear policy | Freeze in interface/performance specifications |
 | VP-12 | Exact board acceptance test procedures and result archive | Define with the first integrated Arty Z7-20 build |
+| VP-13 | `SPREAD` representation and overflow policy | Resolve IF-16 in `arm_fpga_interface.md`, then add boundary/crossed-book tests before treating register `0x1DC` as a frozen ABI field |
 
 ---
 
 # References and Related Documents
 
-1. `system_requirements.md` v0.10 — scope, functional requirements, recovery and provisional performance objectives.
-2. `market_data_protocol.md` v1.2 — ITCH/MoldUDP64 semantics, normalized event fields, canonical serialization and stream framing.
-3. `hardware_architecture.md` v0.9 — Zynq PS/PL topology, AXI/DMA, DDR3, clocks and reset.
-4. `software_architecture.md` v0.5 — ARM software modules, runtime proposals, feed processing, staging and DMA ownership.
-5. `data_flow.md` v0.6 — end-to-end event movement, operating modes, backpressure and recovery lifecycle.
-6. `order_book_design.md` v0.6 — PL records, data structures, event operations, forwarding, publication/retirement and structural invariants.
-7. `arm_fpga_interface.md` v0.4 — proposed register ABI, buffer ownership, snapshots, interrupts and reset handshakes.
+1. `system_requirements.md` v0.11 — scope, functional requirements, recovery and provisional performance objectives.
+2. `market_data_protocol.md` v1.3 — ITCH/MoldUDP64 semantics, normalized event fields, canonical serialization and stream framing.
+3. `hardware_architecture.md` v0.10 — Zynq PS/PL topology, AXI/DMA, DDR3, clocks and reset.
+4. `software_architecture.md` v0.6 — ARM software modules, runtime proposals, feed processing, staging and DMA ownership.
+5. `data_flow.md` v0.7 — end-to-end event movement, operating modes, backpressure and recovery lifecycle.
+6. `order_book_design.md` v0.7 — PL records, data structures, event operations, forwarding, publication/retirement and structural invariants.
+7. `arm_fpga_interface.md` v0.5 — proposed register ABI, buffer ownership, snapshots, interrupts and reset handshakes.
 
 ---
 
-**End of document — Version 0.20**
+**End of document — Version 0.21**

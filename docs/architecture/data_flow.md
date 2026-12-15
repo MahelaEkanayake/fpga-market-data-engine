@@ -2,16 +2,16 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market Data Processing Engine
 **Document:** `data_flow.md`
-**Version:** 0.6
+**Version:** 0.7
 
 **Status:** Initial end-to-end design draft — architecture decisions aligned; interface implementation and verification pending
 **Target hardware:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 **RTL language:** SystemVerilog
-**Date:** 13 December 2026
+**Date:** 15 December 2026
 
-**Maintenance note:** Version 0.6 removes obsolete trade-ledger dependencies and corrects status/diagnostic terminology. Version 0.5 aligned normalized-event flow with the six-operation protocol v1.1 profile. No payload-width, serialization or stream-framing change is made.
+**Maintenance note:** Version 0.7 aligns snapshot membership, first-error retention, status flags, interrupt ownership and current cross-document references. Version 0.6 removes obsolete trade-ledger dependencies and corrects status/diagnostic terminology. Version 0.5 aligned normalized-event flow with the six-operation protocol v1.1 profile. No payload-width, serialization or stream-framing change is made.
 
-**Aligned documents:** `system_requirements.md` v0.10; `market_data_protocol.md` v1.2; `hardware_architecture.md` v0.9; `software_architecture.md` v0.5; `order_book_design.md` v0.6; `arm_fpga_interface.md` v0.4
+**Aligned documents:** `system_requirements.md` v0.11; `market_data_protocol.md` v1.3; `hardware_architecture.md` v0.10; `software_architecture.md` v0.6; `order_book_design.md` v0.7; `arm_fpga_interface.md` v0.5
 
 ---
 
@@ -33,6 +33,7 @@ The document owns cross-component data flow and operational lifecycle. Board top
 
 | Version | Description |
 |---|---|
+| 0.7 | Aligned snapshot/live-register ownership, first-error retention and operational status flags with the proposed ARM–FPGA ABI; clarified book-only EXECUTE semantics. |
 | 0.6 | Removed obsolete ARM ledger/report dependencies; corrected truncated diagnostic text and aligned status delivery with the initial book-only interface. |
 | 0.5 | Aligned end-to-end normalized-event flow and validity domains with the six-operation book-only profile (`market_data_protocol.md` v1.1). |
 | 0.4 | Added explicit verification-plan authority and cross-links for end-to-end test sequencing, DMA/event accounting, source-mode isolation, backpressure, validity, reset and recovery acceptance tests. |
@@ -42,7 +43,7 @@ The document owns cross-component data flow and operational lifecycle. Board top
 
 ## Embedded diagrams
 
-The system-level test sequence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.20; diagrams 16–18 show the verification hierarchy, environments and traceability.
+The system-level test sequence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.21; diagrams 16–18 show the verification hierarchy, environments and traceability.
 
 ![End-to-end data flow](../../diagrams/02_data_flow.svg)
 
@@ -64,7 +65,7 @@ The system-level test sequence and acceptance gates are defined in [Verification
 
 ![Coherent status snapshot](../../diagrams/15_status_snapshot.svg)
 
-These are logical design views. Proposed register offsets and command/snapshot semantics are defined in `arm_fpga_interface.md` v0.4. Absolute PS address segments, DMA IP settings, clock/CDC topology, any separately approved future S2MM status-export encoding and timing remain subject to Vivado integration and verification.
+These are logical design views. Proposed register offsets and command/snapshot semantics are defined in `arm_fpga_interface.md` v0.5. Absolute PS address segments, DMA IP settings, clock/CDC topology, any separately approved future S2MM status-export encoding and timing remain subject to Vivado integration and verification.
 
 ---
 
@@ -223,7 +224,7 @@ Three data paths must be distinguished:
 |---|---|---|
 | AXI DMA MM2S | Transfers normalized-event batches from DDR3 to PL | DDR3 → AXI4-Stream → PL |
 | Dedicated PL record-memory master | Reads/writes order and price-level records | PL → AXI memory-mapped → PS HP path → DDR3 |
-| AXI4-Lite snapshot/status | Provides coherent progress, error and book-status snapshots to ARM | PL registers/snapshot bank → ARM PS |
+| AXI4-Lite snapshot/status | Provides coherent progress, occupancy, counters and displayed-book summary; live STATUS and sticky first-error registers remain separately readable | PL snapshot bank and live registers → ARM PS |
 
 The record-memory master is a separate master from AXI DMA. The record master uses a 64-bit data path through a PS HP interface. The 256-bit DMA stream path requires an appropriate memory-side width and verified width-conversion/interconnect topology to the HP interface. The final Vivado topology is not yet frozen.
 
@@ -458,7 +459,7 @@ Each event is prepared using the selected protocol semantics:
 |---|---|
 | `ADD` | Allocate order; find/create price level; append to the price-level FIFO; update hash/list/aggregates |
 | `CANCEL` | Reduce remaining order quantity and corresponding price-level aggregate; remove order if it reaches zero |
-| `EXECUTE` | Reduce remaining quantity; effective execution price comes from the stored resting order |
+| `EXECUTE` | Reduce remaining quantity; use the stored display price only to identify/update the corresponding price-level aggregate |
 | `EXECUTE_WITH_PRICE` | Reduce remaining quantity using the executed quantity; source execution-price/Printable fields are not forwarded in the book-only normalized event |
 | `DELETE` | Remove the order's full remaining quantity from its price level and lookup structures |
 | `REPLACE` | Remove old order ID and create the replacement using inherited side and new ID/price/quantity, preserving protocol-defined priority semantics |
@@ -501,7 +502,7 @@ An event retires only after all required book-state write responses, dependent o
 
 The FPGA exposes book summary values, validity, errors, counters and the three progress watermarks.
 
-The initial PL-to-ARM observation path exposes ordered progress, errors and coherent displayed-book status through the AXI4-Lite snapshot/status bank. No per-event report queue or S2MM channel is required by the initial baseline. Optional future bulk S2MM status export would require a separately approved interface definition and is not a dependency of event publication or retirement.
+The initial PL-to-ARM observation path exposes ordered progress, occupancy, counters and coherent displayed-book summary through the AXI4-Lite snapshot bank. Live `STATUS`/`ACTIVE_MODE` and the sticky first-error register set are read separately; they are not members of the coherent snapshot bank. No per-event report queue or S2MM channel is required by the initial baseline. Optional future bulk S2MM status export would require a separately approved interface definition and is not a dependency of event publication or retirement.
 
 ---
 
@@ -779,7 +780,7 @@ The conceptual system lifecycle states are:
 
 `POWERED_OFF → PLATFORM_STARTUP → ACCELERATOR_INITIALIZATION → SOURCE_CONFIGURATION → SYNCHRONIZATION → READY → RUNNING`.
 
-Controlled transitions may enter `QUIESCING`, `RESETTING`, `RECOVERING`, `SHUTTING_DOWN` or `FAULT`.
+Controlled transitions may enter `QUIESCING`, `RESETTING`, `RECOVERING`, `SHUTTING_DOWN` or `FAULT`. The PL-visible operational flags are the `STATUS` bits defined in `arm_fpga_interface.md`; the transition names here describe lifecycle states, not an alternate register-bit namespace.
 
 The ARM coordinates global mode selection. The FPGA reports its initialization, processing and error state. These need not be implemented as one physical state machine.
 
@@ -889,22 +890,24 @@ The monitoring path is separate from the normalized-event data path. The ARM own
 
 ## 8.2 Global Operational Status
 
-The system should expose at least:
+The software and PL status model distinguishes ARM-owned orchestration state, PL-owned `STATUS` register bits, and separately latched diagnostics. These are not interchangeable status namespaces.
 
-| Status | Meaning | Owner |
+| Status item | Meaning | Owner / source |
 |---|---|---|
-| `ACTIVE_MODE` | Initialization, functional test, live market data or maintenance | ARM coordination |
-| `SYSTEM_READY` | Components required by the active mode are initialized/configured | ARM coordination |
-| `INIT_DONE` | FPGA initialization completed successfully | FPGA |
-| `RESET_BUSY` | Accelerator reset/reinitialization in progress | FPGA |
-| `PROCESSING_ACTIVE` | FPGA permitted to process events | FPGA |
-| `QUIESCING` | New work stopped; accepted work being drained/accounted | ARM/FPGA |
-| `RECOVERY_ACTIVE` | Recovery/reconstruction in progress | ARM coordination |
-| `FATAL_ERROR` | Normal processing blocked by fatal condition | ARM/FPGA |
-| `STREAM_SESSION_ID` | Active internal stream epoch | ARM/FPGA interface |
-| `LAST_ERROR_CODE` | Most recent primary error | Originating component |
+| `ACTIVE_MODE` | Currently applied functional-test, live-feed or maintenance mode | PL readback of ARM-staged configuration |
+| `SYSTEM_READY` | All components required by the active mode are initialized/configured | ARM coordination state |
+| `INIT_DONE` | PL initialization completed successfully | PL `STATUS` bit 0 |
+| `BUSY` | PL has internal processing or initialization work in progress | PL `STATUS` bit 1 |
+| `QUIESCED` | PL stopped accepting new complete event frames at a legal frame boundary | PL `STATUS` bit 2 |
+| `DRAINED` | Accepted work, required writes and tracked DDR responses have completed/accounted | PL `STATUS` bit 3 |
+| `FAULT` | Fatal or latched accelerator fault requires recovery | PL `STATUS` bit 4 |
+| `BOOK_VALID` | PL-owned displayed-book validity | PL `STATUS` bit 5 |
+| `SNAPSHOT_VALID` | A coherent snapshot bank is available | PL `STATUS` bit 6 / snapshot status |
+| `CONFIG_VALID` | Active configuration passed validation and was applied | PL `STATUS` bit 7 |
+| `FEED_VALID` / `TEST_SOURCE_VALID` | Active input source/session is trustworthy in its operating mode | ARM coordination state |
+| `ERROR_CODE` and error context | First fatal error captured since the last `ERROR_ACK`; later faults do not overwrite the primary context | Separate PL diagnostic registers outside the snapshot bank |
 
-`SYSTEM_READY` and `BOOK_VALID` are not synonyms. An accelerator may be initialized and ready to receive a live snapshot while the book is not yet a valid current market state.
+`SYSTEM_READY` and `BOOK_VALID` are not synonyms. An accelerator may be initialized and ready to receive a trusted starting state while the displayed book is not yet valid. `QUIESCED` is not equivalent to `DRAINED`; see `arm_fpga_interface.md` for the register-level contract.
 
 ## 8.3 Validity Status
 
@@ -1012,7 +1015,7 @@ The AXI4-Lite snapshot/status register contract is defined in `arm_fpga_interfac
 
 Related registers can change while the ARM reads them. The interface should provide a status-snapshot request/acknowledgement mechanism or equivalent coherent-read protocol.
 
-A snapshot should capture related values together, including progress watermarks, event counts, resource occupancy, validity indicators, processing state and relevant error status. Captured values remain stable until the ARM completes the read or releases the snapshot.
+The coherent snapshot captures related progress watermarks, event counters, resource occupancy and displayed-book summary from one logical capture point. Live `STATUS`, `ACTIVE_MODE` and the sticky first-error diagnostic registers are outside the snapshot bank and are read separately. The first-error register set remains stable until `ERROR_ACK`; acknowledging it does not clear `FAULT`, restore `BOOK_VALID` or resume acceptance. Captured snapshot-bank values remain stable until software releases the snapshot.
 
 If a 64-bit value is exposed through multiple 32-bit registers, the protocol must prevent torn reads that combine words from different update instants.
 
@@ -1024,9 +1027,9 @@ Exact widths, access semantics, clear/acknowledgement rules and snapshot registe
 
 ---
 
-# 8.13 Verification Mapping
+## 8.13 Verification Mapping
 
-The end-to-end lifecycle is covered by the `SYS-*` tests in `../verification/verification_plan.md` v0.20. `SYS-002` verifies the functional PC-to-ARM-to-DMA-to-PL path; `SYS-003` verifies burst/backpressure behaviour; `SYS-004` checks validity ownership; `SYS-005` and `SYS-006` cover graceful and fatal recovery; and `SYS-008` checks accepted/published/retired progress. These tests complement, and do not replace, the detailed PL checks in `order_book_design.md` and register-level tests in `arm_fpga_interface.md`.
+The end-to-end lifecycle is covered by the `SYS-*` tests in `../verification/verification_plan.md` v0.21. `SYS-002` verifies the functional PC-to-ARM-to-DMA-to-PL path; `SYS-003` verifies burst/backpressure behaviour; `SYS-004` checks validity ownership; `SYS-005` and `SYS-006` cover graceful and fatal recovery; and `SYS-008` checks accepted/published/retired progress. These tests complement, and do not replace, the detailed PL checks in `order_book_design.md` and register-level tests in `arm_fpga_interface.md`.
 
 # 9. Open Implementation Items and Verification Dependencies
 
@@ -1037,10 +1040,10 @@ The end-to-end lifecycle is covered by the `SYS-*` tests in `../verification/ver
 | DF-01 | Ethernet TCP test-file header, versioning, framing and checksum algorithm | `software_architecture.md` / test harness |
 | DF-02 | Exact DMA batch framing, 64-byte staging adapter and TLAST generation | `hardware_architecture.md` / Vivado integration |
 | DF-03 | DMA memory-side width conversion and HP topology | Vivado block design |
-| DF-04 | Proposed AXI4-Lite register map and mode-control handshake | `arm_fpga_interface.md` v0.4; Vivado address segment remains open |
-| DF-05 | Proposed progress snapshot encoding and event-tag/session rollover policy | `arm_fpga_interface.md` v0.4 / `order_book_design.md`; RTL verification remains open |
+| DF-04 | Proposed AXI4-Lite register map and mode-control handshake | `arm_fpga_interface.md` v0.5; Vivado address segment remains open |
+| DF-05 | Proposed progress snapshot encoding and event-tag/session rollover policy | `arm_fpga_interface.md` v0.5 / `order_book_design.md`; RTL verification remains open |
 | DF-06 | Optional future S2MM status-export encoding, queue depth, overflow and acknowledgement, if approved | Separate interface revision; not an initial-baseline dependency |
-| DF-07 | Proposed atomic status snapshot mechanism and multiword register-read rules | `arm_fpga_interface.md` v0.4; implementation verification remains open |
+| DF-07 | Proposed atomic status snapshot mechanism and multiword register-read rules | `arm_fpga_interface.md` v0.5; implementation verification remains open |
 | DF-08 | Exact reset wires, sequencing and clock-domain reset release | `hardware_architecture.md` / Vivado |
 | DF-09 | DMA termination and outstanding transaction recovery procedure | `hardware_architecture.md` / `arm_fpga_interface.md` |
 | DF-10 | Input-frame capacity and AXI4-Lite snapshot retention | Simulation and implementation measurement; any future S2MM capacity is separately specified |
@@ -1048,7 +1051,7 @@ The end-to-end lifecycle is covered by the `SYS-*` tests in `../verification/ver
 | DF-12 | Feed-provider retransmission and snapshot service details/cutover | Provider specification and `market_data_protocol.md` |
 | DF-13 | Snapshot record layout, checksum coverage and loader handshake | Protocol/interface design |
 | DF-14 | ARM recovery-buffer sizes and timeouts | `software_architecture.md` |
-| DF-15 | Proposed mode encoding and source-validity ownership | `arm_fpga_interface.md` v0.4; actual register instantiation remains open |
+| DF-15 | Proposed mode encoding and source-validity ownership | `arm_fpga_interface.md` v0.5; actual register instantiation remains open |
 | DF-16 | Performance counter selection and benchmark windows | `performance_report.md` / verification |
 | DF-17 | Phase 1 TCP/IP stack, Ethernet driver and live-feed runtime decision | `software_architecture.md` |
 | DF-18 | Exact test-container and host result-return protocol | `software_architecture.md` / test harness |
@@ -1078,13 +1081,13 @@ This document is ready to guide implementation when every selected path has a co
 
 # References and Related Documents
 
-System integration, lifecycle, reset, recovery and mode-transition tests are coordinated by `../verification/verification_plan.md` v0.20.
+System integration, lifecycle, reset, recovery and mode-transition tests are coordinated by `../verification/verification_plan.md` v0.21.
 
-1. Project `system_requirements.md` v0.10 — scope, requirements, operating modes, validity, observability and verification.
-2. Project `market_data_protocol.md` v1.2 — ITCH/MoldUDP64 semantics, normalized event format, serialization, progress semantics and recovery contract.
-3. Project `hardware_architecture.md` v0.9 — Zynq PS/PL partition, AXI/DMA topology, DDR3/BRAM placement, clocks and reset architecture.
-4. Project `software_architecture.md` v0.5 — ARM software modules, feed sequencing, DMA/buffer ownership and recovery coordination.
-5. Project `order_book_design.md` v0.6 — record layouts, lookup structures, event updates, forwarding, reservation, publication, retirement and invariants.
+1. Project `system_requirements.md` v0.11 — scope, requirements, operating modes, validity, observability and verification.
+2. Project `market_data_protocol.md` v1.3 — ITCH/MoldUDP64 semantics, normalized event format, serialization, progress semantics and recovery contract.
+3. Project `hardware_architecture.md` v0.10 — Zynq PS/PL partition, AXI/DMA topology, DDR3/BRAM placement, clocks and reset architecture.
+4. Project `software_architecture.md` v0.6 — ARM software modules, feed sequencing, DMA/buffer ownership and recovery coordination.
+5. Project `order_book_design.md` v0.7 — record layouts, lookup structures, event updates, forwarding, reservation, publication, retirement and invariants.
 6. AMD, Zynq-7000 SoC Technical Reference Manual (UG585) — PS startup, DDR and PS–PL interfaces.
 7. AMD, AXI DMA Product Guide (PG021) — MM2S/S2MM, DMA reset, clocking and transfer behaviour.
 8. Digilent, Arty Z7 board documentation — board Ethernet, DDR3 and Zynq platform resources.

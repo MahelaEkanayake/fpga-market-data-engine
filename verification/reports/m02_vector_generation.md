@@ -44,9 +44,9 @@ The 60 records are valid against the normalized-event profile. They are not nece
 | Exchange timestamp above 48-bit domain | 1/1 rejected |
 | Seven-bit canonical padding | PASS; non-zero padding mutation rejected |
 
-## 3. Current host-side regression evidence
+## 3. M0.2 acceptance evidence and current suite context
 
-The current source export has passed the active host-side suites:
+The M0.2 acceptance run was performed when six suites were registered. That historical six-suite run remains the M0.2 acceptance evidence; it must not be described as the current regression inventory. The current repository has eight active host-side suites (GV, GEN, NT, PROT, REF, SEM, RND and TRACE). The current eight-suite results and provenance are maintained in `evidence/m0_regression.log` and the M0 dashboard. The following table records the M0.2-relevant suites and their evidence units:
 
 | Suite | Result | Evidence unit |
 |---|---|---|
@@ -57,7 +57,7 @@ The current source export has passed the active host-side suites:
 | REF | PASS | 77 directed Python tests |
 | SEM | PASS | 4 semantic vectors, 30 event checkpoints |
 
-M0.2 acceptance is complete. The authoritative combined regression log records the source commit as `Git HEAD`, reports `Working tree before run: clean`, and records all six registered suites as passed. The refreshed suite logs and combined evidence are committed separately after that source revision. These results establish the documented host-side scope only; they do not establish RTL, DMA or board-level behaviour.
+M0.2 acceptance is complete. Its historical acceptance run recorded the source commit as `Git HEAD`, a clean pre-run working tree and all six suites registered at that milestone as passed. The repository's current active regression inventory has since grown to eight suites; consult `evidence/m0_regression.log` for the latest eight-suite run. The M0.2 acceptance claim is not redefined by later suite additions. These results establish the documented host-side scope only; they do not establish RTL, DMA or board-level behaviour.
 
 ## 4. Reproduction commands
 

@@ -7,7 +7,7 @@ digraph ControlLifecycle {
   init [label="INITIALIZING\nclear tables / build free lists\nwait DDR write responses", fillcolor="#FFF4DE", color="#9B7432"];
   ready [label="READY / QUIESCED\nINIT_DONE = 1\nno new events accepted", fillcolor="#E8F4EE", color="#3B7758"];
   run [label="RUNNING\nRESUME accepted\ncomplete event frames may be accepted", fillcolor="#E8F4EE", color="#3B7758"];
-  quiesce [label="QUIESCING\nQUIESCE_REQUEST\nstop at event-frame boundary", fillcolor="#FFF4DE", color="#9B7432"];
+  quiesce [label="QUIESCING\nstop acceptance at a legal event-frame boundary", fillcolor="#FFF4DE", color="#9B7432"];
   drain [label="DRAINED\ntracker empty; writes/responses resolved\ninternal completion conditions satisfied", fillcolor="#E8F4EE", color="#3B7758"];
   fault [label="FAULT\nstop acceptance/publication\nBOOK_VALID = 0; capture diagnostics", fillcolor="#FBECEC", color="#A74A4A"];
   reset -> cfg [xlabel="PS ready + APPLY_CONFIG"];
@@ -16,14 +16,14 @@ digraph ControlLifecycle {
   ready -> run [xlabel="RESUME_REQUEST\nsource/epoch ready"];
   run -> quiesce [xlabel="QUIESCE_REQUEST"];
   quiesce -> drain [xlabel="QUIESCED then drain complete"];
-  drain -> ready [xlabel="new epoch/config or remain stopped"];
+  drain -> ready [xlabel="ordinary quiesce: remain stopped"];
+  drain -> init [xlabel="GRACEFUL_RESET_REQUEST: invalidate book,\nreinitialize under a new stream epoch", style=dashed];
   run -> fault [xlabel="fatal PL fault"];
   init -> fault [xlabel="init failure"];
   quiesce -> fault [xlabel="drain/transaction failure"];
   fault -> reset [xlabel="resolve transactions + reconstruct"];
   note [shape=note, label="STATUS flags:\nQUIESCED = ingress stopped at a legal frame boundary.\nDRAINED = all accepted event work and required\nmemory-transaction obligations are accounted for.\nWatermark equality alone is not a drain proof.", fillcolor="#FFFBEA", color="#A28A43"];
   note -> drain [style=dotted, arrowhead=none];
-
   arrow_legend [shape=note, style="filled", fillcolor="#F4F7FA", color="#526477",
         fontname="DejaVu Sans", fontsize=10, margin="0.15,0.11",
         label="ARROW LEGEND\nSolid     ━━━━━▶  Primary data / functional or physical path\nDashed  ┄ ┄ ┄ ▶  Control, status, coordination, dependency or proposed path\nDotted   · · · · ▶  Notification, reference or annotation\nArrowheads show direction; arrows at both ends indicate bidirectional access.\nEdge labels define the specific operation."];

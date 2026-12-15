@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+from enum import IntEnum
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +23,7 @@ sys.path.insert(0, str(GEN_DIR))
 
 from event_serializer import (  # noqa: E402
     FIELD_LAYOUT, PAYLOAD_WIDTH, PADDING_BITS, SERIALIZED_LENGTH,
-    pack_event_payload, validate_and_serialize_event,
+    pack_event_payload, validate_and_serialize_event, validate_normalized_event,
 )
 from common import event_contract_errors, reference_serialize, check_canonical_image  # noqa: E402
 from generate_m02_vectors import (  # noqa: E402
@@ -129,6 +130,24 @@ def valid_add_event() -> dict[str, int]:
         "exchange_timestamp": 1,
         "internal_stream_session_id": 1,
     }
+
+
+class _SampleEventCode(IntEnum):
+    ADD = 0x01
+
+
+def run_integer_enum_checks() -> int:
+    """Keep int-subclass compatibility while continuing to reject bool values."""
+    plain_event = valid_add_event()
+    enum_event = dict(plain_event)
+    enum_event["event_type"] = _SampleEventCode.ADD
+
+    validate_normalized_event(enum_event)
+    require(pack_event_payload(enum_event) == pack_event_payload(plain_event),
+            "IntEnum event code did not serialize identically to its integer value")
+    require(validate_and_serialize_event(enum_event) == validate_and_serialize_event(plain_event),
+            "IntEnum event code did not pass semantic serialization identically")
+    return 2
 
 
 def run_reserved_and_timestamp_checks() -> tuple[int, int]:
@@ -280,6 +299,7 @@ def run() -> int:
     generator_argument_checks = run_generator_argument_checks()
     max_accepts, malformed_rejections, missing_rejections = run_field_boundary_checks()
     reserved_rejections, timestamp_rejections = run_reserved_and_timestamp_checks()
+    integer_enum_checks = run_integer_enum_checks()
 
     print("M0.2 deterministic normalized-event vector checks: PASS")
     print(f"Vector set: {dataset['vector_set_id']} v{dataset['vector_version']}")
@@ -297,6 +317,7 @@ def run() -> int:
     print(f"Missing-field rejections: {missing_rejections}/{len(FIELD_LAYOUT)}")
     print(f"Reserved-zero fields rejected: {reserved_rejections}/3")
     print(f"48-bit source timestamp overflow rejected: {timestamp_rejections}/1")
+    print(f"IntEnum compatibility checks: {integer_enum_checks}/2")
     print("Seven-bit padding and non-zero padding mutation: PASS")
     print("Canonical bytes: independent reference and production serializer agree")
     return 0

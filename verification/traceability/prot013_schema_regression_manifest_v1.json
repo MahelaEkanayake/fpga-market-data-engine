@@ -17,7 +17,7 @@
     "NT007"
   ],
   "documented_schema_exception_fixtures": [
-    "prot011/prot_011_027.json"
+    "prot011/prot011_027.json"
   ],
   "schema_exception_rationale": "Draft 2020-12 JSON Schema cannot compare two instance properties for inequality. REPLACE old/new order ID inequality is enforced by the independent protocol oracle and production validator."
 }

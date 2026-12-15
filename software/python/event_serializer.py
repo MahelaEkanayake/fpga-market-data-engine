@@ -56,7 +56,7 @@ def validate_normalized_event(event: Mapping[str, Any]) -> None:
         if field_name not in event:
             raise KeyError(f"missing normalized event field: {field_name}")
         value = event[field_name]
-        if type(value) is not int:
+        if isinstance(value, bool) or not isinstance(value, int):
             raise TypeError(f"{field_name} must be an integer (boolean is not accepted)")
         if value < 0 or value >= (1 << width):
             raise ValueError(f"{field_name} does not fit in {width} bits")
@@ -141,7 +141,7 @@ def pack_event_payload(event: Mapping[str, Any]) -> int:
         if field_name not in event:
             raise KeyError(f"missing normalized event field: {field_name}")
         value = event[field_name]
-        if type(value) is not int:
+        if isinstance(value, bool) or not isinstance(value, int):
             raise TypeError(f"{field_name} must be an integer")
         if value < 0 or value >= (1 << width):
             raise ValueError(f"{field_name} does not fit in {width} bits")

@@ -83,7 +83,7 @@ repository-root/
 
 | Document | Version | Status |
 |---|---:|---|
-| [System Requirements](requirements/system_requirements.md) | 0.10 | Architecture baseline established; M0.1 and M0.2 accepted at the host-side level; M0.3.1–M0.3.5 implemented at the Python level; M0.3.5 acceptance review, M0.3.6 final acceptance, M0.5 acceptance and hardware implementation remain pending |
+| [System Requirements](requirements/system_requirements.md) | 0.11 | Architecture baseline established; M0.1 and M0.2 accepted at the host-side level; M0.3.1–M0.3.5 implemented at the Python level; M0.3.5 acceptance review, M0.3.6 final acceptance, M0.5 acceptance and hardware implementation remain pending |
 
 The SRD owns system scope, external behaviour, functional/software requirements, capacities, validity, reset/recovery requirements and provisional performance objectives.
 
@@ -91,7 +91,7 @@ The SRD owns system scope, external behaviour, functional/software requirements,
 
 | Document | Version | Status |
 |---|---:|---|
-| [Market Data Protocol](protocol/market_data_protocol.md) | 1.2 | ITCH/MoldUDP64 semantics and normalized-event contract specified; provider-specific recovery and implementation verification remain open |
+| [Market Data Protocol](protocol/market_data_protocol.md) | 1.3 | ITCH/MoldUDP64 semantics and normalized-event contract specified; provider-specific recovery and implementation verification remain open |
 
 The protocol document owns external feed semantics, message mapping, the 465-bit normalized-event payload, canonical serialization, AXI4-Stream framing and progress semantics.
 
@@ -99,11 +99,11 @@ The protocol document owns external feed semantics, message mapping, the 465-bit
 
 | Document | Version | Status | Authority |
 |---|---:|---|---|
-| [Hardware Architecture](architecture/hardware_architecture.md) | 0.9 | Design draft; Vivado integration and validation pending | Zynq platform, PS/PL partition, AXI/DMA, DDR3/BRAM, clock/reset and hardware topology |
-| [Software Architecture](architecture/software_architecture.md) | 0.5 | Initial ARM software design; runtime and network-stack choices partly open | ARM modules, feed processing, execution model, buffer ownership, DMA/control software and recovery coordination |
-| [Data Flow Design](architecture/data_flow.md) | 0.6 | End-to-end data-flow draft; system integration pending | Cross-component event movement, startup, backpressure, validity, recovery, reset and lifecycle |
-| [Order Book Design](architecture/order_book_design.md) | 0.6 | Detailed PL design; RTL verification pending | Internal records, hashes, queues/lists, forwarding, event semantics, publication/retirement and invariants |
-| [ARM–FPGA Interface](architecture/arm_fpga_interface.md) | 0.4 | Proposed ABI; RTL/Vivado implementation pending; optional future S2MM status-export ABI is outside the initial baseline | Register map, command/status semantics, snapshots, DMA ownership, progress identity, interrupt classes and recovery handshake |
+| [Hardware Architecture](architecture/hardware_architecture.md) | 0.10 | Design draft; Vivado integration and validation pending | Zynq platform, PS/PL partition, AXI/DMA, DDR3/BRAM, clock/reset and hardware topology |
+| [Software Architecture](architecture/software_architecture.md) | 0.6 | Initial ARM software design; runtime and network-stack choices partly open | ARM modules, feed processing, execution model, buffer ownership, DMA/control software and recovery coordination |
+| [Data Flow Design](architecture/data_flow.md) | 0.7 | End-to-end data-flow draft; system integration pending | Cross-component event movement, startup, backpressure, validity, recovery, reset and lifecycle |
+| [Order Book Design](architecture/order_book_design.md) | 0.7 | Detailed PL design; RTL verification pending | Internal records, hashes, queues/lists, forwarding, event semantics, publication/retirement and invariants |
+| [ARM–FPGA Interface](architecture/arm_fpga_interface.md) | 0.5 | Proposed ABI; RTL/Vivado implementation pending; optional future S2MM status-export ABI is outside the initial baseline | Register map, command/status semantics, snapshots, DMA ownership, progress identity, interrupt classes and recovery handshake |
 
 ### Architecture diagrams
 
@@ -120,14 +120,19 @@ See the [root-level diagram catalogue](../diagrams/README.md). All 18 diagrams a
 
 ## 4. Verification
 
-| Document | Version | Status |
-|---|---:|---|
-| [Verification Plan](verification/verification_plan.md) | 0.20 | M0.1 and M0.2 accepted at the host-side level; M0.3.1–M0.3.5 implemented at the Python level; M0.3.6 final acceptance and M0.5 acceptance remain open; hardware verification remains pending |
-| [M0.1 Event Traceability](verification/m0_1_event_traceability.md) | Accepted — host-side contract review | Six-operation field-to-implementation/test matrix; PROT-008 configured-session API and PROT-012 metadata boundaries pass; PROT-013 validates PROT fixtures and NT-001..NT-007 negative inputs against the schema with per-fixture validator/property assertions |
+| Document | Version / status | Purpose |
+|---|---|---|
+| [Verification Plan](verification/verification_plan.md) | 0.21 | Verification authority; M0.1/M0.2 accepted; M0.3 implementation complete through M0.3.5 with formal review pending; M0.3.6 and M0.5 acceptance open |
+| [M0 Progress Dashboard](verification/m0_progress_dashboard.md) | Current | Authoritative milestone status and latest run evidence pointers |
+| [M0.1 Event Traceability](verification/m0_1_event_traceability.md) | Accepted | Six-operation normalized-event field-to-implementation/test traceability |
+| [M0.3 Reference Model](verification/m0_3_reference_model.md) | Current | Python oracle architecture, behaviour and verification boundary |
+| [M0.3 Reference-Model Requirements](verification/m0_3_reference_model_requirements.md) | Current | REF-001..REF-015 requirement-to-evidence matrix |
+| [M0.3 Semantic Vectors](verification/m0_3_semantic_vectors.md) | 1.0.0 | Four directed scenarios and 30 complete state checkpoints; SEM suite |
 | [M0.3.4 Randomized Replay](verification/m0_3_randomized_replay.md) | 1.0.0 | Three fixed seeded streams; 11,100 frozen events; 12 full checkpoints; RND suite |
-| [Verification ID Master Index](verification/verification_id_master_index.md) | v1 | Machine-readable PROT-001..013, INV-001..020 and REF-001..015 catalogues; TRACE suite and JSON-driven invariant corruption cases |
+| [Verification ID Master Index](verification/verification_id_master_index.md) | v1 | Machine-readable PROT/INV/REF catalogues; TRACE suite and JSON-defined invariant cases |
+| [Repository Consistency Audit](verification/repository_consistency_audit.md) | 15 Dec 2026 | Disposition of cross-document, diagram, traceability and repository-hygiene findings; IF-16 remains open |
 
-The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. M0.1 and M0.2 are accepted at the host-side contract/tooling level; M0.3.1–M0.3.5 are implemented at the Python level; M0.3.5 acceptance review, M0.3.6 final acceptance and M0.5 acceptance remain open. The normalized-event schema defines the event field and profile contract; the semantic and randomized order-book schemas define the versioned stateful replay formats. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
+The plan defines verification levels, golden vectors, Python reference-model comparison, RTL assertions, AXI/DDR and DMA testing, six-operation functional coverage, software tests, fault injection, board acceptance gates and evidence recording. M0.1 and M0.2 are accepted at the host-side contract/tooling level; M0.3.1–M0.3.5 are implemented at the Python level; M0.3.5 formal review, M0.3.6 final acceptance and M0.5 acceptance remain open. The normalized-event schema defines the event field and profile contract; the semantic and randomized order-book schemas define the versioned stateful replay formats. Existing subsystem-specific requirements in `order_book_design.md` and `arm_fpga_interface.md` remain authoritative for their detailed checks.
 
 The machine-readable PROT/INV/REF catalogues are under `../verification/traceability/`; the human-readable [`verification_id_master_index.md`](verification/verification_id_master_index.md) is generated from them and checked by TRACE. The REF-013 entry links directly to the 20 JSON-defined INV corruption cases, and TRACE checks those case-catalogue selectors. The independent Python order-book reference model is implemented under `../software/reference_engine/`. Its directed regression contains 77 tests and is registered as REF. The first semantic-vector set contains four scenarios and 30 complete per-event checkpoints and is registered as SEM. M0.3.4 deterministic randomized replay is registered as RND: three fixed seeded streams, 11,100 events, per-event invariants/results/digests and 12 complete snapshots. M0.3.5 machine-readable PROT/INV/REF traceability is implemented and registered as TRACE; M0.3.5 acceptance review and M0.3.6 final acceptance remain open.
 

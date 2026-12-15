@@ -2,16 +2,16 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine
 **Document:** `software_architecture.md`
-**Version:** 0.5
+**Version:** 0.6
 
 **Status:** Initial ARM PS software design — Phase 1 execution model proposed; live-feed platform and network-stack choices open
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020 (`XC7Z020-1CLG400C`)
 **Processor:** Dual-core ARM Cortex-A9
-**Date:** 13 December 2026
+**Date:** 15 December 2026
 
-**Maintenance note:** Version 0.5 removes obsolete trade-statistics diagnostics and resolves the duplicate section heading. Version 0.4 aligned ARM normalization and feed routing with the six-operation normalized-event contract. The FPGA receives only six normalized book operations; trade-only source messages are sequence-accounted and skipped. Runtime and network-stack choices remain open.
+**Maintenance note:** Version 0.6 aligns current references and the ARM/PL control, DMA and status ownership descriptions with the 15 December 2026 interface baseline. Version 0.5 removes obsolete trade-statistics diagnostics and resolves the duplicate section heading. Version 0.4 aligned ARM normalization and feed routing with the six-operation normalized-event contract. The FPGA receives only six normalized book operations; trade-only source messages are sequence-accounted and skipped. Runtime and network-stack choices remain open.
 
-**Aligned documents:** `system_requirements.md` v0.10; `market_data_protocol.md` v1.2; `hardware_architecture.md` v0.9; `data_flow.md` v0.6; `order_book_design.md` v0.6; `arm_fpga_interface.md` v0.4
+**Aligned documents:** `system_requirements.md` v0.11; `market_data_protocol.md` v1.3; `hardware_architecture.md` v0.10; `data_flow.md` v0.7; `order_book_design.md` v0.7; `arm_fpga_interface.md` v0.5
 
 ---
 
@@ -33,6 +33,7 @@ The following labels distinguish the strength of each statement:
 
 | Version | Description |
 |---|---|
+| 0.6 | Aligned current document references and PS/PL/DMA ownership terminology with the 15 December 2026 contract baseline; no event ABI change. |
 | 0.5 | Corrected trade-statistics terminology, incomplete diagnostics text and duplicate verification heading; aligned references with current contract documents. |
 | 0.4 | Aligned ARM feed routing, semantic validation and normalization with the six-operation book-only profile (`market_data_protocol.md` v1.1); removed trade-statistics, Match Number ledger and reversal paths. |
 | 0.3 | Added verification-plan traceability for test-container validation, golden vectors, DMA buffer ownership/cache tests, control/status services, feed sequencing/recovery and host-to-FPGA functional acceptance; runtime choices remain open as previously stated. |
@@ -41,7 +42,7 @@ The following labels distinguish the strength of each statement:
 
 ## Diagram references
 
-Software-specific test cases, execution evidence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.20.
+Software-specific test cases, execution evidence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.21.
 
 ![ARM PS software architecture](../../diagrams/10_software_architecture.svg)
 
@@ -470,7 +471,7 @@ The service is responsible for:
 - Reading validity, progress, error and performance state.
 - Capturing coherent status snapshots.
 
-The proposed register map, write-one-pulse/write-one-to-clear semantics, snapshot protocol, multiword register access and interrupt-source classes are specified in `arm_fpga_interface.md` v0.4. Absolute PS addresses, GIC IDs and final DMA IP settings remain open until integration. A bulk S2MM status-export ABI is optional future scope and is not part of the initial baseline.
+The proposed register map, write-one-pulse/write-one-to-clear semantics, snapshot protocol, multiword register access and interrupt-source classes are specified in `arm_fpga_interface.md` v0.5. Absolute PS addresses, GIC IDs and final DMA IP settings remain open until integration. A bulk S2MM status-export ABI is optional future scope and is not part of the initial baseline.
 
 ## 8.2 Progress semantics
 
@@ -640,9 +641,9 @@ The software and SystemVerilog implementation must share golden serialized event
 
 ---
 
-### 11.1 Verification Responsibilities
+## 11.1 Verification Responsibilities
 
-The software components are verified through the `SW-*`, `DMA-*`, `IF-*`, `SYS-*` and later `FEED-*` test groups in `../verification/verification_plan.md` v0.20. In particular, tests must cover complete test-container validation, source-validity ownership, staging-slot serialization, cache maintenance, DMA buffer ownership, bounded waits, progress snapshots and recovery decisions. A software test is not considered passed solely because a DMA interrupt occurred; the submitted event range must be reconciled with FPGA acceptance/publication/retirement progress.
+The software components are verified through the `SW-*`, `DMA-*`, `IF-*`, `SYS-*` and later `FEED-*` test groups in `../verification/verification_plan.md` v0.21. In particular, tests must cover complete test-container validation, source-validity ownership, staging-slot serialization, cache maintenance, DMA buffer ownership, bounded waits, progress snapshots and recovery decisions. A software test is not considered passed solely because a DMA interrupt occurred; the submitted event range must be reconciled with FPGA acceptance/publication/retirement progress.
 
 # 12. Open Decisions
 
@@ -658,7 +659,7 @@ The software components are verified through the `SW-*`, `DMA-*`, `IF-*`, `SYS-*
 | SW-08 | Snapshot service, format, entitlement and sequence cutover | Confirm actual feed-provider implementation |
 | SW-09 | Exact DMA driver/API and Simple mode configuration | Vivado design, selected software platform and DMA test |
 | SW-10 | Cache maintenance and DDR region attributes | Verify actual HP/ACP topology and memory mappings |
-| SW-11 | Proposed PL register map and snapshot handshake defined; absolute addresses, exact register constants and interrupt IDs remain to be frozen | `arm_fpga_interface.md` v0.4 / Vivado integration |
+| SW-11 | Proposed PL register map and snapshot handshake defined; absolute addresses, exact register constants and interrupt IDs remain to be frozen | `arm_fpga_interface.md` v0.5 / Vivado integration |
 | SW-12 | PL progress/status return path | Define and verify ordered book-progress/status transport and diagnostic ownership |
 | SW-13 | Host result-return transport and test report container | Functional-test integration design |
 | SW-14 | Logging destination, persistence and counter rollover policy | Runtime/observability implementation |
@@ -685,14 +686,14 @@ The recommended implementation order is:
 
 # References and Related Documents
 
-Software module, DMA ownership, source validation and end-to-end functional tests are coordinated by `../verification/verification_plan.md` v0.20.
+Software module, DMA ownership, source validation and end-to-end functional tests are coordinated by `../verification/verification_plan.md` v0.21.
 
-1. `system_requirements.md` v0.10 — system scope, operating modes, functional requirements, recovery and performance targets.
-2. `market_data_protocol.md` v1.2 — MoldUDP64/ITCH semantics, message routing, normalized event fields and serialization.
-3. `hardware_architecture.md` v0.9 — Zynq PS/PL topology, DDR3, AXI DMA, record-memory master, clocks and reset.
-4. `arm_fpga_interface.md` v0.4 — proposed register ABI, buffer ownership, snapshots, progress and interrupt semantics.
-5. `data_flow.md` v0.6 — end-to-end data movement, initialization, backpressure, recovery and lifecycle.
-6. `order_book_design.md` v0.6 — internal PL data structures, event processing, forwarding, publication and retirement.
+1. `system_requirements.md` v0.11 — system scope, operating modes, functional requirements, recovery and performance targets.
+2. `market_data_protocol.md` v1.3 — MoldUDP64/ITCH semantics, message routing, normalized event fields and serialization.
+3. `hardware_architecture.md` v0.10 — Zynq PS/PL topology, DDR3, AXI DMA, record-memory master, clocks and reset.
+4. `arm_fpga_interface.md` v0.5 — proposed register ABI, buffer ownership, snapshots, progress and interrupt semantics.
+5. `data_flow.md` v0.7 — end-to-end data movement, initialization, backpressure, recovery and lifecycle.
+6. `order_book_design.md` v0.7 — internal PL data structures, event processing, forwarding, publication and retirement.
 7. `verification_plan.md` — planned software, RTL and system-level verification approach.
 
 ---

@@ -43,7 +43,9 @@ digraph G {
   testdecode -> select [label="test source"];
   filter -> select [label="live source"];
   select -> common [label="one enabled source"];
-  common -> serial -> staging -> dma -> adapter -> engine -> status -> report [label="coherent AXI4-Lite snapshot/status"];
+  common -> serial -> staging -> dma -> adapter -> engine;
+  engine -> status;
+  status -> report [label="coherent AXI4-Lite snapshot/status"];
   pc -> result [style=dotted, label="expected results"];
   report -> result [style=dashed, label="observed results / diagnostics"];
 

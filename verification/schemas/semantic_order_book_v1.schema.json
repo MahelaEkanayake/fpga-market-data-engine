@@ -60,7 +60,7 @@
                       "enum": [
                         null,
                         "INVALID_EVENT_OBJECT", "INVALID_EVENT_TYPE", "INVALID_FIELD_TYPE",
-                        "FIELD_OUT_OF_RANGE", "INVALID_SIDE", "INVALID_ORDER_ID",
+                        "FIELD_OUT_OF_RANGE", "INVALID_ORDER_ID",
                         "INVALID_NEW_ORDER_ID", "INVALID_PRICE", "INVALID_QUANTITY",
                         "UNUSED_FIELD_NONZERO", "SESSION_MISMATCH", "UNKNOWN_ORDER_ID",
                         "DUPLICATE_ORDER_ID", "QUANTITY_EXCEEDS_REMAINING",

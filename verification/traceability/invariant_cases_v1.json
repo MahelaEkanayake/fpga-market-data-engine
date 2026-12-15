@@ -24,7 +24,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -71,7 +72,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -120,7 +122,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -169,7 +172,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -216,7 +220,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -265,7 +270,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -315,7 +321,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -365,7 +372,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -410,7 +418,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -458,7 +467,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -506,7 +516,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -548,7 +559,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -590,7 +602,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -634,7 +647,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -680,7 +694,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -725,7 +740,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -766,7 +782,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -810,7 +827,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -856,7 +874,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",
@@ -897,7 +916,8 @@
       ],
       "vector_references": [],
       "evidence_files": [
-        "verification/reports/evidence/reference_model.log"
+        "verification/reports/evidence/reference_model.log",
+        "verification/reports/evidence/traceability.log"
       ],
       "python_status": "PASS",
       "hardware_status": "PENDING",

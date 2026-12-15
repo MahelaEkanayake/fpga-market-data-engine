@@ -3,7 +3,7 @@ digraph TestTraceability {
   node [shape=box, style="rounded,filled", fillcolor="#F4F7FB", color="#50647C", fontname="Arial", fontsize=10, margin="0.13,0.08"];
   edge [color="#50647C", penwidth=1.15, arrowsize=0.7, fontname="Arial", fontsize=9];
   req [label="Authoritative design sources\nSystem Requirements • Protocol • Hardware/Software\nData Flow • Order Book • ARM–FPGA Interface", fillcolor="#E8EFF8"];
-  suites [label="Active M0 host-side regression suites\nGV — 7 golden vectors\nGEN — 60 generated events + field/profile checks\nNT — 7 negative cases\nPROT — 13 protocol test scripts\nREF — 77 directed reference-model tests\nSEM — 4 vectors / 30 checkpoints\nRND — 3 fixed streams / 11,100 events / 12 snapshots", fillcolor="#E9F4ED"];
+  suites [label="Active M0 host-side regression suites\nGV — 7 golden vectors\nGEN — 60 generated events + field/profile checks\nNT — 7 negative cases\nPROT — 13 protocol test scripts\nREF — 77 directed reference-model tests\nSEM — 4 vectors / 30 checkpoints\nRND — 3 fixed streams / 11,100 events / 12 snapshots\nTRACE — 48 requirement IDs / 20 invariant cases", fillcolor="#E9F4ED"];
   evidence [label="Recorded host-side evidence\nSuite registry • JSON vectors • execution logs\nPython reference comparisons • schema definition\nNo RTL/Vivado/board pass implied", fillcolor="#FFF3DE"];
   result [label="Result by verification layer\nPASS • FAIL • BLOCKED • NOT DEMONSTRATED\nSuite counts use distinct units; do not sum", fillcolor="#F5EAF2"];
   req -> suites [label="requirements / invariants / contracts"];
@@ -12,4 +12,8 @@ digraph TestTraceability {
   result -> req [style=dashed, label="failure / coverage gap updates design", constraint=false];
   note [shape=note, label="Host-side Python evidence does not demonstrate RTL, AXI/DMA, Vivado timing or board behavior.\nA contract change requires affected suites to be rerun.", fillcolor="#FFFDEB", color="#A68B43"];
   evidence -> note [style=dotted, arrowhead=none];
+  arrow_legend [shape=note, style="filled", fillcolor="#F4F7FA", color="#526477",
+        fontname="DejaVu Sans", fontsize=10, margin="0.15,0.11",
+        label="ARROW LEGEND\nSolid     ━━━━━▶  Primary data / functional or physical path\nDashed  ┄ ┄ ┄ ▶  Control, status, coordination, dependency or proposed path\nDotted   · · · · ▶  Notification, reference or annotation\nArrowheads show direction; arrows at both ends indicate bidirectional access.\nEdge labels define the specific operation."];
+  { rank=sink; arrow_legend; }
 }
