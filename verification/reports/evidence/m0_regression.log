@@ -1,7 +1,7 @@
 M0 UNIFIED PYTHON REGRESSION
-Run timestamp (UTC): 2026-12-15T02:51:33+00:00
+Run timestamp (UTC): 2026-12-15T03:20:15+00:00
 Repository root: . (relative to this runner)
-Git HEAD: 98dfd7248ebe4609c0b18bdc54231f2c63c2091d
+Git HEAD: 8336d3f7459cfaf57bbd684525e963815ddff290
 Working tree before run: clean
 Tracked diff from HEAD SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 Untracked content SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
@@ -12,7 +12,7 @@ Design/source/vector manifest SHA-256: f20de9bca98b0d0c326338b6983fd7b9a6d63cf8f
 Python executable: /opt/pyvenv/bin/python3
 Python version: 3.13.5
 Platform: Linux-6.18.64-x86_64-with-glibc2.41
-Per-suite timeout: 180 seconds
+Per-suite timeout: 45 seconds
 ==============================================================================
 
 ### GV — PASS
@@ -120,7 +120,7 @@ test_prot013.py: PASS
 --------------------------------------------------------------------
 Summary: 13 passed, 0 failed, 0 blocked, 13 total
 Log: verification/reports/evidence/protocol_tests.log
-SHA-256: 243afdcdd72285935d4dc47300ac0630ecea2e2aa090cdaa7a47c365e2650ebe
+SHA-256: 3dae0fc76f5302bb23caab4452fc7c395216008b8d882d4b68108d0ecabe9afc
 Updated report: verification/reports/m0_serializer_verification.md
 PROTOCOL SUITE: PASSED
 --- STDERR ---
@@ -134,10 +134,10 @@ Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3 Python reference-model verification
-Timestamp UTC: 2026-12-15T02:51:49.278509+00:00
+Timestamp UTC: 2026-12-15T03:20:31.120722+00:00
 Python: 3.13.5
 Platform: Linux-6.18.64-x86_64-with-glibc2.41
-Git HEAD at test time: 98dfd7248ebe4609c0b18bdc54231f2c63c2091d
+Git HEAD at test time: 8336d3f7459cfaf57bbd684525e963815ddff290
 Source SHA-256: 54c1d270a6c59d374c34d0cc15065abb75075acaf947fc977e947b8f209e75fc
 Scope: six displayed-book operations; no trade-statistics engine
 test_add_buy_and_sell (reference_model_tests.test_add.TestAdd.test_add_buy_and_sell) ... ok
@@ -219,7 +219,7 @@ test_trade_reversal_is_rejected_without_displayed_book_mutation (reference_model
 test_two_sided_book_lifecycle (reference_model_tests.test_sequences.TestEventSequences.test_two_sided_book_lifecycle) ... ok
 
 ----------------------------------------------------------------------
-Ran 77 tests in 0.010s
+Ran 77 tests in 0.012s
 
 OK
 
@@ -239,9 +239,9 @@ Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3 VERSIONED SEMANTIC ORDER-BOOK VECTOR REGRESSION
-Timestamp UTC: 2026-12-15T02:51:51+00:00
+Timestamp UTC: 2026-12-15T03:20:32+00:00
 Python: 3.13.5
-Git HEAD at test time: 98dfd7248ebe4609c0b18bdc54231f2c63c2091d
+Git HEAD at test time: 8336d3f7459cfaf57bbd684525e963815ddff290
 Vector set: M03-SEMANTIC-ORDER-BOOK-V1 v1.0.0
 Vector corpus SHA-256: 3da481b1f40687cc7008aff71fadb24e26bb07405107ceacee4ed7fce2c8794c
 Vector/schema/model/runner source SHA-256: 1426c0d80f45cc6fca3203797a51f96a5f35991b47e1e2a7925eed1f03574808
@@ -272,9 +272,9 @@ Exit code: 0
 Evidence handling: child-runner evidence preserved
 --- STDOUT ---
 M0.3.4 DETERMINISTIC RANDOMIZED ORDER-BOOK REPLAY
-Timestamp UTC: 2026-12-15T02:51:57+00:00
+Timestamp UTC: 2026-12-15T03:20:39+00:00
 Python: 3.13.5
-Git HEAD at regression/replay start: 98dfd7248ebe4609c0b18bdc54231f2c63c2091d
+Git HEAD at regression/replay start: 8336d3f7459cfaf57bbd684525e963815ddff290
 Working tree at regression/replay start: clean
 Algorithm: sha256-domain-counter-v1 v1.0.0
 Known-answer checks: 4/4 PASS
@@ -341,10 +341,10 @@ EVIDENCE ARTIFACT SHA-256
 GV (verification/reports/evidence/golden_vectors.log): 55bc5227136bce7f9e2061a90d289d802b6a23d0854c21f92097d13e35b59f38
 GEN (verification/reports/evidence/generated_vectors.log): 473a7040eba231fa554bd3817ac0ab930e9c2b7b0e7d02269ddee42dc37566b1
 NT (verification/reports/evidence/negative_tests.log): 0666253c5c6b9e300aee5fe8b6ed2d9556db163623b4f2891de6b81c2f46a6d1
-PROT (verification/reports/evidence/protocol_tests.log): 243afdcdd72285935d4dc47300ac0630ecea2e2aa090cdaa7a47c365e2650ebe
-REF (verification/reports/evidence/reference_model.log): f9d163ca3831cb5cf3c5b05a23baa9a1d461137dd5d8b9890df8bf3af450770c
-SEM (verification/reports/evidence/semantic_vectors.log): a0e6d7b4c59e2e3257e9d511d276f6aa93d68764011082093c631ceb9a9d10ab
-RND (verification/reports/evidence/randomized_replay.log): e09a31646ee4e6310ad2d6a6ef2f8a88bc57ca097460e82ef66868d3cf5d8dd2
+PROT (verification/reports/evidence/protocol_tests.log): 3dae0fc76f5302bb23caab4452fc7c395216008b8d882d4b68108d0ecabe9afc
+REF (verification/reports/evidence/reference_model.log): ae0555d40b3ee0f4c2a40cde1a11e995221f80e4e1f3f6af06f7f70bc75fe545
+SEM (verification/reports/evidence/semantic_vectors.log): eb643dcd57c31beee952e0da1be2fda6187c2e49be05ef1899f9adc61759fe84
+RND (verification/reports/evidence/randomized_replay.log): f96a13df0b6d47a8673c0b8d5b73fc2d6840da8e3009b5ed7eb8eb2b5fe43f70
 TRACE (verification/reports/evidence/traceability.log): a86da0659a222b66acd5d4b8b53adffeae0a1765282b4c831377a8fe4a5a4494
 
 ==============================================================================
