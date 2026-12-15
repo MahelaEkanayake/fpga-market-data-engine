@@ -154,6 +154,11 @@
           "path": "verification/python/reference_model_tests/test_m03_directed_coverage.py",
           "kind": "unittest",
           "method": "test_sorted_level_insertions_and_best_price_promotion"
+        },
+        {
+          "path": "verification/python/reference_model_tests/test_m03_directed_coverage.py",
+          "kind": "unittest",
+          "method": "test_crossed_book_reports_negative_logical_spread"
         }
       ],
       "suite_ids": [
@@ -176,7 +181,7 @@
       "python_status": "PASS",
       "hardware_status": "PENDING",
       "verification_layer": "python_reference_model",
-      "notes": "Directed ordering checks and SEM-002 compare complete level order and best-price promotion.",
+      "notes": "Directed ordering checks and SEM-002 compare complete level order and best-price promotion. Crossed-book mathematical spread is explicitly checked as a negative Python integer; hardware register encoding remains IF-16.",
       "json_case_coverage": "semantic_and_or_randomized_vectors_plus_directed_tests"
     },
     {

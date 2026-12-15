@@ -92,7 +92,7 @@ The Phase 1 test environment generates normalized events conforming to `market_d
 
 ## Embedded diagrams
 
-The planned block, memory, DMA and board-level checks are coordinated by [Verification Plan](../verification/verification_plan.md) v0.21.
+The planned block, memory, DMA and board-level checks are coordinated by [Verification Plan](../verification/verification_plan.md) v0.22.
 
 ![System context](../../diagrams/01_system_context.svg)
 

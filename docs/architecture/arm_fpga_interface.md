@@ -42,7 +42,7 @@ The labels below distinguish current project behaviour from proposed interface d
 
 ## Diagram references
 
-Register, command, snapshot, interrupt and DMA-interface verification is coordinated by [Verification Plan](../verification/verification_plan.md) v0.21. The interface-specific test requirements remain listed in Section 11 of this document.
+Register, command, snapshot, interrupt and DMA-interface verification is coordinated by [Verification Plan](../verification/verification_plan.md) v0.22. The interface-specific test requirements remain listed in Section 11 of this document.
 
 - ![PS–PL software and hardware interface topology](../../diagrams/12_ps_pl_interface.svg)
 - ![DMA staging-slot and buffer ownership lifecycle](../../diagrams/13_dma_buffer_ownership.svg)

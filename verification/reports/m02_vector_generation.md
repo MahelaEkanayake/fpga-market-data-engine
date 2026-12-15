@@ -54,7 +54,7 @@ The M0.2 acceptance run was performed when six suites were registered. That hist
 | GEN | PASS | 60 generated event-profile records and field/profile checks |
 | NT | PASS | 7 negative cases |
 | PROT | PASS | 13 scripts |
-| REF | PASS | 77 directed Python tests |
+| REF | PASS | 78 directed Python tests |
 | SEM | PASS | 4 semantic vectors, 30 event checkpoints |
 
 M0.2 acceptance is complete. Its historical acceptance run recorded the source commit as `Git HEAD`, a clean pre-run working tree and all six suites registered at that milestone as passed. The repository's current active regression inventory has since grown to eight suites; consult `evidence/m0_regression.log` for the latest eight-suite run. The M0.2 acceptance claim is not redefined by later suite additions. These results establish the documented host-side scope only; they do not establish RTL, DMA or board-level behaviour.

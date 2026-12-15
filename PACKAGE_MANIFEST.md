@@ -20,6 +20,7 @@
 - `docs/verification/m0_1_event_traceability.md` — normalized-event field-to-implementation/test matrix.
 - `docs/verification/m0_3_reference_model.md` — reference-model architecture and semantics.
 - `docs/verification/m0_3_reference_model_requirements.md` — REF-001 through REF-015 requirement-to-evidence matrix.
+- `docs/verification/m0_3_acceptance_review.md` — formal M0.3.5 traceability review, M0.3.6 Python-layer acceptance decision and scope boundaries.
 - `docs/verification/m0_3_semantic_vectors.md` — M0.3.3 semantic-vector format, scenarios and execution commands.
 - `docs/verification/m0_3_randomized_replay.md` — M0.3.4 deterministic algorithm, frozen corpus, generator/replay separation and acceptance evidence.
 - `docs/verification/verification_id_master_index.md` — human-readable index for PROT/INV/REF identifiers and direct links to JSON catalogues and tests.
@@ -66,7 +67,7 @@ Eighteen diagrams are stored at repository-root `diagrams/`. Each has an editabl
 | GEN | Generated vectors / field checks | 60 records and field/profile checks passed | Deterministic generation, schema/oracle/serializer agreement and field boundaries |
 | NT | Negative cases | 7/7 passed | Python input validation and rejection |
 | PROT | Test scripts | 13/13 passed | Python normalized-event, transport-reference and schema fixture checks |
-| REF | Directed unit tests | 77/77 passed | Independent Python displayed-order-book model |
+| REF | Directed unit tests | 78/78 passed | Independent Python displayed-order-book model |
 | SEM | Stateful semantic vectors | 4 vectors / 30 checkpoints | Fixed scenario inventory, operation/result/error distribution, versioned ordered events and complete snapshot comparison |
 | RND | Deterministic randomized replay | 3 vectors / 11,100 events / 12 checkpoints | Versioned SHA-256 counter stream, byte-identical corpus regeneration, per-event invariants/results/errors/state digests and complete snapshots |
 | TRACE | Verification ID traceability | 48 identifier entries / 20 invariant cases | Schema validation, exact ID inventory, test/method/vector/case-catalogue/evidence links, generated-index consistency and declarative corruption execution |
@@ -77,7 +78,7 @@ Evidence units differ and must not be combined as a single assertion count. The 
 
 - M0.1 event-contract review is accepted at the host-side specification/Python level.
 - M0.2 is passed and accepted: the source implementation is committed, the six-suite regression passed from a clean checkout with the source commit recorded as Git HEAD, and refreshed evidence is committed separately.
-- M0.3 includes 77 directed reference-model tests, four semantic vectors with 30 checkpoints, M0.3.4 randomized replay with three fixed seeded streams (11,100 events) and 12 complete snapshots, and M0.3.5 machine-readable traceability for 48 PROT/INV/REF identifiers. TRACE executes all 20 JSON-defined invariant corruption cases. The repository consistency audit is recorded in `docs/verification/repository_consistency_audit.md`; IF-16 (SPREAD representation) remains deliberately open. M0.3.5 formal acceptance review and M0.3.6 final acceptance remain open.
+- M0.3 is accepted at the Python verification layer: 78 directed reference-model tests, four semantic vectors with 30 complete checkpoints, M0.3.4 randomized replay with three fixed seeded streams (11,100 events) and 12 complete snapshots, and M0.3.5 machine-readable traceability for 48 PROT/INV/REF identifiers. TRACE executes all 20 JSON-defined invariant corruption cases. IF-16 (the hardware SPREAD register representation) remains deliberately open; it does not block the Python logical-spread model. See `docs/verification/m0_3_acceptance_review.md` for the formal acceptance record. M0.4 remains planned; M0.5 acceptance remains open.
 - M0.4 shared C/SystemVerilog definitions are planned.
 - M0.5 regression automation is implemented in core form; final acceptance review remains open.
 
@@ -85,9 +86,9 @@ This package does not claim RTL implementation, SystemVerilog testbench executio
 
 ## 4. Package and Git handling
 
-The maintained repository contains Git history in normal checkouts. The release ZIP prepared for this update preserves `.git/` so the existing branch history and `origin` configuration remain available; it excludes `.venv/`, Python bytecode/cache directories and temporary files. Create a fresh local virtual environment after extraction and install the declared host-side dependency with `python -m pip install -r requirements-dev.txt`. Never commit or distribute a machine-specific `.venv/`.
+The maintained repository contains Git history in normal checkouts. The M0.3 finalization ZIP intentionally excludes `.git/` so it can be overlaid onto the existing checkout without replacing its branch history or `origin` configuration; it also excludes `.venv/`, Python bytecode/cache directories and temporary files. Create a fresh local virtual environment after extraction and install the declared host-side dependency with `python -m pip install -r requirements-dev.txt`. Never commit or distribute a machine-specific `.venv/`.
 
-M0.2 acceptance is complete. When verification-relevant source or documentation inputs change, commit those changes first, run the complete unified regression from the clean checkout, verify that the log records the source commit and a clean pre-run working tree, then commit refreshed evidence separately.
+M0.2 and M0.3 Python-layer acceptance are complete. When verification-relevant source or documentation inputs change, commit those changes first, run the complete unified regression from the clean checkout, verify that the log records the source commit and a clean pre-run working tree, then commit refreshed evidence separately.
 
 ## 5. Validation commands
 

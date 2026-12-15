@@ -109,6 +109,17 @@ class TestM03DirectedCoverage(unittest.TestCase):
         self.assertEqual((promoted["best_bid"], promoted["best_ask"], promoted["spread"]), (250, 450, 200))
         self.assertEqual(book.check_invariants(), [])
 
+    def test_crossed_book_reports_negative_logical_spread(self):
+        book = OrderBook()
+        self.assertTrue(book.apply_event(add(1, Side.BUY, 2600, 10)).accepted)
+        self.assertTrue(book.apply_event(add(2, Side.SELL, 2500, 20)).accepted)
+
+        snapshot = book.get_snapshot()
+        self.assertEqual(snapshot["best_bid"], 2600)
+        self.assertEqual(snapshot["best_ask"], 2500)
+        self.assertEqual(snapshot["spread"], -100)
+        self.assertEqual(book.check_invariants(), [])
+
     def test_invalid_replace_fields_are_rejected_without_mutation(self):
         invalid_cases = (
             ("zero_new_id", {"new_order_id": 0}, EventError.INVALID_NEW_ORDER_ID),

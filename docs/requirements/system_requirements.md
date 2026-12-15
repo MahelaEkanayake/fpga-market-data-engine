@@ -20,7 +20,7 @@ Engine\
 | Initial instrument count | One |
 | Initial order capacity | 1,024 outstanding orders |
 | Initial price-level capacity | 1,024 active price levels |
-| Requirements status | Architecture baseline established; M0.1 and M0.2 accepted at the host-side level; M0.3.1–M0.3.5 implemented at the Python level; M0.3.5 review, M0.3.6 final acceptance, M0.5 acceptance and hardware implementation remain pending |
+| Requirements status | Architecture baseline established; M0.1 and M0.2 accepted at the host-side level; M0.3 accepted at the Python verification layer; M0.4 planned; M0.5 acceptance and hardware implementation remain pending |
 | Protocol baseline | `market_data_protocol.md` v1.3 |
 | Hardware architecture baseline | `hardware_architecture.md` v0.10 |
 | Data-flow baseline | `data_flow.md` v0.7 |
@@ -51,7 +51,7 @@ Engine\
 
 ## Embedded diagram
 
-The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.21. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
+The verification levels and evidence flow are defined in [Verification Plan](../verification/verification_plan.md) v0.22. The root-level [verification strategy diagram](../../diagrams/16_verification_strategy.svg) summarizes the staged test approach.
 
 ![System context and operating modes](../../diagrams/01_system_context.svg)
 

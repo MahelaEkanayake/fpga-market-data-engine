@@ -99,7 +99,7 @@ documentation supplied by a market-data provider.
 
 ## Embedded diagrams
 
-The protocol-specific golden-vector and parser test requirements are collected in [Verification Plan](../verification/verification_plan.md) v0.21. The wire format and protocol rules below remain authoritative.
+The protocol-specific golden-vector and parser test requirements are collected in [Verification Plan](../verification/verification_plan.md) v0.22. The wire format and protocol rules below remain authoritative.
 
 ![Live-feed sequencing before instrument filtering](../../diagrams/11_feed_sequence.svg)
 

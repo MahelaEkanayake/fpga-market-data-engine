@@ -100,7 +100,7 @@ Byte lane 0 carries the first serialized byte. In the second beat, byte lanes 0â
 | GEN | Does deterministic generation reproduce the versioned normalized-event corpus and field/profile checks? | The 60-object corpus regenerates byte-for-byte and independent/schema/production checks agree. |
 | NT | Does the serializer reject supplied invalid values? | The expected Python validation failure occurs for each negative case. |
 | PROT | Do Python protocol/reference checks match the event, staging and stream rules? | The 13 protocol scripts pass; RTL and hardware behaviour remains to be verified. |
-| REF | Does the independent order-book model implement the six book operations and directed requirements? | The 77 directed Python model tests pass. |
+| REF | Does the independent order-book model implement the six book operations and directed requirements? | The 78 directed Python model tests pass. |
 | SEM | Do fixed stateful event sequences produce the complete expected state after every event? | Four versioned semantic scenarios and 30 checkpoints pass. |
 | RND | Does the deterministic generator/replayer reproduce its saved stateful sequences? | Three fixed streams (11,100 events) pass per-event and 12 full-snapshot checks. |
 | TRACE | Are PROT/INV/REF identifiers connected to valid implementation and executable evidence? | All 48 catalogue entries and 20 declarative invariant cases pass traceability checks. |
@@ -294,7 +294,7 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 **Runner command:** `python3 verification/python/protocol_tests/run_all_prot_tests.py`
 
-**Run timestamp (UTC):** `2026-12-15T08:19:04+00:00`
+**Run timestamp (UTC):** `2026-12-15T08:40:05+00:00`
 
 ### 7.4 Latest results
 
@@ -327,11 +327,11 @@ The PROT runner updates this marked section after each execution. The detailed l
 
 Execution log: `verification/reports/evidence/protocol_tests.log`
 
-SHA-256: `5a197ac7f302318b587d0c677f8e18096ba912ff454bef8b64d28ce07e23bc45`
+SHA-256: `bb8247c01ba3cfeb7674535e0c561bd6a7902bb79ddcca8f659eed0ea52ab171`
 
-Python version: `3.14.4`
-Git HEAD: `09b3185158aacc90b2222adfad514bf7888b28a7`; pre-run working tree: **clean**
-Source/design/vector manifest SHA-256: `bc7e680cfefb0ed327dedbd38a43914c69187a99ba5c6feed1e50f96cd89812d`
+Python version: `3.13.5`
+Git HEAD: `015d88cf7a0b47d455220769fd4688e55503bc83`; pre-run working tree: **clean**
+Source/design/vector manifest SHA-256: `bebe1f5c385b3fd729755a1728290df0cab89be3f7986dbb8a5b770ebc1773df`
 <!-- PROT_RUN_RESULTS_END -->
 
 ### 7.6 Verification limitations and outstanding work
@@ -363,7 +363,7 @@ The counts below use the units reported by each runner: GV counts golden vectors
 | Generated-vector regression (GEN) | Generated events | 60 | 60 | 0 | PASS |
 | Negative-test regression (NT) | Negative test cases | 7 | 7 | 0 | PASS |
 | Protocol regression (PROT) | Python test scripts | 13 | 13 | 0 | PASS |
-| Reference-model regression (REF) | Directed model tests | 77 | 77 | 0 | PASS |
+| Reference-model regression (REF) | Directed model tests | 78 | 78 | 0 | PASS |
 | Semantic order-book vectors (SEM) | Versioned vectors / event checkpoints | 4 / 30 | 4 / 30 | 0 | PASS |
 | Deterministic randomized replay (RND) | Vectors / events / full snapshots | 3 / 11,100 / 12 | 3 / 11,100 / 12 | 0 | PASS |
 | Verification-ID traceability (TRACE) | IDs / declarative invariant cases | 48 / 20 | 48 / 20 | 0 | PASS |
@@ -378,7 +378,7 @@ The recorded Python regression results are:
 - **GEN:** 60 of 60 deterministic generated normalized events passed; the field-boundary, reserved-zero, source-timestamp and padding checks passed.
 - **NT:** 7 of 7 negative test cases passed.
 - **PROT:** 13 of 13 Python protocol test scripts passed, including 30/30 event-specific negative cases in PROT-011, metadata boundary/field-extraction checks in PROT-012 and PROT-013 schema validation of 89 PROT events plus seven NT negative inputs with intended validator/property assertions.
-- **REF:** 77 of 77 directed Python reference-model tests passed.
+- **REF:** 78 of 78 directed Python reference-model tests passed.
 - **SEM:** Four versioned stateful semantic vectors and all 30 complete per-event checkpoints passed.
 - **RND:** Three fixed-seed streams (11,100 total events) passed per-event result/error, invariant, state-digest and 12 complete-snapshot checks.
 - **TRACE:** All 48 PROT/INV/REF identifiers were mapped and validated; all 20 JSON-defined invariant corruption cases executed with their expected violation sets.

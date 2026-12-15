@@ -42,7 +42,7 @@ The following labels distinguish the strength of each statement:
 
 ## Diagram references
 
-Software-specific test cases, execution evidence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.21.
+Software-specific test cases, execution evidence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.22.
 
 ![ARM PS software architecture](../../diagrams/10_software_architecture.svg)
 

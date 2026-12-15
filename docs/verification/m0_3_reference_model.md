@@ -1,6 +1,6 @@
 # M0.3 — Independent Python Reference Model
 
-**Status:** The six-operation reference engine is implemented. The directed REF suite contains 77 tests. The first versioned semantic-vector set is implemented with four scenarios and 30 complete per-event state checkpoints. M0.3.4 deterministic randomized replay is implemented in the RND suite with three fixed seed/length streams (11,100 events) and 12 complete snapshots. M0.3.5 machine-readable PROT/INV/REF traceability is implemented and registered as TRACE; its formal review and M0.3.6 final acceptance remain open.
+**Status:** M0.3 is passed and accepted at the Python verification layer. The six-operation reference engine has 78 directed REF tests; the versioned semantic-vector set has four scenarios and 30 complete per-event checkpoints; RND replays three fixed seed/length streams (11,100 events) with 12 complete snapshots; and M0.3.5 PROT/INV/REF traceability has completed formal review through TRACE. See [`m0_3_acceptance_review.md`](m0_3_acceptance_review.md) for the acceptance record and evidence boundary.
 
 ## Scope
 
@@ -71,6 +71,6 @@ Integer-valued structural fields reject Boolean values even though `bool` subcla
 
 ## Verification
 
-The directed REF runner currently contains 77 Python tests. The independent `SEM` suite loads `verification/vectors/reference_model_vectors/semantic_order_book_v1.json`, validates its schema and normalized events, replays four versioned scenarios, and compares the expected result and complete book snapshot after each of 30 events. See [`m0_3_semantic_vectors.md`](m0_3_semantic_vectors.md) and [`m0_3_reference_model_requirements.md`](m0_3_reference_model_requirements.md).
+The directed REF runner currently contains 78 Python tests. The independent `SEM` suite loads `verification/vectors/reference_model_vectors/semantic_order_book_v1.json`, validates its schema and normalized events, replays four versioned scenarios, and compares the expected result and complete book snapshot after each of 30 events. See [`m0_3_semantic_vectors.md`](m0_3_semantic_vectors.md) and [`m0_3_reference_model_requirements.md`](m0_3_reference_model_requirements.md).
 
-M0.3 remains open pending formal review of the machine-readable REF-001..REF-015 traceability mapping and M0.3.6 final commit-bound acceptance. REF-015 deterministic randomized replay is implemented and registered as RND; see `m0_3_randomized_replay.md`. Passing Python tests establish the software oracle only; they do not establish RTL or physical FPGA correctness.
+M0.3 is accepted at the Python verification layer. REF-015 deterministic randomized replay is registered as RND; see `m0_3_randomized_replay.md`. Passing Python tests establish the software oracle only; they do not establish RTL, AXI/DMA integration, synthesis, timing closure or physical FPGA correctness. M0.4 shared C/SystemVerilog definitions and M0.5 verification-infrastructure acceptance remain separate milestones.

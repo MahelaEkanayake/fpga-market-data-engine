@@ -43,7 +43,7 @@ The document owns cross-component data flow and operational lifecycle. Board top
 
 ## Embedded diagrams
 
-The system-level test sequence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.21; diagrams 16–18 show the verification hierarchy, environments and traceability.
+The system-level test sequence and acceptance gates are defined in [Verification Plan](../verification/verification_plan.md) v0.22; diagrams 16–18 show the verification hierarchy, environments and traceability.
 
 ![End-to-end data flow](../../diagrams/02_data_flow.svg)
 
