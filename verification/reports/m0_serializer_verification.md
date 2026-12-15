@@ -2,9 +2,9 @@
 
 **Project:** FPGA-Accelerated Real-Time Financial Market-Data Processing Engine
 **Document:** `m0_serializer_verification.md`
-**Version:** 0.8
+**Version:** 0.9
 **Status:** Detailed Python serializer, input-validation and protocol-reference results; latest execution evidence is maintained by the regression runners. RTL, DMA integration and board-level verification remain pending.
-**Verification date:** 14 December 2026
+**Verification date:** 15 December 2026
 **Target platform:** Digilent Arty Z7-20 / Zynq-7020
 **Host environment and Python version:** Recorded in each run-specific evidence log.
 
@@ -12,14 +12,14 @@
 
 ## 1. Purpose
 
-This report records the results of the normalized-event input-path verification groups: GV, GEN, NT and PROT. The independent order-book reference-model suite (REF) and the versioned semantic-vector suite (SEM) are reported in their native logs under `verification/reports/evidence/` and in `docs/verification/m0_progress_dashboard.md`.
+This report records the normalized-event input-path verification groups GV, GEN, NT and PROT. The M0.2 acceptance record remains historical and must be distinguished from the current eight-suite M0 regression. The reference-model (REF), semantic-vector (SEM), deterministic randomized replay (RND) and machine-readable traceability (TRACE) suites are reported in their native logs under `verification/reports/evidence/` and in `docs/verification/m0_progress_dashboard.md`.
 
 - **Golden-vector regression (GV):** checks whether supplied golden test events are serialized into the expected bytes.
 - **Generated-vector regression (GEN):** checks deterministic versioned event generation, schema/oracle/serializer agreement and field/profile boundaries.
 - **Negative-test regression (NT):** checks whether malformed or out-of-range inputs are rejected.
 - **Protocol regression (PROT):** checks the normalized-event representation, staging, AXI4-Stream mapping, batch framing, reference backpressure behaviour and stream-session rules.
 
-The report distinguishes results demonstrated by Python tests from work that still requires RTL simulation, DMA integration testing or physical-board testing. A passing Python reference test does not by itself prove that the FPGA implementation behaves correctly. The unified six-suite host-side regression is recorded in `verification/reports/evidence/m0_regression.log`; the GEN details are recorded in `verification/reports/evidence/generated_vectors.log` and `verification/reports/m02_vector_generation.md`. Sections 5–7 detail the GV, NT and PROT suites, while Section 8 summarizes all six active suites (including GEN, REF and SEM) in their own non-additive evidence units and points to `verification/reports/evidence/reference_model.log` for detailed REF output.
+The report distinguishes results demonstrated by Python tests from work that still requires RTL simulation, DMA integration testing or physical-board testing. A passing Python reference test does not by itself prove that the FPGA implementation behaves correctly. The current eight-suite host-side regression is recorded in `verification/reports/evidence/m0_regression.log`; native suite details are recorded in their respective evidence logs. Sections 5–7 detail GV, NT and PROT; Section 8 summarizes all eight active suites in their own non-additive evidence units. RND and TRACE are additional verification layers and do not replace REF or SEM.
 
 This is the detailed execution report. The M0 milestone roadmap and current progress are maintained separately in `docs/verification/m0_progress_dashboard.md`.
 
@@ -92,13 +92,18 @@ The FPGA-facing AXI4-Stream data width is 256 bits, or 32 byte lanes. One 59-byt
 
 Byte lane 0 carries the first serialized byte. In the second beat, byte lanes 0–26 are valid; lanes 27–31 are not valid event bytes. `TLAST` marks the end of each event, not necessarily the end of a DMA batch.
 
-### 2.4 What the three regression groups mean
+### 2.4 What the regression groups mean
 
 | Group | Main question | What a passing result means |
 |---|---|---|
-| GV | Does the serializer produce the expected bytes for the supplied valid vectors? | Generated Python serializer output matches the expected golden bytes. |
-| NT | Does the serializer reject the supplied invalid values? | The expected Python exception is raised for each negative test. |
-| PROT | Do the supplied Python protocol/reference checks match the defined event, staging and stream rules? | The Python test scripts and reference checks pass; corresponding RTL and hardware behaviour remains to be verified. |
+| GV | Does the serializer produce the expected bytes for supplied valid vectors? | Python serializer output matches the golden bytes. |
+| GEN | Does deterministic generation reproduce the versioned normalized-event corpus and field/profile checks? | The 60-object corpus regenerates byte-for-byte and independent/schema/production checks agree. |
+| NT | Does the serializer reject supplied invalid values? | The expected Python validation failure occurs for each negative case. |
+| PROT | Do Python protocol/reference checks match the event, staging and stream rules? | The 13 protocol scripts pass; RTL and hardware behaviour remains to be verified. |
+| REF | Does the independent order-book model implement the six book operations and directed requirements? | The 77 directed Python model tests pass. |
+| SEM | Do fixed stateful event sequences produce the complete expected state after every event? | Four versioned semantic scenarios and 30 checkpoints pass. |
+| RND | Does the deterministic generator/replayer reproduce its saved stateful sequences? | Three fixed streams (11,100 events) pass per-event and 12 full-snapshot checks. |
+| TRACE | Are PROT/INV/REF identifiers connected to valid implementation and executable evidence? | All 48 catalogue entries and 20 declarative invariant cases pass traceability checks. |
 
 ---
 
@@ -192,7 +197,7 @@ All seven supplied golden vectors produced the expected 59-byte serialized outpu
 
 `55bc5227136bce7f9e2061a90d289d802b6a23d0854c21f92097d13e35b59f38`
 
-This hash identifies the refreshed package-snapshot evidence log. It is not asserted to have been generated from the historical Git revision above; the exported package does not include `.git`.
+This hash identifies the refreshed package-snapshot evidence log. It is not asserted to have been generated from the historical Git revision above. The source export used for that historical run had no `.git` metadata; the current repository release procedure preserves `.git/` as documented in `PACKAGE_MANIFEST.md`.
 
 ---
 
@@ -248,7 +253,7 @@ All seven negative tests produced the expected exception types.
 
 `0666253c5c6b9e300aee5fe8b6ed2d9556db163623b4f2891de6b81c2f46a6d1`
 
-This hash identifies the refreshed package-snapshot evidence log. It is not asserted to have been generated from the historical Git revision above; the exported package does not include `.git`.
+This hash identifies the refreshed package-snapshot evidence log. It is not asserted to have been generated from the historical Git revision above. The source export used for that historical run had no `.git` metadata; the current repository release procedure preserves `.git/` as documented in `PACKAGE_MANIFEST.md`.
 
 ---
 
@@ -348,7 +353,7 @@ Accordingly, the PROT suite has passed **at the Python protocol/reference level 
 
 ## 8. Consolidated Regression Status
 
-The counts below use the units reported by each runner: GV counts hand-authored golden vectors, GEN counts generated normalized-event-profile records, NT counts negative test cases, PROT counts test scripts, REF counts directed model tests and SEM counts stateful vectors/checkpoints. These units are not identical and must not be summed into a combined test total. Current suite results and run-specific provenance are recorded in `verification/reports/evidence/`; the latest clean Git checkout run is authoritative.
+The counts below use the units reported by each runner: GV counts golden vectors, GEN counts generated normalized-event-profile records, NT counts negative cases, PROT counts scripts, REF counts directed model tests, SEM counts stateful vectors/checkpoints, RND counts replay events/checkpoints and TRACE counts catalogue entries/invariant cases. These units are not identical and must not be summed into a combined test total. Current results and run-specific provenance are recorded under `verification/reports/evidence/`; the latest clean Git checkout run is authoritative.
 
 | Regression group | Reported unit | Count | Passed | Failed | Result |
 |---|---|---:|---:|---:|---|
@@ -358,8 +363,10 @@ The counts below use the units reported by each runner: GV counts hand-authored 
 | Protocol regression (PROT) | Python test scripts | 13 | 13 | 0 | PASS |
 | Reference-model regression (REF) | Directed model tests | 77 | 77 | 0 | PASS |
 | Semantic order-book vectors (SEM) | Versioned vectors / event checkpoints | 4 / 30 | 4 / 30 | 0 | PASS |
+| Deterministic randomized replay (RND) | Vectors / events / full snapshots | 3 / 11,100 / 12 | 3 / 11,100 / 12 | 0 | PASS |
+| Verification-ID traceability (TRACE) | IDs / declarative invariant cases | 48 / 20 | 48 / 20 | 0 | PASS |
 
-The table reports each of the six active regression groups in its own evidence unit. The counts are not combined into a single test total and do not imply that all underlying assertions have been enumerated or that RTL, DMA integration or board-level verification has been completed.
+The table reports each of the eight active regression groups in its own evidence unit. The counts are not combined into a single test total and do not imply that all underlying assertions have been enumerated or that RTL, DMA integration or board-level verification has been completed.
 
 ## 9. Overall Conclusion
 
@@ -371,7 +378,9 @@ The recorded Python regression results are:
 - **PROT:** 13 of 13 Python protocol test scripts passed, including 30/30 event-specific negative cases in PROT-011, metadata boundary/field-extraction checks in PROT-012 and PROT-013 schema validation of 89 PROT events plus seven NT negative inputs with intended validator/property assertions.
 - **REF:** 77 of 77 directed Python reference-model tests passed.
 - **SEM:** Four versioned stateful semantic vectors and all 30 complete per-event checkpoints passed.
+- **RND:** Three fixed-seed streams (11,100 total events) passed per-event result/error, invariant, state-digest and 12 complete-snapshot checks.
+- **TRACE:** All 48 PROT/INV/REF identifiers were mapped and validated; all 20 JSON-defined invariant corruption cases executed with their expected violation sets.
 
-These results provide host-side evidence for the normalized-event serializer, input validation and selected protocol/reference rules.
+These results provide host-side evidence for the normalized-event serializer, input validation, selected protocol/reference rules, deterministic replay and requirement traceability. They do not establish RTL or hardware correctness.
 
 The next verification stage must exercise the implemented RTL interfaces and hardware data path. In particular, AXI4-Stream handshake behaviour, receiver-side format validation, staging adaptation, AXI DMA integration and physical-board operation remain outside the scope of the results recorded in this report.
